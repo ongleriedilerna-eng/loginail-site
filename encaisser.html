@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Encaisser mes acomptes · Loginail</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="polices.css">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #F7F2EF; color: #1E1C1B; font: 300 16px/1.55 Jost, system-ui, sans-serif }
+  main { width: 100%; max-width: 420px; text-align: center }
+  h1 { margin: 18px 0 8px; font: 300 30px/1.2 Jost, system-ui, sans-serif }
+  p { margin: 0 0 22px; color: #5d554e }
+  .rond { width: 64px; height: 64px; margin: auto; border-radius: 50%; display: grid; place-items: center; background: #1E1C1B; color: #fff; font-size: 26px }
+  a { display: block; padding: 16px; border-radius: 999px; background: #1E1C1B; color: #fff; text-decoration: none; font-weight: 400 }
+</style>
+</head>
+<body>
+<main>
+  <div class="rond" id="i" aria-hidden="true">✓</div>
+  <h1 id="t">C’est envoyé à Stripe</h1>
+  <p id="p">Retourne dans ton appli Loginail, dans « Bon à savoir » : tu verras si ton compte est prêt.</p>
+  <a href="https://app.loginail.fr/">Ouvrir Loginail</a>
+</main>
+<script>
+/* Stripe renvoie la pro ici. Aucune donnée : l'appli redemande l'état au serveur. */
+if (new URLSearchParams(location.search).get("retour") === "encore") {
+  document.getElementById("i").textContent = "↻";
+  document.getElementById("t").textContent = "Le lien a expiré";
+  document.getElementById("p").textContent = "Retourne dans ton appli Loginail, dans « Bon à savoir », et touche « Continuer avec Stripe ».";
+}
+</script>
+</body>
+</html>

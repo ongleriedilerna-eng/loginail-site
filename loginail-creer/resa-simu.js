@@ -11,6 +11,11 @@
   const rpc = (f, corps) => fetch(COFFRE + f, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
     .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || "erreur"); return j; });
   let OCC = {};
+  /* 22/11 (D97) : l'acompte payé par carte. CARTE = ce salon encaisse en ligne ; sinon, tout reste comme avant. */
+  let CARTE = false, carteLue = null;
+  const FONCTION = COFFRE.replace("/rest/v1/rpc/", "/functions/v1/acompte");
+  const argent = corps => fetch(FONCTION, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
+    .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.erreur) || "erreur"); return j; });
   if (!simu || !location.search.includes("public") || typeof BR === "undefined" || !BR) return;
   if (BR.resaCoupee && BR.resaCoupee.on) return;   /* 24/11 (sql/41) : réservation coupée par la pro : pas de réservation, « Prendre rendez-vous » ouvre ses moyens de contact (pret.html) */
   const tel = document.querySelector(".tel"); if (!tel) return;
@@ -269,7 +274,7 @@
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
   /* 11/12 : on réserve dès « Vos coordonnées » (vrai site, ou exemple sans acompte à payer) */
-  const direct = () => REEL || !R.acompte;
+  const direct = () => (REEL && !aPayer()) || !R.acompte;   /* 22/11 (D97) : avec la carte, l'acompte se paie à l'étape 4 */
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
   const versGps = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue, PA = A && A.position;
     let dest = "";
@@ -400,7 +405,14 @@
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
-    if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
+    if (etape === 4 && REEL && aPayer()) {
+      const lim = limiteRendu();
+      rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
+      <div class="recap">${detail()}<div><span>À payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
+      <p class="petit regle">${lim ? `Rendu si vous annulez avant le <b>${lim}</b>.` : "Ce rendez-vous est proche : le délai pour annuler en étant remboursée est <b>déjà passé</b>."}</p>
+      <button class="go" data-carte>RÉSERVER ET PAYER ${euros(R.acompte)}</button>
+      <p class="petit">Réservation avec obligation de paiement. Carte bancaire, sécurisé par Stripe.</p><p class="petit rerr" aria-live="polite" style="color:#A04A4A"></p>`;
+    } else if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
@@ -416,6 +428,8 @@
       <h2 style="margin-top:14px">${R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${fin()}
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
+    const g = rf.querySelector("#rgo");
+    if (g && aPayer()) { const m = rf.querySelector("#re"); m.placeholder = "E-mail (pour votre reçu)"; m.required = true; }
     rf.scrollTop = 0;
     montePlan();
   }
@@ -434,6 +448,40 @@
   async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : [];
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
+  /* ---------- 22/11 (D97) : l'acompte par carte ---------- */
+  function aPayer() { return CARTE && +R.acompte >= .5; }
+  function limiteRendu() {
+    const n = parseInt(String((BR.regles || {}).annulation || "").replace(/\D/g, ""), 10), h = isNaN(n) ? 48 : n;
+    const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
+    const l = new Date(d.getTime() - h * 36e5);
+    return l <= new Date() ? "" : `${l.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(l.getHours() * 60 + l.getMinutes())}`;
+  }
+  function lireCarte() { return carteLue || (carteLue = rpc("acompte_salon", { s: window.LOGI_SLUG }).then(o => { CARTE = o === true; }).catch(() => { carteLue = null; })); }
+  const EN_COURS = "loginail-acompte:" + (window.LOGI_SLUG || "");
+  const garde = id => { try { id ? sessionStorage.setItem(EN_COURS, id) : sessionStorage.removeItem(EN_COURS); } catch (e) {} };
+  const enCours = () => { try { return sessionStorage.getItem(EN_COURS); } catch (e) { return null; } };
+  function dehors(url) { try { if (window.top !== window && window.top.location.origin === location.origin) return void (window.top.location.href = url); } catch (e) {} location.href = url; }
+  function ecranRetour(titre, corps, fait, bouton) {
+    etape = 6;
+    rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${fait ? '<div class="ok"></div>' : ""}<h2 style="margin-top:14px">${titre}</h2>${corps}${bouton || ""}`;
+    rs.classList.add("on");
+  }
+  async function retourPaiement(id, abandon) {
+    ecranRetour("Un instant…", `<p class="petit">On vérifie votre paiement.</p>`);
+    for (let n = 0; n < 8; n++) {
+      let a;
+      try { a = await argent({ action: "etat", id, abandon }); } catch (e) { await new Promise(r => setTimeout(r, 1500)); continue; }
+      if (a.etat === "attente") { await new Promise(r => setTimeout(r, 1500)); continue; }
+      garde(null);
+      if (a.etat === "libere") { await chargeOcc(); return ecranRetour("Paiement annulé", `<p class="petit">Rien n’a été payé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>REPRENDRE MA RÉSERVATION</button>`); }
+      if (["a_rembourser", "remb_cours", "rembourse", "echec"].includes(a.etat)) return ecranRetour("Réservation non gardée",
+        `<p class="petit">${a.etat === "echec" ? "Votre remboursement n’a pas abouti : appelez le salon, il doit vous rendre votre acompte." : `Votre acompte de ${euros(a.cents / 100)} vous est rendu sur votre carte (quelques jours selon votre banque).`}</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`);
+      const d = new Date(a.debut);
+      return ecranRetour("C’est réservé !", `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div><div><span>Acompte payé</span><b>${euros(a.cents / 100)} ✓</b></div></div>
+        <p class="petit">Le salon a bien reçu votre réservation. Un e-mail de confirmation vous est envoyé : il contient aussi le lien pour annuler.</p>`, true);
+    }
+    ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
+  }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
       (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
@@ -461,7 +509,7 @@
     if (i >= 0 && estPlus(BR.prestations[i]) && aBase()) { R = {}; preplus = i; jourChoisi = null; etape = 1; }   /* un petit plus touché : d'abord la prestation */
     else if (i >= 0) { choisir(BR.prestations[i], i); R.direct = true; jourChoisi = null; apresPresta(); }
     else if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; }   /* « Réserver » tout court : elle n'a rien choisi */
-    await Promise.all([chargeOcc(), relisMois()]);
+    await Promise.all([chargeOcc(), relisMois(), REEL ? lireCarte() : null]);
     /* 19/11 : lien de l'e-mail → sa prestation est déjà choisie, on ouvre sur « Le jour et l'heure » */
     if (prestaVoulue) { const i = BR.prestations.findIndex(p => String(p.nom).trim() === prestaVoulue.trim()); prestaVoulue = "";
       if (i >= 0) { const p = BR.prestations[i]; choisir(p, i); jourChoisi = null; etape = 2; } }
@@ -482,6 +530,21 @@
     if (t.hasAttribute("data-rx")) return ferme();
     if (t.dataset.sugg) { const c = rf.querySelector("#re"); c.value = t.dataset.sugg; majSugg(); rf.dispatchEvent(new Event("input")); return; }
     if (t.hasAttribute("data-modmail")) { etape = 3; dessine(); const c = rf.querySelector("#re"); if (c) { c.focus(); c.select(); } return; }
+    if (t.hasAttribute("data-reprendre")) { R = {}; jourChoisi = null; etape = 1; return dessine(); }
+    if (t.hasAttribute("data-carte")) {
+      const mot = t.textContent, z = rf.querySelector(".rerr"), d = new Date(jourChoisi.date); d.setMinutes(R.heure);
+      t.disabled = true; t.textContent = "UN INSTANT…"; if (z) z.textContent = "";
+      argent({ action: "payer", s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true })
+        .then(j => {
+          if (!/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) throw new Error("adresse");
+          garde(j.id); dehors(j.url); })
+        .catch(async e => { const m = String(e.message || "");
+          if (m === "prestation_changee") return prestaChangee();
+          if (m === "pris") { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
+          if (m === "pas_de_paiement") { CARTE = false; return dessine(); }
+          t.disabled = false; t.textContent = mot;
+          if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "trop" ? "Trop d’essais. Appelez le salon." : m === "recommencer" ? "Touchez encore une fois pour recommencer." : "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; });
+      return; }
     if (t.hasAttribute("data-ret")) {
       if (etape === 2 && R.offre) { etape = 1.5; return dessine(); }   /* ses petits plus sont gardés */
       if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; return ferme(); }   /* retour = le site, là où elle a touché */
@@ -528,6 +591,10 @@
           if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
+          /* le salon vient d'allumer le paiement par carte */
+          if (m === "acompte_requis") { CARTE = true;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(R.email || "")) etape = 3;
+            return dessine(); }
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pause") return pauseMidi();
           if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
@@ -593,4 +660,15 @@
     .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:400 13.5px/1.35 Jost,sans-serif;color:#3d3631}
     .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }
   rf.addEventListener("change", () => rf.dispatchEvent(new Event("input")));
+  /* retour de Stripe, ou flèche « retour » du téléphone : la place n'est pas gardée pour rien */
+  if (REEL) {
+    const q = new URLSearchParams(location.search), id = q.get("acompte") || "";
+    lireCarte();
+    if (/^[0-9a-f-]{36}$/i.test(id)) {
+      q.delete("acompte"); const ab = q.get("paiement") === "abandon"; q.delete("paiement");
+      try { history.replaceState(null, "", location.pathname + "?" + q.toString().replace(/^public=(&|$)/, "public$1").replace("&public=&", "&public&")); } catch (e) {}
+      garde(id); retourPaiement(id, ab);
+    } else if (enCours()) retourPaiement(enCours(), true);
+    addEventListener("pageshow", e => { if (e.persisted && enCours()) retourPaiement(enCours(), true); });
+  }
 })();

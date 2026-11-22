@@ -66,21 +66,26 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
   const recap = (d, q) => `<div class="recap"><div><span>Prestation</span><b>${esc(d.presta || "Rendez-vous")}</b></div><div><span>Quand</span><b>${esc(q.jour)} à ${esc(q.heure)}</b></div>${d.salon ? `<div><span>Où</span><b>${esc(d.salon)}</b></div>` : ""}</div>`;
 
   function introuvable() { montre(`<div class="ic">?</div><h1>Ce lien ne marche pas</h1><p class="sous">Il est peut-être incomplet. Ouvrez-le à nouveau depuis votre e-mail de confirmation, ou appelez le salon.</p>`); }
+  /* 22/11 (D97) : l'acompte payé par carte */
+  const somme = d => `${String(d.acompte).replace(".", ",").replace(/,00$/, "")} €`;
+  const argentDit = d => !d.acompte_etat ? "" : d.acompte_etat === "rembourse" ? `Votre acompte de ${somme(d)} a été rendu sur votre carte.`
+    : ["a_rembourser", "remb_cours"].includes(d.acompte_etat) ? `Votre acompte de ${somme(d)} vous est rendu sur votre carte (quelques jours selon votre banque).`
+    : d.acompte_etat === "echec" ? "Le remboursement de votre acompte n’a pas abouti : appelez le salon." : "";
   function dessine(d) {
     haut.textContent = d.salon || "";
     if (d.salon) document.title = `Annuler mon rendez-vous · ${d.salon}`;
     const q = paris(d.debut), lim = paris(d.limite), site = lienSite(d);
-    if (d.statut === "annule") return montre(`<div class="ic">✓</div><h1>Ce rendez&#8209;vous est déjà annulé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. Vous n’avez rien d’autre à faire.</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`);
+    if (d.statut === "annule") return montre(`<div class="ic">✓</div><h1>Ce rendez&#8209;vous est déjà annulé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. ${d.acompte_etat === "echec" ? "" : "Vous n’avez rien d’autre à faire. "}${argentDit(d)}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`);
     if (d.statut !== "prevu" || new Date(d.debut) < new Date()) return montre(`<div class="ic">✓</div><h1>Ce rendez&#8209;vous est passé</h1><p class="sous">Il ne peut plus être annulé.</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`);
-    if (!d.possible) return montre(`<div class="ic">☎</div><h1>Trop tard pour annuler en ligne</h1><p class="sous">${esc(d.salon || "Le salon")} demande d’annuler au moins ${esc(String(d.delai || "48 h avant").replace(" avant", "").replace(/ /g, " "))} avant le rendez-vous. Appelez le salon pour le prévenir.</p>${recap(d, q)}${telBtn(d)}`);
+    if (!d.possible) return montre(`<div class="ic">☎</div><h1>Trop tard pour annuler en ligne</h1><p class="sous">${esc(d.salon || "Le salon")} demande d’annuler au moins ${esc(String(d.delai || "48 h avant").replace(" avant", "").replace(/ /g, " "))} avant le rendez-vous. Appelez le salon pour le prévenir.${d.acompte_etat ? " Votre acompte n’est plus rendu automatiquement." : ""}</p>${recap(d, q)}${telBtn(d)}`);
     montre(`<h1>Annuler votre rendez&#8209;vous ?</h1><p class="sous">${d.prenom ? esc(d.prenom) + ", votre" : "Votre"} place sera libérée pour une autre cliente, et le salon sera prévenu.</p>${recap(d, q)}
       <button class="btn" id="oui">Oui, annuler mon rendez-vous</button><button class="btn clair" id="non">Non, je le garde</button>
-      <p class="petit">Annulation gratuite jusqu’au ${esc(lim.jour)} à ${esc(lim.heure)}.</p><p class="petit err" id="err" aria-live="polite"></p>`);
+      ${d.acompte_etat ? `<p class="petit">Votre acompte de ${somme(d)} vous sera rendu sur votre carte.</p>` : ""}<p class="petit">Annulation gratuite jusqu’au ${esc(lim.jour)} à ${esc(lim.heure)}.</p><p class="petit err" id="err" aria-live="polite"></p>`);
     /* 18/11 (Marie) : « Non, je le garde » toujours là, même sans site en ligne */
     document.getElementById("non").onclick = () => montre(`<div class="ic">✓</div><h1>C’est noté, votre rendez&#8209;vous est gardé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. À bientôt${d.salon ? " chez " + esc(d.salon) : ""} !</p>${site ? `<a class="btn clair" href="${site}">Voir le site du salon</a>` : ""}`);
     document.getElementById("oui").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Un instant…";
       try { if (!ESSAI) await rpc("annuler_rdv", { j: J }); else await new Promise(r => setTimeout(r, 600));
-        montre(`<div class="ic">✓</div><h1>C’est annulé</h1><p class="sous">Votre rendez-vous du ${esc(q.jour)} à ${esc(q.heure)} est annulé. Le salon est prévenu, vous n’avez rien d’autre à faire.</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`); }
+        montre(`<div class="ic">✓</div><h1>C’est annulé</h1><p class="sous">Votre rendez-vous du ${esc(q.jour)} à ${esc(q.heure)} est annulé. Le salon est prévenu, vous n’avez rien d’autre à faire.${d.acompte_etat ? ` Votre acompte de ${somme(d)} vous est rendu sur votre carte (quelques jours selon votre banque).` : ""}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`); }
       catch (x) { const m = String(x.message || "");
         if (/trop_tard/.test(m)) { d.possible = false; return dessine(d); }
         if (/introuvable/.test(m)) return introuvable();
