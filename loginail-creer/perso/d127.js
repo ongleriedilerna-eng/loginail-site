@@ -39,7 +39,7 @@
 #lPhG.d127Photos::-webkit-scrollbar{display:none}
 #app #lPhG.d127Photos>*,#lPhG.d127Photos.d127Photos>*{flex:0 0 72px!important;width:72px!important;height:72px!important;min-height:0!important;max-width:none!important;aspect-ratio:auto!important;grid-column:auto!important;margin:0!important}
 #lPhG.d127Photos.d127Photos .sup,#lPhG.d127Photos.d127Photos .ajout{display:none!important}
-.ent.d127.actuel::after,.ecr-c.d127.actuel::after{content:"ton actuel";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:#fff;color:#b5475e;font:500 9.5px Jost,sans-serif;border-radius:99px;padding:1px 7px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.ent.d127.actuel::after,.ecr-c.d127.actuel::after{content:"ton actuel";position:absolute;left:8px;top:8px;z-index:3;background:#fff;color:#b5475e;font:500 9.5px Jost,sans-serif;border-radius:99px;padding:1px 7px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .ent.d127,.ecr-c.d127{position:relative}`;
   document.head.appendChild(st);
 
