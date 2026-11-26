@@ -1146,7 +1146,7 @@ function rend(o) {
       l.querySelectorAll(".mi").forEach(m => { if (!m._io) { m._io = 1; m.classList.add("off"); window._ioEnt.observe(m); } else if (nouveau) { m.dataset.ok = ""; window._ioEnt.unobserve(m); window._ioEnt.observe(m); } }); } catch (er) { console.warn(er); } }
   if (o === "fond" && $("lFond").dataset.cat === catFond && $("lFond").children.length) { $("lFond").querySelectorAll(".vg").forEach(b => b.classList.toggle("on", b.dataset.f === P.etat.fond)); $("catF").querySelectorAll(".puce").forEach(b => b.classList.toggle("on", b.dataset.c === catFond)); return rendAutres(o); }
   if (o === "fond") $("lFond").dataset.cat = catFond;
-  if (o === "fond") { const ORDRE = ["Qui bougent", "Élégants", "Y2K", "Mignons", "Bohème"], cs = P.categories();
+  if (o === "fond") { const ORDRE = ["Qui bougent", "Girly", "Chic", "Y2K", "Dark", "Bohème", "Animaux", "Fêtes"], cs = P.categories();   /* 26/11 · D127 : 8 familles, dans cet ordre */
     const cats = ["Tous", ...ORDRE.filter(c => cs.includes(c)), ...cs.filter(c => !ORDRE.includes(c))];   /* 17/11 (Marie) : l'ordre des thèmes */ /* 17/11 (Marie : « la même chose que pour les charms ») : les catégories de fonds avec leur petite image, sur une ligne qui glisse */
     const F0 = P.fonds(), pris = new Set(), ex = c => { const choisi = RONDS[c] ? F0.findIndex(x => x[0] === RONDS[c]) : -1; if (choisi >= 0) { pris.add(choisi); return P.vignetteFond(choisi); } const L = F0.map((x, i) => [x, i]).filter(([x]) => c === "Tous" || (x[3] || []).includes(c)); if (!L.length) return ""; let k = Math.floor(L.length / 3); while (k < L.length - 1 && pris.has(L[k][1])) k++; pris.add(L[k][1]); return P.vignetteFond(L[k][1]); };
     $("catF").innerHTML = cats.map(c => `<button class="catI catFond${c === catFond ? " on" : ""}" data-c="${c}"><i class="vgI">${ex(c)}</i><span>${c === "Tous" ? "Tous les fonds" : c}</span></button>`).join(""); setTimeout(majFlechesF, 30);
@@ -2489,7 +2489,7 @@ body #catC .catI.hors{display:none!important}
 #bandeauB{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9999;background:#1E1C1B;color:#fff;font:400 13px Jost,sans-serif;padding:8px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 #bandeauB span{color:#FFD9EA;margin-left:6px}
 #lCh .ch.choisiB{box-shadow:0 0 0 2.5px var(--rose)!important}
-#lFond .vg.sans,.catFond[data-c="Animaux"],.catFond[data-c="Couleur simple"],.catFond[data-c="Dark"],.catFond[data-c="Nouveaux"]{display:none!important}
+#lFond .vg.sans,.catFond[data-c="Couleur simple"],.catFond[data-c="Nouveaux"]{display:none!important}   /* 26/11 · D127 : Dark et Animaux redeviennent des familles */
 #pasFond{margin-right:auto;padding:6px 2px;font:400 12.5px Jost,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:3px;background:none;border:0;cursor:pointer;white-space:nowrap}
 #pasFond:hover,#pasFond.on{color:var(--noir)}#pasFond.on{font-weight:500}#pasFond[hidden]{display:none}
 @media (max-width:899px){#pasFond{display:none!important}}   /* téléphone : le lien « Sans fond » existe déjà */
@@ -2633,9 +2633,10 @@ if(matchMedia("(min-width:900px)").matches){const cc=document.getElementById("co
  setInterval(()=>{if(lc.scrollTop<=0&&etat!==0&&performance.now()>=gel&&onglet==="charms")va(0)},300);}
 try{TXT.charms=["Vos <em>charms</em>","Touchez un charm pour le poser. Ensuite, déplacez-le, agrandissez-le ou tournez-le."];if(onglet==="charms")document.getElementById("aide").textContent=TXT.charms[1]}catch(e){}
 /* ---------- FONDS (Marie, 20/11 soir) : moins de thèmes, pas de carré « Sans fond » ---------- */
-const FUS={"Animaux":"Y2K","Couleur simple":"Élégants","Dark":"Rock","Nouveaux":null};
+/* 26/11 · D127 (Marie : « il y a trop de catégories », « Oui, ces 8 ») : 8 familles au lieu de 16 ; « Nouveaux » n'est plus une famille ; les 107 fonds enlevés par Marie ne sont plus proposés (perso/d127.js) */
+const FUS={"Mignons":"Girly","Tout rose":"Girly","Élégants":"Chic","Douceur":"Chic","Couleur simple":"Chic","Phrases":"Y2K","Rock":"Dark","Vintage":"Bohème","Mer":"Bohème","Nouveaux":null};
 function fusionFonds(){if(!P.pret)return;const F=P.fonds();let ch=false;window.FONDS_ENLEVES=window.FONDS_ENLEVES||[];
- F.forEach((x,i)=>{if(/Teckel|Cheval /.test(x[0])&&!window.FONDS_ENLEVES.includes(i)){window.FONDS_ENLEVES.push(i);ch=true}
+ F.forEach((x,i)=>{if((/Teckel|Cheval /.test(x[0])||(window.FONDS_ENLEVES_NOMS||[]).includes(x[0]))&&!window.FONDS_ENLEVES.includes(i)){window.FONDS_ENLEVES.push(i);ch=true}
   if(!x[3]||!x[3].some(t=>t in FUS))return;const n=[];x[3].forEach(t=>{const v=t in FUS?FUS[t]:t;if(v&&!n.includes(v))n.push(v)});x[3]=n;ch=true});
  if(ch){const l=document.getElementById("lFond");l.dataset.cat="";if(typeof catFond!=="undefined"&&catFond in FUS)catFond="Tous";if(onglet==="fond")rend("fond")}
  let b=document.getElementById("pasFond");if(!b){b=document.createElement("button");b.id="pasFond";b.type="button";b.textContent="Je ne veux pas de fond";document.querySelector(".pied").prepend(b);
@@ -2758,5 +2759,6 @@ body.grandC #lEnt .ent,#lEnt .ent{width:auto!important;margin:0!important}
   new MutationObserver(suis).observe(l, { childList: true }); suis();
 })();
 </script>
+<script src="perso/d127.js?v=2611a"></script>
 </body>
 </html>
