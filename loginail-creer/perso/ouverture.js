@@ -14,6 +14,7 @@
   const CLE = "lgnOuvertureVue", Q = new URLSearchParams(location.search);
   window.OUVERTURE_ON = true;   /* le coup de baguette ne se lance pas (22/11 : même avec ?ouverture=0, sinon il cachait SON site quand elle revenait) */
   if (Q.get("ouverture") === "0") return;
+  try { if (Q.get("colonne") === "1" || sessionStorage.getItem("loginail-colonne") === "1") return; } catch (e) {}   /* 27/11 (D128) : création dans l'appli = SON site tout de suite (l'exemple Sirène, elle l'a vu au Bienvenue) */
   let revient = false;
   try { const br = JSON.parse(localStorage.getItem("loginail-brouillon") || "null");
     revient = !!(localStorage.getItem(CLE) && Q.has("vrai") && br && br.entete); } catch (e) { return; }

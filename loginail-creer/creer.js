@@ -25,8 +25,18 @@ const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const DEMOS = { cerise: { nom: "Nails by Drimf", ville: "Lille", note: "4,9", nbAvis: 48, nbPhotos: 12, horaires: "Du mardi au samedi", hCourt: "Mar → sam", prix: 9 },
   moka: { nom: "Marie Onglerie", ville: "Lyon", note: "4,8", nbAvis: 112, nbPhotos: 9, horaires: "Du lundi au samedi", hCourt: "Lun → sam", prix: 14 } };
 const SD = DEMOS[Q.get("salon")] || DEMOS.cerise;
-const PERSO = DEMO ? "personnaliser.html" + (Q.get("salon") === "moka" ? "?salon=marie" : "")
-  : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour");
+/* 27/11 · D128 « le lien avant le compte » : la toute 1re ouverture de l'appli (?po=1, via appli-pont.html?p=creer&po=1&lien=…).
+   L'appli a déjà demandé le lien : ici on ne montre QUE « On prépare ton site… » (l'anneau, les cartes, les charms), sans la page 1 ni le logo ;
+   puis Personnaliser s'ouvre tout seul, en « écran + colonne à droite » (perso/colonne.js), sur SON site (sans l'exemple Sirène).
+   Si le lien ne passe pas, l'appli reprend la main (message « po-erreur ») et lui montre l'erreur sur SON écran « Colle ton lien ». */
+const PO = Q.has("po");
+if (PO) { BODY.classList.add("po"); const st = document.createElement("style"); st.textContent = "body.po #s1,body.po .tete,body.po .logo,body.po .logo-page,body.po .pas-h,body.po .etape{visibility:hidden!important}body.po,body.po .app{background:#FBF6F3!important}"; document.head.appendChild(st);
+  try { sessionStorage.setItem("loginail-colonne", "1"); } catch (e) {} }
+const poErreur = t => { if (!PO || !t) return false; try { parent.postMessage({ loginail: "po-erreur", erreur: String(t) }, "*"); } catch (e) {} return true; };
+/* ?po=1&demo : l'essai de l'appli (?parcours) — aucune lecture de lien (payante) : un salon d'exemple, mais SON vrai Personnaliser (qui renvoie le site à l'appli) */
+if (PO && DEMO) fetch("exemple-dilerna.json").then(r => r.json()).then(d => { d.nom = "Nails by Drimf"; window.__exPo = d; }).catch(() => {});
+const PERSO = DEMO && !PO ? "personnaliser.html" + (Q.get("salon") === "moka" ? "?salon=marie" : "")
+  : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour") + (PO ? "&ouverture=0&colonne=1" : "");
 
 /* ---------- le logo ---------- */
 const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="currentColor"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="currentColor"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F6F3EF)"/></g><text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="currentColor">LOGINAIL</text></svg>';
@@ -117,6 +127,7 @@ function trouve(k, court) {
 }
 /* son brouillon : ce que pret.html et Personnaliser lisent */
 function garde() {
+  if (PO && DEMO && window.__exPo) try { localStorage.setItem("loginail-brouillon", JSON.stringify(window.__exPo)); } catch (e) {}
   if (!DEMO) {
     const dv = !B.prenom && devinePrenom(B.avis); if (dv) { B.prenom = dv; B.prenomDevine = true; }
     try { localStorage.setItem("loginail-brouillon", JSON.stringify(B)); } catch (e) {}
@@ -142,7 +153,7 @@ const puce = document.createElement("div"); puce.className = "puce";
 puce.innerHTML = `<i class="ic">${PIN}</i><span></span><button type="button" class="chg">Changer</button><i class="ok">${COCHE}</i>`;
 boite.appendChild(puce);
 puce.querySelector(".chg").onclick = () => { champ.value = ""; verifie(); champ.focus(); };
-const dit = (t, c = "") => { msg.textContent = t; msg.className = "msg " + c; };
+const dit = (t, c = "") => { if (c === "err" && poErreur(t)) return; msg.textContent = t; msg.className = "msg " + c; };
 function verifie() { const s = sorte(lienDe(champ.value)); boite.classList.toggle("reconnue", !!s);
   if (s) { puce.querySelector("span").innerHTML = NOMS[s]; dit(""); } else if (!champ.value.trim()) dit(""); return s; }
 champ.addEventListener("input", verifie);
@@ -339,7 +350,7 @@ async function charge(lien) {
   if (erreur) {
     /* Planity, Booksy, son site : salon pas retrouvé sur Google → elle complète (ses prix se liront depuis son lien) */
     if (!estGoogle(lien) && !/connexion/i.test(erreur)) { location.href = "remplir.html?sans&site=" + encodeURIComponent(lien); return; }
-    BODY.dataset.e = "lien"; dit(erreur, "err"); return;
+    BODY.dataset.e = "lien"; dit(erreur, "err"); return;   /* ?po=1 : c'est l'appli qui montre l'erreur (dit → poErreur) */
   }
   garde(); prepareSuite();
   if (RM) { location.replace(PERSO); return; }   // mouvements réduits : directement Personnaliser
