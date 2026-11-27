@@ -12,6 +12,10 @@ const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const attends = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const DEMO = Q.has("demo");
+/* 27/11 (Marie, D128) : ouverte DANS l'appli (« Créer mon site » de Mon site) : pas d'encadrés « 1er mois offert / sans carte » (l'abonnement passe par Apple),
+   le logo ne ramène pas sur loginail.fr ; Personnaliser renverra le site à l'appli (perso-vrai.js, drapeau « loginail-appli-creer »). */
+let APPLI = Q.has("appli"); try { APPLI = APPLI || sessionStorage.getItem("loginail-appli-creer") === "1"; } catch (e) {}
+if (APPLI) { BODY.classList.add("dans-appli"); const st = document.createElement("style"); st.textContent = "body.dans-appli .offres{display:none!important}body.dans-appli .tete a{pointer-events:none}"; document.head.appendChild(st); }
 
 /* ---------- le coffre ---------- */
 const FONCTION = "https://scfhaombuptmrlkdhcsl.supabase.co/functions/v1/lire-fiche";

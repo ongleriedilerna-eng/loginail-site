@@ -7,7 +7,10 @@
 (function () {
   const P = window.Pilote; if (!P) return;
   const Q = new URLSearchParams(location.search);
-  const VRAI = Q.has("vrai"), APPLI = Q.has("appli");
+  /* 27/11 (D128) : « Créer mon site » DANS l'appli passe par la page « Un lien suffit » (index.html), qui ouvre Personnaliser dans son propre cadre :
+     le drapeau « loginail-appli-creer » (posé par appli-pont.html) dit qu'on est dans l'appli, et le site part vers l'appli (top), pas vers la page de création. */
+  let viaCreer = false; try { viaCreer = sessionStorage.getItem("loginail-appli-creer") === "1"; } catch (e) {}
+  const VRAI = Q.has("vrai"), APPLI = Q.has("appli") || viaCreer;
   const evalW = code => { try { return P.W.eval(code); } catch (e) { return undefined; } };
   const boite = () => P.D && (P.D.querySelector(".defile") || P.D.scrollingElement);
 
@@ -32,7 +35,7 @@
 
   const noteReprise = () => { try { localStorage.setItem("loginail-reprise", JSON.stringify({ p: "perso", g: Q.get("genre") || "", t: Date.now() })); } catch (x) {} };
   const renvoieAppli = () => { try { const br = JSON.parse(localStorage.getItem("loginail-brouillon"));
-    (location.hostname === "loginail.fr" ? ["https://app.loginail.fr", "capacitor://localhost"] : [location.origin]).forEach(o => { try { parent.postMessage({ loginail: "enregistre", br }, o); } catch (_) {} }); } catch (e) {} };
+    (location.hostname === "loginail.fr" ? ["https://app.loginail.fr", "capacitor://localhost"] : [location.origin]).forEach(o => { [parent, top].filter((w, i, l) => w && l.indexOf(w) === i).forEach(w => { try { w.postMessage({ loginail: "enregistre", br, cree: viaCreer || undefined }, o); } catch (_) {} }); }); } catch (e) {} };
 
   /* « Publier » et « C'est parfait » */
   window.PUBLIER = () => {
