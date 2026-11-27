@@ -224,6 +224,13 @@ body.b-d .btn.brille{background:linear-gradient(115deg,#E8BE9E,#F8E6D6 45%,#E2B0
 .logos5 button i{display:none}
 body.ou-grille .logos5,body.ou-liste .logos5{overflow:visible;margin:8px 0 0;padding:0}
 body.ou-grille .logos5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* 27/11 · Marie : « je prends la grille, mais tu mets pas le P noir, le B bleu… c'est moche » → plus de ronds de couleur : des cartes nacrées, toutes pareilles */
+body.ou-grille .logos5 button{flex-direction:row!important;justify-content:center;height:46px;padding:0 6px!important;border-radius:14px!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#F0D3DE,#E4D7F2,#F6E2D6) border-box!important;border:1.5px solid transparent!important;box-shadow:0 6px 14px -12px rgba(120,60,90,.5)!important;font:500 12.5px Jost,sans-serif!important;color:#2B1D20!important;white-space:nowrap!important;transition:transform .12s,background .2s}
+body.ou-grille .logos5 button:active{transform:scale(.96)}
+body.ou-grille .logos5 button i{display:none!important}
+body.ou-grille .logos5 button.on{background:linear-gradient(120deg,#E79BB8,#C7A2E3 45%,#EDB59F) padding-box,linear-gradient(120deg,#E79BB8,#C7A2E3 45%,#EDB59F) border-box!important;color:#fff!important;text-shadow:0 1px 2px rgba(120,40,80,.3);box-shadow:0 8px 18px -10px rgba(190,80,140,.7)!important}
+body.ou-grille .aideL{background:#fff;border:1.5px solid #F0D3DE;box-shadow:0 6px 14px -12px rgba(120,60,90,.5)}
+body.ou-grille .aideL.on{padding:11px 13px}
 body.ou-grille .logos5 button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:16px;font-size:12.5px;white-space:normal}
 body.ou-grille .logos5 button i,body.ou-liste .logos5 button i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-weight:500;font-size:14px;color:#fff;background:var(--c)}
 body.ou-grille .logos5 button.on i,body.ou-liste .logos5 button.on i{box-shadow:0 0 0 2px #fff}
@@ -525,7 +532,7 @@ document.getElementById("essai").onclick = () => document.getElementById("apple"
 document.body.classList.add("t-nacre");   /* 27/11 : Marie choisit B · Nacré */
 document.querySelector(".choixT").addEventListener("click", e => { const c = e.target.closest("[data-deb]"); if (c) { window.DEBUT = c.dataset.deb; document.querySelectorAll(".choixT button").forEach(x => x.classList.toggle("on", x === c)); window.relance && window.relance(); return; } const b = e.target.closest("[data-tr]"); if (!b) return; window.TRANSFO = b.dataset.tr; document.querySelectorAll(".choixT button").forEach(x => x.classList.toggle("on", x === b)); va(0); window.relance && window.relance(); });
 /* 27/11 : ?avant=bio|fiche|resa|note|simple → l'« avant » choisi parmi les 5 idées (avants-5.html) */
-{ const q = new URLSearchParams(location.search), bt = q.get("bouton") || "a"; /* 27/11 : Marie choisit « A · Nacré » */ if (/^[abcd]$/.test(bt || "")) { window.BOUTON = bt; document.body.classList.add("b-" + bt); } if (q.get("seul")) document.body.classList.add("seul"); const ou = q.get("ou"); if (/^(grille|liste)$/.test(ou || "")) document.body.classList.add("ou-" + ou); const et = +q.get("etape"); if (et) addEventListener("load", () => setTimeout(() => va(et), 50)); }
+{ const q = new URLSearchParams(location.search), bt = q.get("bouton") || "a"; /* 27/11 : Marie choisit « A · Nacré » */ if (/^[abcd]$/.test(bt || "")) { window.BOUTON = bt; document.body.classList.add("b-" + bt); } if (q.get("seul")) document.body.classList.add("seul"); const ou = q.get("ou") || "grille"; /* 27/11 : Marie choisit la grille */ if (/^(grille|liste)$/.test(ou || "")) document.body.classList.add("ou-" + ou); const et = +q.get("etape"); if (et) addEventListener("load", () => setTimeout(() => va(et), 50)); }
 { const k = new URLSearchParams(location.search).get("avant") || "resa";   /* 27/11 : Marie choisit la 3 « Page de réservation » */ if (k && window.AVANTS && AVANTS.cles.includes(k)) { const a = document.getElementById("avant"); AVANTS.pose(a, k); }
   const lien = document.createElement("a"); lien.href = "avants-5.html"; lien.textContent = "← les 5 idées d'avant"; lien.style.cssText = "display:block;text-align:center;font-size:13px;color:#6B625C;margin:0 0 6px"; document.querySelector(".choixT").after(lien); }
 va(0);
