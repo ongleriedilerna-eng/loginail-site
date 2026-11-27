@@ -4,6 +4,9 @@
 <title>Loginail</title>
 <style>html,body{margin:0;height:100%;background:#F6F3EF;font-family:Jost,-apple-system,sans-serif;color:#6a625b;display:flex;align-items:center;justify-content:center;font-size:14px}</style>
 </head><body>Un instant…
+<script>/* 27/11 (Marie, D128) : « Créer mon site » dans l'appli (p=creer) → la page « Un lien suffit », puis Personnaliser ; à la fin, Personnaliser renvoie le site à l'appli.
+   L'appli ne répond pas au « pret » de ce cadre-là (ce n'est pas un .pont) : rien d'autre ne remplace cette page. */
+if (new URLSearchParams(location.search).get("p") === "creer") { try { sessionStorage.setItem("loginail-appli-creer", "1"); localStorage.removeItem("loginail-reprise"); } catch (e) {} location.replace("loginail-creer/index.html?appli=1"); }</script>
 <script>
 /* 09/11 (Marie) : le pont entre l'appli (app.loginail.fr) et les pages de loginail.fr qui changent son site
    (cartes à glisser, personnalisation, présentoir des charms).
