@@ -60,30 +60,47 @@ body.v-b .haut img{position:absolute;width:54px;filter:drop-shadow(0 4px 6px rgb
 body.v-b .haut .logo{position:absolute;left:22px;top:60px;color:#fff;z-index:2}body.v-b .haut .logo i{background:#fff}body.v-b .haut .logo i:after{background:#1E1C1B}
 body.v-b .feuille{flex:1;margin-top:-34px;position:relative;z-index:3;background:#FBF6F3;border-radius:30px 30px 0 0;padding:26px 26px 34px;display:flex;flex-direction:column;box-shadow:0 -10px 30px -18px rgba(60,30,45,.4)}
 body.v-b .haut-p{height:150px}
+body.v-b .haut-g{height:430px}
+.blanc{background:#fff;color:#2B1D20;box-shadow:0 0 0 1.5px #EADFD9}
+.ec[data-i="1"] .apple{margin-top:22px}
 body.v-b .retour{z-index:4;top:-64px;left:-10px}
 body.v-b .prog{margin:0 0 20px}
 body.v-b .apple{margin-top:20px}
 body.v-b .fin{padding:0 26px}
-body:not(.v-b) .haut,body:not(.v-b) .haut-p{display:none}
+body:not(.v-b) .haut,body:not(.v-b) .haut-p,body:not(.v-b) .haut-g{display:none}
 body.v-a .feuille{flex:1;display:flex;flex-direction:column}
 .deja{font-size:12.5px;color:#8A817A;text-align:center;margin-top:14px}
 body.v-a .ec::before{content:"";position:absolute;left:-30%;right:-30%;top:-120px;height:320px;background:radial-gradient(closest-side,rgba(231,155,184,.28),rgba(199,162,227,.18) 55%,transparent);pointer-events:none;z-index:-1}
 </style></head><body>
 
-<!-- 1 · le compte -->
-<section class="ec on" data-i="1">
-  <div class="haut"><span class="logo"><i></i>LOGINAIL</span>
-    <img src="../../loginail-site/charms-mini/coquillenacre.webp?q=256" style="right:22px;top:54px" alt=""><img src="../../loginail-site/charms-mini/cerisespixel.webp?q=256" style="left:30px;bottom:66px;width:46px;animation-delay:-1.8s" alt=""><img src="../../loginail-site/charms-mini/bouledisco.webp?q=256" style="right:46px;bottom:58px;width:42px;animation-delay:-3s" alt=""></div>
+<!-- 0 · le choix (27/11, Marie : « Créer un compte ou J'ai déjà un compte […] même moi j'aurais pas compris s'il y a juste l'adresse ») -->
+<section class="ec on" data-i="0">
+  <div class="haut haut-g"><span class="logo"><i></i>LOGINAIL</span>
+    <img src="../../loginail-site/charms-mini/coquillenacre.webp?q=256" style="right:22px;top:58px" alt=""><img src="../../loginail-site/charms-mini/cerisespixel.webp?q=256" style="left:30px;bottom:86px;width:46px;animation-delay:-1.8s" alt=""><img src="../../loginail-site/charms-mini/bouledisco.webp?q=256" style="right:46px;bottom:78px;width:42px;animation-delay:-3s" alt=""></div>
   <div class="feuille">
     <span class="logo sansB"><i></i>LOGINAIL</span>
-    <span class="k" style="margin-top:22px">Crée ton compte pro</span>
+    <span class="k" style="margin-top:4px">L'appli des prothésistes</span>
     <h2>Ton salon,<br><em>dans ta poche.</em></h2>
     <p class="s">Ton site, ton agenda, tes clientes et tes rappels SMS. 1er mois offert.</p>
+    <button class="btn nacre" data-mode="cree" style="margin-top:26px">Créer mon compte ✦</button>
+    <button class="btn blanc" data-mode="deja">J'ai déjà un compte</button>
+    <p class="petit">En continuant, tu acceptes nos <u>conditions</u> et notre <u>politique de confidentialité</u>.</p>
+  </div>
+</section>
+
+<!-- 1 · le compte -->
+<section class="ec" data-i="1">
+  <div class="haut haut-p"></div>
+  <div class="feuille">
+    <button class="retour" data-va="0" aria-label="Retour">‹</button>
+    <div class="prog" id="prog1"><i class="on"></i><i></i><i></i></div>
+    <span class="k" id="k1">Crée ton compte pro</span>
+    <h2 id="h1">Ton <em>e-mail</em></h2>
+    <p class="s" id="s1">On t'envoie un code pour créer ton compte. Pas de mot de passe à retenir.</p>
     <button class="btn apple" data-va="3"><svg viewBox="0 0 17 20" fill="#fff"><path d="M14.1 10.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8C4.2 5.1 2.6 6.1 1.7 7.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM11.6 3.4c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>Continuer avec Apple</button>
     <div class="ou">ou</div>
     <input class="champ" id="mail" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr">
     <button class="btn nacre" id="go1" disabled>Recevoir mon code ✦</button>
-    <p class="deja">Déjà un compte ? C'est pareil : ton e-mail, et on t'envoie ton code.</p>
     <p class="petit">En continuant, tu acceptes nos <u>conditions</u> et notre <u>politique de confidentialité</u>.</p>
   </div>
 </section>
@@ -126,6 +143,14 @@ body.v-a .ec::before{content:"";position:absolute;left:-30%;right:-30%;top:-120p
   <p class="petitL">→ « Colle ton lien », puis la création en colonne</p>
 </section>
 
+<!-- 5 · connexion réussie (J'ai déjà un compte) -->
+<section class="ec fin" data-i="5">
+  <span class="eto">✦</span>
+  <span class="k" style="margin-top:14px">Te revoilà</span>
+  <h2>Ton salon<br><em>t'attend.</em></h2>
+  <p class="petitL">→ son Accueil, avec ses rendez-vous du jour</p>
+</section>
+
 <script>
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 document.body.classList.add("v-" + (Q.get("v") === "b" ? "b" : "a"));
@@ -133,13 +158,19 @@ if (Q.get("v") === "b") document.querySelectorAll(".sansB").forEach(x => x.remov
 function va(i) { const a = $(".ec.on"), b = $(`.ec[data-i="${i}"]`); if (!b || a === b) return; a.classList.remove("on"); b.classList.add("on");
   if (i === 2) setTimeout(() => $("#code input").focus(), 350); if (i === 3) setTimeout(() => $("#prenom").focus(), 350);
   if (i === 4) { $("#prenomVu").textContent = ($("#prenom").value.trim() || "Marie").replace(/^./, c => c.toUpperCase()) + " ✦"; paillettes(); } }
-document.addEventListener("click", e => { const b = e.target.closest("[data-va]"); if (!b) return; if (b.classList.contains("apple")) { b.textContent = "…"; setTimeout(() => va(3), 600); return; } va(+b.dataset.va); });
+let MODE = "cree";
+document.addEventListener("click", e => { const c = e.target.closest("[data-mode]"); if (!c) return; MODE = c.dataset.mode; const cree = MODE === "cree";
+  $("#k1").textContent = cree ? "Crée ton compte pro" : "Contente de te revoir";
+  $("#h1").innerHTML = cree ? "Ton <em>e-mail</em>" : "Ton <em>e-mail</em>";
+  $("#s1").textContent = cree ? "On t'envoie un code pour créer ton compte. Pas de mot de passe à retenir." : "Le même que d'habitude : on t'envoie un code pour te connecter.";
+  $("#prog1").style.visibility = cree ? "" : "hidden"; setTimeout(() => $("#mail").focus(), 350); va(1); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-va]"); if (!b) return; if (b.classList.contains("apple")) { b.textContent = "…"; setTimeout(() => va(MODE === "deja" ? 5 : 3), 600); return; } va(+b.dataset.va); });
 const m = $("#mail"); m.addEventListener("input", () => $("#go1").disabled = !/.+@.+\..+/.test(m.value));
 $("#go1").onclick = () => { $("#mailVu").textContent = m.value.trim(); va(2); };
 m.addEventListener("keydown", e => { if (e.key === "Enter" && !$("#go1").disabled) $("#go1").click(); });
 const cs = [...document.querySelectorAll("#code input")];
 cs.forEach((c, k) => { c.addEventListener("input", () => { c.value = c.value.replace(/\D/g, "").slice(-1); c.classList.toggle("plein", !!c.value); if (c.value && cs[k + 1]) cs[k + 1].focus();
-    if (cs.every(x => x.value)) { $("#code").classList.add("ok"); setTimeout(() => va(3), 650); } });
+    if (cs.every(x => x.value)) { $("#code").classList.add("ok"); setTimeout(() => va(MODE === "deja" ? 5 : 3), 650); } });
   c.addEventListener("keydown", e => { if (e.key === "Backspace" && !c.value && cs[k - 1]) cs[k - 1].focus(); }); });
 const p = $("#prenom"); p.addEventListener("input", () => $("#go3").disabled = !p.value.trim());
 $("#go3").onclick = () => va(4); p.addEventListener("keydown", e => { if (e.key === "Enter" && p.value.trim()) va(4); });
