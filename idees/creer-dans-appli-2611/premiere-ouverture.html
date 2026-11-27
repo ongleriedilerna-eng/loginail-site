@@ -219,6 +219,28 @@ body.b-c .btn.brille{color:#2B1D20;border:2px solid transparent;background:linea
 body.b-d .btn.brille{background:linear-gradient(115deg,#E8BE9E,#F8E6D6 45%,#E2B091 70%,#F3D3BE);color:#5A3324;box-shadow:0 12px 26px -12px rgba(170,110,70,.75),inset 0 1px 0 rgba(255,255,255,.6)}
 .pai{position:absolute;left:50%;top:27px;pointer-events:none;z-index:5;font-size:24px;line-height:1;translate:-50% -50%}
 .chB{position:absolute;left:50%;top:27px;width:30px;height:30px;object-fit:contain;pointer-events:none;z-index:5;translate:-50% -50%}
+
+/* 27/11 · « Où trouver ton lien ? » sans la ligne qui glisse (Marie : « j'aime pas que ce soit comme ça en ligne ») — ?ou=grille | liste */
+.logos5 button i{display:none}
+body.ou-grille .logos5,body.ou-liste .logos5{overflow:visible;margin:8px 0 0;padding:0}
+body.ou-grille .logos5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.ou-grille .logos5 button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:16px;font-size:12.5px;white-space:normal}
+body.ou-grille .logos5 button i,body.ou-liste .logos5 button i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-weight:500;font-size:14px;color:#fff;background:var(--c)}
+body.ou-grille .logos5 button.on i,body.ou-liste .logos5 button.on i{box-shadow:0 0 0 2px #fff}
+body.ou-liste .logos5{display:flex;flex-direction:column;gap:0;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E6DDD6;overflow:hidden}
+body.ou-liste .logos5 button{display:flex;align-items:center;gap:11px;width:100%;padding:8px 12px;border-radius:0;box-shadow:none;background:#fff;font-size:14px;text-align:left;border-top:1px solid #F1ECE7}
+body.ou-liste .logos5 button:first-child{border-top:0}
+body.ou-liste .logos5 button::after{content:"›";margin-left:auto;color:#B9AFA8;font-size:18px;transition:transform .2s}
+body.ou-liste .logos5 button.on{background:#F8EEF1;color:#1E1C1B}
+body.ou-liste .logos5 button.on::after{transform:rotate(90deg)}
+body.ou-liste .logos5 .aideL{margin:0;border-radius:0;background:#F8EEF1}
+body.ou-liste .ou5,body.ou-grille .ou5{font-size:13px;color:#4F4643;font-weight:500}
+body.ou-grille .ec[data-i="1"],body.ou-liste .ec[data-i="1"]{overflow-y:auto;scrollbar-width:none}
+body.ou-grille .ec[data-i="1"]::-webkit-scrollbar,body.ou-liste .ec[data-i="1"]::-webkit-scrollbar{display:none}
+body.ou-grille .ec[data-i="1"]>*,body.ou-liste .ec[data-i="1"]>*{flex-shrink:0}
+body.ou-grille .ec[data-i="1"] .bas,body.ou-liste .ec[data-i="1"] .bas{padding-top:14px}
+body.ou-liste .logos5 button{padding:6px 12px;font-size:13.5px}
+body.ou-liste .logos5 button i{width:26px;height:26px;font-size:12.5px}
 </style></head><body>
 <h1>La toute 1re ouverture de l'appli</h1>
 <div class="choixT">Le début : <button data-deb="bam" class="on">C · Ça vibre et BAM 💥</button><button data-deb="lien">B · Le lien</button><button data-deb="simple">A · Tout simple</button></div>
@@ -256,7 +278,7 @@ body.b-d .btn.brille{background:linear-gradient(115deg,#E8BE9E,#F8E6D6 45%,#E2B0
   <div class="ec" data-i="1"><div class="prog" data-p="1"></div>
     <h2>Colle ton lien</h2><p>Ta fiche Google Maps, ta page sur une plateforme (Planity, Booksy…) ou ton site. On récupère ton nom, tes photos, tes prestations et tes horaires.</p>
     <div class="champ" id="champ">🔗 Colle ton lien ici</div><button class="coller" id="coller">Coller depuis le presse-papier</button>
-    <div class="ou5">Où trouver ton lien ? Touche :</div><div class="logos5"><button data-aide="g">📍 Google Maps</button><button data-aide="p">Planity</button><button data-aide="b">Booksy</button><button data-aide="f">Fresha</button><button data-aide="i">iara</button><button data-aide="n">Nailsy</button></div><div class="aideL" id="aideL"></div>
+    <div class="ou5">Où trouver ton lien ? Touche :</div><div class="logos5"><button data-aide="g"><i style="--c:#34A853">📍</i><span>Google Maps</span></button><button data-aide="p"><i style="--c:#2B1D20">P</i><span>Planity</span></button><button data-aide="b"><i style="--c:#1F2E5C">B</i><span>Booksy</span></button><button data-aide="f"><i style="--c:#4A4AE0">F</i><span>Fresha</span></button><button data-aide="i"><i style="--c:#E0368C">i</i><span>iara</span></button><button data-aide="n"><i style="--c:#C98BD9">N</i><span>Nailsy</span></button></div><div class="aideL" id="aideL"></div>
     <div class="bas"><button class="btn" id="cont1" data-va="2" disabled>Continuer</button><button class="lien">Je n'ai pas de lien : je commence de zéro</button></div>
   </div>
   <!-- 2 -->
@@ -295,6 +317,8 @@ body.b-d .btn.brille{background:linear-gradient(115deg,#E8BE9E,#F8E6D6 45%,#E2B0
   <div class="note"><b>Pourquoi le compte après :</b> elle voit d'abord son site (le « waouh »), puis on lui demande son e-mail pour le garder. Apple recommande aussi de ne pas forcer la création d'un compte avant de montrer l'appli.<br><b>La carte « Étape 1 · Ton site t'attend »</b> de l'Accueil reste pour celles qui s'arrêtent en chemin.</div></div>
 </div>
 <script src="avants.js?v=3"></script>
+<script src="colonne.js?v=2711g"></script>
+<script>/* 27/11 · Marie : « Oui, la B » : Personnaliser en « écran + colonne à droite » dans la création */ window.addEventListener("load", () => COLONNE.suit(document.getElementById("vraie").contentWindow, { sat: 38 }));</script>
 <script>
 const ET = [["Bienvenue", "Ça vibre et BAM : son nouveau site, puis « Créer mon site » fait boom"], ["Colle ton lien", "Google Maps, Planity, Booksy, son site…"], ["On prépare ton site… puis Personnaliser", "La vraie animation, puis En-tête · Fond · Écriture · Charms ; « J'ai fini mon site » → suite"], ["Garde ton site", "Son e-mail (le compte, maintenant)"], ["Ton code", "Pas de mot de passe"], ["Mets ton site en ligne", "Apple : 1er mois offert"], ["L'Accueil", "Son site est en ligne"]];
 const ecs = [...document.querySelectorAll(".ec")], et = document.getElementById("etapes");
@@ -320,7 +344,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-va]"
 document.getElementById("coller").onclick = () => { const c = document.getElementById("champ"); c.textContent = "🔗 maps.app.goo.gl/Nails-by-Lou"; c.classList.add("plein"); document.getElementById("cont1").disabled = false; };
 const AIDE = { g: "Dans Google Maps, ouvre ta fiche → « Partager » → « Copier le lien ».", p: "Sur Planity, ouvre la page de ton salon → « Partager » (ou copie l'adresse en haut).", b: "Dans Booksy, ouvre ton profil → « Partager » → « Copier le lien ».", f: "Sur Fresha, ouvre la page de ton salon → « Partager » → « Copier le lien ».", i: "Sur iara, ouvre la page de ton salon et copie son adresse en haut.", n: "Sur Nailsy, ouvre ta page et copie son adresse (ou « Partager »)." };
 document.querySelector(".logos5").addEventListener("click", e => { const b = e.target.closest("[data-aide]"); if (!b) return; const z = document.getElementById("aideL"), on = !b.classList.contains("on");
-  document.querySelectorAll(".logos5 button").forEach(x => x.classList.toggle("on", on && x === b)); z.textContent = AIDE[b.dataset.aide]; z.classList.toggle("on", on); });
+  document.querySelectorAll(".logos5 button").forEach(x => x.classList.toggle("on", on && x === b)); z.textContent = AIDE[b.dataset.aide]; if (document.body.classList.contains("ou-liste")) b.after(z); z.classList.toggle("on", on); if (on && (document.body.classList.contains("ou-liste") || document.body.classList.contains("ou-grille"))) setTimeout(() => z.scrollIntoView({ behavior: "smooth", block: "nearest" }), 320); });
 document.getElementById("essai").onclick = () => document.getElementById("apple").classList.add("on");
 
 /* ---------- BIENVENUE : l'après = le vrai site Sirène (on charge Personnaliser, qui ouvre toujours sur ce look, et on ne garde que son site) ---------- */
@@ -501,7 +525,7 @@ document.getElementById("essai").onclick = () => document.getElementById("apple"
 document.body.classList.add("t-nacre");   /* 27/11 : Marie choisit B · Nacré */
 document.querySelector(".choixT").addEventListener("click", e => { const c = e.target.closest("[data-deb]"); if (c) { window.DEBUT = c.dataset.deb; document.querySelectorAll(".choixT button").forEach(x => x.classList.toggle("on", x === c)); window.relance && window.relance(); return; } const b = e.target.closest("[data-tr]"); if (!b) return; window.TRANSFO = b.dataset.tr; document.querySelectorAll(".choixT button").forEach(x => x.classList.toggle("on", x === b)); va(0); window.relance && window.relance(); });
 /* 27/11 : ?avant=bio|fiche|resa|note|simple → l'« avant » choisi parmi les 5 idées (avants-5.html) */
-{ const q = new URLSearchParams(location.search), bt = q.get("bouton") || "a"; /* 27/11 : Marie choisit « A · Nacré » */ if (/^[abcd]$/.test(bt || "")) { window.BOUTON = bt; document.body.classList.add("b-" + bt); } if (q.get("seul")) document.body.classList.add("seul"); }
+{ const q = new URLSearchParams(location.search), bt = q.get("bouton") || "a"; /* 27/11 : Marie choisit « A · Nacré » */ if (/^[abcd]$/.test(bt || "")) { window.BOUTON = bt; document.body.classList.add("b-" + bt); } if (q.get("seul")) document.body.classList.add("seul"); const ou = q.get("ou"); if (/^(grille|liste)$/.test(ou || "")) document.body.classList.add("ou-" + ou); const et = +q.get("etape"); if (et) addEventListener("load", () => setTimeout(() => va(et), 50)); }
 { const k = new URLSearchParams(location.search).get("avant") || "resa";   /* 27/11 : Marie choisit la 3 « Page de réservation » */ if (k && window.AVANTS && AVANTS.cles.includes(k)) { const a = document.getElementById("avant"); AVANTS.pose(a, k); }
   const lien = document.createElement("a"); lien.href = "avants-5.html"; lien.textContent = "← les 5 idées d'avant"; lien.style.cssText = "display:block;text-align:center;font-size:13px;color:#6B625C;margin:0 0 6px"; document.querySelector(".choixT").after(lien); }
 va(0);
