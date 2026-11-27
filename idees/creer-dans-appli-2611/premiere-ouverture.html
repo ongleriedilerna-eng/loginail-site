@@ -286,7 +286,7 @@ body.b-d .btn.brille{background:linear-gradient(115deg,#E8BE9E,#F8E6D6 45%,#E2B0
   </div>
   <!-- 7 -->
   <div class="ec acc" data-i="6">
-    <div class="date">Jeudi <em>26 novembre</em></div>
+    <div class="date" id="dateJ">Jeudi <em>26 novembre</em></div><script>{ const n = new Date(), j = n.toLocaleDateString("fr-FR", { weekday: "long" }), m = n.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); document.getElementById("dateJ").innerHTML = j[0].toUpperCase() + j.slice(1) + " <em>" + m + "</em>"; }</script>
     <div class="toast"><b>Ton site est en ligne ✦</b><small>loginail.fr/nails-by-lou · tes clientes peuvent réserver.</small><br><button>Partager mon lien</button></div>
     <p style="margin-top:18px">Ici : ton agenda du jour, tes clientes, ta caisse… (l'Accueil habituel).</p>
   </div>
