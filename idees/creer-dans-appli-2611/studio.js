@@ -145,6 +145,27 @@ html.sTri body{overflow:hidden!important}
 .fT.garde::after{content:"♥";position:absolute;right:5px;top:4px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:10px;line-height:18px;text-align:center}
 .fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .fRec.on{background:#C83C6E}
+.fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:0;border-radius:50%;background:#1E1C1B;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
+.fFil:active{transform:scale(.9)}
+.fFil i{display:block;height:2px;border-radius:2px;background:#fff;width:18px}
+
+.fFil b{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#C83C6E;border:2px solid #fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}
+.fFil.actif b{transform:scale(1)}
+.fT.fHors{display:none!important}
+.fPop{position:absolute;z-index:5;left:10px;right:10px;bottom:68px;padding:10px 12px 10px;border-radius:20px;background:#fff;box-shadow:0 14px 34px -12px rgba(43,29,32,.45),0 0 0 1px rgba(30,28,27,.06);opacity:0;pointer-events:none;transform:translateY(14px) scale(.97);transform-origin:90% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.15)}
+.fPop.on{opacity:1;pointer-events:auto;transform:none}
+.fpT{font:500 10.5px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;margin:0 2px 5px}
+.fpL{display:flex;gap:6px;margin:0 -12px 10px;padding:0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fpL::-webkit-scrollbar{display:none}
+.fpL button{flex:none}
+.fpL button{height:32px;padding:0 11px;border:0;border-radius:99px;background:#F5EFEA;font:400 13px Jost,sans-serif;color:#2B1D20;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.fpL .fpC{width:32px;padding:0!important;justify-content:center;background:none!important}
+.fpC i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:box-shadow .2s,transform .2s cubic-bezier(.3,1.7,.4,1)}
+.fpL .fpC.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E1C1B;transform:scale(.9)}
+.fpL button.on{background:#1E1C1B;color:#fff}
+.fpB{display:flex;gap:8px}
+.fpB button{flex:1;height:38px;border:0;border-radius:99px;font:500 14px Jost,sans-serif;-webkit-tap-highlight-color:transparent}
+.fpZ{background:#F5EFEA;color:#2B1D20}.fpOk{background:#1E1C1B;color:#fff}
 .fT.cache{display:none!important}
 .fG.recadre .fT{outline:2px dashed rgba(200,52,110,.55);outline-offset:-4px}
 .fT.fait::after{content:"✓";position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;background:#2E8B57;color:#fff;font-size:10px;line-height:16px;text-align:center}
@@ -240,7 +261,20 @@ html.sTri body{overflow:hidden!important}
     /* ---- les BIJOUX (le calque d'effet de ses en-têtes décorées, posé par-dessus n'importe quelle en-tête) ---- */
     const bijOn = new Set();
     const CSS_BIJ = `.bjW{position:absolute!important;z-index:30!important;pointer-events:none!important;background:none!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;overflow:hidden!important;animation:none!important;transform:none!important;border-radius:0!important}
-      .bjW.pzh{inset:0!important}.bjW .he-txt,.bjW .he-ph{display:none!important}`;
+      .bjW.pzh{inset:0!important}.bjW .he-txt,.bjW .he-ph{display:none!important}
+      /* 29/11 (Marie : « pluie de bonbons, on le voit pas ») : le site a une autre animation du même nom (xTombe) qui les laissait collés en haut → la nôtre, qui traverse la photo */
+      .bjW .x-bon{animation-name:bjTombe!important;scale:1.3}
+      @keyframes bjTombe{from{transform:translateY(-70px) rotate(0)}to{transform:translateY(560px) rotate(360deg)}}
+      /* (Marie : « cœur chromé, c'est mal foutu ») : 4 charms bien répartis, fils moins longs, rien ne sort de la photo */
+      .bjW.he-w-xchrome .x-fx>.x-susp:nth-child(1){left:9%!important}.bjW.he-w-xchrome .x-fx>.x-susp:nth-child(2){left:31%!important}
+      .bjW.he-w-xchrome .x-fx>.x-susp:nth-child(3){left:53%!important}.bjW.he-w-xchrome .x-fx>.x-susp:nth-child(4){left:75%!important}
+      .bjW.he-w-xchrome .x-fx>.x-susp:nth-child(1) .x-f{height:70px!important}.bjW.he-w-xchrome .x-fx>.x-susp:nth-child(2) .x-f{height:120px!important}
+      .bjW.he-w-xchrome .x-fx>.x-susp:nth-child(3) .x-f{height:90px!important}.bjW.he-w-xchrome .x-fx>.x-susp:nth-child(4) .x-f{height:135px!important}
+      /* (Marie : « de toi-même, bien les centrer à chaque fois ») : chaque effet est recentré sur la photo (--cx, calculé à chaque pose) */
+      .bjW .x-fx>*{margin-left:var(--cx,0px)}
+      /* bulles de savon et scintillement : presque invisibles sur une photo foncée → plus grands et plus nets (ils bougent toujours) */
+      .bjW.he-w-xsavon .x-sav{scale:1.6;box-shadow:0 0 8px rgba(255,255,255,.85);background:radial-gradient(circle at 30% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle,rgba(255,255,255,.12) 52%,rgba(255,150,210,.8) 68%,rgba(150,210,255,.9) 84%,#fff 100%)}
+      .bjW.he-w-xscint .x-sc{scale:2.2;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #fff)}`;
     const bijPose = () => { const S = P.D, SW = S && S.defaultView; if (!S || !SW || !SW.entete || !SW.__eT) return;
       if (!S.getElementById("gBijCss")) { const c = S.createElement("style"); c.id = "gBijCss"; c.textContent = CSS_BIJ; S.head.appendChild(c); }
       const h = S.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); if (!h) return;
@@ -259,7 +293,10 @@ html.sTri body{overflow:hidden!important}
         if (!ph) { ["left", "top", "right", "bottom"].forEach(a => imp(a, "0px")); return; }
         const a = h.getBoundingClientRect(), b = ph.getBoundingClientRect(), cs = SW.getComputedStyle(ph);
         imp("left", Math.round(b.left - a.left) + "px"); imp("top", Math.round(b.top - a.top) + "px"); imp("width", Math.round(b.width) + "px"); imp("height", Math.round(b.height) + "px");
-        imp("border-radius", cs.borderRadius || "0px"); if (cs.clipPath && cs.clipPath !== "none") imp("clip-path", cs.clipPath); }); };
+        imp("border-radius", cs.borderRadius || "0px"); if (cs.clipPath && cs.clipPath !== "none") imp("clip-path", cs.clipPath);
+        const fx = w.querySelector(":scope>.x-fx"), lw = Math.round(b.width); if (fx && lw && w.dataset.cxW !== String(lw)) { w.dataset.cxW = lw; fx.style.setProperty("--cx", "0px"); let a1 = 1e9, a2 = -1e9;
+          [...fx.children].forEach(x => { const xw = x.offsetWidth; if (!xw || xw > lw * .8) return; a1 = Math.min(a1, x.offsetLeft); a2 = Math.max(a2, x.offsetLeft + xw); });
+          const cx = a2 > a1 ? Math.round((lw - a1 - a2) / 2) : 0; fx.style.setProperty("--cx", Math.abs(cx) > 3 ? cx + "px" : "0px"); } }); };
     setInterval(bijPose, 600);
     const bijMet = (k, on) => { on ? bijOn.add(k) : bijOn.delete(k);
       if (k === "etoiles") { while (P.nbEtoiles()) P.enleveEtoiles(); if (on) { P.etoiles(); P.etoiles(); } } bijPose(); };
@@ -445,7 +482,7 @@ html.sTri body{overflow:hidden!important}
           t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
         const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g" && enTri); b.classList.toggle("enleve", ST.tri[n] === "e"); b.classList.toggle("cache", ST.tri[n] === "e" && !enTri); });
         setTimeout(habille, 260);
-        const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Trier les fonds"; c.querySelector(".sVue").appendChild(rb);
+        const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Trier les fonds";   /* 29/11 : tri FINI (« on n'a plus besoin de trier les fonds ») → bouton plus montré */
         let ed = D.getElementById("rec"); if (!ed) { ed = D.createElement("div"); ed.id = "rec"; D.body.appendChild(ed); }
         ed.innerHTML = `<div class="nom"></div><div class="cadre"><span class="aide">Glisse au doigt pour placer le motif</span></div>
           <div class="zoom"><b>−</b><input type="range" min="20" max="300" step="1" value="100" aria-label="Taille du motif"><b>+</b></div>
@@ -487,7 +524,7 @@ html.sTri body{overflow:hidden!important}
            Le mode tri reste allumé (même en rouvrant la page) jusqu'à « Quitter le tri » ; hors tri, toucher un carré met le fond sur le site. */
         /* 29/11 : tri FINI (« j'ai fini ») → au départ, mode normal ; les fonds enlevés ne se voient plus */
         const CLE_M = "lgnTriMode2"; let enTri = false;
-        try { enTri = W.localStorage.getItem(CLE_M) === "1"; } catch (e) {}
+        /* 29/11 : plus de mode tri (bouton enlevé) */
         const ouvre = b => { montre(b); ed.classList.add("on"); R.classList.add("sTri"); };
         const metMode = on => { enTri = on; try { W.localStorage.setItem(CLE_M, on ? "1" : "0"); } catch (e) {}
           rb.classList.toggle("on", on); rb.textContent = on ? "✓ Quitter le tri" : "✎ Trier les fonds"; c.classList.toggle("fTri", on);
@@ -496,6 +533,52 @@ html.sTri body{overflow:hidden!important}
         metMode(enTri);
         /* « Trier les fonds » allume le tri et ouvre directement le 1er fond pas encore vu ; « Quitter le tri » l'éteint */
         rb.onclick = () => { if (enTri) { metMode(false); return; } metMode(true); const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (b) ouvre(b); };
+        /* 29/11 · FILTRES « 3 petits traits » (Marie : « à la place de “Quitter le tri”, 3 petits traits pour que les filles puissent trier elles-mêmes,
+           par couleur, par je sais pas quoi d'autre […] rapide, simple, efficace ») : une couleur et/ou un style, la grille se réduit tout de suite */
+        const TEINTE = W.TEINTES_FONDS || {};
+        const famCoul = hex => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || ""); if (!m) return "";
+          const [r, gg, b2] = [m[1], m[2], m[3]].map(x => parseInt(x, 16) / 255), mx = Math.max(r, gg, b2), mn = Math.min(r, gg, b2), l = (mx + mn) / 2, d = mx - mn;
+          const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); let h = 0;
+          if (d) { h = mx === r ? ((gg - b2) / d) % 6 : mx === gg ? (b2 - r) / d + 2 : (r - gg) / d + 4; h = (h * 60 + 360) % 360; }
+          if (l < .22 && !(sat > .45 && l > .07)) return "noir"; if (l > .86 && sat < .5) return "blanc";
+          if (h >= 48 && h < 80 && (l < .5 || sat < .4)) return "vert"; if (sat < .22) return l > .6 ? "blanc" : l < .35 ? "noir" : "beige";
+          if (h >= 15 && h < 48 && (sat < .55 || l < .5)) return "beige";
+          if (h < 12 || h >= 330) return l > .62 ? "rose" : "rouge"; if (h >= 290) return l > .55 ? "rose" : "violet";
+          if (h < 48) return "jaune"; if (h < 70) return "jaune"; if (h < 165) return "vert"; if (h < 255) return "bleu"; return "violet"; };
+        /* la couleur écrite dans le nom passe d'abord (« … sur jaune » = la couleur du fond derrière le motif), sinon la couleur moyenne mesurée */
+        const MOTC = [["vert", /vert|émeraude|sapin|olive|menthe|pistache|kaki|sauge|anis|forêt/], ["bleu", /bleu|marine|indigo|turquoise|azur|cobalt|pervenche/], ["violet", /lilas|lavande|violet|prune|mauve|aubergine/],
+          ["rouge", /rouge|rubis|bordeaux|corail|carmin/], ["rose", /rose|fuchsia|framboise|poudré/], ["jaune", /jaune|citron|moutarde|beurre|doré|or/], ["noir", /noir|charbon|nuit|ébène/],
+          ["blanc", /blanc|ivoire|crème|nacre/], ["beige", /beige|sable|lin|chocolat|marron|café|caramel|camel|champagne|terracotta/]];
+        const coulDe = n => { const t = n.toLowerCase(), sur = /sur (?:fond )?([^,·]+)$/.exec(t); for (const part of [sur && sur[1], t]) { if (!part) continue;
+            let best = null, at = 1e9; MOTC.forEach(([k, re]) => { const m = re.exec(part); if (m && m.index < at) { at = m.index; best = k; } }); if (best) return best; }
+          return famCoul(TEINTE[n]); };
+        const COULEURS = [["rose", "Rose", "#F2A7C0"], ["rouge", "Rouge", "#C8323C"], ["violet", "Lilas", "#B79BE8"], ["bleu", "Bleu", "#7FA6E0"], ["vert", "Vert", "#7DBF8E"],
+          ["jaune", "Jaune", "#F3CF5A"], ["beige", "Beige", "#D8BFA3"], ["blanc", "Blanc", "#FFFFFF"], ["noir", "Noir", "#1E1C1B"]];
+        const STYLES = [["bouge", "Qui bougent"], ["uni", "Unis"], ["motif", "Motifs"], ["fleur", "Fleurs"], ["animal", "Animaux"], ["gourmand", "Gourmands"], ["brille", "Brillants"], ["fete", "Fêtes"]];
+        const MOTS = { uni: /^uni |rose poudré|dégradé/i, motif: /damier|vichy|pois|rayure|quadrillage|carreau|losange|géométrique|mosaïque|spirale|pied-de-poule|traits|bandes|vagues|majolique|bogolan|shibori|tribal|toile de jouy|jacquard|arabesque|marbre|écailles|zèbre peint/i,
+          fleur: /fleur|tulipe|marguerite|roses |muguet|lavande|printemps|olivier|pétale|bouquet|hibiscus|floral|lianes|lys/i,
+          animal: /zèbre|léopard|vache|dalmatien|tigre|ourson|chat|faon|méduse|poisson|sardine|papillon|patte|crocodile|coquillage|hirondelle/i,
+          gourmand: /cerise|fraise|agrume|citron|framboise|poire|bonbon|café|chocolat|croissant|gourmand|glazed/i,
+          brille: /disco|paillette|strass|chrom|holo|nacre|sequin|satin|miroir|glazed|étincelle|néon|perle|verre|soie|laqué|lumière|reflet|cuir/i,
+          fete: /valentin|fête|octobre rose|noël|confetti|xoxo|amour|nœud|ruban/i };
+        const aStyle = (b, st) => { const n = b.dataset.f; if (st === "bouge") { const t = b.querySelector(".tuile"); return !!(t && estDessin(t)); } return MOTS[st].test(n); };
+        let fC = "", fS = "";
+        const fb = D.createElement("button"); fb.type = "button"; fb.className = "fFil"; fb.setAttribute("aria-label", "Trier les fonds");
+        fb.innerHTML = `<i></i><i></i><i></i><b></b>`; c.querySelector(".sVue").appendChild(fb);
+        const fp = D.createElement("div"); fp.className = "fPop"; c.querySelector(".sVue").appendChild(fp);
+        fp.innerHTML = `<div class="fpL">${COULEURS.map(([k, n, h]) => `<button type="button" class="fpC" data-c="${k}" style="--c:${h}" aria-label="${n}"><i></i></button>`).join("")}</div>
+          <div class="fpL">${STYLES.map(([k, n]) => `<button type="button" class="fpS" data-s="${k}">${n}</button>`).join("")}</div>
+          <div class="fpB"><button type="button" class="fpZ">Tout voir</button><button type="button" class="fpOk">Voir les fonds</button></div>`;
+        const filtre = () => { let n = 0; tous().forEach(b => { const ok = (!fC || coulDe(b.dataset.f) === fC) && (!fS || aStyle(b, fS)); b.classList.toggle("fHors", !ok); if (ok && !b.classList.contains("cache")) n++; });
+          fp.querySelectorAll(".fpC").forEach(x => x.classList.toggle("on", x.dataset.c === fC)); fp.querySelectorAll(".fpS").forEach(x => x.classList.toggle("on", x.dataset.s === fS));
+          fp.querySelector(".fpOk").textContent = n ? `Voir les ${n} fonds` : "Aucun fond"; fb.classList.toggle("actif", !!(fC || fS)); g.scrollTop = 0; return n; };
+        const popFerme = () => { fp.classList.remove("on"); fb.classList.remove("ouvert"); };
+        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); if (o) filtre(); };
+        fp.onclick = e => { const x = e.target.closest("button"); if (!x) return;
+          if (x.classList.contains("fpC")) { fC = fC === x.dataset.c ? "" : x.dataset.c; filtre(); }
+          if (x.classList.contains("fpS")) { fS = fS === x.dataset.s ? "" : x.dataset.s; filtre(); }
+          if (x.classList.contains("fpZ")) { fC = fS = ""; filtre(); popFerme(); }
+          if (x.classList.contains("fpOk")) popFerme(); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
           if (enTri) { popT(b); ouvre(b); return; }
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
