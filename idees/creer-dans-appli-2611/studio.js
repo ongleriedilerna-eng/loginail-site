@@ -13,7 +13,8 @@
   const GARDE_ENT = ["bandeau", "cadre", "hsans", "harche"];   /* 28/11 nuit (Marie : « tu m'as mis les étoiles, les bulles, ça va pas ») : Cachet et étoiles et Photo ronde enlevées — les en-têtes restent CLEAN ; étoiles et bulles sont dans Effets */   /* 28/11 nuit (Marie) : En direct et Réactions enlevées — « ça bouge, les en-têtes doivent être très clean » */   /* 28/11 (Marie : « on peut en mettre 8 […] les en-têtes qu'on avait mises dans les looks ») : + Photo ronde, En direct, Réactions */
   const BIJ = [["xperles", "📿", "Rideau de perles"], ["xbracelet", "🔗", "Bracelet de charms"], ["xsusp", "🎐", "Charms suspendus"], ["zdisco", "🪩", "Boule disco"], ["zbulles", "🫧", "Bulles de charms"], ["etoiles", "⭐", "Étoiles qui brillent"],
     /* 28/11 nuit : + 6 */ ["xsavon", "🫧", "Bulles de savon"], ["xscint", "✨", "Scintillement"], ["zpluie", "🍒", "Pluie de charms"], ["xcollier", "🤍", "Collier de perles"], ["xguirlande", "💡", "Guirlande lumineuse"], ["xchrome", "💖", "Cœurs chromés"],
-    /* 28/11 nuit : + 8 */ ["xbokeh", "💫", "Lumières floues"], ["xbonbons", "🍬", "Pluie de bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms dans des bulles"], ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"]];
+    /* 28/11 nuit : + 8 */ ["xbokeh", "💫", "Lumières floues"], ["xbonbons", "🍬", "Pluie de bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms dans des bulles"], ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"],
+    /* 29/11 soir (Marie : « oui, remets-les ») : l'effet du look Léopard rose */ ["coeurparticules", "💖", "Cœur d'étincelles"]];
   const CSS = `
 html.col.studio{--ongH:98px!important;--basH:98px!important;--panH:300px}
 html.studio button,html.studio .kC,html.studio .fT{touch-action:manipulation}
@@ -171,6 +172,8 @@ html.sTri body{overflow:hidden!important}
 .fRec.on{background:#C83C6E}
 /* 29/11 · la case « + Ta photo » (1re case de l'en-tête) */
 .hPlus{cursor:pointer}
+.hBand{width:48px!important;height:28px!important;border-radius:6px!important;background-size:cover;background-position:center}
+.hBand::before{display:none}
 .hLk{background:linear-gradient(150deg,#F7E6EC,#EFE3F7)!important;color:#B97A8E;font-size:22px}
 .hLk::before{display:none}
 .hPv{position:relative;width:44px;height:52px;border-radius:12px;background:#E9E1DC center/cover;display:grid;place-items:center;overflow:hidden}
@@ -361,8 +364,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         if (bijOn.has(k) && !l) { let html = ""; try { html = SW.entete(k, ...SW.__eT); } catch (e) {} if (!html) return;
           const tmp = S.createElement("div"); tmp.innerHTML = html; const n = tmp.firstElementChild; if (!n) return;
           const w = S.createElement("div"); w.dataset.k = k; const acc = h.style.getPropertyValue("--acc"); if (acc) w.style.setProperty("--acc", acc);
-          const fx = n.querySelector(".x-fx"), stg = n.querySelector(".pz-st");
+          const fx = n.querySelector(".x-fx"), stg = n.querySelector(".pz-st"), vx = n.querySelector(".vx-cp");
           if (fx) { w.className = `hent he-w-${k} bjW`; w.appendChild(fx); }
+          else if (vx) { w.className = `hent he-v-${k} bjW`; w.appendChild(vx); }
           else if (stg) { stg.querySelectorAll(":scope>.he-ph,:scope>.pz-ph,:scope>.pz-bas,:scope>.pz-nuit,:scope>.pz-nuit2,:scope>.pz-tint").forEach(x => x.remove());   /* le ciel de nuit des feux d'artifice : enlevé, on garde sa photo */ w.className = `hent he-w-${k} pzh bjW`; w.appendChild(stg); }
           else return;
           h.appendChild(w); w.animate([{ opacity: 0, translate: "0 -24px" }, { opacity: 1, translate: "0 0" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.2)" }); }
@@ -576,9 +580,10 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
             return `<svg viewBox="5 8 50 60" width="44" height="52"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${PH}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; };
           /* 29/11 (Marie : « le premier carré, un petit plus, pour qu'elle mette sa photo à elle ») : 1re case « + Ta photo » → les photos de son iPhone */
           const plus = `<label class="bT hT hPlus"><input type="file" accept="image/*" hidden><span class="hPv" style="background-image:url('${PH}')"><b>+</b></span>Ta photo</label>`;
-          const NOMS_ENT = { bandeau: "Bandeau", bulles: "Photo ronde", live: "En direct", xreac: "Réactions", coeurparticules: "Cœurs qui volent", xcollier: "Collier de perles", xscint: "Scintillement", xperlecoeur: "Perles et charms", xperles: "Rideau de perles", hsans: "Sans carré", harche: "Arche", wcachet2: "Cachet" };
-          const duLook = entLook ? `<button type="button" class="bT hT hLook${entNow() === entLook ? " on" : ""}" data-look="${entLook}"><span class="hPv hLk">✦</span>${NOMS_ENT[entLook] || "Celle du look"}<i class="ok">✓</i></button>` : "";
-          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${duLook}${FP.liste.map(f => `<button type="button" class="bT hT${entNow() === "cadre" && f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+          const NOMS_ENT = { bandeau: "Bandeau", bulles: "Photo ronde", live: "En direct", xreac: "Réactions", coeurparticules: "Cœur d'étincelles", xcollier: "Collier de perles", xscint: "Scintillement", xperlecoeur: "Perles et charms", xperles: "Rideau de perles", hsans: "Sans carré", harche: "Arche", wcachet2: "Cachet" };
+          const bandeau = `<button type="button" class="bT hT hEnt${entNow() === "bandeau" ? " on" : ""}" data-ent="bandeau"><span class="hPv hBand" style="background-image:url('${PH}')"></span>Bandeau<i class="ok">✓</i></button>`;
+          const duLook = entLook && entLook !== "bandeau" ? `<button type="button" class="bT hT hLook${entNow() === entLook ? " on" : ""}" data-look="${entLook}"><span class="hPv hLk">✦</span>${NOMS_ENT[entLook] || "Celle du look"}<i class="ok">✓</i></button>` : "";
+          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${duLook}${FP.liste.map(f => `<button type="button" class="bT hT${entNow() === "cadre" && f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}${bandeau}</div></div>`;
           const g = c.querySelector(".hG");
           g.querySelector(".hPlus input").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
             const pv = g.querySelector(".hPv"); pv.classList.add("charge"); let n = 0; try { n = await P.litPhotos([f]); } catch (x) {}
@@ -587,6 +592,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
               pv.closest(".hPlus").animate([{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); pop(); revise();
               const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Ta photo est posée ✦ choisis sa forme"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } }, 450); });
           g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b || b.classList.contains("hPlus")) return; ferme0();
+            if (b.classList.contains("hEnt")) { metEnt(b.dataset.ent); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); return; }
             if (b.classList.contains("hLook")) { metEnt(b.dataset.look); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); return; }
             if (entNow() !== "cadre") metEnt("cadre"); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
         if (FP) { if (entNow() !== "cadre") metEnt("cadre");
