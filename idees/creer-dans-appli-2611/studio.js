@@ -817,10 +817,10 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         const nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
         const tuileE = k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
           return `<button type="button" class="eT9${k === polNow() ? " on" : ""}" data-k="${k}"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></button>`; };
-        const FAMS = window.FAMILLES_ECRITURES || [], vus = new Set(), parts = [];
-        FAMS.forEach(([fn, , ks]) => { const M = L.filter(k => ks.includes(k) && !vus.has(k)); if (!M.length) return; M.forEach(k => vus.add(k)); parts.push(`<i class="eFam">${fn}</i>` + M.map(tuileE).join("")); });
-        const reste = L.filter(k => !vus.has(k));
-        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${reste.length && FAMS.length ? `<i class="eFam">Ton écriture</i>` : ""}${reste.map(tuileE).join("")}${parts.join("")}</div></div>`;
+        /* 30/11 (Marie : « c'est moi qui vais les ranger, je veux pas que ce soit trié ») : plus de familles ; l'ordre = celui qu'elle a fait dans ranger-ecritures.html */
+        try { const o = JSON.parse(W.localStorage.getItem("lgnOrdreEcritures") || "null"); if (o && o.length) L.sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }); } catch (e) {}
+        { const pl = polNow(); const i = L.indexOf(pl); if (i > 0 && !(window.ECRITURES_27 || []).includes(pl)) { L.splice(i, 1); L.unshift(pl); } }
+        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${L.map(tuileE).join("")}</div></div>`;
         const g = c.querySelector(".eG");
         const ajuste = () => g.querySelectorAll(".eT9 b").forEach(n => { let f = 21; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 10 && f > 9) { f -= 1; n.style.fontSize = f + "px"; } });
         ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
