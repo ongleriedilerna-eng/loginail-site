@@ -63,6 +63,21 @@ html.sOuv #sPan{transform:none}
 .sH b small{display:block;font:400 11.5px Jost,sans-serif;color:#8A817A;margin-top:1px}
 .sX,.sOk{width:44px;height:44px;border:0;border-radius:50%;font:400 20px Jost,sans-serif;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .sX{background:#F6F1EE;color:#4F4643}
+/* 28/11 soir (Marie : « au lieu de mettre une croix et un valider, mets deux flèches : elle va à droite ou à gauche ; et qu'on puisse faire défiler à gauche et à droite avec son pouce ») */
+.sPrev,.sNext{width:44px;height:44px;border:0;border-radius:50%;background:#F6F1EE;color:#2B1D20;font:400 26px Jost,sans-serif;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:3px;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .2s}
+.sPrev:active,.sNext:active{transform:scale(.9)}
+.sPrev:disabled{opacity:.25}
+.sNext.fin{background:#1E1C1B;color:#fff;font-size:20px}
+#sPan:not(.sSeul) .sX,#sPan:not(.sSeul) .sOk{display:none}
+#sPan.sSeul .sPrev,#sPan.sSeul .sNext{display:none}
+.sPages{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.sPages::-webkit-scrollbar{display:none}
+.sPage{position:relative;flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.sPts{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.sPts i{width:5px;height:5px;border-radius:50%;background:#E2D8D2;transition:background .2s,width .2s}
+.sPts i.on{width:14px;border-radius:9px;background:#B97A8E}
+#sFermer{position:fixed;z-index:37;left:0;right:0;top:58px;bottom:var(--panH);display:none}
+html.sOuv #sFermer{display:block}
 .sOk{color:#fff;background:#1E1C1B;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);font-size:21px}
 .sX:active,.sOk:active{transform:scale(.9)}
 .sOk.saut{animation:sSaut .5s cubic-bezier(.3,1.6,.4,1)}
@@ -117,9 +132,10 @@ html.sOuv #sPan{transform:none}
 /* CHARMS et BIJOUX */
 .bGr{grid-template-columns:repeat(3,1fr);gap:10px}
 /* 28/11 soir : Écriture et Fond en grille 3 × 3 comme les Effets (le haut de la rangée suivante dépasse) */
-.g9{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:60px;gap:8px}
-.g9 .fT{height:60px}
-.eT9{position:relative;height:60px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.g9{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:80px;gap:10px}
+.g9 .fT{height:80px}
+.hT svg{display:block;filter:drop-shadow(0 4px 6px rgba(60,30,40,.25))}
+.eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
 .eT9 span{font:400 9.5px Jost,sans-serif;color:#8A817A}
 .eT9.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E}
@@ -235,7 +251,7 @@ html.sOuv #sPan{transform:none}
     const bar = D.createElement("div"); bar.id = "sBar";
     bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
     const pan = D.createElement("div"); pan.id = "sPan";
-    pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><b></b><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div>`; D.body.appendChild(pan);
+    pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><button type="button" class="sPrev" aria-label="Avant">‹</button><b></b><button type="button" class="sNext" aria-label="Après">›</button><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div>`; D.body.appendChild(pan);
     const bulle = D.createElement("div"); bulle.id = "sBulle"; bulle.textContent = "Touche ce que tu veux changer ✦"; D.body.appendChild(bulle);
     const ferme0 = () => bulle.classList.add("part"); setTimeout(ferme0, 5000);
     /* les boutons montrent ce qu'elle a déjà (comme Bitmoji) */
@@ -260,8 +276,30 @@ html.sOuv #sPan{transform:none}
     let ouvert = "", snap = null;
     const corps = pan.querySelector(".sCorps"), titre = pan.querySelector(".sH b");
     const HAUT = { look: 290, entete: 290, fond: 290, ecriture: 290, bijoux: 290, charms: 290 };   /* 28/11 nuit (Marie) : tout s'ouvre à la même hauteur */
-    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Glisse ← →"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
-    const ouvre = k => { ferme0(); ouvert = k; snap = { forme: formeOn, ent: entNow(), pol: polNow(), fond: fondNow(), poses: (P.poses ? P.poses() : []).slice(), bij: new Set(bijOn) };
+    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Touche pour essayer"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
+    const ORDRE = ["entete", "ecriture", "fond", "bijoux", "charms"];
+    let pages = null, attenteP = 0;
+    const prev = pan.querySelector(".sPrev"), next = pan.querySelector(".sNext");
+    const arrive = (k, force) => { if (!force && ouvert === k) return; ouvert = k; titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
+      const i = ORDRE.indexOf(k); prev.disabled = i <= 0; next.classList.toggle("fin", i === ORDRE.length - 1); next.textContent = i === ORDRE.length - 1 ? "✓" : "›";
+      corps.querySelectorAll(".sPts i").forEach((x, j) => x.classList.toggle("on", j === i));
+      if (k === "fond" || k === "charms") onglet(k);
+      const T0 = $("#tel"); if (T0) { T0.classList.remove("sBond"); void T0.offsetWidth; T0.classList.add("sBond"); }
+      if (vise(k)) [200, 700].forEach(t => setTimeout(() => { if (ouvert === k) vise(k); }, t)); else poseTel(); };
+    const construitPages = () => { corps.innerHTML = `<div class="sPages">${ORDRE.map(k => `<div class="sPage" data-k="${k}"></div>`).join("")}</div><div class="sPts">${ORDRE.map(() => "<i></i>").join("")}</div>`;
+      pages = corps.querySelector(".sPages");
+      ORDRE.forEach(k => { try { VUES[k](pages.querySelector(`.sPage[data-k="${k}"]`)); } catch (e) { console.warn(e); } });
+      /* le pouce glisse : on arrive sur le panneau qui s'arrête au milieu */
+      pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { const i = Math.round(pages.scrollLeft / pages.clientWidth); if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
+    const va = (k, lisse) => { const i = ORDRE.indexOf(k); if (i < 0 || !pages) return; pages.scrollTo({ left: i * pages.clientWidth, behavior: lisse ? "smooth" : "auto" }); };
+    prev.onclick = () => { const i = ORDRE.indexOf(ouvert); if (i > 0) va(ORDRE[i - 1], true); };
+    next.onclick = () => { const i = ORDRE.indexOf(ouvert); if (i < ORDRE.length - 1) va(ORDRE[i + 1], true); else ferme(); };
+    const fermeur = D.createElement("div"); fermeur.id = "sFermer"; fermeur.onclick = () => ferme(); D.body.appendChild(fermeur);   /* toucher son site au-dessus = on referme */
+    const ouvre = k => { ferme0();
+      if (k !== "look") { pan.classList.remove("sSeul"); R.style.setProperty("--panH", HAUT[k] + "px");
+        if (!pages || !corps.querySelector(".sPages")) construitPages();
+        R.classList.add("sOuv"); W.requestAnimationFrame(() => { va(k, false); arrive(k, true); }); remini(); return; }
+      pan.classList.add("sSeul"); pages = null; ouvert = k; snap = { forme: formeOn, ent: entNow(), pol: polNow(), fond: fondNow(), poses: (P.poses ? P.poses() : []).slice(), bij: new Set(bijOn) };
       R.style.setProperty("--panH", HAUT[k] + "px"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
       const T0 = $("#tel"); if (T0) { T0.classList.remove("sBond"); void T0.offsetWidth; T0.classList.add("sBond"); }
       if (vise(k)) [200, 700].forEach(t => setTimeout(() => { if (ouvert === k) vise(k); }, t)); else poseTel();
@@ -290,7 +328,7 @@ html.sOuv #sPan{transform:none}
       const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
       const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round((vT + vB) / 2 - top0 - z * (yTop + h / 2)) + "px"); return true; };
-    const ferme = () => { ouvert = ""; poseTel(); R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
+    const ferme = () => { ouvert = ""; poseTel(); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
     const annule = () => { const s = snap; if (!s) return ferme();
       if (s.ent && entNow() !== s.ent) metEnt(s.ent);
       if (s.forme && formeOn !== s.forme) metForme(s.forme);
@@ -322,7 +360,14 @@ html.sOuv #sPan{transform:none}
     const VUES = {
       /* EN-TÊTE : le défilé en vedette */
       /* 28/11 nuit (Marie) : UNE en-tête (Photo encadrée, sa capture) ; on fait défiler les FORMES de la photo — la carte du bas ne bouge jamais */
-      entete: c => { const FP = window.FORMES_PHOTO; if (FP) { if (entNow() !== "cadre") metEnt("cadre");
+      /* 28/11 soir (Marie : « je veux la même chose que tes effets ») : En-tête en GRILLE — chaque case montre la forme de sa photo + son nom */
+      entete: c => { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES; if (FP && CE) { if (entNow() !== "cadre") metEnt("cadre");
+          const PH = new URL("../loginail-site/exemple-dilerna/beige-coffin.webp", D.baseURI).href;
+          const forme = k => { const e = CE.liste[+k.slice(1) - 1]; if (!e) return ""; const id = "hf" + k;
+            return `<svg viewBox="5 8 50 60" width="44" height="52"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${PH}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; };
+          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${FP.liste.map(f => `<button type="button" class="bT hT${f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+          const g = c.querySelector(".hG"); g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b) return; ferme0(); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
+        if (FP) { if (entNow() !== "cadre") metEnt("cadre");
           c.innerHTML = `<div class="sVue"><div class="cfT">${FP.liste.map(f => `<button type="button" class="cfI" data-k="${f.k}" aria-label="${f.nom}">${FP.svg(f.k)}</button>`).join("")}</div><div class="cfNom"></div></div>`;
           defile(c.querySelector(".cfT"), "k", () => formeOn, metForme, k => (FP.liste.find(f => f.k === k) || {}).nom || ""); return; }
         onglet("entete"); const L = GARDE_ENT.map(k => IE.liste.find(e => e.cle === k)).filter(Boolean);
