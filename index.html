@@ -1127,11 +1127,12 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 
 /* 28/11 (Marie, version 2) : rangée Agenda · SMS de rappel · Site internet, puis 0 % en grand dessous */
 .n-conf.n4{flex-wrap:wrap;row-gap:0}
-.n-conf.n4>div:nth-child(n)>b{font-size:min(18px,4.55vw)}
+/* 28/11 nuit (D149) : Literata italique est plus large que Gloock → un peu plus petit pour que « Agenda · SMS de rappel · Site internet » reste sur UNE ligne (D147) */
+.n-conf.n4>div:nth-child(n)>b{font-size:min(17px,4vw)}
 .n-conf.n4>.z{flex:1 0 100%;border-left:0}
 .n-conf.n4>.z>b{font-size:min(34px,8.6vw)!important;margin-bottom:1px}
 .n-conf.n4.zb>.z{padding-top:12px;margin-top:12px;border-top:1px solid rgba(30,28,27,.08)}
-@media (max-width:359px){.n-conf.n4>div:nth-child(n)>b{font-size:4.35vw}}
+@media (max-width:359px){.n-conf.n4>div:nth-child(n)>b{font-size:3.9vw}}
 /* 28/11 (Marie : « version PC on l'oublie ») : sur un ordinateur (grand écran + souris), on ne montre que « Télécharge l'appli » et le bouton App Store. Téléphone et tablette : inchangés. */
 .ordi-seul{display:none}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){
