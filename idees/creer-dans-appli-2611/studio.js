@@ -739,7 +739,7 @@ html.sTri body{overflow:hidden!important}
          la barre des familles : toucher = on saute à la famille, glisser le pouce dessus = on passe les familles une à une (comme le clavier emoji).
          Deux versions à comparer : ?charms=bas (loupe dans la barre du bas) ou ?charms=haut (barre de recherche + familles en haut). */
       charms: c => { onglet("charms");
-        const KMODE = (() => { try { return new URLSearchParams(W.parent.location.search).get("charms") || "bas"; } catch (e) { return "bas"; } })();
+        const KMODE = (() => { try { return new URLSearchParams(W.parent.location.search).get("charms") || "haut"; } catch (e) { return "haut"; } })();   /* 29/11 soir : Marie choisit la version 2, recherche en haut */
         /* les 12 couleurs des charms (groupe × 1000 de charms-couleurs.js) : des pastilles de TEXTE teintées (Marie : « les ronds de couleur, ça fait moche ») */
         const KCOUL = [[0, "Rose", "#FBDDE8"], [1, "Rouge", "#F6D0D3"], [2, "Orange", "#FCE2CC"], [3, "Jaune", "#FBF0C4"], [4, "Vert", "#D8EFDD"], [5, "Bleu", "#D7E5F7"], [6, "Violet", "#E7DDF8"],
           [7, "Marron", "#EBDDCF"], [8, "Doré", "#F3E6BD"], [9, "Noir", "#D9D5D3"], [10, "Argent", "#ECEEF1"], [11, "Multicolore", "linear-gradient(90deg,#FBDDE8,#FBF0C4,#D8EFDD,#D7E5F7,#E7DDF8)"]];
