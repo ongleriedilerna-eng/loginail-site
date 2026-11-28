@@ -152,6 +152,7 @@ html.sTri body{overflow:hidden!important}
 #rec .nom{font:500 16px Jost,sans-serif;text-align:center}
 #rec .nom small{display:block;font-weight:400;font-size:12px;color:#CBBFB8;margin-top:2px}
 #rec .cadre{position:relative;width:min(78vw,300px,calc((100dvh - 330px) * 1.35));flex:none;aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 20px 40px -16px rgba(0,0,0,.7);touch-action:none;cursor:grab;background:#F6F1EE}
+#rec .tuile>.mir i,.fT .tuile>.mir i{display:block}
 #rec .cadre .vi,#rec .cadre .vi>*,#rec .cadre .vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
 
 #rec .cadre .aide{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(30,28,27,.7);font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap;pointer-events:none}
@@ -421,21 +422,24 @@ html.sTri body{overflow:hidden!important}
            Un fond à la fois, en grand : elle bouge le motif au doigt, le rend plus petit ou plus grand, puis « ♥ Garder » ou « ✕ Enlever » → le suivant.
            Tout reste sur son téléphone (clé lgnTriFonds) ; « Envoyer à Claude » donne un texte à coller. */
         const CLE = "lgnTriFonds"; let ST = { reg: {}, tri: {} };
-        try { const o = JSON.parse(W.localStorage.getItem(CLE) || "null"); if (o) ST = { reg: o.reg || {}, tri: o.tri || {} }; } catch (e) {}
+        const F0 = window.TRI_FONDS || { reg: {}, tri: {} }; ST = { reg: Object.assign({}, F0.reg), tri: Object.assign({}, F0.tri) };
+        try { const o = JSON.parse(W.localStorage.getItem(CLE) || "null"); if (o) { Object.assign(ST.reg, o.reg || {}); Object.assign(ST.tri, o.tri || {}); } } catch (e) {}
         let tE = 0; const ecrit = () => { clearTimeout(tE); tE = setTimeout(() => { try { W.localStorage.setItem(CLE, JSON.stringify(ST)); } catch (e) {} }, 250); };
         /* le recadrage = la taille du motif (% de la case) et sa place ; sans réglage, la case garde son dessin d'origine */
         /* deux sortes de carrés : une IMAGE qui se répète (on change sa taille et sa place) ou un DESSIN fait de morceaux (oursons qui tombent…) :
            là on agrandit la case « en coulisse » puis on la réduit → les morceaux deviennent plus petits et on en voit plus */
+        const estDessin = t => [...t.children].some(c => !c.classList.contains("mir"));
         const PROPS = ["background-size", "background-position", "background-repeat", "transform", "transform-origin", "--kz", "--px", "--py"];
         const pose = (vi, r) => { const t = vi && vi.querySelector(".tuile"); if (!t) return;
           PROPS.forEach(q => t.style.removeProperty(q)); if (t.dataset.o0) t.setAttribute("style", t.dataset.o0); else t.dataset.o0 = t.getAttribute("style") || "";
-          if (!r) return; const [x, y, z] = r, k = z / 100, im = (k2, v) => t.style.setProperty(k2, v, "important");
+          if (!r) { const o0 = t.querySelector(":scope>.mir"); if (o0) o0.remove(); return; } const [x, y, z] = r, k = z / 100, im = (k2, v) => t.style.setProperty(k2, v, "important");
           /* 29/11 (Marie : « je veux pas que ça fasse un trait comme ça ») : une IMAGE ne se répète plus (les copies côte à côte faisaient des traits) :
              on l'agrandit seulement (jamais plus petite que la case) et on choisit quelle partie on voit */
           /* 29/11 (Marie : « j'arrive pas à aller en arrière […] mais je veux pas un trait ») : on peut de nouveau la rendre plus petite, SANS la répéter :
              l'image rapetisse au milieu, et tout autour, c'est la couleur du fond (pas de copie côte à côte = pas de trait) */
-          if (!t.children.length) { im("transform", `scale(${k})`); im("transform-origin", `${x}% ${y}%`);
-            const vi2 = t.closest(".vi"); if (vi2) vi2.style.setProperty("background-color", k < 1 ? (W.getComputedStyle(t).backgroundColor || "#fff") : "", "important"); return; }
+          const vi2 = t.closest(".vi"); if (vi2) vi2.style.removeProperty("background-color"); const old = t.querySelector(":scope>.mir"); if (old) old.remove();
+          /* 29/11 (Marie : « remets-moi comme avant, c'est pas grave ») : une image plus petite = elle se répète, comme au début */
+          if (!estDessin(t)) { im("background-size", `${z}% auto`); im("background-position", `${x}% ${y}%`); im("background-repeat", "repeat"); return; }
           /* un dessin : la taille de chaque morceau (--kz) et la place de l'ensemble (--px, --py) */
           t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
         const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g"); b.classList.toggle("enleve", ST.tri[n] === "e"); });
@@ -452,10 +456,10 @@ html.sTri body{overflow:hidden!important}
         const compte = () => { const v = Object.values(ST.tri), ga = v.filter(x => x === "g").length, en = v.filter(x => x === "e").length;
           ed.querySelector(".etat").textContent = `♥ ${ga} gardés · ✕ ${en} enlevés · ${tous().length - ga - en} à voir`; };
         const montre = b => { cur = b; const n = b.dataset.f, r = ST.reg[n]; cadre.querySelectorAll(".vi").forEach(x => x.remove());
-          const v = b.querySelector(".vi").cloneNode(true); v.querySelectorAll(".tuile").forEach(t => { if (t.dataset.o0 !== undefined) t.setAttribute("style", t.dataset.o0); });
+          const v = b.querySelector(".vi").cloneNode(true); v.querySelectorAll(".tuile").forEach(t => { if (t.dataset.o0 !== undefined) t.setAttribute("style", t.dataset.o0); const m0 = t.querySelector(":scope>.mir"); if (m0) m0.remove(); });
           cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;
           W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); });
-          const dessin = !!(v.querySelector(".tuile") && v.querySelector(".tuile").children.length); zoom.min = 20;
+          const dessin = !!(v.querySelector(".tuile") && estDessin(v.querySelector(".tuile"))); zoom.min = 20;
           cadre.querySelector(".aide").textContent = dessin ? "Glisse au doigt pour placer le motif" : "Glisse au doigt · − / + pour la taille";
           pose(v, r); zoom.value = r ? Math.max(+zoom.min, r[2]) : 100;
           const L = tous(), i = L.indexOf(b), t = ST.tri[n]; ed.querySelector(".nom").innerHTML = `${n}<small>${i + 1} sur ${L.length}${t === "g" ? " · ♥ gardé" : t === "e" ? " · ✕ enlevé" : ""}</small>`; ta.classList.remove("on"); compte(); };
@@ -463,7 +467,7 @@ html.sTri body{overflow:hidden!important}
         let x0 = 0, y0 = 0, r0 = null;
         cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (ST.reg[cur.dataset.f] || [50, 50, +zoom.value]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
         cadre.addEventListener("pointermove", e => { if (!r0) return; const cl = v => Math.max(0, Math.min(100, v));
-          const zz = r0[2] / 100, dess = !!(cadre.querySelector(".tuile") && cadre.querySelector(".tuile").children.length), sg = dess ? 1 : (zz > 1 ? 1 / Math.max(.2, zz - 1) : -1 / Math.max(.2, 1 - zz));
+          const zz = r0[2] / 100, dess = !!(cadre.querySelector(".tuile") && estDessin(cadre.querySelector(".tuile"))), sg = 1;
           garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100 * sg).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100 * sg).toFixed(1), r0[2]]); });
         ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
         zoom.addEventListener("input", () => { const r = (ST.reg[cur.dataset.f] || [50, 50, 100]).slice(); r[2] = +zoom.value; garde(r); });
