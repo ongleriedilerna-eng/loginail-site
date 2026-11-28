@@ -145,6 +145,7 @@ html.sTri body{overflow:hidden!important}
 .fT.garde::after{content:"♥";position:absolute;right:5px;top:4px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:10px;line-height:18px;text-align:center}
 .fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .fRec.on{background:#C83C6E}
+.fT.cache{display:none!important}
 .fG.recadre .fT{outline:2px dashed rgba(200,52,110,.55);outline-offset:-4px}
 .fT.fait::after{content:"✓";position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;background:#2E8B57;color:#fff;font-size:10px;line-height:16px;text-align:center}
 #rec{position:fixed;inset:0;z-index:80;touch-action:none;overscroll-behavior:contain;overflow-y:auto;background:rgba(30,28,27,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Jost,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
@@ -442,7 +443,7 @@ html.sTri body{overflow:hidden!important}
           if (!estDessin(t)) { im("background-size", `${z}% auto`); im("background-position", `${x}% ${y}%`); im("background-repeat", "repeat"); return; }
           /* un dessin : la taille de chaque morceau (--kz) et la place de l'ensemble (--px, --py) */
           t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
-        const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g"); b.classList.toggle("enleve", ST.tri[n] === "e"); });
+        const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g" && enTri); b.classList.toggle("enleve", ST.tri[n] === "e"); b.classList.toggle("cache", ST.tri[n] === "e" && !enTri); });
         setTimeout(habille, 260);
         const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Trier les fonds"; c.querySelector(".sVue").appendChild(rb);
         let ed = D.getElementById("rec"); if (!ed) { ed = D.createElement("div"); ed.id = "rec"; D.body.appendChild(ed); }
@@ -484,13 +485,14 @@ html.sTri body{overflow:hidden!important}
             try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { bt.textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } };
         /* 29/11 (Marie : « quand je clique sur un truc, tu m'ouvres celui que je veux ») : en MODE TRI, toucher un carré ouvre CE fond dans l'outil.
            Le mode tri reste allumé (même en rouvrant la page) jusqu'à « Quitter le tri » ; hors tri, toucher un carré met le fond sur le site. */
-        const CLE_M = "lgnTriMode"; let enTri = false;
-        try { const m = W.localStorage.getItem(CLE_M); enTri = m === null ? Object.keys(ST.tri).length > 0 : m === "1"; } catch (e) {}
+        /* 29/11 : tri FINI (« j'ai fini ») → au départ, mode normal ; les fonds enlevés ne se voient plus */
+        const CLE_M = "lgnTriMode2"; let enTri = false;
+        try { enTri = W.localStorage.getItem(CLE_M) === "1"; } catch (e) {}
         const ouvre = b => { montre(b); ed.classList.add("on"); R.classList.add("sTri"); };
         const metMode = on => { enTri = on; try { W.localStorage.setItem(CLE_M, on ? "1" : "0"); } catch (e) {}
           rb.classList.toggle("on", on); rb.textContent = on ? "✓ Quitter le tri" : "✎ Trier les fonds"; c.classList.toggle("fTri", on);
           const sous = on ? "Touche un fond pour l'ouvrir" : "Touche pour essayer"; TITRES.fond[1] = sous;
-          const sm = D.querySelector(".sH b small"); if (sm && ouvert === "fond") sm.textContent = sous; };
+          const sm = D.querySelector(".sH b small"); if (sm && ouvert === "fond") sm.textContent = sous; habille(); };
         metMode(enTri);
         /* « Trier les fonds » allume le tri et ouvre directement le 1er fond pas encore vu ; « Quitter le tri » l'éteint */
         rb.onclick = () => { if (enTri) { metMode(false); return; } metMode(true); const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (b) ouvre(b); };
