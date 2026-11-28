@@ -116,6 +116,14 @@ html.sOuv #sPan{transform:none}
 .eC.on span{color:#B5475E}
 /* CHARMS et BIJOUX */
 .bGr{grid-template-columns:repeat(3,1fr);gap:10px}
+/* 28/11 soir : Écriture et Fond en grille 3 × 3 comme les Effets (le haut de la rangée suivante dépasse) */
+.g9{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:60px;gap:8px}
+.g9 .fT{height:60px}
+.eT9{position:relative;height:60px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
+.eT9 span{font:400 9.5px Jost,sans-serif;color:#8A817A}
+.eT9.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E}
+.eT9.pop{animation:sPopT .35s cubic-bezier(.3,1.6,.4,1)}
 /* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
 .bGr .bT{height:80px;gap:3px}
 .bGr .bT .bjI{transform:scale(.86);margin:-4px 0 -5px}
@@ -223,7 +231,7 @@ html.sOuv #sPan{transform:none}
     ret.onclick = () => { const a = $("#annul"); if (a && !a.disabled) { a.click(); setTimeout(majBoutons, 600); } }; D.body.appendChild(ret);
     setInterval(() => { const a = $("#annul"); ret.disabled = !a || a.disabled; }, 500);
     const lk = D.createElement("button"); lk.type = "button"; lk.id = "sLooks"; lk.innerHTML = "<b>✦</b> Looks"; lk.onclick = () => ouvre("look"); D.body.appendChild(lk);
-    const BOUTONS = [["entete", "En-tête"], ["fond", "Fond"], ["ecriture", "Écriture"], ["bijoux", "Effets"], ["charms", "Charms"]];   /* 28/11 (Marie) : les looks passent en haut, les bijoux ont leur bouton */
+    const BOUTONS = [["entete", "En-tête"], ["ecriture", "Écriture"], ["fond", "Fond"], ["bijoux", "Effets"], ["charms", "Charms"]];   /* 28/11 soir (Marie) : En-tête, Écriture, Fond, Effets, Charms */   /* 28/11 (Marie) : les looks passent en haut, les bijoux ont leur bouton */
     const bar = D.createElement("div"); bar.id = "sBar";
     bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
     const pan = D.createElement("div"); pan.id = "sPan";
@@ -252,7 +260,7 @@ html.sOuv #sPan{transform:none}
     let ouvert = "", snap = null;
     const corps = pan.querySelector(".sCorps"), titre = pan.querySelector(".sH b");
     const HAUT = { look: 290, entete: 290, fond: 290, ecriture: 290, bijoux: 290, charms: 290 };   /* 28/11 nuit (Marie) : tout s'ouvre à la même hauteur */
-    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Glisse ← →"], fond: ["Ton fond", "Choisis une catégorie"], ecriture: ["Ton écriture", "Glisse ← →"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
+    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Glisse ← →"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
     const ouvre = k => { ferme0(); ouvert = k; snap = { forme: formeOn, ent: entNow(), pol: polNow(), fond: fondNow(), poses: (P.poses ? P.poses() : []).slice(), bij: new Set(bijOn) };
       R.style.setProperty("--panH", HAUT[k] + "px"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
       const T0 = $("#tel"); if (T0) { T0.classList.remove("sBond"); void T0.offsetWidth; T0.classList.add("sBond"); }
@@ -321,45 +329,28 @@ html.sOuv #sPan{transform:none}
         c.innerHTML = `<div class="sVue"><div class="cfT">${L.map(e => `<button type="button" class="cfI" data-k="${e.cle}" aria-label="${e.nom}">${IE.svg(e.cle, "frenchnude")}</button>`).join("")}</div><div class="cfNom"></div></div>`;
         defile(c.querySelector(".cfT"), "k", entNow, metEnt, k => (L.find(e => e.cle === k) || {}).nom || ""); },
 
-      /* FOND : d'abord les catégories, puis les fonds de la catégorie */
-      fond: c => { onglet("fond");
-        const cats = $$("#catF .catI[data-c]").filter(x => x.dataset.c !== "Tous");
-        const tous = vraieCat("Tous");
-        c.innerHTML = `<div class="sVue vA"><div class="sGr fCats">${[tous, ...cats].filter(Boolean).map(x => { const v = x.querySelector(".vgI"), n = x.dataset.c === "Tous" ? "Tous" : (x.querySelector("span") || x).textContent.trim();
-            return `<button type="button" class="fCat" data-c="${x.dataset.c.replace(/"/g, "&quot;")}"><i class="vi">${v ? v.innerHTML : ""}</i>${n}</button>`; }).join("")}</div></div>
-          <div class="sVue vB droite"><button type="button" class="fRet"><i>‹</i><span>Catégories</span></button><div class="sGr fFonds"></div></div>`;
-        const vA = c.querySelector(".vA"), vB = c.querySelector(".vB"), g = c.querySelector(".fFonds");
+      /* FOND (28/11 soir, Marie : « les fonds, pareil [que les effets], qu'il y en ait 9, c'est beaucoup plus visible direct ») :
+         une grille de 3 × 3 bien visible, le haut de la rangée suivante dépasse ; on glisse vers le bas ; plus de catégories d'abord */
+      fond: c => { onglet("fond"); const t = vraieCat("Tous"); if (t) t.click();
+        c.innerHTML = `<div class="sVue"><div class="sGr g9 fG"></div></div>`; const g = c.querySelector(".fG");
         const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
-        const montreCat = cat => { const r = vraieCat(cat); if (r) r.click();
-          setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none").slice(0, 300);
-            g.innerHTML = L.length ? L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join("") : `<p class="sVide">Rien ici pour l'instant.</p>`;
-            g.scrollTop = 0; marque(); }, 220);
-          c.querySelector(".fRet span").textContent = cat === "Tous" ? "Tous les fonds" : cat; titre.innerHTML = `Ton fond<small>Touche pour essayer</small>`;
-          vA.classList.add("gauche"); vB.classList.remove("droite"); };
-        c.querySelector(".fCats").addEventListener("click", e => { const b = e.target.closest(".fCat"); if (b) montreCat(b.dataset.c); });
-        c.querySelector(".fRet").onclick = () => { vA.classList.remove("gauche"); vB.classList.add("droite"); titre.innerHTML = `Ton fond<small>Choisis une catégorie</small>`; };
+        setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none").slice(0, 300);
+          g.innerHTML = L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join(""); marque(); }, 220);
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return; ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
-      /* ÉCRITURE : les familles, et toutes leurs écritures en rectangles */
-      ecriture: c => { /* les familles d'écritures d'avant (D60) : la page D127 les a vidées, on reprend la liste (familles-ecritures.js posé à côté) */
-        const F = (window.FAMILLES_ECRITURES && window.FAMILLES_ECRITURES.length ? window.FAMILLES_ECRITURES : (W.FAMILLES_ECRITURES || [])), ok = new Set(P.polices().map(x => x[0]));
-        /* 3 styles × 10 écritures (les 10 de D127 sont dedans) ; une écriture qui n'existe pas dans la page est sautée */
-        const TROIS = [["Chic", "chic", ["chic", "elegante", "feminine", "luxe", "mode", "magazine", "couture", "moderne", "astres", "mystique"]],
-          ["Attachée", "manuscrite", ["manuscrite", "calligraphie", "parisienne", "romantique", "plume", "dentelle", "satin", "princesse", "montecarlo", "ballet"]],
-          ["Fun", "bonbon", ["bonbon", "pinup", "seventies", "y2k", "gothique", "feutre", "retro", "ronde", "bulle", "artdeco"]]];
-        const fams = TROIS.map(([n, ex, L]) => [n, L.filter(k => ok.has(k)), ex]).filter(f => f[1].length);
-        const deja = fams.findIndex(f => f[1].includes(polNow()));
-        c.innerHTML = `<div class="sVue"><div class="sChips eRonds">${fams.map((f, i) => { let ff = ""; try { ff = P.famille(f[2]).replace(/"/g, "'"); } catch (e) {}
-          return `<button type="button" data-i="${i}"><i style="font-family:${ff}">Aa</i>${f[0]}</button>`; }).join("")}</div><div class="eZone"></div></div>`;
-        const z = c.querySelector(".eZone"), nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
-        const ajuste = () => z.querySelectorAll(".eC b").forEach(n => { let f = 30; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 18 && f > 12) { f -= 1; n.style.fontSize = f + "px"; } });
-        const montre = i => { c.querySelectorAll(".sChips button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
-          z.innerHTML = `<div class="cfT eT">${fams[i][1].map(k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
-            return `<button type="button" class="cfI eI" data-k="${k}"><span class="eC"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></span></button>`; }).join("")}</div><div class="cfNom"></div>`;
-          ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
-          defile(z.querySelector(".cfT"), "k", polNow, k => { ferme0(); metPol(k); }, nomPol); };
-        c.querySelector(".sChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) montre(+b.dataset.i); });
-        montre(deja >= 0 ? deja : 0); const on = c.querySelector(".sChips button.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); },
+      /* ÉCRITURE (28/11 soir, Marie : « fais coulisser aussi les écritures, pareil [que les effets] : on en voit 9, et au total 27 ; plus 3 trucs en haut ») :
+         une grille de 3 × 3 bien visible, on glisse vers le bas ; en attendant ses 27 (planche ecritures-27.html), les 30 d'avant */
+      ecriture: c => { const ok = new Set(P.polices().map(x => x[0]));
+        const L = (window.ECRITURES_27 && window.ECRITURES_27.length ? window.ECRITURES_27 : ["chic", "elegante", "feminine", "luxe", "mode", "magazine", "couture", "moderne", "astres", "mystique",
+          "manuscrite", "calligraphie", "parisienne", "romantique", "plume", "dentelle", "satin", "princesse", "montecarlo", "ballet",
+          "bonbon", "pinup", "seventies", "y2k", "gothique", "feutre", "retro", "ronde", "bulle", "artdeco"]).filter(k => ok.has(k));
+        const nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
+        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${L.map(k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
+          return `<button type="button" class="eT9${k === polNow() ? " on" : ""}" data-k="${k}"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></button>`; }).join("")}</div></div>`;
+        const g = c.querySelector(".eG");
+        const ajuste = () => g.querySelectorAll(".eT9 b").forEach(n => { let f = 21; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 10 && f > 9) { f -= 1; n.style.fontSize = f + "px"; } });
+        ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
+        g.addEventListener("click", e => { const b = e.target.closest(".eT9"); if (!b) return; ferme0(); metPol(b.dataset.k); g.querySelectorAll(".eT9").forEach(x => x.classList.toggle("on", x === b)); popT(b); }); },
 
       /* CHARMS : les bijoux d'abord, puis ses charms et les familles */
       charms: c => { onglet("charms");
