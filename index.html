@@ -1122,6 +1122,14 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 .n-conf>div>b{font-size:min(18px,4.55vw);letter-spacing:-.01em}
 .n-conf>div:nth-child(2)>b{font-size:min(24px,6vw)}
 @media (max-width:359px){.n-conf{padding-left:0;padding-right:0}.n-conf>div{padding:0 1px}.n-conf>div>b{font-size:4.35vw}}
+
+/* 28/11 (Marie, version 2) : rangée Agenda · SMS de rappel · Site internet, puis 0 % en grand dessous */
+.n-conf.n4{flex-wrap:wrap;row-gap:0}
+.n-conf.n4>div:nth-child(n)>b{font-size:min(18px,4.55vw)}
+.n-conf.n4>.z{flex:1 0 100%;border-left:0}
+.n-conf.n4>.z>b{font-size:min(34px,8.6vw)!important;margin-bottom:1px}
+.n-conf.n4.zb>.z{padding-top:12px;margin-top:12px;border-top:1px solid rgba(30,28,27,.08)}
+@media (max-width:359px){.n-conf.n4>div:nth-child(n)>b{font-size:4.35vw}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pomme" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 1.43c0 1.14-.5 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.2-2.98.81-.94 2.15-1.64 3.25-1.68.03.13.06.28.06.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8C4.04 18.38 3 15.57 3 12.92c0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.62 0 2.89.06 4.38 2.19-.13.09-2.39 1.37-2.39 4.19 0 3.26 2.86 4.42 2.96 4.45z"/></symbol></svg>
@@ -1151,10 +1159,11 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
     <div class="n-rep"><span class="n-ici">Ici, tu l’as ✦</span><div class="n-etats2"><div class="n-e2 on"><span class="n-av"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span><span class="n-t">Nouvelle réservation · 23:14</span><br><span class="n-m">Léa · Pose gel, demain 10 h</span></span></div><div class="n-e2"><span class="n-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></span><span><span class="n-t">Ton site · en ligne</span><br><span class="n-m">Elles réservent 24 h/24</span></span></div><div class="n-e2"><span class="n-av"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg></span><span><span class="n-t">Caisse du jour</span><br><span class="n-m">420 € · 11 rendez-vous</span></span></div><div class="n-e2"><span class="n-av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/></svg></span><span><span class="n-t">Fiche cliente</span><br><span class="n-m">Camille · 4 visites · fidèle ✦</span></span></div><div class="n-e2"><span class="n-av"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 20 12z"/></svg></span><span><span class="n-t">Rappel SMS envoyé ✓</span><br><span class="n-m">À Inès, la veille à 18 h</span></span></div></div></div>
     <div class="n-flou"></div>
   </div>
-  <div class="n-conf">
+  <div class="n-conf n4 zb">
+    <div><b>Agenda</b>résas 24&nbsp;h/24</div>
     <div><b>SMS de rappel</b>illimités</div>
-    <div><b>0&nbsp;%</b>de commission</div>
     <div><b>Site internet</b>intégré</div>
+    <div class="z"><b>0&nbsp;%</b>de commission</div>
   </div>
 </div><div class="visuel">
       <img class="ch hm" src="loginail-site/charms-mini/cerisedisco.webp" alt="" style="width:46px;right:3%;top:-14px;rotate:12deg">
