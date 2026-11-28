@@ -180,12 +180,19 @@ html.sTri body{overflow:hidden!important}
 .kVue{display:flex;flex-direction:column}
 .kCh{order:0}.kCoulL{order:1}.kDef{order:2}.kBar{order:3}
 .k-haut .kBar{order:0}
-.kDef{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 12px 10px;scrollbar-width:none}
+.kDef{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 10px 6px;scrollbar-width:none}
+/* la recherche : le panneau devient petit, posé sur le clavier, avec UNE ligne de charms qui glisse */
+html.sRech .sH{display:none}
+html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,height .25s ease}
+.kCherche .kDef{overflow-x:auto;overflow-y:hidden;padding-top:2px}
+.kCherche .kSec>b{display:none}
+.kCherche .kG{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:50px;grid-template-rows:46px;grid-auto-rows:46px}
+.kCherche .kVide{padding:12px 10px;text-align:left}
 .kDef::-webkit-scrollbar{display:none}
-.kSec>b{position:sticky;top:0;z-index:2;display:block;background:linear-gradient(#fff 72%,rgba(255,255,255,0));font:500 10.5px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:6px 2px 7px}
-.kG{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 8px;padding-bottom:10px}
-.kC{aspect-ratio:1;border:0;background:none;padding:0;display:grid;place-items:center;position:relative;border-radius:14px;-webkit-tap-highlight-color:transparent}
-.kC img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.kSec>b{position:sticky;top:0;z-index:2;display:block;background:linear-gradient(#fff 70%,rgba(255,255,255,0));font:500 10px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:4px 2px 3px;height:18px;box-sizing:border-box}
+.kG{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:42px;gap:0 2px;padding-bottom:6px}
+.kC{border:0;background:none;padding:0;display:grid;place-items:center;position:relative;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.kC img{width:34px;height:34px;object-fit:contain;pointer-events:none}
 .kC.on{background:#F7E6EC}
 .kC.on::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#C83C6E}
 .kC.fav::before{content:"♥";position:absolute;left:3px;top:0;font-size:10px;color:#C83C6E;z-index:1}
@@ -198,7 +205,7 @@ html.sTri body{overflow:hidden!important}
 .kBar button.on{background:#EFE6E1;color:#2B1D20}
 .kBar button.on img{filter:none;opacity:1}
 /* la recherche */
-.kCh{display:none;align-items:center;gap:6px;padding:2px 12px 6px}
+.kCh{display:none;align-items:center;gap:6px;padding:10px 12px 6px}
 .kCherche .kCh{display:flex}
 .kIn{flex:1;display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:#F1EBE6;color:#8A817A}
 .kIn svg{width:16px;height:16px;flex:none}
@@ -460,7 +467,7 @@ html.sTri body{overflow:hidden!important}
     const ORDRE = ["entete", "ecriture", "bijoux", "fond", "charms"];
     let pages = null, attenteP = 0;
     const prev = pan.querySelector(".sPrev"), next = pan.querySelector(".sNext");
-    const arrive = (k, force) => { if (!force && ouvert === k) return; ouvert = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
+    const arrive = (k, force) => { if (!force && ouvert === k) return; if (k !== "charms" && W.__kSort) W.__kSort(); ouvert = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
       const i = ORDRE.indexOf(k); prev.disabled = i <= 0; next.textContent = "›"; next.style.visibility = i === ORDRE.length - 1 ? "hidden" : "";   /* 29/11 (Marie : « je veux pas de valider ») : plus de ✓ */
       corps.querySelectorAll(".sPts i").forEach((x, j) => x.classList.toggle("on", j === i));
       if (k === "fond" || k === "charms") onglet(k);
@@ -526,7 +533,7 @@ html.sTri body{overflow:hidden!important}
       const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
       const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round((vT + vB) / 2 - top0 - z * (yTop + h / 2)) + "px"); return true; };
-    const ferme = () => { ouvert = ""; poseTel(); [120, 360, 620].forEach(t => setTimeout(() => { if (!ouvert) poseTel(); }, t)); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
+    const ferme = () => { if (W.__kSort) W.__kSort(); ouvert = ""; poseTel(); [120, 360, 620].forEach(t => setTimeout(() => { if (!ouvert) poseTel(); }, t)); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
     const annule = () => { const s = snap; if (!s) return ferme();
       if (s.ent && entNow() !== s.ent) metEnt(s.ent);
       if (s.forme && formeOn !== s.forme) metForme(s.forme);
@@ -754,7 +761,7 @@ html.sTri body{overflow:hidden!important}
         const posee = n => (P.poses() || []).includes(n);
         const CC = W.CH_COUL || {}, coul = n => (n in CC ? CC[n] : 99999), parCoul = L => L.slice().sort((a, b) => coul(a) - coul(b));
         const CLE_FAV = "lgnFavCh"; let FAV = []; try { FAV = JSON.parse(W.localStorage.getItem(CLE_FAV) || "[]"); } catch (e) {}
-        const cell = n => `<button type="button" class="kC${posee(n) ? " on" : ""}${FAV.includes(n) ? " fav" : ""}" data-n="${n}" aria-label="${(W.CHNOM && W.CHNOM[n]) || n}"><img data-s="${mini0(n)}" alt=""></button>`;
+        const cell = n => `<button type="button" class="kC${posee(n) ? " on" : ""}${FAV.includes(n) ? " fav" : ""}" data-n="${n}" aria-label="${(W.CHNOM && W.CHNOM[n]) || n}"><img data-s="${mini0(n)}" alt=""${(W.parent.CH_ECHELLE || {})[n] ? ` style="scale:${W.parent.CH_ECHELLE[n]}"` : ""}></button>`;
         /* images : seulement celles près de l'écran */
         const io = new W.IntersectionObserver(es => es.forEach(e => { const im = e.target.querySelector("img"); if (!im) return;
           if (e.isIntersecting) { if (im.getAttribute("src") !== im.dataset.s) im.src = im.dataset.s; } else if (im.hasAttribute("src")) im.removeAttribute("src"); }), { root: def, rootMargin: "400px 0px" });
@@ -773,7 +780,7 @@ html.sTri body{overflow:hidden!important}
         let FAM = null;
         /* 29/11 soir (Marie : « ça prend trop une partie de l'écran […] un seul trait en haut : la loupe à gauche des familles, les 3 petits traits après la boule de billard ») */
         const barre = () => { bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher un charm">${LOUPE}</button>` + (FAV.length ? `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>` : "")
-          + FAM.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("") + `<button type="button" data-f="coul" aria-label="Trier par couleur">${ICO_TRI}</button>`; };
+          + FAM.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join(""); };
         const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(f => sec(f.i, f.nom, f.L)).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(F => { FAM = F; dessine(); }); };
         def.innerHTML = `<p class="kVide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
@@ -790,25 +797,32 @@ html.sTri body{overflow:hidden!important}
         bar.addEventListener("pointermove", e => { if (!e.buttons && e.pointerType === "mouse") return; if (!glisse && Math.abs(e.clientX - bx0) < 6) return; glisse = true;
           const b = sousLeDoigt(e); if (!b || b.dataset.f === "loupe" || b.dataset.f === "coul" || b.classList.contains("on")) return; va(b.dataset.f); });
         bar.addEventListener("click", e => { if (glisse) { glisse = false; return; } const b = e.target.closest("button"); if (!b) return;
-          if (b.dataset.f === "loupe") { entreRecherche(); setTimeout(() => inp.focus(), 30); return; } if (b.dataset.f === "coul") { entreCouleur(); return; } va(b.dataset.f); });
+          if (b.dataset.f === "loupe") { entreRecherche(); inp.focus(); return; }   /* focus tout de suite (dans le toucher) : sinon l'iPhone n'ouvre pas le clavier */ if (b.dataset.f === "coul") { entreCouleur(); return; } va(b.dataset.f); });
         /* la recherche : un mot et/ou une couleur */
         const sansA = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
         let gC = -1, tR = 0;
         const cherche = () => { if (!FAM) return; const q = sansA(inp.value.trim()), NOM = W.CHNOM || {};
           c.querySelectorAll(".kCoul button").forEach(b => b.classList.toggle("on", +b.dataset.g === gC));
-          if (!q && gC < 0) { def.innerHTML = `<p class="kVide">${kv.classList.contains("kCoulM") ? "Touche une couleur ✦" : "Écris un mot : cerise, nœud, chat… ✦"}</p>`; return; }
+          if (!q && gC < 0) { def.innerHTML = `<p class="kVide">Écris un mot : cerise, nœud, chat…</p>`; return; }
           const vu = new Set(), L = [];
           FAM.forEach(f => f.L.forEach(n => { if (vu.has(n)) return; vu.add(n); if (gC >= 0 && Math.floor(coul(n) / 1000) !== gC) return; if (q && !sansA((NOM[n] || "") + " " + n).includes(q)) return; L.push(n); }));
           const R2 = parCoul(L).slice(0, 400);
-          def.innerHTML = R2.length ? sec("res", `${R2.length}${L.length > 400 ? "+" : ""} charm${R2.length > 1 ? "s" : ""}`, R2) : `<p class="kVide">Aucun charm : essaie un autre mot</p>`;
-          def.scrollTop = 0; suis(def.querySelector(".kSec")); };
-        const entreRecherche = () => { if (!FAM || kv.classList.contains("kCherche")) return; kv.classList.remove("kCoulM"); gC = -1; kv.classList.add("kCherche"); cherche(); };
+          def.innerHTML = R2.length ? sec("res", "", R2) : `<p class="kVide">Aucun charm : essaie un autre mot</p>`;
+          def.scrollTop = 0; def.scrollLeft = 0; suis(def.querySelector(".kSec")); };
+        /* 29/11 soir (Marie : « quand on clique sur rechercher, ça ouvre directement le clavier, pas un grand truc blanc […] juste une ligne de charms ») */
+        const PETIT = 112; let vvOn = null;
+        const auClavier = () => { try { const vv = W.parent.visualViewport, ifr = W.frameElement; if (!vv) return; const kb = Math.max(0, W.parent.innerHeight - vv.height - vv.offsetTop);
+          R.style.setProperty("--kb", kb + "px"); } catch (e) {} };
+        const entreRecherche = () => { if (!FAM || kv.classList.contains("kCherche")) return; kv.classList.remove("kCoulM"); gC = -1; kv.classList.add("kCherche");
+          R.classList.add("sRech"); R.style.setProperty("--panH", PETIT + "px");
+          try { const vv = W.parent.visualViewport; if (vv && !vvOn) { vvOn = auClavier; vv.addEventListener("resize", vvOn); vv.addEventListener("scroll", vvOn); } } catch (e) {} cherche(); };
         const entreCouleur = () => { if (!FAM) return; kv.classList.remove("kCherche"); inp.value = ""; kv.classList.add("kCoulM"); cherche(); };
-        const sortRecherche = () => { inp.value = ""; gC = -1; inp.blur(); dessine(); };
+        const sortRecherche = () => { inp.value = ""; gC = -1; inp.blur(); R.classList.remove("sRech"); R.style.setProperty("--panH", HAUT.charms + "px"); R.style.setProperty("--kb", "0px");
+          try { const vv = W.parent.visualViewport; if (vv && vvOn) { vv.removeEventListener("resize", vvOn); vv.removeEventListener("scroll", vvOn); vvOn = null; } } catch (e) {} dessine(); };
         inp.addEventListener("focus", entreRecherche);
         inp.addEventListener("input", () => { entreRecherche(); clearTimeout(tR); tR = setTimeout(cherche, 120); });
         inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
-        c.querySelectorAll(".kX").forEach(x => x.onclick = sortRecherche);
+        c.querySelectorAll(".kX").forEach(x => x.onclick = sortRecherche); W.__kSort = () => { if (kv.classList.contains("kCherche")) sortRecherche(); };
         c.querySelector(".kCoul").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gC = gC === +b.dataset.g ? -1 : +b.dataset.g; cherche(); });
         /* rester appuyée = ♥ favori ; toucher = posé / enlevé */
         let tLong = 0, xL = 0, yL = 0, cLong = null, fait = false;
