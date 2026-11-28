@@ -482,9 +482,20 @@ html.sTri body{overflow:hidden!important}
           if (a === "fini") { ed.classList.remove("on"); R.classList.remove("sTri"); habille(); }
           if (a === "copie") { const txt = "TRI-FONDS " + JSON.stringify(ST); ta.value = txt; ta.classList.add("on"); ta.focus(); ta.select();
             try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { bt.textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } };
-        /* « Trier les fonds » ouvre directement le 1er fond pas encore vu */
-        rb.onclick = () => { const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (!b) return; montre(b); ed.classList.add("on"); R.classList.add("sTri"); };
+        /* 29/11 (Marie : « quand je clique sur un truc, tu m'ouvres celui que je veux ») : en MODE TRI, toucher un carré ouvre CE fond dans l'outil.
+           Le mode tri reste allumé (même en rouvrant la page) jusqu'à « Quitter le tri » ; hors tri, toucher un carré met le fond sur le site. */
+        const CLE_M = "lgnTriMode"; let enTri = false;
+        try { const m = W.localStorage.getItem(CLE_M); enTri = m === null ? Object.keys(ST.tri).length > 0 : m === "1"; } catch (e) {}
+        const ouvre = b => { montre(b); ed.classList.add("on"); R.classList.add("sTri"); };
+        const metMode = on => { enTri = on; try { W.localStorage.setItem(CLE_M, on ? "1" : "0"); } catch (e) {}
+          rb.classList.toggle("on", on); rb.textContent = on ? "✓ Quitter le tri" : "✎ Trier les fonds"; c.classList.toggle("fTri", on);
+          const sous = on ? "Touche un fond pour l'ouvrir" : "Touche pour essayer"; TITRES.fond[1] = sous;
+          const sm = D.querySelector(".sH b small"); if (sm && ouvert === "fond") sm.textContent = sous; };
+        metMode(enTri);
+        /* « Trier les fonds » allume le tri et ouvre directement le 1er fond pas encore vu ; « Quitter le tri » l'éteint */
+        rb.onclick = () => { if (enTri) { metMode(false); return; } metMode(true); const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (b) ouvre(b); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
+          if (enTri) { popT(b); ouvre(b); return; }
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
       /* ÉCRITURE (28/11 soir, Marie : « fais coulisser aussi les écritures, pareil [que les effets] : on en voit 9, et au total 27 ; plus 3 trucs en haut ») :
