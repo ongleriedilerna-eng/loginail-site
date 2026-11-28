@@ -28,8 +28,23 @@ html.col.studio body #app #tel.sBond{animation:sBond .55s cubic-bezier(.3,1.4,.5
 html.col.studio body #app #onglets,html.col.studio body #app #reglages,html.col.studio body #app .catBoxF,html.col.studio body #app #catBox{display:none!important}
 html.col.studio body #app .haut #publier{display:none!important}
 html.col.studio body #app #scene{right:0!important;padding:4px 10px 10px!important;top:calc(var(--sat,0px) + 58px)!important;transition:bottom .32s cubic-bezier(.2,.9,.25,1)}
-html.col.studio body #app #tel{margin:0 auto!important;border-radius:24px!important;box-shadow:0 0 0 4px #1E1C1B,0 18px 34px -16px rgba(60,30,40,.55)!important}
-html.col.studio body #app #tel .ecr{border-radius:22px!important}
+html.col.studio body #app #tel{margin:0 auto!important;border-radius:15% / 7.7%!important;padding:2.4%!important;
+  background:linear-gradient(140deg,#5a534e 0%,#1b1918 18%,#0e0d0d 50%,#1d1b1a 82%,#615953 100%)!important;
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.22),inset 0 0 0 3.5px #0a0909,0 0 0 1px #8a8079,0 2px 0 1px rgba(255,255,255,.25),
+    0 50px 70px -38px rgba(70,30,45,.6),0 22px 34px -22px rgba(0,0,0,.5)!important}
+html.col.studio body #app #tel .ecr{border-radius:13% / 6.4%!important;box-shadow:0 0 0 1px #000}
+/* l'îlot noir en haut de l'écran, le reflet du verre */
+html.col.studio body #app #tel .ecr::after{content:"";position:absolute;z-index:6;top:1.9%;left:50%;width:31%;height:3.7%;translate:-50% 0;border-radius:99px;background:#050505;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none}
+html.col.studio body #app #tel .ecr::before{content:"";position:absolute;z-index:5;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 26%,transparent 40%);opacity:0;transition:opacity .5s}
+html.col.studio.sRepos body #app #tel .ecr::before{opacity:1}
+/* les boutons sur les côtés */
+html.col.studio body #app #tel::before{content:"";position:absolute;left:-1.3%;top:17%;width:1.4%;height:31%;border-radius:3px 0 0 3px;
+  background:linear-gradient(#3a3532 0 11%,transparent 11% 22%,#3a3532 22% 52%,transparent 52% 62%,#3a3532 62% 92%,transparent 92%)}
+html.col.studio body #app #tel::after{content:"";position:absolute;right:-1.3%;top:27%;width:1.4%;height:15%;border-radius:0 3px 3px 0;background:#3a3532}
+/* au repos (tout fermé) : un peu penché, comme une photo de mock-up ; dès qu'un panneau s'ouvre, il se redresse */
+html.col.studio body #app #tel{transform:translateY(var(--sY,0px)) scale(var(--sZ,1)) rotateX(var(--sRX,0deg)) rotateY(var(--sRY,0deg))!important}
+html.col.studio.sRepos{--sRX:4deg;--sRY:-9deg}
+html.col.studio body #app #scene{perspective:1400px!important}
 html.col.studio body #app #tel.sPop{animation:sPop .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes sPop{40%{scale:.975;opacity:.8}}
 html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,html.col.studio body #app .haut #oeilH{display:none!important}
@@ -445,7 +460,7 @@ html.sCh .sPts{display:none}
       pages = corps.querySelector(".sPages");
       ORDRE.forEach(k => { try { VUES[k](pages.querySelector(`.sPage[data-k="${k}"]`)); } catch (e) { console.warn(e); } });
       /* le pouce glisse : on arrive sur le panneau qui s'arrête au milieu */
-      pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { const i = Math.round(pages.scrollLeft / pages.clientWidth); if (vers >= 0 && i !== vers) return; vers = -1; if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
+      pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { if (!R.classList.contains("sOuv")) return;   /* 29/11 : panneau refermé → ce défilement ne rouvre rien (la caméra revenait) */ const i = Math.round(pages.scrollLeft / pages.clientWidth); if (vers >= 0 && i !== vers) return; vers = -1; if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
     /* 29/11 (Marie : « 0 bug ») : touchées vite, les flèches suivent (on retient le panneau visé, le titre change tout de suite) */
     let vers = -1;
     const va = (k, lisse) => { const i = ORDRE.indexOf(k); if (i < 0 || !pages) return; vers = i; pages.scrollTo({ left: i * pages.clientWidth, behavior: lisse ? "smooth" : "auto" }); if (lisse) arrive(k); };
@@ -456,7 +471,7 @@ html.sCh .sPts{display:none}
     /* 29/11 : sur Charms (voile enlevé pour attraper ses charms), toucher le fond AUTOUR du téléphone referme aussi */
     D.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
       if (!t.closest || t.closest("#sPan") || t.closest("button") || t.closest("a") || t.closest("input") || t.closest("#bulle")) return; setTimeout(() => ferme(), 0); });
-    const ouvre = k => { ferme0();
+    const ouvre = k => { ferme0(); R.classList.remove("sRepos");
       if (k !== "look") { pan.classList.remove("sSeul"); R.style.setProperty("--panH", HAUT[k] + "px");
         if (!pages || !corps.querySelector(".sPages")) construitPages();
         R.classList.add("sOuv"); W.requestAnimationFrame(() => { va(k, false); arrive(k, true); }); remini(); return; }
@@ -467,11 +482,17 @@ html.sCh .sPts{display:none}
       corps.innerHTML = ""; try { VUES[k](corps); } catch (e) { console.warn(e); corps.innerHTML = `<p class="sVide">Oups, ça n'a pas marché. Ferme et réessaie.</p>`; } R.classList.add("sOuv"); remini(); };
     /* la place du téléphone : la même tout le temps, celle de l'étape Bijoux (on voit l'en-tête, le nom, le bouton ; le bas est sous le panneau) */
     const CAM = ["entete", "ecriture", "fond", "bijoux"];
+    /* 29/11 (Marie : « quand tout est fermé, le téléphone plus grand et plus au milieu […] un joli mock-up design en 3D […] pas un truc qui saute ») */
     const poseTel = () => { if (CAM.includes(ouvert)) return; const T0 = $("#tel"), sc = $("#scene"); if (!T0 || !sc) return; const cs = W.getComputedStyle(sc);
+      if (!ouvert) { const H = T0.offsetHeight, L = T0.offsetWidth; if (!H) return; const top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+        const bar = $("#sBar"), hautZ = 64, basZ = W.innerHeight - (bar ? bar.offsetHeight : 98) - 22,   /* la hauteur de la barre (pas sa place : elle glisse quand un panneau se ferme) */ z = Math.min((basZ - hautZ) / H, (W.innerWidth - 64) / L, 1.6);
+        R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round(hautZ + (basZ - hautZ - H * z) / 2 - top0) + "px"); R.classList.add("sRepos"); return; }
+      R.classList.remove("sRepos");
       const top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop), H = T0.offsetHeight; if (!H) return;
       const haut = Math.max(52, top0 - 8), bas = W.innerHeight - HAUT.bijoux - 10, z = Math.max(.6, Math.min(1, (bas - haut) / (H * .82)));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round(haut - top0) + "px"); };
     /* il est posé AVANT d'apparaître : pas de saut au chargement */
+    new W.MutationObserver(() => { if (!ouvert) poseTel(); }).observe($("#tel"), { attributes: true, attributeFilter: ["style"] });
     const pret = (n = 0) => { const T0 = $("#tel"); poseTel(); if (T0 && T0.offsetHeight > 100) setTimeout(() => R.classList.add("sPret"), 60); else if (n < 60) setTimeout(() => pret(n + 1), 80); else R.classList.add("sPret"); };
     setTimeout(pret, 20); [400, 1200].forEach(t => setTimeout(poseTel, t)); W.addEventListener("resize", () => setTimeout(poseTel, 120)); setInterval(poseTel, 1500);
     /* la « caméra » de l'écriture : le téléphone monte et grandit pour que son NOM soit au milieu de ce qu'on voit */
@@ -489,7 +510,7 @@ html.sCh .sPts{display:none}
       const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
       const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round((vT + vB) / 2 - top0 - z * (yTop + h / 2)) + "px"); return true; };
-    const ferme = () => { ouvert = ""; poseTel(); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
+    const ferme = () => { ouvert = ""; poseTel(); [120, 360, 620].forEach(t => setTimeout(() => { if (!ouvert) poseTel(); }, t)); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
     const annule = () => { const s = snap; if (!s) return ferme();
       if (s.ent && entNow() !== s.ent) metEnt(s.ent);
       if (s.forme && formeOn !== s.forme) metForme(s.forme);
