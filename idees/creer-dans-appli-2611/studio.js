@@ -178,8 +178,8 @@ html.sTri body{overflow:hidden!important}
 @keyframes hTourne{to{transform:rotate(360deg)}}
 /* 29/11 soir · le clavier des charms : il défile VERS LE BAS, 6 par ligne, bien espacés */
 .kVue{display:flex;flex-direction:column}
-.kCh{order:0}.kCoul{order:1}.kDef{order:2}.kBar{order:3}
-.k-haut .kBar{order:1}
+.kCh{order:0}.kCoulL{order:1}.kDef{order:2}.kBar{order:3}
+.k-haut .kBar{order:0}
 .kDef{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 12px 10px;scrollbar-width:none}
 .kDef::-webkit-scrollbar{display:none}
 .kSec>b{position:sticky;top:0;z-index:2;display:block;background:linear-gradient(#fff 72%,rgba(255,255,255,0));font:500 10.5px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:6px 2px 7px}
@@ -198,19 +198,21 @@ html.sTri body{overflow:hidden!important}
 .kBar button.on{background:#EFE6E1;color:#2B1D20}
 .kBar button.on img{filter:none;opacity:1}
 /* la recherche */
-.kCh{display:none;align-items:center;gap:6px;padding:0 12px 7px}
-.kCherche .kCh,.k-haut .kCh{display:flex}
+.kCh{display:none;align-items:center;gap:6px;padding:2px 12px 6px}
+.kCherche .kCh{display:flex}
 .kIn{flex:1;display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:#F1EBE6;color:#8A817A}
 .kIn svg{width:16px;height:16px;flex:none}
 .kIn input{flex:1;min-width:0;border:0;background:none;font:400 16px Jost,sans-serif;color:#2B1D20;outline:none;-webkit-appearance:none}
 .kIn input::-webkit-search-cancel-button{display:none}
 .kX{display:none;flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#F1EBE6;color:#2B1D20;font-size:14px}
 .kCherche .kX{display:block}
-.kCoul{display:none;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.kCoulL{display:none;align-items:center;gap:6px;padding:2px 12px 6px 0;flex:none}
+.kCoulM .kCoulL{display:flex}
+.kCoul{flex:1;min-width:0;display:flex;gap:6px;padding-left:12px;overflow-x:auto;scrollbar-width:none}
 .kCoul::-webkit-scrollbar{display:none}
-.kCherche .kCoul{display:flex}
-.k-haut.kCherche .kBar{display:none}
-.kCoul button{flex:none;height:30px;padding:0 13px;border:0;border-radius:99px;background:var(--t);font:400 13px Jost,sans-serif;color:#2B1D20;-webkit-tap-highlight-color:transparent}
+.kCoulM .kX2{display:block}
+.kCherche .kBar,.kCoulM .kBar{display:none}
+.kCoul button{flex:none;height:34px;padding:0 13px;border:0;border-radius:99px;background:var(--t);font:400 13px Jost,sans-serif;color:#2B1D20;-webkit-tap-highlight-color:transparent}
 .kCoul button.on{box-shadow:inset 0 0 0 1.5px #1E1C1B;font-weight:500}
 .fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 8px 22px -10px rgba(60,30,40,.45),inset 0 1px 0 rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
 .fFil:active{transform:scale(.9)}
@@ -744,9 +746,10 @@ html.sTri body{overflow:hidden!important}
         const KCOUL = [[0, "Rose", "#FBDDE8"], [1, "Rouge", "#F6D0D3"], [2, "Orange", "#FCE2CC"], [3, "Jaune", "#FBF0C4"], [4, "Vert", "#D8EFDD"], [5, "Bleu", "#D7E5F7"], [6, "Violet", "#E7DDF8"],
           [7, "Marron", "#EBDDCF"], [8, "Doré", "#F3E6BD"], [9, "Noir", "#D9D5D3"], [10, "Argent", "#ECEEF1"], [11, "Multicolore", "linear-gradient(90deg,#FBDDE8,#FBF0C4,#D8EFDD,#D7E5F7,#E7DDF8)"]];
         const LOUPE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>`;
+        const ICO_TRI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>`;
         const ICO_FAV = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>`;
         c.innerHTML = `<div class="sVue kVue k-${KMODE}"><div class="kCh"><label class="kIn">${LOUPE}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="Chercher un charm"></label><button type="button" class="kX" aria-label="Fermer la recherche">✕</button></div>
-          <div class="kCoul">${KCOUL.map(([g, nm, h]) => `<button type="button" data-g="${g}" style="--t:${h}">${nm}</button>`).join("")}</div><div class="kBar"></div><div class="kDef"></div></div>`;
+          <div class="kCoulL"><div class="kCoul">${KCOUL.map(([g, nm, h]) => `<button type="button" data-g="${g}" style="--t:${h}">${nm}</button>`).join("")}</div><button type="button" class="kX kX2" aria-label="Fermer les couleurs">✕</button></div><div class="kBar"></div><div class="kDef"></div></div>`;
         const kv = c.querySelector(".kVue"), def = c.querySelector(".kDef"), bar = c.querySelector(".kBar"), inp = c.querySelector(".kIn input");
         const posee = n => (P.poses() || []).includes(n);
         const CC = W.CH_COUL || {}, coul = n => (n in CC ? CC[n] : 99999), parCoul = L => L.slice().sort((a, b) => coul(a) - coul(b));
@@ -768,14 +771,15 @@ html.sTri body{overflow:hidden!important}
               L: parCoul($$("#lCh .ch[data-n]").filter(x => W.getComputedStyle(x).display !== "none").map(x => x.dataset.n)) }); ok(); }, 40); })); });
           return p0.then(() => { const t = $$("#famCh .rayonC[data-i]").find(f => /Tous les charms/.test(f.textContent)); if (t) t.click(); W.__clavierCh = out; try { W.localStorage.setItem("lgnClavierCh2", JSON.stringify(out)); } catch (e) {} return out; }); };
         let FAM = null;
-        const barre = () => { bar.innerHTML = (KMODE === "bas" ? `<button type="button" data-f="loupe" aria-label="Chercher">${LOUPE}</button>` : "") + (FAV.length ? `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>` : "")
-          + FAM.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join(""); };
-        const dessine = () => { kv.classList.remove("kCherche"); def.innerHTML = favSec() + FAM.map(f => sec(f.i, f.nom, f.L)).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
+        /* 29/11 soir (Marie : « ça prend trop une partie de l'écran […] un seul trait en haut : la loupe à gauche des familles, les 3 petits traits après la boule de billard ») */
+        const barre = () => { bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher un charm">${LOUPE}</button>` + (FAV.length ? `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>` : "")
+          + FAM.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("") + `<button type="button" data-f="coul" aria-label="Trier par couleur">${ICO_TRI}</button>`; };
+        const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(f => sec(f.i, f.nom, f.L)).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(F => { FAM = F; dessine(); }); };
         def.innerHTML = `<p class="kVide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
         clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected) return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
         /* l'icône de la famille qu'on regarde s'allume */
-        const majBar = () => { if (kv.classList.contains("kCherche")) return; const y = def.scrollTop + 24; let on = ""; def.querySelectorAll(".kSec").forEach(s2 => { if (s2.offsetTop <= y) on = s2.dataset.f; });
+        const majBar = () => { if (kv.classList.contains("kCherche") || kv.classList.contains("kCoulM")) return; const y = def.scrollTop + 24; let on = ""; def.querySelectorAll(".kSec").forEach(s2 => { if (s2.offsetTop <= y) on = s2.dataset.f; });
           if (!on) { const s1 = def.querySelector(".kSec"); on = s1 ? s1.dataset.f : ""; } bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === on)); };
         let tB = 0; def.addEventListener("scroll", () => { cancelAnimationFrame(tB); tB = W.requestAnimationFrame(majBar); }, { passive: true });
         const va = f => { const s2 = def.querySelector(`.kSec[data-f="${f}"]`); if (s2) def.scrollTop = s2.offsetTop; majBar(); };
@@ -784,26 +788,27 @@ html.sTri body{overflow:hidden!important}
         const sousLeDoigt = e => { const r = bar.getBoundingClientRect(), el = D.elementFromPoint(Math.max(r.left + 2, Math.min(r.right - 2, e.clientX)), r.top + r.height / 2); return el && el.closest && el.closest(".kBar button"); };
         bar.addEventListener("pointerdown", e => { glisse = false; bx0 = e.clientX; try { bar.setPointerCapture(e.pointerId); } catch (x) {} });
         bar.addEventListener("pointermove", e => { if (!e.buttons && e.pointerType === "mouse") return; if (!glisse && Math.abs(e.clientX - bx0) < 6) return; glisse = true;
-          const b = sousLeDoigt(e); if (!b || b.dataset.f === "loupe" || b.classList.contains("on")) return; if (kv.classList.contains("kCherche")) sortRecherche(); va(b.dataset.f); });
+          const b = sousLeDoigt(e); if (!b || b.dataset.f === "loupe" || b.dataset.f === "coul" || b.classList.contains("on")) return; va(b.dataset.f); });
         bar.addEventListener("click", e => { if (glisse) { glisse = false; return; } const b = e.target.closest("button"); if (!b) return;
-          if (b.dataset.f === "loupe") { entreRecherche(); return; } if (kv.classList.contains("kCherche")) sortRecherche(); va(b.dataset.f); });
+          if (b.dataset.f === "loupe") { entreRecherche(); setTimeout(() => inp.focus(), 30); return; } if (b.dataset.f === "coul") { entreCouleur(); return; } va(b.dataset.f); });
         /* la recherche : un mot et/ou une couleur */
         const sansA = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
         let gC = -1, tR = 0;
         const cherche = () => { if (!FAM) return; const q = sansA(inp.value.trim()), NOM = W.CHNOM || {};
           c.querySelectorAll(".kCoul button").forEach(b => b.classList.toggle("on", +b.dataset.g === gC));
-          if (!q && gC < 0) { def.innerHTML = `<p class="kVide">Écris un mot, ou touche une couleur ✦</p>`; return; }
+          if (!q && gC < 0) { def.innerHTML = `<p class="kVide">${kv.classList.contains("kCoulM") ? "Touche une couleur ✦" : "Écris un mot : cerise, nœud, chat… ✦"}</p>`; return; }
           const vu = new Set(), L = [];
           FAM.forEach(f => f.L.forEach(n => { if (vu.has(n)) return; vu.add(n); if (gC >= 0 && Math.floor(coul(n) / 1000) !== gC) return; if (q && !sansA((NOM[n] || "") + " " + n).includes(q)) return; L.push(n); }));
           const R2 = parCoul(L).slice(0, 400);
           def.innerHTML = R2.length ? sec("res", `${R2.length}${L.length > 400 ? "+" : ""} charm${R2.length > 1 ? "s" : ""}`, R2) : `<p class="kVide">Aucun charm : essaie un autre mot</p>`;
           def.scrollTop = 0; suis(def.querySelector(".kSec")); };
-        const entreRecherche = () => { if (!FAM || kv.classList.contains("kCherche")) return; kv.classList.add("kCherche"); bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === "loupe")); cherche(); };
+        const entreRecherche = () => { if (!FAM || kv.classList.contains("kCherche")) return; kv.classList.remove("kCoulM"); gC = -1; kv.classList.add("kCherche"); cherche(); };
+        const entreCouleur = () => { if (!FAM) return; kv.classList.remove("kCherche"); inp.value = ""; kv.classList.add("kCoulM"); cherche(); };
         const sortRecherche = () => { inp.value = ""; gC = -1; inp.blur(); dessine(); };
         inp.addEventListener("focus", entreRecherche);
         inp.addEventListener("input", () => { entreRecherche(); clearTimeout(tR); tR = setTimeout(cherche, 120); });
         inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
-        c.querySelector(".kX").onclick = sortRecherche;
+        c.querySelectorAll(".kX").forEach(x => x.onclick = sortRecherche);
         c.querySelector(".kCoul").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gC = gC === +b.dataset.g ? -1 : +b.dataset.g; cherche(); });
         /* rester appuyée = ♥ favori ; toucher = posé / enlevé */
         let tLong = 0, xL = 0, yL = 0, cLong = null, fait = false;
