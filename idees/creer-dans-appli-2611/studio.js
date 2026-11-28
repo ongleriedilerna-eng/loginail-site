@@ -119,7 +119,7 @@ html.sOuv #sPan{transform:none}
 /* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
 .bGr .bT{height:80px;gap:3px}
 .bGr .bT .bjI{transform:scale(.86);margin:-4px 0 -5px}
-.bGr .bT.loin{filter:blur(1.8px);opacity:.75;transition:filter .3s,opacity .3s}
+.bGr .bT.loin{filter:none;opacity:1}   /* 28/11 (Marie : « pas flouté et rien ») */
 .bGr.vu .bT.loin{filter:none;opacity:1}
 .bT{position:relative;height:100px;border:0;border-radius:16px;background:linear-gradient(160deg,#FFF7FA,#F4ECF8 55%,#FDF1EA);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;line-height:1.15;text-align:center;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bT .ok,.cT .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:11px;line-height:18px;text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}
@@ -277,7 +277,7 @@ html.sOuv #sPan{transform:none}
     const vise = k => { if (k === "ecriture") return surLeNom(); if (!CAM.includes(k)) return false;
       const T0 = $("#tel"), sc = $("#scene"), f = $("#site"); if (!T0 || !sc || !f) return false;
       const m = /scale\(([\d.]+)\)/.exec(f.style.transform || ""), kS = m ? +m[1] : 1; let yTop = 0, yBot = T0.offsetHeight;
-      if (k !== "fond") { let el = null; try { const h = P.D.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); el = k === "bijoux" ? ((h && h.querySelector(".he-ph")) || h) : h; } catch (e) {}
+      if (k !== "fond") { let el = null; try { const h = P.D.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); el = (h && (h.querySelector(".wx-cad") || h.querySelector(".he-ph"))) || h; } catch (e) {}   /* En-tête et Effets : la caméra va sur la PHOTO seulement (Marie : « uniquement là où il y a l'en-tête ») */
         if (!el) return false; const r = el.getBoundingClientRect(); yTop = Math.max(0, r.top * kS); yBot = Math.min(T0.offsetHeight, r.bottom * kS); }
       const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
       const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));

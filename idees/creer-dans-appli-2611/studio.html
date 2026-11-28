@@ -6,7 +6,13 @@ body{margin:0;background:#E9E3DD;font-family:Jost,sans-serif;color:#1E1C1B;paddi
 h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
 p.st{text-align:center;font-size:13px;color:#6B625C;margin:0 0 14px}
 .tel{margin:0 auto;width:calc(393px * var(--k));height:calc(800px * var(--k));border-radius:calc(46px * var(--k));box-shadow:0 0 0 calc(9px * var(--k)) #1E1C1B,0 24px 50px -20px rgba(0,0,0,.45);overflow:hidden;position:relative;background:#fff}
-.tel iframe{position:absolute;left:0;top:0;width:393px;height:800px;border:0;transform:scale(var(--k));transform-origin:0 0}
+.tel iframe{position:absolute;left:0;top:0;width:393px;height:800px;border:0;transform:scale(var(--k));transform-origin:0 0;opacity:0;transition:opacity .35s}
+.tel.pret iframe{opacity:1}
+/* 28/11 (Marie : « quand je l'ouvre, ça me met une ancienne version pendant une petite seconde ») : on cache la page tant que le studio n'est pas posé */
+#attente{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#F4EEE7;transition:opacity .35s}
+#attente i{font-style:normal;font-size:30px;color:#B97A8E;animation:respire 1.4s ease-in-out infinite}
+@keyframes respire{50%{transform:scale(1.25);opacity:.55}}
+.tel.pret #attente{opacity:0;pointer-events:none}
 :root{--k:.86}
 /* sur un vrai téléphone : en plein écran */
 @media (max-width:700px){
@@ -22,16 +28,19 @@ p.st{text-align:center;font-size:13px;color:#6B625C;margin:0 0 14px}
 <script src="familles-ecritures.js?v=2011"></script>
 <script src="formes-cent.js?v=2811a"></script>
 <script src="formes-photo.js?v=2811k"></script>
-<script src="studio.js?v=2811x"></script>
+<script src="studio.js?v=2811y"></script>
 </head><body>
 <h1>Mon site : 5 boutons</h1>
 <p class="st">Touche ce que tu veux changer : un panneau monte, ton site change en direct, ✓ pour garder.</p>
-<div class="tel"><iframe id="guide" title="Créer son site"></iframe></div>
+<div class="tel" id="tel"><iframe id="guide" title="Créer son site"></iframe><div id="attente"><i>✦</i></div></div>
 <script>
 const ajuste = () => document.documentElement.style.setProperty("--k", Math.max(.55, Math.min(.86, (innerHeight - 120) / 800)));
 ajuste(); addEventListener("resize", ajuste);
 const SRC = (/^(localhost|127\.)/.test(location.hostname) ? "../../loginail-creer/" : "perso-d127/") + "personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&exemple=dilerna");
 const f = document.getElementById("guide"); f.src = SRC;
 COLONNE.suit(f.contentWindow); STUDIO.suit(f.contentWindow);
+/* le site n'apparaît que quand le studio est en place et le téléphone posé */
+const guette = setInterval(() => { try { const R = f.contentDocument.documentElement; if (R.classList.contains("studio") && R.classList.contains("sPret")) { document.getElementById("tel").classList.add("pret"); clearInterval(guette); } } catch (e) {} }, 100);
+setTimeout(() => document.getElementById("tel").classList.add("pret"), 20000);   /* au pire, au bout de 20 s */
 </script>
 </body></html>
