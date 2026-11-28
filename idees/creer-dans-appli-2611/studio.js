@@ -171,6 +171,8 @@ html.sTri body{overflow:hidden!important}
 .fRec.on{background:#C83C6E}
 /* 29/11 · la case « + Ta photo » (1re case de l'en-tête) */
 .hPlus{cursor:pointer}
+.hLk{background:linear-gradient(150deg,#F7E6EC,#EFE3F7)!important;color:#B97A8E;font-size:22px}
+.hLk::before{display:none}
 .hPv{position:relative;width:44px;height:52px;border-radius:12px;background:#E9E1DC center/cover;display:grid;place-items:center;overflow:hidden}
 .hPv::before{content:"";position:absolute;inset:0;background:rgba(30,28,27,.32)}
 .hPv b{position:relative;width:24px;height:24px;border-radius:50%;background:#fff;color:#1E1C1B;font:400 20px/23px Jost,sans-serif;text-align:center;box-shadow:0 3px 8px -2px rgba(0,0,0,.4)}
@@ -567,14 +569,16 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       /* EN-TÊTE : le défilé en vedette */
       /* 28/11 nuit (Marie) : UNE en-tête (Photo encadrée, sa capture) ; on fait défiler les FORMES de la photo — la carte du bas ne bouge jamais */
       /* 28/11 soir (Marie : « je veux la même chose que tes effets ») : En-tête en GRILLE — chaque case montre la forme de sa photo + son nom */
-      entete: c => { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES; if (FP && CE) { if (entNow() !== "cadre") metEnt("cadre");
+      entete: c => { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES; if (FP && CE) { const entLook = entNow() && entNow() !== "cadre" ? entNow() : (W.__entLook || "");
           /* les cases montrent SA photo (celle de son site), plus une photo d'exemple */
           let PH = (P.photoUne && P.photoUne()) || new URL("../loginail-site/exemple-dilerna/beige-coffin.webp", D.baseURI).href;
           const forme = k => { const e = CE.liste[+k.slice(1) - 1]; if (!e) return ""; const id = "hf" + k;
             return `<svg viewBox="5 8 50 60" width="44" height="52"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${PH}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; };
           /* 29/11 (Marie : « le premier carré, un petit plus, pour qu'elle mette sa photo à elle ») : 1re case « + Ta photo » → les photos de son iPhone */
           const plus = `<label class="bT hT hPlus"><input type="file" accept="image/*" hidden><span class="hPv" style="background-image:url('${PH}')"><b>+</b></span>Ta photo</label>`;
-          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${FP.liste.map(f => `<button type="button" class="bT hT${f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+          const NOMS_ENT = { bandeau: "Bandeau", bulles: "Photo ronde", live: "En direct", xreac: "Réactions", coeurparticules: "Cœurs qui volent", xcollier: "Collier de perles", xscint: "Scintillement", xperlecoeur: "Perles et charms", xperles: "Rideau de perles", hsans: "Sans carré", harche: "Arche", wcachet2: "Cachet" };
+          const duLook = entLook ? `<button type="button" class="bT hT hLook${entNow() === entLook ? " on" : ""}" data-look="${entLook}"><span class="hPv hLk">✦</span>${NOMS_ENT[entLook] || "Celle du look"}<i class="ok">✓</i></button>` : "";
+          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${duLook}${FP.liste.map(f => `<button type="button" class="bT hT${entNow() === "cadre" && f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
           const g = c.querySelector(".hG");
           g.querySelector(".hPlus input").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
             const pv = g.querySelector(".hPv"); pv.classList.add("charge"); let n = 0; try { n = await P.litPhotos([f]); } catch (x) {}
@@ -582,7 +586,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
               PH = u; pv.style.backgroundImage = `url('${u}')`; g.querySelectorAll(".hT image").forEach(im => im.setAttribute("href", u));
               pv.closest(".hPlus").animate([{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); pop(); revise();
               const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Ta photo est posée ✦ choisis sa forme"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } }, 450); });
-          g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b || b.classList.contains("hPlus")) return; ferme0(); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
+          g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b || b.classList.contains("hPlus")) return; ferme0();
+            if (b.classList.contains("hLook")) { metEnt(b.dataset.look); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); return; }
+            if (entNow() !== "cadre") metEnt("cadre"); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
         if (FP) { if (entNow() !== "cadre") metEnt("cadre");
           c.innerHTML = `<div class="sVue"><div class="cfT">${FP.liste.map(f => `<button type="button" class="cfI" data-k="${f.k}" aria-label="${f.nom}">${FP.svg(f.k)}</button>`).join("")}</div><div class="cfNom"></div></div>`;
           defile(c.querySelector(".cfT"), "k", () => formeOn, metForme, k => (FP.liste.find(f => f.k === k) || {}).nom || ""); return; }
@@ -731,6 +737,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         const L = (window.ECRITURES_27 && window.ECRITURES_27.length ? window.ECRITURES_27 : ["chic", "elegante", "feminine", "luxe", "mode", "magazine", "couture", "moderne", "astres", "mystique",
           "manuscrite", "calligraphie", "parisienne", "romantique", "plume", "dentelle", "satin", "princesse", "montecarlo", "ballet",
           "bonbon", "pinup", "seventies", "y2k", "gothique", "feutre", "retro", "ronde", "bulle", "artdeco"]).filter(k => ok.has(k));
+        { const pl = polNow(); if (pl && ok.has(pl) && !L.includes(pl)) L.unshift(pl); }   /* 29/11 soir : l'écriture d'un look reste choisissable */
         const nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
         c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${L.map(k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
           return `<button type="button" class="eT9${k === polNow() ? " on" : ""}" data-k="${k}"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></button>`; }).join("")}</div></div>`;
@@ -859,14 +866,14 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 
       /* LOOKS : ses looks tout prêts (D53), recalés sur les 5 en-têtes */
       look: c => { const idxFond = (() => { try { return W.eval("idxFond"); } catch (e) { return idxF; } })();
-        const ME = { bulles: "hsans", xcollier: "harche", xscint: "wcachet2", live: "cadre", coeurparticules: "hsans", xperlecoeur: "harche", xreac: "bandeau", xperles: "wcachet2" };
-        const LK = (W.LOOKS_MARIE || []).map(L => ({ ...L, e: GARDE_ENT.includes(L.e) ? L.e : (ME[L.e] || "cadre") }));
+        /* 29/11 soir (Marie : « il faut garder les en-têtes et les looks similaires […] faut pas les remplacer par un autre truc ») : chaque look EXACTEMENT comme elle l'a fait */
+        const LK = (W.LOOKS_MARIE || []).slice();
         if (!LK.length || !W.appliqueLook) { c.innerHTML = `<p class="sVide">Pas encore de looks.</p>`; return; }
         const spots = [[8, 8], [62, 12], [56, 76]];
         c.innerHTML = `<div class="sVue"><div class="lT">${LK.map((L, i) => { const k = idxFond(L.f); let ff = ""; try { ff = P.famille(L.p).replace(/"/g, "'"); } catch (e) {}
           return `<button type="button" class="lC" data-i="${i}"><span class="lPh"><i class="vi">${k >= 0 ? P.vignetteFond(k) : ""}</i><b style="font-family:${ff}">${L.n}</b>${(L.c || []).slice(0, 3).map((n, j) => `<img src="${mini0(n)}" alt="" style="left:${spots[j][0]}%;top:${spots[j][1]}%">`).join("")}</span>${L.n}</button>`; }).join("")}</div></div>`;
         let enCours = null;
-        c.querySelector(".lT").addEventListener("click", async e => { const b = e.target.closest(".lC"); if (!b || enCours) return; ferme0();
+        c.querySelector(".lT").addEventListener("click", async e => { const b = e.target.closest(".lC"); if (!b || enCours) return; ferme0(); { const L0 = LK[+b.dataset.i]; W.__entLook = L0 && L0.e && L0.e !== "cadre" ? L0.e : ""; }
           c.querySelectorAll(".lC").forEach(x => x.classList.toggle("on", x === b)); pop();
           const haut = () => { try { const bx = P.D.querySelector(".defile"); if (bx) bx.scrollTo({ top: 0 }); if (P.D.scrollingElement) P.D.scrollingElement.scrollTop = 0; } catch (x) {} }, gd = setInterval(haut, 60);
           enCours = W.appliqueLook(LK[+b.dataset.i]).catch(() => {}); await enCours; enCours = null; clearInterval(gd); haut(); remini(); }); },
