@@ -148,6 +148,13 @@ html.sTri body{overflow:hidden!important}
 .fT.garde::after{content:"♥";position:absolute;right:5px;top:4px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:10px;line-height:18px;text-align:center}
 .fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .fRec.on{background:#C83C6E}
+/* 29/11 · la case « + Ta photo » (1re case de l'en-tête) */
+.hPlus{cursor:pointer}
+.hPv{position:relative;width:44px;height:52px;border-radius:12px;background:#E9E1DC center/cover;display:grid;place-items:center;overflow:hidden}
+.hPv::before{content:"";position:absolute;inset:0;background:rgba(30,28,27,.32)}
+.hPv b{position:relative;width:24px;height:24px;border-radius:50%;background:#fff;color:#1E1C1B;font:400 20px/23px Jost,sans-serif;text-align:center;box-shadow:0 3px 8px -2px rgba(0,0,0,.4)}
+.hPv.charge b{animation:hTourne .8s linear infinite}
+@keyframes hTourne{to{transform:rotate(360deg)}}
 /* 29/11 · le clavier des charms (comme les emojis de l'iPhone) */
 .kVue{display:flex;flex-direction:column}
 .kDef{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 6px}
@@ -516,11 +523,21 @@ html.sCh .sPts{display:none}
       /* 28/11 nuit (Marie) : UNE en-tête (Photo encadrée, sa capture) ; on fait défiler les FORMES de la photo — la carte du bas ne bouge jamais */
       /* 28/11 soir (Marie : « je veux la même chose que tes effets ») : En-tête en GRILLE — chaque case montre la forme de sa photo + son nom */
       entete: c => { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES; if (FP && CE) { if (entNow() !== "cadre") metEnt("cadre");
-          const PH = new URL("../loginail-site/exemple-dilerna/beige-coffin.webp", D.baseURI).href;
+          /* les cases montrent SA photo (celle de son site), plus une photo d'exemple */
+          let PH = (P.photoUne && P.photoUne()) || new URL("../loginail-site/exemple-dilerna/beige-coffin.webp", D.baseURI).href;
           const forme = k => { const e = CE.liste[+k.slice(1) - 1]; if (!e) return ""; const id = "hf" + k;
             return `<svg viewBox="5 8 50 60" width="44" height="52"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${PH}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; };
-          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${FP.liste.map(f => `<button type="button" class="bT hT${f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
-          const g = c.querySelector(".hG"); g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b) return; ferme0(); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
+          /* 29/11 (Marie : « le premier carré, un petit plus, pour qu'elle mette sa photo à elle ») : 1re case « + Ta photo » → les photos de son iPhone */
+          const plus = `<label class="bT hT hPlus"><input type="file" accept="image/*" hidden><span class="hPv" style="background-image:url('${PH}')"><b>+</b></span>Ta photo</label>`;
+          c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${FP.liste.map(f => `<button type="button" class="bT hT${f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+          const g = c.querySelector(".hG");
+          g.querySelector(".hPlus input").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+            const pv = g.querySelector(".hPv"); pv.classList.add("charge"); let n = 0; try { n = await P.litPhotos([f]); } catch (x) {}
+            setTimeout(() => { pv.classList.remove("charge"); const u = (P.photoUne && P.photoUne()) || ""; if (!n || !u) { const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Oups, cette photo n'a pas marché : essaie une autre"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2600); } return; }
+              PH = u; pv.style.backgroundImage = `url('${u}')`; g.querySelectorAll(".hT image").forEach(im => im.setAttribute("href", u));
+              pv.closest(".hPlus").animate([{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); pop(); revise();
+              const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Ta photo est posée ✦ choisis sa forme"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } }, 450); });
+          g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b || b.classList.contains("hPlus")) return; ferme0(); metForme(b.dataset.k); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); }); return; }
         if (FP) { if (entNow() !== "cadre") metEnt("cadre");
           c.innerHTML = `<div class="sVue"><div class="cfT">${FP.liste.map(f => `<button type="button" class="cfI" data-k="${f.k}" aria-label="${f.nom}">${FP.svg(f.k)}</button>`).join("")}</div><div class="cfNom"></div></div>`;
           defile(c.querySelector(".cfT"), "k", () => formeOn, metForme, k => (FP.liste.find(f => f.k === k) || {}).nom || ""); return; }
