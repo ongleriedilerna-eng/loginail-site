@@ -78,6 +78,8 @@ html.sOuv #sPan{transform:none}
 .sPts i.on{width:14px;border-radius:9px;background:#B97A8E}
 #sFermer{position:fixed;z-index:37;left:0;right:0;top:58px;bottom:var(--panH);display:none}
 html.sOuv #sFermer{display:block}
+html.sTri .sPages{overflow:hidden!important}
+html.sTri body{overflow:hidden!important}
 .sOk{color:#fff;background:#1E1C1B;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);font-size:21px}
 .sX:active,.sOk:active{transform:scale(.9)}
 .sOk.saut{animation:sSaut .5s cubic-bezier(.3,1.6,.4,1)}
@@ -145,11 +147,11 @@ html.sOuv #sFermer{display:block}
 .fRec.on{background:#C83C6E}
 .fG.recadre .fT{outline:2px dashed rgba(200,52,110,.55);outline-offset:-4px}
 .fT.fait::after{content:"✓";position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;background:#2E8B57;color:#fff;font-size:10px;line-height:16px;text-align:center}
-#rec{position:fixed;inset:0;z-index:80;background:rgba(30,28,27,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Jost,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
+#rec{position:fixed;inset:0;z-index:80;touch-action:none;overscroll-behavior:contain;overflow-y:auto;background:rgba(30,28,27,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Jost,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
 #rec.on{display:flex}
 #rec .nom{font:500 16px Jost,sans-serif;text-align:center}
 #rec .nom small{display:block;font-weight:400;font-size:12px;color:#CBBFB8;margin-top:2px}
-#rec .cadre{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 20px 40px -16px rgba(0,0,0,.7);touch-action:none;cursor:grab;background:#F6F1EE}
+#rec .cadre{position:relative;width:min(78vw,300px,calc((100dvh - 330px) * 1.35));flex:none;aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 20px 40px -16px rgba(0,0,0,.7);touch-action:none;cursor:grab;background:#F6F1EE}
 #rec .cadre .vi,#rec .cadre .vi>*,#rec .cadre .vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
 
 #rec .cadre .aide{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(30,28,27,.7);font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap;pointer-events:none}
@@ -420,7 +422,7 @@ html.sOuv #sFermer{display:block}
            Tout reste sur son téléphone (clé lgnTriFonds) ; « Envoyer à Claude » donne un texte à coller. */
         const CLE = "lgnTriFonds"; let ST = { reg: {}, tri: {} };
         try { const o = JSON.parse(W.localStorage.getItem(CLE) || "null"); if (o) ST = { reg: o.reg || {}, tri: o.tri || {} }; } catch (e) {}
-        const ecrit = () => { try { W.localStorage.setItem(CLE, JSON.stringify(ST)); } catch (e) {} };
+        let tE = 0; const ecrit = () => { clearTimeout(tE); tE = setTimeout(() => { try { W.localStorage.setItem(CLE, JSON.stringify(ST)); } catch (e) {} }, 250); };
         /* le recadrage = la taille du motif (% de la case) et sa place ; sans réglage, la case garde son dessin d'origine */
         /* deux sortes de carrés : une IMAGE qui se répète (on change sa taille et sa place) ou un DESSIN fait de morceaux (oursons qui tombent…) :
            là on agrandit la case « en coulisse » puis on la réduit → les morceaux deviennent plus petits et on en voit plus */
@@ -457,17 +459,19 @@ html.sOuv #sFermer{display:block}
           garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100).toFixed(1), r0[2]]); });
         ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
         zoom.addEventListener("input", () => { const r = (ST.reg[cur.dataset.f] || [50, 50, 100]).slice(); r[2] = +zoom.value; garde(r); });
-        const suivant = () => { const L = tous(), i = L.indexOf(cur); const nx = L.slice(i + 1).find(x => !ST.tri[x.dataset.f]) || L[i + 1]; if (nx) { montre(nx); nx.scrollIntoView({ block: "nearest" }); } else { ed.classList.remove("on"); habille(); } };
-        ed.onclick = e => { const bt = e.target.closest("button"); const a = bt && bt.dataset.a; if (!a || !cur) return; const L = tous(), i = L.indexOf(cur), n = cur.dataset.f;
+        const suivant = () => { const L = tous(), i = L.indexOf(cur); const nx = L.slice(i + 1).find(x => !ST.tri[x.dataset.f]) || L[i + 1]; if (nx) { montre(nx); } else { ed.classList.remove("on"); R.classList.remove("sTri"); habille(); } };
+        let dernier = 0;
+        ed.onclick = e => { const bt = e.target.closest("button"); const a = bt && bt.dataset.a; if (!a || !cur) return;
+          if ((a === "oui" || a === "non") && Date.now() - dernier < 450) return; dernier = Date.now(); const L = tous(), i = L.indexOf(cur), n = cur.dataset.f;
           if (a === "oui" || a === "non") { ST.tri[n] = a === "oui" ? "g" : "e"; ecrit(); cur.classList.toggle("garde", a === "oui"); cur.classList.toggle("enleve", a === "non"); suivant(); }
           if (a === "suiv" && L[i + 1]) montre(L[i + 1]);
           if (a === "prec" && L[i - 1]) montre(L[i - 1]);
           if (a === "zero") { delete ST.reg[n]; ecrit(); pose(cadre.querySelector(".vi"), null); pose(cur.querySelector(".vi"), null); zoom.value = 100; }
-          if (a === "fini") { ed.classList.remove("on"); habille(); }
+          if (a === "fini") { ed.classList.remove("on"); R.classList.remove("sTri"); habille(); }
           if (a === "copie") { const txt = "TRI-FONDS " + JSON.stringify(ST); ta.value = txt; ta.classList.add("on"); ta.focus(); ta.select();
             try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { bt.textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } };
         /* « Trier les fonds » ouvre directement le 1er fond pas encore vu */
-        rb.onclick = () => { const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (!b) return; montre(b); ed.classList.add("on"); };
+        rb.onclick = () => { const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (!b) return; montre(b); ed.classList.add("on"); R.classList.add("sTri"); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
