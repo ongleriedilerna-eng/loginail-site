@@ -59,7 +59,10 @@ html.col.studio body #app #scene{perspective:1400px!important}
 html.col.studio body #app #tel.sPop{animation:sPop .35s cubic-bezier(.2,.9,.25,1)}
 @keyframes sPop{40%{scale:.975;opacity:.8}}
 html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,html.col.studio body #app .haut #oeilH{display:none!important}
-#sRet{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:230px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2B1D20;font:400 22px Jost,sans-serif;line-height:1;cursor:pointer;box-shadow:0 8px 18px -12px rgba(60,30,40,.5),inset 0 0 0 1px rgba(30,28,27,.08);-webkit-tap-highlight-color:transparent}
+html.col.studio body #app .haut .logo.sLogo{width:auto!important;display:flex;align-items:center;gap:9px;color:#1E1C1B;text-decoration:none}
+html.col.studio body #app .haut .logo.sLogo svg{width:30px!important;height:30px;border-radius:9px;box-shadow:0 6px 14px -8px rgba(30,28,27,.6)}
+html.col.studio body #app .haut .logo.sLogo span{font:600 13.5px Jost,sans-serif;letter-spacing:.24em}
+#sRet{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:124px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2B1D20;font:400 22px Jost,sans-serif;line-height:1;cursor:pointer;box-shadow:0 8px 18px -12px rgba(60,30,40,.5),inset 0 0 0 1px rgba(30,28,27,.08);-webkit-tap-highlight-color:transparent}
 #sRet:disabled{opacity:.35}
 #sLooks{display:none!important;position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:124px;height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14.5px Jost,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.5px #1E1C1B,0 8px 18px -12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent}
 #sLooks b{color:#1E1C1B;font-weight:500}
@@ -465,6 +468,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       if (v) v.click(); else try { P.fond(f); P.assortir && P.assortir(); } catch (e) {} pop(); };
 
     /* ---- l'écran : « J'ai fini », la barre des 5 boutons, le panneau ---- */
+    /* 29/11 soir (Marie : « je veux pas de nouveaux logos, tu mets juste l'original ») : le logo de loginail.fr (l'icône noire + LOGINAIL), comme sur l'accueil */
+    { const lg = D.querySelector(".haut .logo"); if (lg) { lg.classList.add("sLogo"); lg.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#1E1C1B"/><g transform="translate(26 70) scale(.52)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#F3EEE8"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#F3EEE8"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#1E1C1B"/></g></svg><span>LOGINAIL</span>`; } }
     const fini = D.createElement("button"); fini.type = "button"; fini.id = "sFini"; fini.textContent = "J'ai fini";
     fini.onclick = () => { const p = $("#publier"); if (p) p.click(); }; D.body.appendChild(fini);
     const ret = D.createElement("button"); ret.type = "button"; ret.id = "sRet"; ret.setAttribute("aria-label", "Revenir en arrière"); ret.textContent = "‹";
