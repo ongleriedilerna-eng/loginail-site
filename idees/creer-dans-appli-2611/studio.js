@@ -469,7 +469,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 
     /* ---- l'écran : « J'ai fini », la barre des 5 boutons, le panneau ---- */
     /* 29/11 soir (Marie : « je veux pas de nouveaux logos, tu mets juste l'original ») : le logo de loginail.fr (l'icône noire + LOGINAIL), comme sur l'accueil */
-    { const lg = D.querySelector(".haut .logo"); if (lg) { lg.classList.add("sLogo"); lg.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#1E1C1B"/><g transform="translate(26 70) scale(.52)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#F3EEE8"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#F3EEE8"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="#1E1C1B"/></g></svg><span>LOGINAIL</span>`; } }
+    { const lg = D.querySelector(".haut .logo"); if (lg) { lg.classList.add("sLogo"); lg.innerHTML = `<span>LOGINAIL</span>`;   /* 29/11 soir (Marie : « non, juste LOGINAIL, c'est tout ») */ } }
     const fini = D.createElement("button"); fini.type = "button"; fini.id = "sFini"; fini.textContent = "J'ai fini";
     fini.onclick = () => { const p = $("#publier"); if (p) p.click(); }; D.body.appendChild(fini);
     const ret = D.createElement("button"); ret.type = "button"; ret.id = "sRet"; ret.setAttribute("aria-label", "Revenir en arrière"); ret.textContent = "‹";
