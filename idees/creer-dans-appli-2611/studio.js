@@ -89,6 +89,7 @@ html.col.studio body #app .haut .logo.sLogo span{font:600 13.5px Jost,sans-serif
 /* 29/11 soir : la petite poignée en haut du panneau (on le tire vers le bas pour le fermer) */
 .sPoi{position:absolute;top:6px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:99px;background:#DDD3CE;z-index:2}
 .sPoi::before{content:"";position:absolute;inset:-14px -40px}
+#sBar .sPoiB{top:5px}
 #sPan .sH,#sPan .sH *,.sPoi,#sBar,#sBar *{touch-action:none!important}
 #sPan{position:fixed;z-index:38;left:0;right:0;bottom:0;height:calc(var(--panH) + var(--sab,0px));padding-bottom:var(--sab,0px);box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -16px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1);font-family:Jost,sans-serif}
 html.sOuv #sPan{transform:none}
@@ -182,7 +183,10 @@ html.sTri body{overflow:hidden!important}
 .fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .fRec.on{background:#C83C6E}
 /* 29/11 · la case « + Ta photo » (1re case de l'en-tête) */
-.hPlus{cursor:pointer}
+.hPlus{cursor:pointer;background:linear-gradient(160deg,#FFF0F5,#FBE1EA)!important;box-shadow:none!important;outline:1.6px dashed #D98AA6;outline-offset:-5px;color:#B3305F!important;font-weight:500!important}
+.hPlus .hPv{border-radius:50%!important;width:46px!important;height:46px!important;box-shadow:0 0 0 3px #fff,0 6px 14px -6px rgba(179,48,95,.55)}
+.hPlus .hPv::before{background:rgba(200,60,110,.42)!important}
+.hPlus .hPv b{background:#C83C6E!important;color:#fff!important;width:26px!important;height:26px!important;font-size:22px!important;line-height:25px!important}
 /* l'interrupteur des étoiles (en haut d'Effets) */
 .eSw{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 8px;height:40px;padding:0 6px 0 14px;border:0;border-radius:14px;background:linear-gradient(120deg,#FBF0F4,#F3ECFA);font:500 14px Jost,sans-serif;color:#2B1D20;-webkit-tap-highlight-color:transparent}
 .eSw span{color:#1E1C1B}
@@ -305,6 +309,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 #rec .tri .oui{background:#C83C6E;color:#fff}
 #rec .etat{font-size:12.5px;color:#E8DCD5;text-align:center}   /* la dernière rangée remonte au-dessus des petits points */
 .hT svg{display:block;filter:drop-shadow(0 4px 6px rgba(60,30,40,.25))}
+.sGr.eG{grid-auto-rows:auto!important}
+.eG .eT9{height:80px}
+.eG .eFam{grid-column:1/-1;display:block;font:500 10.5px Jost,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:6px 2px 0}
 .eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
 .eT9 span{font:400 9.5px Jost,sans-serif;color:#8A817A}
@@ -588,6 +595,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       BIJ.forEach(([k]) => { if (bijOn.has(k) !== s.bij.has(k)) bijMet(k, s.bij.has(k)); });
       ferme(); };
     /* 29/11 soir (Marie : « quand elle met le pouce vers le bas, ça ferme le truc […] et qu'on puisse le relever, en le levant ça ouvre l'en-tête ») */
+    { const tb = D.createElement("i"); tb.className = "sPoi sPoiB"; bar.prepend(tb); }
     let dernierPan = "entete", tireB = null;
     bar.addEventListener("pointerdown", e => { tireB = { y: e.clientY, t: Date.now(), fait: false }; try { bar.setPointerCapture(e.pointerId); } catch (x) {} });
     bar.addEventListener("pointermove", e => { if (!tireB || tireB.fait) return; const dy = e.clientY - tireB.y; if (dy < -28) { tireB.fait = true; ouvre(dernierPan); } });
@@ -775,28 +783,26 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         const VED = (W.VEDETTES_FONDS || []).slice(), VEDi = new Map(VED.map((n, i) => [n, i]));
         let fP = false;
         const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+        /* 29/11 soir (Marie : « quand je clique sur couleur, ça me les trie automatiquement, en un clic, mais pas que ça se remette dessus ») :
+           un toucher sur Couleurs, Thèmes ou Populaires = TOUS les fonds se rangent dans cet ordre, la petite fenêtre se ferme ; retoucher = ordre normal */
+        let rangeF = "";
         fp.innerHTML = `<div class="fpV fpMenu">
-            <button type="button" class="fpM" data-v="coul"><b>Couleurs</b><small>Rose, bleu, noir…</small>${CHEV}</button>
+            <button type="button" class="fpM" data-v="coul"><b>Couleurs</b><small>Du rose au noir</small>${CHEV}</button>
             <button type="button" class="fpM" data-v="theme"><b>Thèmes</b><small>Fleurs, animaux, gourmands…</small>${CHEV}</button>
-            <button type="button" class="fpM" data-v="pop"><b>Populaires</b><small>Les plus choisis</small>${CHEV}</button></div>
-          <div class="fpV fpCoul"><button type="button" class="fpR">‹ Couleurs</button><div class="fpL fpW">${COULEURS.map(([k, n, h]) => `<button type="button" class="fpC" data-c="${k}" style="--c:${h}">${n}</button>`).join("")}</div></div>
-          <div class="fpV fpTheme"><button type="button" class="fpR">‹ Thèmes</button><div class="fpL fpW">${STYLES.map(([k, n]) => `<button type="button" class="fpS" data-s="${k}">${n}</button>`).join("")}</div></div>
-          <div class="fpB"><button type="button" class="fpZ">Tout voir</button><button type="button" class="fpOk">Voir les fonds</button></div>`;
-        const vue = v => { fp.dataset.v = v; };
-        const filtre = () => { let n = 0; tous().forEach(b => { const nom = b.dataset.f, ok = (!fC || coulDe(nom) === fC) && (!fS || aStyle(b, fS)) && (!fP || VEDi.has(nom));
-            b.classList.toggle("fHors", !ok); b.style.order = fP && VEDi.has(nom) ? VEDi.get(nom) : ""; if (ok && !b.classList.contains("cache")) n++; });
-          fp.querySelectorAll(".fpC").forEach(x => x.classList.toggle("on", x.dataset.c === fC)); fp.querySelectorAll(".fpS").forEach(x => x.classList.toggle("on", x.dataset.s === fS));
-          fp.querySelectorAll(".fpM").forEach(x => x.classList.toggle("on", (x.dataset.v === "coul" && !!fC) || (x.dataset.v === "theme" && !!fS) || (x.dataset.v === "pop" && fP)));
-          fp.querySelector(".fpOk").textContent = n ? `Voir les ${n} fonds` : "Aucun fond"; fb.classList.toggle("actif", !!(fC || fS || fP)); g.scrollTop = 0; return n; };
+            <button type="button" class="fpM" data-v="pop"><b>Populaires</b><small>Les plus choisis d'abord</small>${CHEV}</button></div>`;
+        fp.dataset.v = "menu";
+        const ORDC = COULEURS.map(([k]) => k), ORDS = STYLES.map(([k]) => k);
+        const teinte = n => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(TEINTE[n] || ""); if (!m) return 0; const [r, gg, bb] = [m[1], m[2], m[3]].map(x => parseInt(x, 16)); return (r + gg + bb) / 765; };
+        const cle = b => { const n = b.dataset.f;
+          if (rangeF === "coul") { const i = ORDC.indexOf(coulDe(n)); return (i < 0 ? 99 : i) * 1000 + Math.round((1 - teinte(n)) * 999); }
+          if (rangeF === "theme") { const i = ORDS.findIndex(st => aStyle(b, st)); return (i < 0 ? 99 : i) * 1000; }
+          if (rangeF === "pop") return VEDi.has(n) ? VEDi.get(n) : 5000;
+          return ""; };
+        const range = () => { tous().forEach(b => { b.classList.remove("fHors"); b.style.order = rangeF ? cle(b) : ""; });
+          fp.querySelectorAll(".fpM").forEach(x => x.classList.toggle("on", x.dataset.v === rangeF)); fb.classList.toggle("actif", !!rangeF); g.scrollTop = 0; };
         const popFerme = () => { fp.classList.remove("on"); fb.classList.remove("ouvert"); };
-        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); if (o) { vue("menu"); filtre(); } };
-        fp.onclick = e => { const x = e.target.closest("button"); if (!x) return;
-          if (x.classList.contains("fpM")) { if (x.dataset.v === "pop") { fP = !fP; filtre(); if (fP) popFerme(); } else vue(x.dataset.v); }
-          if (x.classList.contains("fpR")) vue("menu");
-          if (x.classList.contains("fpC")) { fC = fC === x.dataset.c ? "" : x.dataset.c; filtre(); }
-          if (x.classList.contains("fpS")) { fS = fS === x.dataset.s ? "" : x.dataset.s; filtre(); }
-          if (x.classList.contains("fpZ")) { fC = fS = ""; fP = false; filtre(); vue("menu"); popFerme(); }
-          if (x.classList.contains("fpOk")) popFerme(); };
+        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); };
+        fp.onclick = e => { const x = e.target.closest(".fpM"); if (!x) return; rangeF = rangeF === x.dataset.v ? "" : x.dataset.v; range(); popFerme(); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
           if (enTri) { popT(b); ouvre(b); return; }
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
@@ -809,8 +815,12 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           "bonbon", "pinup", "seventies", "y2k", "gothique", "feutre", "retro", "ronde", "bulle", "artdeco"]).filter(k => ok.has(k));
         { const pl = polNow(); if (pl && ok.has(pl) && !L.includes(pl)) L.unshift(pl); }   /* 29/11 soir : l'écriture d'un look reste choisissable */
         const nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
-        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${L.map(k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
-          return `<button type="button" class="eT9${k === polNow() ? " on" : ""}" data-k="${k}"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></button>`; }).join("")}</div></div>`;
+        const tuileE = k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
+          return `<button type="button" class="eT9${k === polNow() ? " on" : ""}" data-k="${k}"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></button>`; };
+        const FAMS = window.FAMILLES_ECRITURES || [], vus = new Set(), parts = [];
+        FAMS.forEach(([fn, , ks]) => { const M = L.filter(k => ks.includes(k) && !vus.has(k)); if (!M.length) return; M.forEach(k => vus.add(k)); parts.push(`<i class="eFam">${fn}</i>` + M.map(tuileE).join("")); });
+        const reste = L.filter(k => !vus.has(k));
+        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${reste.length && FAMS.length ? `<i class="eFam">Ton écriture</i>` : ""}${reste.map(tuileE).join("")}${parts.join("")}</div></div>`;
         const g = c.querySelector(".eG");
         const ajuste = () => g.querySelectorAll(".eT9 b").forEach(n => { let f = 21; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 10 && f > 9) { f -= 1; n.style.fontSize = f + "px"; } });
         ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
