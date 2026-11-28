@@ -908,15 +908,10 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         c.innerHTML = `<div class="sVue"><div class="lT">${LK.map((L, i) => { const k = idxFond(L.f); let ff = ""; try { ff = P.famille(L.p).replace(/"/g, "'"); } catch (e) {}
           return `<button type="button" class="lC" data-i="${i}"><span class="lPh"><i class="vi">${k >= 0 ? P.vignetteFond(k) : ""}</i><b style="font-family:${ff}">${L.n}</b>${(L.c || []).slice(0, 3).map((n, j) => `<img src="${mini0(n)}" alt="" style="left:${spots[j][0]}%;top:${spots[j][1]}%">`).join("")}</span>${L.n}</button>`; }).join("")}</div></div>`;
         let enCours = null;
-        c.querySelector(".lT").addEventListener("click", async e => { const b = e.target.closest(".lC"); if (!b || enCours) return; ferme0();
-          /* 29/11 soir (Marie : « le rideau de perles, faut l'enlever de l'en-tête, c'est déjà dans tes effets ») : un look dont l'« en-tête » est un EFFET
-             = le Carré dans En-tête + cet effet allumé dans Effets (même rendu, chaque chose à sa place) */
-          const L0 = LK[+b.dataset.i], fxL = L0 && BIJ.some(([k]) => k === L0.e) ? L0.e : ""; W.__entLook = L0 && L0.e && L0.e !== "cadre" && !fxL ? L0.e : "";
-          [...bijOn].forEach(k => { if (k !== "etoiles") bijMet(k, false); });
+        c.querySelector(".lT").addEventListener("click", async e => { const b = e.target.closest(".lC"); if (!b || enCours) return; ferme0(); { const L0 = LK[+b.dataset.i]; W.__entLook = L0 && L0.e && L0.e !== "cadre" ? L0.e : ""; }
           c.querySelectorAll(".lC").forEach(x => x.classList.toggle("on", x === b)); pop();
           const haut = () => { try { const bx = P.D.querySelector(".defile"); if (bx) bx.scrollTo({ top: 0 }); if (P.D.scrollingElement) P.D.scrollingElement.scrollTop = 0; } catch (x) {} }, gd = setInterval(haut, 60);
-          enCours = W.appliqueLook(fxL ? { ...L0, e: "cadre" } : L0).catch(() => {}); await enCours; enCours = null; clearInterval(gd); haut();
-          if (fxL) { metForme(formeOn); bijMet(fxL, true); } remini(); }); },
+          enCours = W.appliqueLook(LK[+b.dataset.i]).catch(() => {}); await enCours; enCours = null; clearInterval(gd); haut(); remini(); }); },
     };
     remini();
   }
