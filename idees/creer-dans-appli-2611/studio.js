@@ -19,6 +19,10 @@
 html.col.studio{--ongH:98px!important;--basH:98px!important;--panH:300px}
 html.studio button,html.studio .kC,html.studio .fT{touch-action:manipulation}
 html.studio .sPts{display:none!important}
+/* 29/11 soir (Marie : « c'est pas assez fluide quand je ferme ») : ce qu'on ne voit pas n'est pas dessiné (les autres panneaux, et tout le panneau une fois fermé) */
+html.studio .sPage{content-visibility:auto;contain-intrinsic-size:auto 393px auto 240px}
+html.studio.sRange #sPan .sPages{content-visibility:hidden}
+html.studio #sPan{will-change:transform}
 /* 29/11 (Marie : « je peux pas rester appuyée […] ça fait le trait bleu d'iPhone pour copier-coller » ; « il faut pas qu'on puisse zoomer ») */
 html.studio,html.studio body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
 html.studio input{-webkit-user-select:text;user-select:text}
@@ -27,7 +31,7 @@ html.studio img{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* 28/11 (Marie : « faire en sorte que le téléphone ne devienne pas petit […] il arrive et il se pose, comme dans IMVU ») : il garde sa taille, le panneau passe devant son bas */
 html.col.studio body #app #scene{perspective:900px}
 html.col.studio body #app #tel{transform-origin:50% 0!important;opacity:0}
-html.col.studio.sPret body #app #tel{opacity:1;transition:transform .55s cubic-bezier(.3,1.35,.5,1),opacity .3s!important}
+html.col.studio.sPret body #app #tel{opacity:1;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .3s!important;will-change:transform}
 html.col.studio body #app #tel{transform:translateY(var(--sY,0px)) scale(var(--sZ,1))!important}
 /* le petit bond quand un panneau s'ouvre (Marie : « j'aime bien que le téléphone fasse un petit bond ») */
 html.col.studio body #app #tel.sBond{animation:sBond .55s cubic-bezier(.3,1.4,.5,1)}
@@ -57,7 +61,7 @@ html.col.studio body #app #tel.sPop{animation:sPop .35s cubic-bezier(.2,.9,.25,1
 html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,html.col.studio body #app .haut #oeilH{display:none!important}
 #sRet{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:230px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2B1D20;font:400 22px Jost,sans-serif;line-height:1;cursor:pointer;box-shadow:0 8px 18px -12px rgba(60,30,40,.5),inset 0 0 0 1px rgba(30,28,27,.08);-webkit-tap-highlight-color:transparent}
 #sRet:disabled{opacity:.35}
-#sLooks{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:124px;height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14.5px Jost,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.5px #1E1C1B,0 8px 18px -12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent}
+#sLooks{display:none!important;position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:124px;height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14.5px Jost,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.5px #1E1C1B,0 8px 18px -12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent}
 #sLooks b{color:#1E1C1B;font-weight:500}
 #sFini{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:12px;height:40px;padding:0 16px;border:0;border-radius:99px;color:#fff;font:500 14.5px Jost,sans-serif;cursor:pointer;background:#1E1C1B;box-shadow:0 8px 18px -10px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 @keyframes sNacre{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
@@ -83,7 +87,7 @@ html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,
 .sPoi{position:absolute;top:6px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:99px;background:#DDD3CE;z-index:2}
 .sPoi::before{content:"";position:absolute;inset:-14px -40px}
 #sPan .sH,#sPan .sH *,.sPoi,#sBar,#sBar *{touch-action:none!important}
-#sPan{position:fixed;z-index:38;left:0;right:0;bottom:0;height:calc(var(--panH) + var(--sab,0px));padding-bottom:var(--sab,0px);box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -16px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1);font-family:Jost,sans-serif}
+#sPan{position:fixed;z-index:38;left:0;right:0;bottom:0;height:calc(var(--panH) + var(--sab,0px));padding-bottom:var(--sab,0px);box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -16px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1);font-family:Jost,sans-serif}
 html.sOuv #sPan{transform:none}
 .sH{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:10px 12px 4px}
 .sH b{text-align:center;font:500 16px Jost,sans-serif;color:#2B1D20}
@@ -178,7 +182,7 @@ html.sTri body{overflow:hidden!important}
 .hPlus{cursor:pointer}
 /* l'interrupteur des étoiles (en haut d'Effets) */
 .eSw{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 8px;height:40px;padding:0 6px 0 14px;border:0;border-radius:14px;background:linear-gradient(120deg,#FBF0F4,#F3ECFA);font:500 14px Jost,sans-serif;color:#2B1D20;-webkit-tap-highlight-color:transparent}
-.eSw span{background:linear-gradient(90deg,#C83C6E,#9B6BD6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eSw span{color:#1E1C1B}
 .eSw i{position:relative;width:46px;height:28px;border-radius:99px;background:#E3D9D4;transition:background .25s}
 .eSw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .eSw.on i{background:#C83C6E}
@@ -245,8 +249,21 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .fFil b{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#C83C6E;border:2px solid #fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}
 .fFil.actif b{transform:scale(1)}
 .fT.fHors{display:none!important}
-.fPop{position:absolute;z-index:5;left:10px;right:10px;bottom:68px;padding:12px 12px 10px;border-radius:22px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 38px -14px rgba(43,29,32,.45),inset 0 0 0 1px rgba(255,255,255,.7);opacity:0;pointer-events:none;transform:translateY(14px) scale(.97);transform-origin:90% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.15)}
+.fPop{position:absolute;z-index:5;left:10px;right:10px;bottom:64px;padding:8px 12px 9px;border-radius:22px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 38px -14px rgba(43,29,32,.45),inset 0 0 0 1px rgba(255,255,255,.7);opacity:0;pointer-events:none;transform:translateY(14px) scale(.97);transform-origin:90% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.15)}
 .fPop.on{opacity:1;pointer-events:auto;transform:none}
+/* le tri en 2 étapes : 3 grands choix, puis les options du choix */
+.fpV{display:none}
+.fPop[data-v="menu"] .fpMenu,.fPop[data-v="coul"] .fpCoul,.fPop[data-v="theme"] .fpTheme{display:block}
+.fpM{display:grid;grid-template-columns:1fr 18px;grid-template-rows:auto auto;align-items:center;width:100%;border:0;background:none;text-align:left;padding:5px 6px 5px 4px;border-bottom:1px solid rgba(30,28,27,.07);-webkit-tap-highlight-color:transparent}
+.fpM:last-child{border-bottom:0}
+.fpM b{font:500 15px/1.2 Jost,sans-serif;color:#1E1C1B}
+.fpM small{grid-row:2;font:400 11.5px/1.25 Jost,sans-serif;color:#8A817A}
+.fpM svg{grid-row:1/3;grid-column:2;width:16px;height:16px;color:#B5AAA4}
+.fpM.on b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#C83C6E;margin-left:7px;vertical-align:middle}
+.fpR{border:0;background:none;padding:2px 2px 8px;font:500 15px Jost,sans-serif;color:#1E1C1B}
+.fpL.fpW{flex-wrap:wrap;overflow:visible;margin:0 0 8px;padding:0}
+.fpB{margin-top:4px}
+.fPop[data-v="menu"] .fpB{display:none}
 .fpT{font:500 10.5px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;margin:0 2px 5px}
 .fpL{display:flex;gap:6px;margin:0 -12px 10px;padding:0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fpL::-webkit-scrollbar{display:none}
@@ -369,7 +386,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       /* bulles de savon et scintillement : presque invisibles sur une photo foncée → plus grands et plus nets (ils bougent toujours) */
       .bjW.he-w-xsavon .x-sav{scale:1.6;box-shadow:0 0 8px rgba(255,255,255,.85);background:radial-gradient(circle at 30% 30%,#fff 0 9%,transparent 11%),radial-gradient(circle,rgba(255,255,255,.12) 52%,rgba(255,150,210,.8) 68%,rgba(150,210,255,.9) 84%,#fff 100%)}
       .bjW.he-w-xscint .x-sc{scale:2.2;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #fff)}`;
-    const bijPose = () => { const S = P.D, SW = S && S.defaultView; if (!S || !SW || !SW.entete || !SW.__eT) return;
+    const bijPose = () => { const S = P.D, SW = S && S.defaultView; if (!S || !SW || !SW.entete || !SW.__eT) return; if (!bijOn.size && !S.querySelector(".bjW")) return;
       if (!S.getElementById("gBijCss")) { const c = S.createElement("style"); c.id = "gBijCss"; c.textContent = CSS_BIJ; S.head.appendChild(c); }
       const h = S.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); if (!h) return;
       if (SW.getComputedStyle(h).position === "static") h.style.position = "relative";
@@ -448,7 +465,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       if (v) v.click(); else try { P.fond(f); P.assortir && P.assortir(); } catch (e) {} pop(); };
 
     /* ---- l'écran : « J'ai fini », la barre des 5 boutons, le panneau ---- */
-    const fini = D.createElement("button"); fini.type = "button"; fini.id = "sFini"; fini.textContent = "J'ai fini ✦";
+    const fini = D.createElement("button"); fini.type = "button"; fini.id = "sFini"; fini.textContent = "J'ai fini";
     fini.onclick = () => { const p = $("#publier"); if (p) p.click(); }; D.body.appendChild(fini);
     const ret = D.createElement("button"); ret.type = "button"; ret.id = "sRet"; ret.setAttribute("aria-label", "Revenir en arrière"); ret.textContent = "‹";
     ret.onclick = () => { const a = $("#annul"); if (a && !a.disabled) { a.click(); setTimeout(majBoutons, 600); } }; D.body.appendChild(ret);
@@ -459,7 +476,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
     const pan = D.createElement("div"); pan.id = "sPan";
     pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><button type="button" class="sPrev" aria-label="Avant">‹</button><b></b><button type="button" class="sNext" aria-label="Après">›</button><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div>`; D.body.appendChild(pan);
-    const bulle = D.createElement("div"); bulle.id = "sBulle"; bulle.textContent = "Touche ce que tu veux changer ✦"; D.body.appendChild(bulle);
+    const bulle = D.createElement("div"); bulle.id = "sBulle"; bulle.textContent = "Touche ce que tu veux changer"; D.body.appendChild(bulle);
     const ferme0 = () => bulle.classList.add("part"); setTimeout(ferme0, 5000);
     /* les boutons montrent ce qu'elle a déjà (comme Bitmoji) */
     /* les 5 ronds du bas : en noir et blanc, tous pareils (Marie : « le rond des en-têtes, il est pas beau […] on devrait tout mettre en noir et blanc ») */
@@ -472,12 +489,12 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       let fb = "'Cherry Bomb One'"; try { fb = P.famille("bonbon").replace(/"/g, "'"); } catch (x) {}
       rd("ecriture").className = "rd"; rd("ecriture").innerHTML = `<span class="aa" style="font-family:${fb};color:#B97A8E;font-size:20px">Aa</span>`; };
     const majBoutons0 = () => { const rd = k => bar.querySelector(`.sB[data-k="${k}"] .rd`);
-      const bj = BIJ.find(([k]) => bijOn.has(k)); rd("bijoux").className = "rd nacre"; rd("bijoux").innerHTML = EB && bj ? EB.ic(bj[0]) : `<span class="aa" style="color:#fff">✦</span>`;
+      const bj = BIJ.find(([k]) => bijOn.has(k)); rd("bijoux").className = "rd nacre"; rd("bijoux").innerHTML = EB && bj ? EB.ic(bj[0]) : `<span class="aa" style="color:#fff">+</span>`;
       const e = entNow(); rd("entete").innerHTML = IE && GARDE_ENT.includes(e) ? IE.svg(e, "frenchnude") : (IE ? IE.svg("cadre", "frenchnude") : "");
       const v = $("#lFond .vg.on"), i = idxF(fondNow()); rd("fond").innerHTML = `<i class="vi">${v ? v.innerHTML : (i >= 0 ? P.vignetteFond(i) : "")}</i>`;
       let ff = ""; try { ff = P.famille(polNow()); } catch (x) {} rd("ecriture").innerHTML = `<span class="aa" style="font-family:${ff.replace(/"/g, "'")}">Aa</span>`;
       const po = P.poses ? P.poses() : []; rd("charms").innerHTML = po.length ? `<img src="${mini0(po[0])}" alt="">` : `<span class="aa">💎</span>`; };
-    setTimeout(majBoutons, 300); setInterval(() => { if (!R.classList.contains("sOuv")) majBoutons(); }, 2500);
+    setTimeout(majBoutons, 300);   /* 29/11 soir : plus refaits toutes les 2,5 s (ils ne changent pas) — ça faisait de petits à-coups */
 
     /* ---- ouvrir / garder / annuler ---- */
     let ouvert = "", snap = null;
@@ -508,7 +525,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     /* 29/11 : sur Charms (voile enlevé pour attraper ses charms), toucher le fond AUTOUR du téléphone referme aussi */
     D.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
       if (!t.closest || t.closest("#sPan") || t.closest("button") || t.closest("a") || t.closest("input") || t.closest("#bulle")) return; setTimeout(() => ferme(), 0); });
-    const ouvre = k => { ferme0(); R.classList.remove("sRepos");
+    const ouvre = k => { ferme0(); clearTimeout(tRange); R.classList.remove("sRepos", "sRange");
       if (k !== "look") { pan.classList.remove("sSeul"); R.style.setProperty("--panH", HAUT[k] + "px");
         if (!pages || !corps.querySelector(".sPages")) construitPages();
         R.classList.add("sOuv"); W.requestAnimationFrame(() => { va(k, false); arrive(k, true); }); remini(); return; }
@@ -539,7 +556,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const fondDepart = (n = 0) => { if (R._fondD) return; try { if (fondNow() === "Cerises disco") { R._fondD = 1; return; } metFond("Cerises disco"); } catch (e) {}
       if (n < 40) setTimeout(() => fondDepart(n + 1), 150); };
     const pret = (n = 0) => { fondDepart(); const T0 = $("#tel"); poseTel(); if (T0 && T0.offsetHeight > 100) setTimeout(() => R.classList.add("sPret"), 60); else if (n < 60) setTimeout(() => pret(n + 1), 80); else R.classList.add("sPret"); };
-    setTimeout(pret, 20); [400, 1200].forEach(t => setTimeout(poseTel, t)); W.addEventListener("resize", () => setTimeout(poseTel, 120)); setInterval(poseTel, 1500);
+    setTimeout(pret, 20); [400, 1200].forEach(t => setTimeout(poseTel, t)); W.addEventListener("resize", () => setTimeout(poseTel, 120));
     /* la « caméra » de l'écriture : le téléphone monte et grandit pour que son NOM soit au milieu de ce qu'on voit */
     const surLeNom = () => { const T0 = $("#tel"), sc = $("#scene"), f = $("#site"); if (!T0 || !sc || !f) return false;
       let h1 = null; try { h1 = P.D.querySelector('.ecran:not([data-rideau]) [data-s="accueil"] h1') || P.D.querySelector(".ecran:not([data-rideau]) h1"); } catch (e) {} if (!h1) return false;
@@ -555,7 +572,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
       const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round((vT + vB) / 2 - top0 - z * (yTop + h / 2)) + "px"); return true; };
-    const ferme = () => { if (W.__kSort) W.__kSort(); ouvert = ""; poseTel(); [120, 360, 620].forEach(t => setTimeout(() => { if (!ouvert) poseTel(); }, t)); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
+    let tRange = 0;
+    const ferme = () => { clearTimeout(tRange); tRange = setTimeout(() => { if (!R.classList.contains("sOuv")) R.classList.add("sRange"); }, 380); if (W.__kSort) W.__kSort(); ouvert = ""; poseTel(); [120, 360, 620].forEach(t => setTimeout(() => { if (!ouvert) poseTel(); }, t)); if (pan.classList.contains("sSeul")) { corps.innerHTML = ""; pages = null; } R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
     const annule = () => { const s = snap; if (!s) return ferme();
       if (s.ent && entNow() !== s.ent) metEnt(s.ent);
       if (s.forme && formeOn !== s.forme) metForme(s.forme);
@@ -609,8 +627,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           /* 29/11 (Marie : « le premier carré, un petit plus, pour qu'elle mette sa photo à elle ») : 1re case « + Ta photo » → les photos de son iPhone */
           const plus = `<label class="bT hT hPlus"><input type="file" accept="image/*" hidden><span class="hPv" style="background-image:url('${PH}')"><b>+</b></span>Ta photo</label>`;
           const NOMS_ENT = { bandeau: "Bandeau", bulles: "Photo ronde", live: "En direct", xreac: "Réactions", coeurparticules: "Cœur d'étincelles", xcollier: "Collier de perles", xscint: "Scintillement", xperlecoeur: "Perles et charms", xperles: "Rideau de perles", hsans: "Sans carré", harche: "Arche", wcachet2: "Cachet" };
-          const bandeau = `<button type="button" class="bT hT hEnt${entNow() === "bandeau" ? " on" : ""}" data-ent="bandeau"><span class="hPv hBand" style="background-image:url('${PH}')"></span>Bandeau<i class="ok">✓</i></button>`;
-          const duLook = entLook && entLook !== "bandeau" ? `<button type="button" class="bT hT hLook${entNow() === entLook ? " on" : ""}" data-look="${entLook}"><span class="hPv hLk">✦</span>${NOMS_ENT[entLook] || "Celle du look"}<i class="ok">✓</i></button>` : "";
+          const bandeau = "";   /* 29/11 soir (Marie : « enlève bandeau ») */
+          const duLook = entLook && entLook !== "bandeau" ? `<button type="button" class="bT hT hLook${entNow() === entLook ? " on" : ""}" data-look="${entLook}"><span class="hPv hLk">♥</span>${NOMS_ENT[entLook] || "Celle du look"}<i class="ok">✓</i></button>` : "";
           c.innerHTML = `<div class="sVue"><div class="sGr bGr hG">${plus}${duLook}${FP.liste.map(f => `<button type="button" class="bT hT${entNow() === "cadre" && f.k === formeOn ? " on" : ""}" data-k="${f.k}">${forme(f.k)}${f.nom.replace(/^\d+ · /, "")}<i class="ok">✓</i></button>`).join("")}${bandeau}</div></div>`;
           const g = c.querySelector(".hG");
           g.querySelector(".hPlus input").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -618,7 +636,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
             setTimeout(() => { pv.classList.remove("charge"); const u = (P.photoUne && P.photoUne()) || ""; if (!n || !u) { const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Oups, cette photo n'a pas marché : essaie une autre"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2600); } return; }
               PH = u; pv.style.backgroundImage = `url('${u}')`; g.querySelectorAll(".hT image").forEach(im => im.setAttribute("href", u));
               pv.closest(".hPlus").animate([{ transform: "scale(.9)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); pop(); revise();
-              const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Ta photo est posée ✦ choisis sa forme"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } }, 450); });
+              const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Ta photo est posée : choisis sa forme"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } }, 450); });
           g.addEventListener("click", e => { const b = e.target.closest(".hT"); if (!b || b.classList.contains("hPlus")) return; ferme0();
             if (b.classList.contains("hEnt")) { metEnt(b.dataset.ent); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); return; }
             if (b.classList.contains("hLook")) { metEnt(b.dataset.look); g.querySelectorAll(".hT").forEach(x => x.classList.toggle("on", x === b)); popT(b); revise(); return; }
@@ -748,18 +766,31 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         const fb = D.createElement("button"); fb.type = "button"; fb.className = "fFil"; fb.setAttribute("aria-label", "Trier les fonds");
         fb.innerHTML = `<i></i><i></i><i></i><b></b>`; c.querySelector(".sVue").appendChild(fb);
         const fp = D.createElement("div"); fp.className = "fPop"; c.querySelector(".sVue").appendChild(fp);
-        fp.innerHTML = `<div class="fpL">${COULEURS.map(([k, n, h]) => `<button type="button" class="fpC" data-c="${k}" style="--c:${h}">${n}</button>`).join("")}</div>
-          <div class="fpL">${STYLES.map(([k, n]) => `<button type="button" class="fpS" data-s="${k}">${n}</button>`).join("")}</div>
+        /* 29/11 soir (Marie : « le tri, il faut que ce soit plus simple : ça ouvre COULEURS, THÈMES, POPULAIRES, on clique sur l'un des trois ») */
+        const VED = (W.VEDETTES_FONDS || []).slice(), VEDi = new Map(VED.map((n, i) => [n, i]));
+        let fP = false;
+        const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+        fp.innerHTML = `<div class="fpV fpMenu">
+            <button type="button" class="fpM" data-v="coul"><b>Couleurs</b><small>Rose, bleu, noir…</small>${CHEV}</button>
+            <button type="button" class="fpM" data-v="theme"><b>Thèmes</b><small>Fleurs, animaux, gourmands…</small>${CHEV}</button>
+            <button type="button" class="fpM" data-v="pop"><b>Populaires</b><small>Les plus choisis</small>${CHEV}</button></div>
+          <div class="fpV fpCoul"><button type="button" class="fpR">‹ Couleurs</button><div class="fpL fpW">${COULEURS.map(([k, n, h]) => `<button type="button" class="fpC" data-c="${k}" style="--c:${h}">${n}</button>`).join("")}</div></div>
+          <div class="fpV fpTheme"><button type="button" class="fpR">‹ Thèmes</button><div class="fpL fpW">${STYLES.map(([k, n]) => `<button type="button" class="fpS" data-s="${k}">${n}</button>`).join("")}</div></div>
           <div class="fpB"><button type="button" class="fpZ">Tout voir</button><button type="button" class="fpOk">Voir les fonds</button></div>`;
-        const filtre = () => { let n = 0; tous().forEach(b => { const ok = (!fC || coulDe(b.dataset.f) === fC) && (!fS || aStyle(b, fS)); b.classList.toggle("fHors", !ok); if (ok && !b.classList.contains("cache")) n++; });
+        const vue = v => { fp.dataset.v = v; };
+        const filtre = () => { let n = 0; tous().forEach(b => { const nom = b.dataset.f, ok = (!fC || coulDe(nom) === fC) && (!fS || aStyle(b, fS)) && (!fP || VEDi.has(nom));
+            b.classList.toggle("fHors", !ok); b.style.order = fP && VEDi.has(nom) ? VEDi.get(nom) : ""; if (ok && !b.classList.contains("cache")) n++; });
           fp.querySelectorAll(".fpC").forEach(x => x.classList.toggle("on", x.dataset.c === fC)); fp.querySelectorAll(".fpS").forEach(x => x.classList.toggle("on", x.dataset.s === fS));
-          fp.querySelector(".fpOk").textContent = n ? `Voir les ${n} fonds` : "Aucun fond"; fb.classList.toggle("actif", !!(fC || fS)); g.scrollTop = 0; return n; };
+          fp.querySelectorAll(".fpM").forEach(x => x.classList.toggle("on", (x.dataset.v === "coul" && !!fC) || (x.dataset.v === "theme" && !!fS) || (x.dataset.v === "pop" && fP)));
+          fp.querySelector(".fpOk").textContent = n ? `Voir les ${n} fonds` : "Aucun fond"; fb.classList.toggle("actif", !!(fC || fS || fP)); g.scrollTop = 0; return n; };
         const popFerme = () => { fp.classList.remove("on"); fb.classList.remove("ouvert"); };
-        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); if (o) filtre(); };
+        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); if (o) { vue("menu"); filtre(); } };
         fp.onclick = e => { const x = e.target.closest("button"); if (!x) return;
+          if (x.classList.contains("fpM")) { if (x.dataset.v === "pop") { fP = !fP; filtre(); if (fP) popFerme(); } else vue(x.dataset.v); }
+          if (x.classList.contains("fpR")) vue("menu");
           if (x.classList.contains("fpC")) { fC = fC === x.dataset.c ? "" : x.dataset.c; filtre(); }
           if (x.classList.contains("fpS")) { fS = fS === x.dataset.s ? "" : x.dataset.s; filtre(); }
-          if (x.classList.contains("fpZ")) { fC = fS = ""; filtre(); popFerme(); }
+          if (x.classList.contains("fpZ")) { fC = fS = ""; fP = false; filtre(); vue("menu"); popFerme(); }
           if (x.classList.contains("fpOk")) popFerme(); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
           if (enTri) { popT(b); ouvre(b); return; }
@@ -830,8 +861,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           return `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b>${G.map(([g, L]) => { const L2 = L.filter(n => ok.has(n)); return L2.length ? `<i class="kSous">${g}</i><div class="kG">${L2.map(cell).join("")}</div>` : ""; }).join("")}</section>`; };
         const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(secFam).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(F => { FAM = F; dessine(); }); };
-        def.innerHTML = `<p class="kVide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
-        clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected) return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
+        def.innerHTML = `<p class="kVide">…</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
+        clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected || ouvert !== "charms") return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
         /* l'icône de la famille qu'on regarde s'allume */
         const majBar = () => { if (kv.classList.contains("kCherche") || kv.classList.contains("kCoulM")) return; const y = def.scrollTop + 24; let on = ""; def.querySelectorAll(".kSec").forEach(s2 => { if (s2.offsetTop <= y) on = s2.dataset.f; });
           if (!on) { const s1 = def.querySelector(".kSec"); on = s1 ? s1.dataset.f : ""; } bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === on)); };
@@ -893,7 +924,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           if (on && (P.poses() || []).length === 1) bulleK("Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner", 2600); }); },
 
       /* BIJOUX : les 6, une touche = posé / enlevé */
-      bijoux: c => { c.innerHTML = `<div class="sVue"><button type="button" class="eSw${bijOn.has("etoiles") ? " on" : ""}"><span>✦ Étoiles qui brillent</span><i></i></button><div class="sGr bGr">${BIJ.filter(([k]) => k !== "etoiles").map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+      bijoux: c => { c.innerHTML = `<div class="sVue"><button type="button" class="eSw${bijOn.has("etoiles") ? " on" : ""}"><span>Étoiles qui brillent</span><i></i></button><div class="sGr bGr">${BIJ.filter(([k]) => k !== "etoiles").map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
         const gB = c.querySelector(".bGr"); gB.querySelectorAll(".bT").forEach((b, i) => b.classList.toggle("loin", i >= 6));
         c.querySelector(".eSw").addEventListener("click", e => { const sw = e.currentTarget, on = !bijOn.has("etoiles"); bijMet("etoiles", on); sw.classList.toggle("on", on); pop(); });
         gB.addEventListener("scroll", () => gB.classList.toggle("vu", gB.scrollTop > 8), { passive: true });   /* elle glisse : les flous deviennent nets */

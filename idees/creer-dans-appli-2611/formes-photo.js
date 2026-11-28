@@ -10,7 +10,8 @@
      + les 18 nouvelles de formes-nouvelles.js (103 à 120) → 27, comme les écritures */
   /* 29/11 (Marie : « on garde ruban, ongle carré, et c'est tout, le reste je suis pas fan ») : 9 + 106 Ongle carré + 112 Ruban = 11 */
   /* 29/11 soir (Marie : « oui, remets-les ») : + 33 Rond (la photo ronde de « Tête dans les nuages ») */
-  const CHOIX = [1, 2, 8, 11, 13, 24, 27, 33, 50, 55, 106, 112];
+  /* 29/11 soir (Marie : « enlève bandeau et donne-m'en 2 autres, mais pas ça ») : + 53 Coins creusés, + 69 Octogone doux */
+  const CHOIX = [1, 2, 8, 11, 13, 24, 27, 33, 50, 53, 55, 69, 106, 112];
   /* 28/11 nuit (Marie : « il faut pas que ça se colle […] aucune ne doit se coller au carré en bas », comme l'Arche courte) :
      la photo s'arrête AVANT la carte — un espace de 34 px entre les deux, pour toutes */
   const W0 = 350, H0 = 426, PAD = 24, ESPACE = 34, s = Math.min(W0 / C.W, (H0 - ESPACE) / C.H), ox = (W0 - C.W * s) / 2 + PAD, oy = PAD;

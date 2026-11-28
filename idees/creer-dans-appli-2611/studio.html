@@ -10,7 +10,7 @@ p.st{text-align:center;font-size:13px;color:#6B625C;margin:0 0 14px}
 .tel.pret iframe{opacity:1}
 /* 28/11 (Marie : « quand je l'ouvre, ça me met une ancienne version pendant une petite seconde ») : on cache la page tant que le studio n'est pas posé */
 #attente{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#F4EEE7;transition:opacity .35s}
-#attente i{font-style:normal;font-size:30px;color:#B97A8E;animation:respire 1.4s ease-in-out infinite}
+#attente i{display:block;width:14px;height:14px;border-radius:50%;background:#C9A0AF;animation:respire 1.4s ease-in-out infinite}
 @keyframes respire{50%{transform:scale(1.25);opacity:.55}}
 .tel.pret #attente{opacity:0;pointer-events:none}
 :root{--k:.86}
@@ -28,16 +28,16 @@ p.st{text-align:center;font-size:13px;color:#6B625C;margin:0 0 14px}
 <script src="familles-ecritures.js?v=2011"></script>
 <script src="formes-cent.js?v=2811a"></script>
 <script src="formes-nouvelles.js?v=2911b"></script>
-<script src="formes-photo.js?v=3011a"></script>
+<script src="formes-photo.js?v=3011b"></script>
 <script src="ecritures-choisies.js?v=2811a"></script>
 <script src="tri-fonds-marie.js?v=2911b"></script>
 <script src="charms-taille.js?v=3011a"></script>
 <script src="charms-rangement.js?v=3011a"></script>
-<script src="studio.js?v=3011j"></script>
+<script src="studio.js?v=3011p"></script>
 </head><body>
 <h1>Mon site : 5 boutons</h1>
 <p class="st">Touche ce que tu veux changer : un panneau monte, ton site change en direct, ✓ pour garder.</p>
-<div class="tel" id="tel"><iframe id="guide" title="Créer son site"></iframe><div id="attente"><i>✦</i></div></div>
+<div class="tel" id="tel"><iframe id="guide" title="Créer son site"></iframe><div id="attente"><i></i></div></div>
 <script>
 const ajuste = () => document.documentElement.style.setProperty("--k", Math.max(.55, Math.min(.86, (innerHeight - 120) / 800)));
 ajuste(); addEventListener("resize", ajuste);
