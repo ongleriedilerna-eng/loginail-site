@@ -2760,5 +2760,19 @@ body.grandC #lEnt .ent,#lEnt .ent{width:auto!important;margin:0!important}
 })();
 </script>
 <script src="perso/d127.js?v=2611a"></script>
+<script id="studio-appli">/* 30/11 (Produit, D135 · Marie : « mets en ligne la personnalisation », « le brancher pour de vrai ») :
+   dans l'appli (appli-pont.html → ?studio), « Personnaliser mon site » = le STUDIO : son site en grand dans un iPhone, 5 boutons en bas
+   (En-tête · Écriture · Effets · Fond · Charms), un panneau à la fois. Les fichiers du studio sont ceux de la maquette validée par Marie
+   (idees/creer-dans-appli-2611/), posés sur cette page. Tant qu'il n'est pas posé : un écran beige avec un point qui respire (jamais l'ancienne page). */
+if (/[?&]studio(=|&|$)/.test(location.search)) {
+  document.documentElement.classList.add("sAttente");
+  const S = "../idees/creer-dans-appli-2611/";
+  ["colonne.js?v=2711g", "icones-entetes.js?v=2811e", "emoji-bijoux.js?v=2811c", "familles-ecritures.js?v=2011", "formes-cent.js?v=2811a", "formes-nouvelles.js?v=2911b",
+   "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=3011w"]
+    .forEach(f => document.write('<script src="' + S + f + '"><\/script>'));
+  document.write('<style>html.sAttente:not(.sPret) body>*{visibility:hidden!important}html.sAttente:not(.sPret) body::after{content:"";position:fixed;inset:0;z-index:99999;background:#F4EEE7 radial-gradient(circle,#C9A0AF 0 7px,transparent 7.5px) center/100% 100% no-repeat;animation:sRespire 1.4s ease-in-out infinite}@keyframes sRespire{50%{opacity:.55}}<\/style>');
+  document.write('<script>COLONNE.suit(window);STUDIO.suit(window);setTimeout(function(){document.documentElement.classList.add("sPret")},20000);<\/script>');
+}
+</script>
 </body>
 </html>

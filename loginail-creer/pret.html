@@ -2771,7 +2771,7 @@ function monte(ecran,lang){
   const $=s=>ecran.querySelector(s),$$=s=>[...ecran.querySelectorAll(s)];
   const d=$(".defile"),cta=$(".cta"),mot=$(".mot"),burger=$(".burger"),menu=$(".menu");
   /* 15/11 (Marie) : le nom garde son écriture pendant qu'on change d'en-tête (plus de saut) */
-  ecran.classList.remove("a-entete");d.innerHTML=(/^s3[abc]$/.test(VAR)?site3:/^s[abc]$/.test(VAR)?site2:site)(t,v,lang);poseEntete(ecran,d,t,lang);
+  ecran.classList.remove("a-entete");d.innerHTML=(/^s3[abc]$/.test(VAR)?site3:/^s[abc]$/.test(VAR)?site2:site)(t,v,lang);poseEntete(ecran,d,t,lang);if(window.LGN_DECOR)LGN_DECOR.apres();/* 30/11 (D135) : forme de la photo + effets du studio */
   {const h1=d.querySelector(".hent h1");if(h1&&!h1.getAttribute("style")&&window.__h1st)h1.setAttribute("style",window.__h1st);
    clearTimeout(window.__h1t);window.__h1t=setTimeout(()=>{const x=d.querySelector(".hent h1");if(x&&x.getAttribute("style"))window.__h1st=x.getAttribute("style")},500);}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vu");io.unobserve(e.target)}}),{root:d,threshold:.15});
@@ -3472,6 +3472,7 @@ document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){
 <script src="fonds-couleur.js?v=1511"></script>
 <script src="hero-format.js?v=65"></script>
 <script src="couleur-libre.js?v=1811"></script>
+<script src="decor-site.js?v=3011a"></script><!-- 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio -->
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 (function(){try{if(typeof BR==="undefined"||!BR||!Array.isArray(BR.stickers)||!BR.stickers.length)return;

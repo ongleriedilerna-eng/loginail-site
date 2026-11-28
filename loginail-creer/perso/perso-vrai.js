@@ -24,6 +24,8 @@
   /* ses choix → son brouillon (même méthode que l'ancienne page : la boîte [data-pf] du site + __pzEtat) */
   function enregistre() { if (!VRAI || !P.W) return false;
     const plus = { entete: P.etat.entete, nomc: P.etat.nomc || "noir", blocs: P.etat.blocs || "verre", vif: P.etat.vif || "", libre: Object.assign({}, P.libre), stickers: charmsAttente || stickers(), charms: [] };
+    /* 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio (loginail-creer/decor-site.js, dans son site) */
+    try { const dc = P.W.LGN_DECOR && P.W.LGN_DECOR.etat(); if (dc) Object.assign(plus, { forme: dc.forme, formeD: dc.formeD, effets: dc.effets }); } catch (e) {}
     return evalW(`(()=>{if(typeof BR==="undefined"||!BR)return false;const box=document.querySelector("[data-pf]");
       if(box)Object.assign(BR,{style:box._st>3?1:box._st,epure:box._st===4,coffin:box._st===5,arrondi:box._st===6,couleur:box._c,mode:box._m});
       Object.assign(BR,window.__pzEtat?__pzEtat():{},${JSON.stringify(plus)});

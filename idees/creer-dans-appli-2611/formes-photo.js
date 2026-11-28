@@ -36,5 +36,7 @@
       filter:drop-shadow(0 18px 22px rgba(60,30,40,.38))}
     .he-w-cadre .wx-cad .he-ph{inset:-${PAD}px!important;border-radius:0!important;clip-path:path("${F.clip}")}`; };
   const svg = k => { const F = FORMES.find(f => f.k === k) || FORMES[0]; return C.svg({ d: F.d, rot: F.rot }); };
-  window.FORMES_PHOTO = { liste: FORMES.map(f => ({ k: f.k, nom: `${f.n} · ${f.nom}` })), css, svg, depart: "c1" };
+  /* 30/11 (D135, en ligne) : .clip(k) = le dessin de la forme pour le site (enregistré dans son site : BR.formeD, reposé par loginail-creer/decor-site.js) */
+  const clip = k => (FORMES.find(f => f.k === k) || FORMES[0]).clip;
+  window.FORMES_PHOTO = { liste: FORMES.map(f => ({ k: f.k, nom: `${f.n} · ${f.nom}` })), css, svg, clip, depart: "c1" };
 })();
