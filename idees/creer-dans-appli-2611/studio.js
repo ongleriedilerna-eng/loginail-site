@@ -432,7 +432,10 @@ html.sTri body{overflow:hidden!important}
           if (!r) return; const [x, y, z] = r, k = z / 100, im = (k2, v) => t.style.setProperty(k2, v, "important");
           /* 29/11 (Marie : « je veux pas que ça fasse un trait comme ça ») : une IMAGE ne se répète plus (les copies côte à côte faisaient des traits) :
              on l'agrandit seulement (jamais plus petite que la case) et on choisit quelle partie on voit */
-          if (!t.children.length) { const kk = Math.max(1, k); im("transform", `scale(${kk})`); im("transform-origin", `${x}% ${y}%`); return; }
+          /* 29/11 (Marie : « j'arrive pas à aller en arrière […] mais je veux pas un trait ») : on peut de nouveau la rendre plus petite, SANS la répéter :
+             l'image rapetisse au milieu, et tout autour, c'est la couleur du fond (pas de copie côte à côte = pas de trait) */
+          if (!t.children.length) { im("transform", `scale(${k})`); im("transform-origin", `${x}% ${y}%`);
+            const vi2 = t.closest(".vi"); if (vi2) vi2.style.setProperty("background-color", k < 1 ? (W.getComputedStyle(t).backgroundColor || "#fff") : "", "important"); return; }
           /* un dessin : la taille de chaque morceau (--kz) et la place de l'ensemble (--px, --py) */
           t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
         const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g"); b.classList.toggle("enleve", ST.tri[n] === "e"); });
@@ -452,15 +455,15 @@ html.sTri body{overflow:hidden!important}
           const v = b.querySelector(".vi").cloneNode(true); v.querySelectorAll(".tuile").forEach(t => { if (t.dataset.o0 !== undefined) t.setAttribute("style", t.dataset.o0); });
           cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;
           W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); });
-          const dessin = !!(v.querySelector(".tuile") && v.querySelector(".tuile").children.length); zoom.min = dessin ? 20 : 100;
-          cadre.querySelector(".aide").textContent = dessin ? "Glisse au doigt pour placer le motif" : "Glisse au doigt · + pour agrandir";
+          const dessin = !!(v.querySelector(".tuile") && v.querySelector(".tuile").children.length); zoom.min = 20;
+          cadre.querySelector(".aide").textContent = dessin ? "Glisse au doigt pour placer le motif" : "Glisse au doigt · − / + pour la taille";
           pose(v, r); zoom.value = r ? Math.max(+zoom.min, r[2]) : 100;
           const L = tous(), i = L.indexOf(b), t = ST.tri[n]; ed.querySelector(".nom").innerHTML = `${n}<small>${i + 1} sur ${L.length}${t === "g" ? " · ♥ gardé" : t === "e" ? " · ✕ enlevé" : ""}</small>`; ta.classList.remove("on"); compte(); };
         const garde = r => { if (!cur) return; ST.reg[cur.dataset.f] = r; ecrit(); pose(cadre.querySelector(".vi"), r); pose(cur.querySelector(".vi"), r); };
         let x0 = 0, y0 = 0, r0 = null;
         cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (ST.reg[cur.dataset.f] || [50, 50, +zoom.value]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
         cadre.addEventListener("pointermove", e => { if (!r0) return; const cl = v => Math.max(0, Math.min(100, v));
-          const zz = Math.max(1, r0[2] / 100), dess = +zoom.min < 100, sg = dess ? 1 : 1 / Math.max(.2, zz - 1 || .2);
+          const zz = r0[2] / 100, dess = !!(cadre.querySelector(".tuile") && cadre.querySelector(".tuile").children.length), sg = dess ? 1 : (zz > 1 ? 1 / Math.max(.2, zz - 1) : -1 / Math.max(.2, 1 - zz));
           garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100 * sg).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100 * sg).toFixed(1), r0[2]]); });
         ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
         zoom.addEventListener("input", () => { const r = (ST.reg[cur.dataset.f] || [50, 50, 100]).slice(); r[2] = +zoom.value; garde(r); });
