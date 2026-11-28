@@ -17,6 +17,11 @@
   const CSS = `
 html.col.studio{--ongH:98px!important;--basH:98px!important;--panH:300px}
 html.studio button,html.studio .kC,html.studio .fT{touch-action:manipulation}
+/* 29/11 (Marie : « je peux pas rester appuyée […] ça fait le trait bleu d'iPhone pour copier-coller » ; « il faut pas qu'on puisse zoomer ») */
+html.studio,html.studio body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+html.studio input{-webkit-user-select:text;user-select:text}
+html.col.studio body #bulle{z-index:45!important}
+html.studio img{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* 28/11 (Marie : « faire en sorte que le téléphone ne devienne pas petit […] il arrive et il se pose, comme dans IMVU ») : il garde sa taille, le panneau passe devant son bas */
 html.col.studio body #app #scene{perspective:900px}
 html.col.studio body #app #tel{transform-origin:50% 0!important;opacity:0}
@@ -172,20 +177,21 @@ html.sTri body{overflow:hidden!important}
 @keyframes hTourne{to{transform:rotate(360deg)}}
 /* 29/11 · le clavier des charms (comme les emojis de l'iPhone) */
 .kVue{display:flex;flex-direction:column}
-.kDef{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 6px}
+.kDef{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 6px}
 .kDef::-webkit-scrollbar{display:none}
 .kSec{flex:none;display:flex;flex-direction:column;padding-top:2px}
 .kSec>b{position:sticky;left:6px;align-self:flex-start;font:500 10.5px Jost,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8A817A;height:16px;line-height:16px;padding:0 4px;white-space:nowrap}
-.kG{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,44px);grid-auto-columns:calc((min(100vw,520px) - 12px) / 7.4)}
-.kC{border:0;background:none;padding:3px;display:grid;place-items:center;position:relative;border-radius:12px;-webkit-tap-highlight-color:transparent}
-.kC img{width:36px;height:36px;object-fit:contain;pointer-events:none}
+.kG{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,45px);grid-auto-columns:calc((min(100vw,520px) - 12px) / 6.4)}
+.kC{border:0;background:none;padding:1px;display:grid;place-items:center;position:relative;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.kC img{width:44px;height:44px;object-fit:contain;pointer-events:none;transform:scale(1.1)}
+.kC.fav::before{content:"♥";position:absolute;left:4px;top:1px;font-size:10px;color:#C83C6E;z-index:1}
 .kC.on{background:#F7E6EC}
 .kC.on::after{content:"";position:absolute;right:5px;top:4px;width:7px;height:7px;border-radius:50%;background:#C83C6E}
 .kVide{grid-row:1/-1;grid-column:span 3;align-self:center;text-align:center;color:#8A817A;font-size:12.5px;line-height:1.4;margin:0}
 html.sCh .sPts{display:none}
-.kBar{flex:none;height:36px;display:flex;align-items:center;gap:2px;padding:0 8px 2px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(30,28,27,.07)}
+.kBar{flex:none;height:36px;display:flex;align-items:center;justify-content:space-between;gap:0;padding:0 6px 2px;overflow:hidden;touch-action:none;border-top:1px solid rgba(30,28,27,.07)}
 .kBar::-webkit-scrollbar{display:none}
-.kBar button{flex:none;width:32px;height:30px;border:0;border-radius:9px;background:none;display:grid;place-items:center;color:#8A817A;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.kBar button{flex:0 1 32px;min-width:0;height:30px;border:0;border-radius:9px;background:none;display:grid;place-items:center;color:#8A817A;-webkit-tap-highlight-color:transparent;transition:background .2s}
 .kBar button img{width:22px;height:22px;object-fit:contain;filter:grayscale(.55);opacity:.75;transition:filter .2s,opacity .2s}
 .kBar button svg{width:19px;height:19px}
 .kBar button.on{background:#EFE6E1;color:#2B1D20}
@@ -203,9 +209,9 @@ html.sCh .sPts{display:none}
 .kCoul button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E1C1B;transform:scale(.88)}
 .kCherche .kG{grid-template-rows:repeat(2,44px)}
 .kAide{width:100%;align-self:center}
-.fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:0;border-radius:50%;background:#1E1C1B;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
+.fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 8px 22px -10px rgba(60,30,40,.45),inset 0 1px 0 rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
 .fFil:active{transform:scale(.9)}
-.fFil i{display:block;height:2px;border-radius:2px;background:#fff;width:18px}
+.fFil i{display:block;height:2px;border-radius:2px;background:#2B1D20;width:18px}
 
 .fFil b{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#C83C6E;border:2px solid #fff;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}
 .fFil.actif b{transform:scale(1)}
@@ -417,7 +423,7 @@ html.sCh .sPts{display:none}
     ret.onclick = () => { const a = $("#annul"); if (a && !a.disabled) { a.click(); setTimeout(majBoutons, 600); } }; D.body.appendChild(ret);
     setInterval(() => { const a = $("#annul"); ret.disabled = !a || a.disabled; }, 500);
     const lk = D.createElement("button"); lk.type = "button"; lk.id = "sLooks"; lk.innerHTML = "<b>✦</b> Looks"; lk.onclick = () => ouvre("look"); D.body.appendChild(lk);
-    const BOUTONS = [["entete", "En-tête"], ["ecriture", "Écriture"], ["fond", "Fond"], ["bijoux", "Effets"], ["charms", "Charms"]];   /* 28/11 soir (Marie) : En-tête, Écriture, Fond, Effets, Charms */   /* 28/11 (Marie) : les looks passent en haut, les bijoux ont leur bouton */
+    const BOUTONS = [["entete", "En-tête"], ["ecriture", "Écriture"], ["bijoux", "Effets"], ["fond", "Fond"], ["charms", "Charms"]];   /* 29/11 (Marie) : les effets juste après l'écriture (ils se posent sur la photo), puis le fond */   /* 28/11 soir (Marie) : En-tête, Écriture, Fond, Effets, Charms */   /* 28/11 (Marie) : les looks passent en haut, les bijoux ont leur bouton */
     const bar = D.createElement("div"); bar.id = "sBar";
     bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
     const pan = D.createElement("div"); pan.id = "sPan";
@@ -447,7 +453,7 @@ html.sCh .sPts{display:none}
     const corps = pan.querySelector(".sCorps"), titre = pan.querySelector(".sH b");
     const HAUT = { look: 290, entete: 290, fond: 290, ecriture: 290, bijoux: 290, charms: 290 };   /* 28/11 nuit (Marie) : tout s'ouvre à la même hauteur */
     const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Touche pour essayer"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé · puis tire son rond ↻"] };
-    const ORDRE = ["entete", "ecriture", "fond", "bijoux", "charms"];
+    const ORDRE = ["entete", "ecriture", "bijoux", "fond", "charms"];
     let pages = null, attenteP = 0;
     const prev = pan.querySelector(".sPrev"), next = pan.querySelector(".sNext");
     const arrive = (k, force) => { if (!force && ouvert === k) return; ouvert = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
@@ -492,6 +498,10 @@ html.sCh .sPts{display:none}
       const haut = Math.max(52, top0 - 8), bas = W.innerHeight - HAUT.bijoux - 10, z = Math.max(.6, Math.min(1, (bas - haut) / (H * .82)));
       R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round(haut - top0) + "px"); };
     /* il est posé AVANT d'apparaître : pas de saut au chargement */
+    /* 29/11 : pincer ne zoome jamais l'écran (sinon impossible de poser un charm) — Safari ignore « user-scalable=no » */
+    const sansZoom = doc => { if (!doc || doc._sansZoom) return; doc._sansZoom = true; ["gesturestart", "gesturechange", "gestureend"].forEach(t => doc.addEventListener(t, e => e.preventDefault(), { passive: false }));
+      try { const st = doc.createElement("style"); st.textContent = "html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}"; doc.head.appendChild(st); } catch (e) {} };
+    sansZoom(D); try { sansZoom(W.parent && W.parent.document); } catch (e) {} setInterval(() => { try { sansZoom(P.D); } catch (e) {} }, 800);
     new W.MutationObserver(() => { if (!ouvert) poseTel(); }).observe($("#tel"), { attributes: true, attributeFilter: ["style"] });
     const pret = (n = 0) => { const T0 = $("#tel"); poseTel(); if (T0 && T0.offsetHeight > 100) setTimeout(() => R.classList.add("sPret"), 60); else if (n < 60) setTimeout(() => pret(n + 1), 80); else R.classList.add("sPret"); };
     setTimeout(pret, 20); [400, 1200].forEach(t => setTimeout(poseTel, t)); W.addEventListener("resize", () => setTimeout(poseTel, 120)); setInterval(poseTel, 1500);
@@ -729,12 +739,14 @@ html.sCh .sPts{display:none}
         const posee = n => (P.poses() || []).includes(n);
         /* 29/11 (Marie : « même si c'est trié par catégorie en bas, je veux également que ce soit trié par couleur ») : dans chaque famille, les charms vont du rose au noir */
         const CC = W.CH_COUL || {}, coul = n => (n in CC ? CC[n] : 99999), parCoul = L => L.slice().sort((a, b) => coul(a) - coul(b));
-        const cell = n => `<button type="button" class="kC${posee(n) ? " on" : ""}" data-n="${n}" aria-label="${(W.CHNOM && W.CHNOM[n]) || n}"><img data-s="${mini0(n)}" alt=""></button>`;
+        const cell = n => `<button type="button" class="kC${posee(n) ? " on" : ""}${FAV.includes(n) ? " fav" : ""}" data-n="${n}" aria-label="${(W.CHNOM && W.CHNOM[n]) || n}"><img data-s="${mini0(n)}" alt=""></button>`;
         /* images : seulement celles près de l'écran (2 724 charms en tout) */
         const io = new W.IntersectionObserver(es => es.forEach(e => { const im = e.target.querySelector("img"); if (!im) return;
           if (e.isIntersecting) { if (im.getAttribute("src") !== im.dataset.s) im.src = im.dataset.s; } else if (im.hasAttribute("src")) im.removeAttribute("src"); }), { root: def, rootMargin: "0px 300px" });
         const suis = sec => sec.querySelectorAll(".kC").forEach(x => io.observe(x));
-        const mesSec = () => { const po = (P.poses() || []).slice().reverse(); return `<section class="kSec" data-f="miens"><b>Mes charms</b><div class="kG">${po.length ? po.map(cell).join("") : `<p class="kVide">Ceux que tu poses<br>arrivent ici ✦</p>`}</div></section>`; };
+        /* 29/11 : les FAVORIS ♥ (rester appuyée sur un charm) — la famille n'existe que si elle a des charms (rien de vide qui bloque) */
+        const CLE_FAV = "lgnFavCh"; let FAV = []; try { FAV = JSON.parse(W.localStorage.getItem(CLE_FAV) || "[]"); } catch (e) {}
+        const mesSec = () => FAV.length ? `<section class="kSec" data-f="fav"><b>♥ Favoris</b><div class="kG">${FAV.map(cell).join("")}</div></section>` : "";
         /* les familles de la page (Cœurs et nœuds, Fleurs et bohème…) : lues une fois, puis gardées */
         const lit = () => { if (W.__clavierCh) return Promise.resolve(W.__clavierCh);
           try { const m = JSON.parse(W.localStorage.getItem("lgnClavierCh2") || "null"); if (m && m.length) { W.__clavierCh = m; return Promise.resolve(m); } } catch (e) {}
@@ -745,19 +757,19 @@ html.sCh .sPts{display:none}
               L: parCoul($$("#lCh .ch[data-n]").filter(x => W.getComputedStyle(x).display !== "none").map(x => x.dataset.n)) }); ok(); }, 40); })); });
           return p0.then(() => { const t = $$("#famCh .rayonC[data-i]").find(f => /Tous les charms/.test(f.textContent)); if (t) t.click(); W.__clavierCh = out; try { W.localStorage.setItem("lgnClavierCh2", JSON.stringify(out)); } catch (e) {} return out; }); };
         const ICO_LOUPE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>`;
-        const ICO_MIENS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+        const ICO_FAV = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>`;
         let FAM = null;
         const dessine = F => { FAM = F; kv.classList.remove("kCherche"); def.innerHTML = mesSec() + F.map(f => `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b><div class="kG">${f.L.map(cell).join("")}</div></section>`).join("");
-          bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher">${ICO_LOUPE}</button><button type="button" data-f="miens" class="on" aria-label="Mes charms">${ICO_MIENS}</button>` + F.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("");
+          bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher">${ICO_LOUPE}</button>${FAV.length ? `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>` : ""}` + F.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("");
           def.querySelectorAll(".kSec").forEach(suis);
-          if (!(P.poses() || []).length) { const s1 = def.querySelectorAll(".kSec")[1]; if (s1) def.scrollLeft = s1.offsetLeft; } majBar(); };
+          majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(dessine); };
         /* 29/11 : les 2 724 charms ne sont lus qu'en ARRIVANT sur Charms (avant : dès l'ouverture, ça ralentissait les autres panneaux) ; ensuite gardés sur le téléphone */
         def.innerHTML = `<p class="kVide kAide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
         /* un charm enlevé sur le site (✕ de la poignée) : sa case s'éteint */
         clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected) return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
         /* la petite icône de la famille qu'on regarde est allumée */
-        const majBar = () => { if (kv.classList.contains("kCherche")) return; const x = def.scrollLeft + 40; let on = "miens"; def.querySelectorAll(".kSec").forEach(sc => { if (sc.offsetLeft <= x) on = sc.dataset.f; });
+        const majBar = () => { if (kv.classList.contains("kCherche")) return; const x = def.scrollLeft + 40; let on = (def.querySelector(".kSec") || { dataset: {} }).dataset.f; def.querySelectorAll(".kSec").forEach(sc => { if (sc.offsetLeft <= x) on = sc.dataset.f; });
           bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === on)); const b = bar.querySelector("button.on");
           if (b && (b.offsetLeft < bar.scrollLeft || b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2, behavior: "smooth" }); };
         const sansA = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -782,9 +794,22 @@ html.sCh .sPts{display:none}
           if (b.dataset.f === "loupe") { ouvreLoupe(); return; }
           if (kv.classList.contains("kCherche")) { inp.value = ""; gC = -1; inp.blur(); dessine(FAM); }
           const sc = def.querySelector(`.kSec[data-f="${b.dataset.f}"]`); if (!sc) return;
-          if (b.dataset.f === "miens") { const nv = D.createElement("div"); nv.innerHTML = mesSec(); sc.replaceWith(nv.firstElementChild); suis(def.querySelector('.kSec[data-f="miens"]')); }
           def.scrollTo({ left: def.querySelector(`.kSec[data-f="${b.dataset.f}"]`).offsetLeft, behavior: "smooth" }); });
-        def.addEventListener("click", e => { const t = e.target.closest(".kC"); if (!t) return; const n = t.dataset.n;
+        let tLong = 0, xL = 0, yL = 0, cLong = null, fait = false;
+        def.addEventListener("pointerdown", e => { const t = e.target.closest(".kC"); if (!t) return; clearTimeout(tLong); fait = false; cLong = t; xL = e.clientX; yL = e.clientY;
+          tLong = setTimeout(() => { if (cLong !== t) return; fait = true; const n = t.dataset.n, i = FAV.indexOf(n); if (i >= 0) FAV.splice(i, 1); else FAV.unshift(n);
+            try { W.localStorage.setItem(CLE_FAV, JSON.stringify(FAV)); } catch (x) {} def.querySelectorAll(`.kC[data-n="${n}"]`).forEach(x => x.classList.toggle("fav", i < 0));
+            t.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.3,1.6,.4,1)" });
+            const bu = D.getElementById("bulle"); if (bu) { bu.textContent = i < 0 ? "Ajouté à tes favoris ♥" : "Enlevé de tes favoris"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 1800); }
+            /* la famille ♥ apparaît / se met à jour au début */
+            const old = def.querySelector('.kSec[data-f="fav"]'), x0 = def.scrollLeft - (old ? old.offsetWidth : 0); if (old) old.remove();
+            if (FAV.length) { def.insertAdjacentHTML("afterbegin", mesSec()); suis(def.querySelector('.kSec[data-f="fav"]')); }
+            def.scrollLeft = Math.max(0, x0 + (FAV.length ? def.querySelector('.kSec[data-f="fav"]').offsetWidth : 0));
+            const bf = bar.querySelector('[data-f="fav"]'); if (FAV.length && !bf) bar.querySelector('[data-f="loupe"]').insertAdjacentHTML("afterend", `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>`); if (!FAV.length && bf) bf.remove(); majBar(); }, 480); });
+        const stopLong = e => { if (cLong && e.type === "pointermove" && Math.hypot(e.clientX - xL, e.clientY - yL) < 9) return; clearTimeout(tLong); cLong = null; };
+        ["pointermove", "pointerup", "pointercancel"].forEach(ev => def.addEventListener(ev, stopLong));
+        def.addEventListener("contextmenu", e => e.preventDefault());
+        def.addEventListener("click", e => { const t = e.target.closest(".kC"); if (!t) return; if (fait) { fait = false; return; } const n = t.dataset.n;
           const avant = posee(n); let r = null; try { r = P.charm(n); } catch (x) {} const on = posee(n);
           if (!avant && !on && r === false) { const bu = D.getElementById("bulle"); if (bu) { bu.textContent = (P.MAX || 21) + " charms maximum : enlèves-en un d'abord"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } return; } def.querySelectorAll(`.kC[data-n="${n}"]`).forEach(x => x.classList.toggle("on", on));
           t.animate([{ transform: "scale(.7)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); pop();
