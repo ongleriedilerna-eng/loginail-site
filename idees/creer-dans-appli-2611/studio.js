@@ -48,7 +48,7 @@ html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,
 .sB .rd .emoR{font-size:24px;line-height:1;display:block;filter:grayscale(1) sepia(1) hue-rotate(295deg) saturate(1.3) brightness(1.02)}
 .sB:active .rd{transform:scale(.92)}
 .sB .rd>.vi{position:absolute;inset:0}
-.sB .rd>.vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.sB .rd>.vi>*,.sB .rd>.vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
 .sB .rd svg{width:34px;height:auto;display:block}
 .sB .rd .aa{font-size:22px;color:#2B1D20;line-height:1}
 .sB .rd img{width:38px;height:38px;object-fit:contain}
@@ -104,7 +104,7 @@ html.sOuv #sFermer{display:block}
 .fCat{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 13px Jost,sans-serif;color:#2B1D20;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fCat .vi{position:relative;width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#F6F1EE;box-shadow:0 10px 18px -14px rgba(60,30,40,.55),inset 0 0 0 1px rgba(30,28,27,.06);transition:transform .15s}
 .fCat:active .vi{transform:scale(.95)}
-.fCat .vi *,.fT .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.fCat .vi>*,.fCat .vi>*>*,.fT .vi>*,.fT .vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
 .fCat .vi.fav{display:grid;place-items:center;color:#E0457B;font-size:30px;background:#FDEEF3}
 .fRet{flex:none;display:flex;align-items:center;gap:6px;padding:4px 16px 2px;border:0;background:none;font:500 14px Jost,sans-serif;color:#B5475E;cursor:pointer;align-self:flex-start}
 .fRet i{font-style:normal;font-size:20px;line-height:1}
@@ -136,7 +136,11 @@ html.sOuv #sFermer{display:block}
 .g9 .fT{height:80px;content-visibility:auto;contain-intrinsic-size:auto 80px}   /* 484 fonds : le téléphone ne dessine que ceux qu'on voit */
 .g9,.bGr{padding-bottom:30px!important}
 /* 28/11 soir · OUTIL « RECADRER LES CARRÉS DES FONDS » (Marie : « il faut que je revoie moi les carrés […] que ce soit moi qui les remette bien comme il faut au milieu ») */
-.fT .vi .tuile{transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--z,1))!important;transform-origin:50% 50%}
+.fT .vi .pa,#rec .cadre .vi .pa{--k:calc(min(calc(100cqw / 150),1.35px) * var(--kz,1))!important}
+.fT .vi .a3z,#rec .cadre .vi .a3z{transform:translate(calc((50 - var(--px,50)) * 1%),calc((50 - var(--py,50)) * 1%))}
+.fT.enleve{opacity:.28}
+.fT.enleve::before{content:"✕";position:absolute;z-index:3;inset:0;display:grid;place-items:center;font-size:26px;color:#2B1D20}
+.fT.garde::after{content:"♥";position:absolute;right:5px;top:4px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:10px;line-height:18px;text-align:center}
 .fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
 .fRec.on{background:#C83C6E}
 .fG.recadre .fT{outline:2px dashed rgba(200,52,110,.55);outline-offset:-4px}
@@ -146,8 +150,8 @@ html.sOuv #sFermer{display:block}
 #rec .nom{font:500 16px Jost,sans-serif;text-align:center}
 #rec .nom small{display:block;font-weight:400;font-size:12px;color:#CBBFB8;margin-top:2px}
 #rec .cadre{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 20px 40px -16px rgba(0,0,0,.7);touch-action:none;cursor:grab;background:#F6F1EE}
-#rec .cadre .vi,#rec .cadre .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
-#rec .cadre .vi .tuile{transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--z,1))!important;transform-origin:50% 50%}
+#rec .cadre .vi,#rec .cadre .vi>*,#rec .cadre .vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+
 #rec .cadre .aide{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(30,28,27,.7);font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap;pointer-events:none}
 #rec .zoom{display:flex;align-items:center;gap:10px;width:min(78vw,300px)}
 #rec .zoom input{flex:1;accent-color:#E8A4BB}
@@ -157,7 +161,12 @@ html.sOuv #sFermer{display:block}
 #rec .btns .noir{background:#C83C6E;color:#fff}
 #rec .btns .clair{background:rgba(255,255,255,.18);color:#fff}
 #rec textarea{width:min(86vw,340px);height:120px;border-radius:12px;border:0;padding:8px;font:11px monospace;display:none}
-#rec textarea.on{display:block}   /* la dernière rangée remonte au-dessus des petits points */
+#rec textarea.on{display:block}
+#rec .tri{display:flex;gap:10px}
+#rec .tri button{height:48px;min-width:132px;padding:0 18px;border:0;border-radius:99px;font:500 16px Jost,sans-serif}
+#rec .tri .non{background:rgba(255,255,255,.16);color:#fff}
+#rec .tri .oui{background:#C83C6E;color:#fff}
+#rec .etat{font-size:12.5px;color:#E8DCD5;text-align:center}   /* la dernière rangée remonte au-dessus des petits points */
 .hT svg{display:block;filter:drop-shadow(0 4px 6px rgba(60,30,40,.25))}
 .eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
@@ -183,7 +192,7 @@ html.sOuv #sFermer{display:block}
 .lT::-webkit-scrollbar{display:none}
 .lC{flex:none;width:96px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;scroll-snap-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lC .lPh{position:relative;display:block;flex:none;width:92px;height:150px;border-radius:16px;overflow:hidden;background:#F6F1EE;box-shadow:inset 0 0 0 2.2px #2B1D20,0 12px 18px -12px rgba(60,30,40,.5)}
-.lC .lPh .vi,.lC .lPh .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.lC .lPh .vi,.lC .lPh .vi>*,.lC .lPh .vi>*>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
 .lC .lPh b{position:absolute;z-index:2;left:6px;right:6px;top:50%;transform:translateY(-50%);text-align:center;font-weight:400;font-size:16px;line-height:1.05;color:#1E1C1B;text-shadow:0 0 6px rgba(255,255,255,.9)}
 .lC .lPh img{position:absolute;z-index:2;width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
 .lC.on .ph{box-shadow:inset 0 0 0 2.2px #2B1D20,0 0 0 3px #fff,0 0 0 5px #C83C6E}
@@ -405,44 +414,61 @@ html.sOuv #sFermer{display:block}
         const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
         setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none");   /* 28/11 soir (Marie : « on voit tous les fonds ? ») : TOUS (484), plus de limite à 300 */
           g.innerHTML = L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join(""); marque(); }, 220);
-        /* les réglages de Marie (gardés sur son téléphone, clé lgnRecadreFonds ; ceux déjà envoyés à Claude sont dans window.RECADRE_FONDS) */
-        const CLE = "lgnRecadreFonds"; const lit = () => { let m = {}; try { m = JSON.parse(W.localStorage.getItem(CLE) || "{}"); } catch (e) {} return Object.assign({}, window.RECADRE_FONDS || {}, m); };
-        let REG = lit(); const ecrit = () => { try { const base = window.RECADRE_FONDS || {}, a = {}; Object.keys(REG).forEach(k => { if (JSON.stringify(REG[k]) !== JSON.stringify(base[k])) a[k] = REG[k]; }); W.localStorage.setItem(CLE, JSON.stringify(a)); } catch (e) {} };
-        const pose = (vi, r) => { if (!vi) return; vi.style.setProperty("--dx", (r ? r[0] : 0) + "%"); vi.style.setProperty("--dy", (r ? r[1] : 0) + "%"); vi.style.setProperty("--z", r ? r[2] : 1); };
-        const habille = () => g.querySelectorAll(".fT").forEach(b => { const r = REG[b.dataset.f]; pose(b.querySelector(".vi"), r); b.classList.toggle("fait", !!r); });
+        /* 28/11 soir · OUTIL « TRIER ET RECADRER LES FONDS » (Marie : « un outil pour choisir les fonds, ce que je garde et ce que je garde pas […]
+           le premier fond, un nounours en grand, c'est éclaté, il faut que je te dise comment on le met […] 500, ça fait beaucoup »).
+           Un fond à la fois, en grand : elle bouge le motif au doigt, le rend plus petit ou plus grand, puis « ♥ Garder » ou « ✕ Enlever » → le suivant.
+           Tout reste sur son téléphone (clé lgnTriFonds) ; « Envoyer à Claude » donne un texte à coller. */
+        const CLE = "lgnTriFonds"; let ST = { reg: {}, tri: {} };
+        try { const o = JSON.parse(W.localStorage.getItem(CLE) || "null"); if (o) ST = { reg: o.reg || {}, tri: o.tri || {} }; } catch (e) {}
+        const ecrit = () => { try { W.localStorage.setItem(CLE, JSON.stringify(ST)); } catch (e) {} };
+        /* le recadrage = la taille du motif (% de la case) et sa place ; sans réglage, la case garde son dessin d'origine */
+        /* deux sortes de carrés : une IMAGE qui se répète (on change sa taille et sa place) ou un DESSIN fait de morceaux (oursons qui tombent…) :
+           là on agrandit la case « en coulisse » puis on la réduit → les morceaux deviennent plus petits et on en voit plus */
+        const PROPS = ["background-size", "background-position", "background-repeat", "--kz", "--px", "--py"];
+        const pose = (vi, r) => { const t = vi && vi.querySelector(".tuile"); if (!t) return;
+          PROPS.forEach(q => t.style.removeProperty(q)); if (t.dataset.o0) t.setAttribute("style", t.dataset.o0); else t.dataset.o0 = t.getAttribute("style") || "";
+          if (!r) return; const [x, y, z] = r, k = z / 100, im = (k2, v) => t.style.setProperty(k2, v, "important");
+          if (!t.children.length) { im("background-size", `${z}% auto`); im("background-position", `${x}% ${y}%`); im("background-repeat", "repeat"); return; }
+          /* un dessin : la taille de chaque morceau (--kz) et la place de l'ensemble (--px, --py) */
+          t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
+        const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g"); b.classList.toggle("enleve", ST.tri[n] === "e"); });
         setTimeout(habille, 260);
-        const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Recadrer"; c.querySelector(".sVue").appendChild(rb);
-        let mode = false; rb.onclick = () => { mode = !mode; rb.classList.toggle("on", mode); rb.textContent = mode ? "Touche un carré ✎" : "✎ Recadrer"; g.classList.toggle("recadre", mode); };
-        /* l'éditeur : le carré en grand, on le déplace au doigt, on zoome avec la barre ; « Suivant » passe au fond d'après */
-        let ed = D.getElementById("rec"); if (!ed) { ed = D.createElement("div"); ed.id = "rec";
-          ed.innerHTML = `<div class="nom"></div><div class="cadre"><span class="aide">Glisse au doigt pour bien le centrer</span></div>
-            <div class="zoom"><b>−</b><input type="range" min="100" max="300" step="1" value="100" aria-label="Zoom"><b>+</b></div>
-            <div class="btns"><button type="button" class="clair" data-a="prec">‹ Avant</button><button type="button" class="clair" data-a="zero">Remettre</button><button type="button" class="noir" data-a="suiv">Suivant ›</button></div>
-            <div class="btns"><button type="button" data-a="fini">J'ai fini</button><button type="button" class="clair" data-a="copie">Envoyer à Claude</button></div><textarea readonly></textarea>`;
-          D.body.appendChild(ed); }
+        const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Trier les fonds"; c.querySelector(".sVue").appendChild(rb);
+        let ed = D.getElementById("rec"); if (!ed) { ed = D.createElement("div"); ed.id = "rec"; D.body.appendChild(ed); }
+        ed.innerHTML = `<div class="nom"></div><div class="cadre"><span class="aide">Glisse au doigt pour placer le motif</span></div>
+          <div class="zoom"><b>−</b><input type="range" min="20" max="300" step="1" value="100" aria-label="Taille du motif"><b>+</b></div>
+          <div class="tri"><button type="button" class="non" data-a="non">✕ Enlever</button><button type="button" class="oui" data-a="oui">♥ Garder</button></div>
+          <div class="btns"><button type="button" class="clair" data-a="prec">‹ Avant</button><button type="button" class="clair" data-a="zero">Dessin d'origine</button><button type="button" class="clair" data-a="suiv">Passer ›</button></div>
+          <div class="btns"><button type="button" data-a="fini">J'ai fini pour l'instant</button><button type="button" class="clair" data-a="copie">Envoyer à Claude</button></div><div class="etat"></div><textarea readonly></textarea>`;
         let cur = null; const cadre = ed.querySelector(".cadre"), zoom = ed.querySelector("input"), ta = ed.querySelector("textarea");
         const tous = () => [...g.querySelectorAll(".fT")];
-        const montre = b => { cur = b; const r = REG[b.dataset.f] || [0, 0, 1]; cadre.querySelectorAll(".vi").forEach(x => x.remove());
-          const v = b.querySelector(".vi").cloneNode(true); cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;   /* la même forme que la case : on voit exactement ce qui sera montré */
-          /* la copie a la taille EXACTE de la case, puis on l'agrandit (sinon les motifs se répètent plus et ce n'est plus le même carré) */
-          W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); }); pose(v, r); zoom.value = Math.round(r[2] * 100);
-          const L = tous(), i = L.indexOf(b), nb = Object.keys(REG).length; ed.querySelector(".nom").innerHTML = `${b.dataset.f}<small>${i + 1} sur ${L.length} · ${nb} recadré${nb > 1 ? "s" : ""}</small>`; ta.classList.remove("on"); };
-        const garde = r => { if (!cur) return; REG[cur.dataset.f] = r; ecrit(); pose(cadre.querySelector(".vi"), r); pose(cur.querySelector(".vi"), r); cur.classList.add("fait"); };
+        const compte = () => { const v = Object.values(ST.tri), ga = v.filter(x => x === "g").length, en = v.filter(x => x === "e").length;
+          ed.querySelector(".etat").textContent = `♥ ${ga} gardés · ✕ ${en} enlevés · ${tous().length - ga - en} à voir`; };
+        const montre = b => { cur = b; const n = b.dataset.f, r = ST.reg[n]; cadre.querySelectorAll(".vi").forEach(x => x.remove());
+          const v = b.querySelector(".vi").cloneNode(true); v.querySelectorAll(".tuile").forEach(t => { if (t.dataset.o0 !== undefined) t.setAttribute("style", t.dataset.o0); });
+          cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;
+          W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); });
+          pose(v, r); zoom.value = r ? r[2] : 100;
+          const L = tous(), i = L.indexOf(b), t = ST.tri[n]; ed.querySelector(".nom").innerHTML = `${n}<small>${i + 1} sur ${L.length}${t === "g" ? " · ♥ gardé" : t === "e" ? " · ✕ enlevé" : ""}</small>`; ta.classList.remove("on"); compte(); };
+        const garde = r => { if (!cur) return; ST.reg[cur.dataset.f] = r; ecrit(); pose(cadre.querySelector(".vi"), r); pose(cur.querySelector(".vi"), r); };
         let x0 = 0, y0 = 0, r0 = null;
-        cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (REG[cur.dataset.f] || [0, 0, zoom.value / 100]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
-        cadre.addEventListener("pointermove", e => { if (!r0) return; const w = cadre.clientWidth, z = zoom.value / 100;
-          garde([+(r0[0] + (e.clientX - x0) / w * 100 / z).toFixed(1), +(r0[1] + (e.clientY - y0) / cadre.clientHeight * 100 / z).toFixed(1), z]); });
+        cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (ST.reg[cur.dataset.f] || [50, 50, +zoom.value]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
+        cadre.addEventListener("pointermove", e => { if (!r0) return; const cl = v => Math.max(0, Math.min(100, v));
+          garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100).toFixed(1), r0[2]]); });
         ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
-        zoom.addEventListener("input", () => { const r = (REG[cur.dataset.f] || [0, 0, 1]).slice(); r[2] = zoom.value / 100; garde(r); });
-        ed.querySelector(".btns").parentNode.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if (!a || !cur) return;
-          const L = tous(), i = L.indexOf(cur);
-          if (a === "suiv" && L[i + 1]) montre(L[i + 1]); if (a === "prec" && L[i - 1]) montre(L[i - 1]);
-          if (a === "zero") { delete REG[cur.dataset.f]; ecrit(); pose(cadre.querySelector(".vi"), null); pose(cur.querySelector(".vi"), null); cur.classList.remove("fait"); zoom.value = 100; }
+        zoom.addEventListener("input", () => { const r = (ST.reg[cur.dataset.f] || [50, 50, 100]).slice(); r[2] = +zoom.value; garde(r); });
+        const suivant = () => { const L = tous(), i = L.indexOf(cur); const nx = L.slice(i + 1).find(x => !ST.tri[x.dataset.f]) || L[i + 1]; if (nx) { montre(nx); nx.scrollIntoView({ block: "nearest" }); } else { ed.classList.remove("on"); habille(); } };
+        ed.onclick = e => { const bt = e.target.closest("button"); const a = bt && bt.dataset.a; if (!a || !cur) return; const L = tous(), i = L.indexOf(cur), n = cur.dataset.f;
+          if (a === "oui" || a === "non") { ST.tri[n] = a === "oui" ? "g" : "e"; ecrit(); cur.classList.toggle("garde", a === "oui"); cur.classList.toggle("enleve", a === "non"); suivant(); }
+          if (a === "suiv" && L[i + 1]) montre(L[i + 1]);
+          if (a === "prec" && L[i - 1]) montre(L[i - 1]);
+          if (a === "zero") { delete ST.reg[n]; ecrit(); pose(cadre.querySelector(".vi"), null); pose(cur.querySelector(".vi"), null); zoom.value = 100; }
           if (a === "fini") { ed.classList.remove("on"); habille(); }
-          if (a === "copie") { const txt = "RECADRAGE " + JSON.stringify(REG); ta.value = txt; ta.classList.add("on"); ta.focus(); ta.select();
-            try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { ed.querySelector('[data-a="copie"]').textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } });
+          if (a === "copie") { const txt = "TRI-FONDS " + JSON.stringify(ST); ta.value = txt; ta.classList.add("on"); ta.focus(); ta.select();
+            try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { bt.textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } };
+        /* « Trier les fonds » ouvre directement le 1er fond pas encore vu */
+        rb.onclick = () => { const L = tous(); const b = L.find(x => !ST.tri[x.dataset.f]) || L[0]; if (!b) return; montre(b); ed.classList.add("on"); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
-          if (mode) { e.stopImmediatePropagation(); montre(b); ed.classList.add("on"); return; }
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
       /* ÉCRITURE (28/11 soir, Marie : « fais coulisser aussi les écritures, pareil [que les effets] : on en voit 9, et au total 27 ; plus 3 trucs en haut ») :
