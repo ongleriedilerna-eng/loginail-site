@@ -134,7 +134,30 @@ html.sOuv #sFermer{display:block}
 /* 28/11 soir : Écriture et Fond en grille 3 × 3 comme les Effets (le haut de la rangée suivante dépasse) */
 .g9{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:80px;gap:10px}
 .g9 .fT{height:80px;content-visibility:auto;contain-intrinsic-size:auto 80px}   /* 484 fonds : le téléphone ne dessine que ceux qu'on voit */
-.g9,.bGr{padding-bottom:30px!important}   /* la dernière rangée remonte au-dessus des petits points */
+.g9,.bGr{padding-bottom:30px!important}
+/* 28/11 soir · OUTIL « RECADRER LES CARRÉS DES FONDS » (Marie : « il faut que je revoie moi les carrés […] que ce soit moi qui les remette bien comme il faut au milieu ») */
+.fT .vi .tuile{transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--z,1))!important;transform-origin:50% 50%}
+.fRec{position:absolute;z-index:5;right:12px;bottom:14px;height:34px;padding:0 14px;border:0;border-radius:99px;background:#1E1C1B;color:#fff;font:500 12.5px Jost,sans-serif;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.fRec.on{background:#C83C6E}
+.fG.recadre .fT{outline:2px dashed rgba(200,52,110,.55);outline-offset:-4px}
+.fT.fait::after{content:"✓";position:absolute;right:5px;top:4px;width:16px;height:16px;border-radius:50%;background:#2E8B57;color:#fff;font-size:10px;line-height:16px;text-align:center}
+#rec{position:fixed;inset:0;z-index:80;background:rgba(30,28,27,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Jost,sans-serif;color:#fff;padding:20px;box-sizing:border-box}
+#rec.on{display:flex}
+#rec .nom{font:500 16px Jost,sans-serif;text-align:center}
+#rec .nom small{display:block;font-weight:400;font-size:12px;color:#CBBFB8;margin-top:2px}
+#rec .cadre{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 20px 40px -16px rgba(0,0,0,.7);touch-action:none;cursor:grab;background:#F6F1EE}
+#rec .cadre .vi,#rec .cadre .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+#rec .cadre .vi .tuile{transform:translate(var(--dx,0%),var(--dy,0%)) scale(var(--z,1))!important;transform-origin:50% 50%}
+#rec .cadre .aide{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(30,28,27,.7);font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap;pointer-events:none}
+#rec .zoom{display:flex;align-items:center;gap:10px;width:min(78vw,300px)}
+#rec .zoom input{flex:1;accent-color:#E8A4BB}
+#rec .zoom b{font-weight:400;font-size:20px;width:24px;text-align:center}
+#rec .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#rec .btns button{height:40px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:#1E1C1B;font:500 14px Jost,sans-serif}
+#rec .btns .noir{background:#C83C6E;color:#fff}
+#rec .btns .clair{background:rgba(255,255,255,.18);color:#fff}
+#rec textarea{width:min(86vw,340px);height:120px;border-radius:12px;border:0;padding:8px;font:11px monospace;display:none}
+#rec textarea.on{display:block}   /* la dernière rangée remonte au-dessus des petits points */
 .hT svg{display:block;filter:drop-shadow(0 4px 6px rgba(60,30,40,.25))}
 .eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
@@ -382,7 +405,45 @@ html.sOuv #sFermer{display:block}
         const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
         setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none");   /* 28/11 soir (Marie : « on voit tous les fonds ? ») : TOUS (484), plus de limite à 300 */
           g.innerHTML = L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join(""); marque(); }, 220);
-        g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return; ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
+        /* les réglages de Marie (gardés sur son téléphone, clé lgnRecadreFonds ; ceux déjà envoyés à Claude sont dans window.RECADRE_FONDS) */
+        const CLE = "lgnRecadreFonds"; const lit = () => { let m = {}; try { m = JSON.parse(W.localStorage.getItem(CLE) || "{}"); } catch (e) {} return Object.assign({}, window.RECADRE_FONDS || {}, m); };
+        let REG = lit(); const ecrit = () => { try { const base = window.RECADRE_FONDS || {}, a = {}; Object.keys(REG).forEach(k => { if (JSON.stringify(REG[k]) !== JSON.stringify(base[k])) a[k] = REG[k]; }); W.localStorage.setItem(CLE, JSON.stringify(a)); } catch (e) {} };
+        const pose = (vi, r) => { if (!vi) return; vi.style.setProperty("--dx", (r ? r[0] : 0) + "%"); vi.style.setProperty("--dy", (r ? r[1] : 0) + "%"); vi.style.setProperty("--z", r ? r[2] : 1); };
+        const habille = () => g.querySelectorAll(".fT").forEach(b => { const r = REG[b.dataset.f]; pose(b.querySelector(".vi"), r); b.classList.toggle("fait", !!r); });
+        setTimeout(habille, 260);
+        const rb = D.createElement("button"); rb.type = "button"; rb.className = "fRec"; rb.textContent = "✎ Recadrer"; c.querySelector(".sVue").appendChild(rb);
+        let mode = false; rb.onclick = () => { mode = !mode; rb.classList.toggle("on", mode); rb.textContent = mode ? "Touche un carré ✎" : "✎ Recadrer"; g.classList.toggle("recadre", mode); };
+        /* l'éditeur : le carré en grand, on le déplace au doigt, on zoome avec la barre ; « Suivant » passe au fond d'après */
+        let ed = D.getElementById("rec"); if (!ed) { ed = D.createElement("div"); ed.id = "rec";
+          ed.innerHTML = `<div class="nom"></div><div class="cadre"><span class="aide">Glisse au doigt pour bien le centrer</span></div>
+            <div class="zoom"><b>−</b><input type="range" min="100" max="300" step="1" value="100" aria-label="Zoom"><b>+</b></div>
+            <div class="btns"><button type="button" class="clair" data-a="prec">‹ Avant</button><button type="button" class="clair" data-a="zero">Remettre</button><button type="button" class="noir" data-a="suiv">Suivant ›</button></div>
+            <div class="btns"><button type="button" data-a="fini">J'ai fini</button><button type="button" class="clair" data-a="copie">Envoyer à Claude</button></div><textarea readonly></textarea>`;
+          D.body.appendChild(ed); }
+        let cur = null; const cadre = ed.querySelector(".cadre"), zoom = ed.querySelector("input"), ta = ed.querySelector("textarea");
+        const tous = () => [...g.querySelectorAll(".fT")];
+        const montre = b => { cur = b; const r = REG[b.dataset.f] || [0, 0, 1]; cadre.querySelectorAll(".vi").forEach(x => x.remove());
+          const v = b.querySelector(".vi").cloneNode(true); cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;   /* la même forme que la case : on voit exactement ce qui sera montré */
+          /* la copie a la taille EXACTE de la case, puis on l'agrandit (sinon les motifs se répètent plus et ce n'est plus le même carré) */
+          W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); }); pose(v, r); zoom.value = Math.round(r[2] * 100);
+          const L = tous(), i = L.indexOf(b), nb = Object.keys(REG).length; ed.querySelector(".nom").innerHTML = `${b.dataset.f}<small>${i + 1} sur ${L.length} · ${nb} recadré${nb > 1 ? "s" : ""}</small>`; ta.classList.remove("on"); };
+        const garde = r => { if (!cur) return; REG[cur.dataset.f] = r; ecrit(); pose(cadre.querySelector(".vi"), r); pose(cur.querySelector(".vi"), r); cur.classList.add("fait"); };
+        let x0 = 0, y0 = 0, r0 = null;
+        cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (REG[cur.dataset.f] || [0, 0, zoom.value / 100]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
+        cadre.addEventListener("pointermove", e => { if (!r0) return; const w = cadre.clientWidth, z = zoom.value / 100;
+          garde([+(r0[0] + (e.clientX - x0) / w * 100 / z).toFixed(1), +(r0[1] + (e.clientY - y0) / cadre.clientHeight * 100 / z).toFixed(1), z]); });
+        ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
+        zoom.addEventListener("input", () => { const r = (REG[cur.dataset.f] || [0, 0, 1]).slice(); r[2] = zoom.value / 100; garde(r); });
+        ed.querySelector(".btns").parentNode.addEventListener("click", e => { const a = e.target.closest("button") && e.target.closest("button").dataset.a; if (!a || !cur) return;
+          const L = tous(), i = L.indexOf(cur);
+          if (a === "suiv" && L[i + 1]) montre(L[i + 1]); if (a === "prec" && L[i - 1]) montre(L[i - 1]);
+          if (a === "zero") { delete REG[cur.dataset.f]; ecrit(); pose(cadre.querySelector(".vi"), null); pose(cur.querySelector(".vi"), null); cur.classList.remove("fait"); zoom.value = 100; }
+          if (a === "fini") { ed.classList.remove("on"); habille(); }
+          if (a === "copie") { const txt = "RECADRAGE " + JSON.stringify(REG); ta.value = txt; ta.classList.add("on"); ta.focus(); ta.select();
+            try { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { ed.querySelector('[data-a="copie"]').textContent = "Copié ✓ colle-le à Claude"; }); } catch (x) {} } });
+        g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
+          if (mode) { e.stopImmediatePropagation(); montre(b); ed.classList.add("on"); return; }
+          ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
       /* ÉCRITURE (28/11 soir, Marie : « fais coulisser aussi les écritures, pareil [que les effets] : on en voit 9, et au total 27 ; plus 3 trucs en haut ») :
          une grille de 3 × 3 bien visible, on glisse vers le bas ; en attendant ses 27 (planche ecritures-27.html), les 30 d'avant */
