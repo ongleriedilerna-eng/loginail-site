@@ -133,7 +133,8 @@ html.sOuv #sFermer{display:block}
 .bGr{grid-template-columns:repeat(3,1fr);gap:10px}
 /* 28/11 soir : Écriture et Fond en grille 3 × 3 comme les Effets (le haut de la rangée suivante dépasse) */
 .g9{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:80px;gap:10px}
-.g9 .fT{height:80px}
+.g9 .fT{height:80px;content-visibility:auto;contain-intrinsic-size:auto 80px}   /* 484 fonds : le téléphone ne dessine que ceux qu'on voit */
+.g9,.bGr{padding-bottom:30px!important}   /* la dernière rangée remonte au-dessus des petits points */
 .hT svg{display:block;filter:drop-shadow(0 4px 6px rgba(60,30,40,.25))}
 .eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
@@ -379,7 +380,7 @@ html.sOuv #sFermer{display:block}
       fond: c => { onglet("fond"); const t = vraieCat("Tous"); if (t) t.click();
         c.innerHTML = `<div class="sVue"><div class="sGr g9 fG"></div></div>`; const g = c.querySelector(".fG");
         const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
-        setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none").slice(0, 300);
+        setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none");   /* 28/11 soir (Marie : « on voit tous les fonds ? ») : TOUS (484), plus de limite à 300 */
           g.innerHTML = L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join(""); marque(); }, 220);
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return; ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
