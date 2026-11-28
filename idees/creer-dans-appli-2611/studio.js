@@ -16,6 +16,7 @@
     /* 28/11 nuit : + 8 */ ["xbokeh", "💫", "Lumières floues"], ["xbonbons", "🍬", "Pluie de bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms dans des bulles"], ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"]];
   const CSS = `
 html.col.studio{--ongH:98px!important;--basH:98px!important;--panH:300px}
+html.studio button,html.studio .kC,html.studio .fT{touch-action:manipulation}
 /* 28/11 (Marie : « faire en sorte que le téléphone ne devienne pas petit […] il arrive et il se pose, comme dans IMVU ») : il garde sa taille, le panneau passe devant son bas */
 html.col.studio body #app #scene{perspective:900px}
 html.col.studio body #app #tel{transform-origin:50% 0!important;opacity:0}
@@ -167,6 +168,19 @@ html.sCh .sPts{display:none}
 .kBar button svg{width:19px;height:19px}
 .kBar button.on{background:#EFE6E1;color:#2B1D20}
 .kBar button.on img{filter:none;opacity:1}
+.kCh,.kCoul{display:none}
+.kCherche .kCh{display:flex;align-items:center;gap:6px;padding:0 8px 6px}
+.kCherche .kCoul{display:flex;gap:7px;padding:4px 12px 6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.kCoul::-webkit-scrollbar{display:none}
+.kIn{flex:1;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:11px;background:#F1EBE6;color:#8A817A}
+.kIn svg{width:16px;height:16px;flex:none}
+.kIn input{flex:1;min-width:0;border:0;background:none;font:400 16px Jost,sans-serif;color:#2B1D20;outline:none;-webkit-appearance:none}
+.kIn input::-webkit-search-cancel-button{display:none}
+.kX{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:#F1EBE6;color:#2B1D20;font-size:14px}
+.kCoul button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.13);transition:box-shadow .2s,transform .2s cubic-bezier(.3,1.7,.4,1)}
+.kCoul button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E1C1B;transform:scale(.88)}
+.kCherche .kG{grid-template-rows:repeat(2,44px)}
+.kAide{width:100%;align-self:center}
 .fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:0;border-radius:50%;background:#1E1C1B;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
 .fFil:active{transform:scale(.9)}
 .fFil i{display:block;height:2px;border-radius:2px;background:#fff;width:18px}
@@ -350,7 +364,11 @@ html.sCh .sPts{display:none}
         c._s = s; c._r = Math.round(aimant(t.r + a - t.a)); c.style.width = c.style.height = s + "px"; c.style.rotate = c._r + "deg";
         P.choisit(c); pill.textContent = `${((c._r % 360) + 360) % 360}° · ${Math.round(s / 74 * 100)} %`; pill.classList.add("on"); }, { capture: true, passive: false });
       const fin = e => { if (!t || e.pointerId !== t.id) return; e.stopImmediatePropagation(); const pg = S.querySelector(".pzPoign"); if (pg) pg.classList.remove("tire"); pill.classList.remove("on"); t = null; };
-      SW.addEventListener("pointerup", fin, true); SW.addEventListener("pointercancel", fin, true); };
+      SW.addEventListener("pointerup", fin, true); SW.addEventListener("pointercancel", fin, true);
+      SW.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
+        if (t.closest && (t.closest(".lgn-sticker") || t.closest(".pzPoign"))) return;
+        if (S.querySelector(".lgn-sticker.choisiC")) return;   /* la page lâche le charm choisi ; le toucher d'après referme */
+        setTimeout(() => ferme(), 0); }, true); };
     setInterval(branchePoignee, 700);
     /* la petite bulle d'aide de la page : « deux doigts… » → le nouveau geste */
     { const bu = D.getElementById("bulle"); if (bu) new MutationObserver(() => { if (/deux doigts|tirez ⤡/i.test(bu.textContent)) bu.textContent = "Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner"; }).observe(bu, { childList: true, characterData: true, subtree: true }); }
@@ -420,11 +438,17 @@ html.sCh .sPts{display:none}
       pages = corps.querySelector(".sPages");
       ORDRE.forEach(k => { try { VUES[k](pages.querySelector(`.sPage[data-k="${k}"]`)); } catch (e) { console.warn(e); } });
       /* le pouce glisse : on arrive sur le panneau qui s'arrête au milieu */
-      pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { const i = Math.round(pages.scrollLeft / pages.clientWidth); if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
-    const va = (k, lisse) => { const i = ORDRE.indexOf(k); if (i < 0 || !pages) return; pages.scrollTo({ left: i * pages.clientWidth, behavior: lisse ? "smooth" : "auto" }); };
-    prev.onclick = () => { const i = ORDRE.indexOf(ouvert); if (i > 0) va(ORDRE[i - 1], true); };
-    next.onclick = () => { const i = ORDRE.indexOf(ouvert); if (i < ORDRE.length - 1) va(ORDRE[i + 1], true); else ferme(); };
+      pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { const i = Math.round(pages.scrollLeft / pages.clientWidth); if (vers >= 0 && i !== vers) return; vers = -1; if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
+    /* 29/11 (Marie : « 0 bug ») : touchées vite, les flèches suivent (on retient le panneau visé, le titre change tout de suite) */
+    let vers = -1;
+    const va = (k, lisse) => { const i = ORDRE.indexOf(k); if (i < 0 || !pages) return; vers = i; pages.scrollTo({ left: i * pages.clientWidth, behavior: lisse ? "smooth" : "auto" }); if (lisse) arrive(k); };
+    const ici = () => vers >= 0 ? vers : ORDRE.indexOf(ouvert);
+    prev.onclick = () => { const i = ici(); if (i > 0) va(ORDRE[i - 1], true); };
+    next.onclick = () => { const i = ici(); if (i < ORDRE.length - 1) va(ORDRE[i + 1], true); };
     const fermeur = D.createElement("div"); fermeur.id = "sFermer"; fermeur.onclick = () => ferme(); D.body.appendChild(fermeur);   /* toucher son site au-dessus = on referme */
+    /* 29/11 : sur Charms (voile enlevé pour attraper ses charms), toucher le fond AUTOUR du téléphone referme aussi */
+    D.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
+      if (!t.closest || t.closest("#sPan") || t.closest("button") || t.closest("a") || t.closest("input") || t.closest("#bulle")) return; setTimeout(() => ferme(), 0); });
     const ouvre = k => { ferme0();
       if (k !== "look") { pan.classList.remove("sSeul"); R.style.setProperty("--panH", HAUT[k] + "px");
         if (!pages || !corps.querySelector(".sPages")) construitPages();
@@ -658,9 +682,15 @@ html.sCh .sPts{display:none}
          en bas des petits emojis, elle clique directement dessus ») : tous les charms en petit sur 4 rangées qui glissent de gauche à droite,
          famille après famille (le nom en haut à gauche), et en bas une ligne de petites icônes, une par famille, pour y sauter. Toucher = posé (retoucher = enlevé). */
       charms: c => { onglet("charms");
-        c.innerHTML = `<div class="sVue kVue"><div class="kDef"></div><div class="kBar"></div></div>`;
-        const def = c.querySelector(".kDef"), bar = c.querySelector(".kBar");
+        /* les 12 couleurs des charms (même ordre que charms-couleurs.js : groupe × 1000) */
+        const KCOUL = [[0, "Rose", "#F4A6C3"], [1, "Rouge", "#D1323F"], [2, "Orange", "#F39A4B"], [3, "Jaune", "#F5D35B"], [4, "Vert", "#7CC48D"], [5, "Bleu", "#79A7E3"], [6, "Violet", "#B597E8"],
+          [7, "Beige et marron", "#B98B66"], [8, "Doré", "linear-gradient(135deg,#F7E19A,#C9962E)"], [9, "Noir", "#1E1C1B"], [10, "Blanc et argent", "linear-gradient(135deg,#fff,#C9CCD3)"], [11, "Multicolore", "conic-gradient(#F4A6C3,#F5D35B,#7CC48D,#79A7E3,#B597E8,#F4A6C3)"]];
+        c.innerHTML = `<div class="sVue kVue"><div class="kCh"><label class="kIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Chercher un charm (cerise, nœud…)"></label><button type="button" class="kX" aria-label="Fermer la recherche">✕</button></div>
+          <div class="kCoul">${KCOUL.map(([g, nm, h]) => `<button type="button" data-g="${g}" aria-label="${nm}" style="--c:${h}"></button>`).join("")}</div><div class="kDef"></div><div class="kBar"></div></div>`;
+        const kv = c.querySelector(".kVue"), def = c.querySelector(".kDef"), bar = c.querySelector(".kBar"), inp = c.querySelector(".kIn input");
         const posee = n => (P.poses() || []).includes(n);
+        /* 29/11 (Marie : « même si c'est trié par catégorie en bas, je veux également que ce soit trié par couleur ») : dans chaque famille, les charms vont du rose au noir */
+        const CC = W.CH_COUL || {}, coul = n => (n in CC ? CC[n] : 99999), parCoul = L => L.slice().sort((a, b) => coul(a) - coul(b));
         const cell = n => `<button type="button" class="kC${posee(n) ? " on" : ""}" data-n="${n}" aria-label="${(W.CHNOM && W.CHNOM[n]) || n}"><img data-s="${mini0(n)}" alt=""></button>`;
         /* images : seulement celles près de l'écran (2 724 charms en tout) */
         const io = new W.IntersectionObserver(es => es.forEach(e => { const im = e.target.querySelector("img"); if (!im) return;
@@ -669,31 +699,56 @@ html.sCh .sPts{display:none}
         const mesSec = () => { const po = (P.poses() || []).slice().reverse(); return `<section class="kSec" data-f="miens"><b>Mes charms</b><div class="kG">${po.length ? po.map(cell).join("") : `<p class="kVide">Ceux que tu poses<br>arrivent ici ✦</p>`}</div></section>`; };
         /* les familles de la page (Cœurs et nœuds, Fleurs et bohème…) : lues une fois, puis gardées */
         const lit = () => { if (W.__clavierCh) return Promise.resolve(W.__clavierCh);
+          try { const m = JSON.parse(W.localStorage.getItem("lgnClavierCh2") || "null"); if (m && m.length) { W.__clavierCh = m; return Promise.resolve(m); } } catch (e) {}
           const fams = $$("#famCh .rayonC[data-i]").filter(f => !/Vos charms|Tous les charms/.test(f.textContent)); if (!fams.length) return null;
           const out = []; let p0 = Promise.resolve();
           fams.forEach(f => { p0 = p0.then(() => new Promise(ok => { f.click(); setTimeout(() => { const im = f.querySelector("img");
             out.push({ i: f.dataset.i, nom: (f.querySelector("span") || f).textContent.trim(), ic: im ? new URL(im.getAttribute("src"), D.baseURI).href : "",
-              L: $$("#lCh .ch[data-n]").filter(x => W.getComputedStyle(x).display !== "none").map(x => x.dataset.n) }); ok(); }, 40); })); });
-          return p0.then(() => { const t = $$("#famCh .rayonC[data-i]").find(f => /Tous les charms/.test(f.textContent)); if (t) t.click(); W.__clavierCh = out; return out; }); };
+              L: parCoul($$("#lCh .ch[data-n]").filter(x => W.getComputedStyle(x).display !== "none").map(x => x.dataset.n)) }); ok(); }, 40); })); });
+          return p0.then(() => { const t = $$("#famCh .rayonC[data-i]").find(f => /Tous les charms/.test(f.textContent)); if (t) t.click(); W.__clavierCh = out; try { W.localStorage.setItem("lgnClavierCh2", JSON.stringify(out)); } catch (e) {} return out; }); };
+        const ICO_LOUPE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>`;
         const ICO_MIENS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
-        const dessine = F => { def.innerHTML = mesSec() + F.map(f => `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b><div class="kG">${f.L.map(cell).join("")}</div></section>`).join("");
-          bar.innerHTML = `<button type="button" data-f="miens" class="on" aria-label="Mes charms">${ICO_MIENS}</button>` + F.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("");
+        let FAM = null;
+        const dessine = F => { FAM = F; kv.classList.remove("kCherche"); def.innerHTML = mesSec() + F.map(f => `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b><div class="kG">${f.L.map(cell).join("")}</div></section>`).join("");
+          bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher">${ICO_LOUPE}</button><button type="button" data-f="miens" class="on" aria-label="Mes charms">${ICO_MIENS}</button>` + F.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join("");
           def.querySelectorAll(".kSec").forEach(suis);
           if (!(P.poses() || []).length) { const s1 = def.querySelectorAll(".kSec")[1]; if (s1) def.scrollLeft = s1.offsetLeft; } majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(dessine); };
-        def.innerHTML = `<p class="kVide" style="width:100%">✦</p>`; essai();
+        /* 29/11 : les 2 724 charms ne sont lus qu'en ARRIVANT sur Charms (avant : dès l'ouverture, ça ralentissait les autres panneaux) ; ensuite gardés sur le téléphone */
+        def.innerHTML = `<p class="kVide kAide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
         /* un charm enlevé sur le site (✕ de la poignée) : sa case s'éteint */
         clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected) return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
         /* la petite icône de la famille qu'on regarde est allumée */
-        const majBar = () => { const x = def.scrollLeft + 40; let on = "miens"; def.querySelectorAll(".kSec").forEach(sc => { if (sc.offsetLeft <= x) on = sc.dataset.f; });
+        const majBar = () => { if (kv.classList.contains("kCherche")) return; const x = def.scrollLeft + 40; let on = "miens"; def.querySelectorAll(".kSec").forEach(sc => { if (sc.offsetLeft <= x) on = sc.dataset.f; });
           bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === on)); const b = bar.querySelector("button.on");
           if (b && (b.offsetLeft < bar.scrollLeft || b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2, behavior: "smooth" }); };
+        const sansA = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        let gC = -1, tR = 0;
+        const cherche = () => { if (!FAM) return; const q = sansA(inp.value.trim()), NOM = W.CHNOM || {};
+          c.querySelectorAll(".kCoul button").forEach(b => b.classList.toggle("on", +b.dataset.g === gC));
+          if (!q && gC < 0) { def.innerHTML = `<p class="kVide kAide">Écris un mot ou touche une couleur ✦</p>`; return; }
+          const vu = new Set(), L = [];
+          FAM.forEach(f => f.L.forEach(n => { if (vu.has(n)) return; vu.add(n);
+            if (gC >= 0 && Math.floor(coul(n) / 1000) !== gC) return; if (q && !sansA((NOM[n] || "") + " " + n).includes(q)) return; L.push(n); }));
+          const R2 = parCoul(L).slice(0, 400);
+          def.innerHTML = `<section class="kSec" data-f="res"><b>${R2.length ? R2.length + (L.length > 400 ? "+" : "") + " charm" + (R2.length > 1 ? "s" : "") : "Aucun charm"}</b><div class="kG">${R2.length ? R2.map(cell).join("") : `<p class="kVide">Essaie un autre mot</p>`}</div></section>`;
+          def.scrollLeft = 0; suis(def.querySelector(".kSec")); };
+        const ouvreLoupe = () => { if (!FAM) return; kv.classList.add("kCherche"); bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === "loupe")); cherche(); };
+        const fermeLoupe = () => { inp.value = ""; gC = -1; inp.blur(); dessine(FAM); };
+        inp.addEventListener("input", () => { clearTimeout(tR); tR = setTimeout(cherche, 120); });
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+        c.querySelector(".kX").onclick = fermeLoupe;
+        c.querySelector(".kCoul").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; gC = gC === +b.dataset.g ? -1 : +b.dataset.g; cherche(); });
         let tB = 0; def.addEventListener("scroll", () => { cancelAnimationFrame(tB); tB = W.requestAnimationFrame(majBar); }, { passive: true });
-        bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const sc = def.querySelector(`.kSec[data-f="${b.dataset.f}"]`); if (!sc) return;
+        bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+          if (b.dataset.f === "loupe") { ouvreLoupe(); return; }
+          if (kv.classList.contains("kCherche")) { inp.value = ""; gC = -1; inp.blur(); dessine(FAM); }
+          const sc = def.querySelector(`.kSec[data-f="${b.dataset.f}"]`); if (!sc) return;
           if (b.dataset.f === "miens") { const nv = D.createElement("div"); nv.innerHTML = mesSec(); sc.replaceWith(nv.firstElementChild); suis(def.querySelector('.kSec[data-f="miens"]')); }
           def.scrollTo({ left: def.querySelector(`.kSec[data-f="${b.dataset.f}"]`).offsetLeft, behavior: "smooth" }); });
         def.addEventListener("click", e => { const t = e.target.closest(".kC"); if (!t) return; const n = t.dataset.n;
-          try { P.charm(n); } catch (x) {} const on = posee(n); def.querySelectorAll(`.kC[data-n="${n}"]`).forEach(x => x.classList.toggle("on", on));
+          const avant = posee(n); let r = null; try { r = P.charm(n); } catch (x) {} const on = posee(n);
+          if (!avant && !on && r === false) { const bu = D.getElementById("bulle"); if (bu) { bu.textContent = (P.MAX || 21) + " charms maximum : enlèves-en un d'abord"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2400); } return; } def.querySelectorAll(`.kC[data-n="${n}"]`).forEach(x => x.classList.toggle("on", on));
           t.animate([{ transform: "scale(.7)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); pop();
           if (on && (P.poses() || []).length === 1) { const bu = D.getElementById("bulle"); if (bu) { bu.textContent = "Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner"; bu.classList.add("on"); setTimeout(() => bu.classList.remove("on"), 2600); } } }); },
 
