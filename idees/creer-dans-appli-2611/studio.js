@@ -78,6 +78,8 @@ html.sOuv #sPan{transform:none}
 .sPts i.on{width:14px;border-radius:9px;background:#B97A8E}
 #sFermer{position:fixed;z-index:37;left:0;right:0;top:58px;bottom:var(--panH);display:none}
 html.sOuv #sFermer{display:block}
+/* 29/11 : sur Charms, on touche ses charms sur le site (poignée) → le voile qui referme est enlevé */
+html.sOuv.sCh #sFermer{display:none}
 html.sTri .sPages{overflow:hidden!important}
 html.sTri body{overflow:hidden!important}
 .sOk{color:#fff;background:#1E1C1B;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);font-size:21px}
@@ -298,6 +300,40 @@ html.sTri body{overflow:hidden!important}
           [...fx.children].forEach(x => { const xw = x.offsetWidth; if (!xw || xw > lw * .8) return; a1 = Math.min(a1, x.offsetLeft); a2 = Math.max(a2, x.offsetLeft + xw); });
           const cx = a2 > a1 ? Math.round((lw - a1 - a2) / 2) : 0; fx.style.setProperty("--cx", Math.abs(cx) > 3 ? cx + "px" : "0px"); } }); };
     setInterval(bijPose, 600);
+
+    /* ---- 29/11 · LA POIGNÉE DES CHARMS (Marie choisit l'idée 1 de charms-2-idees.html) : on touche un charm posé → un cadre en pointillés blancs,
+       ✕ en haut à gauche pour l'enlever, et UN gros rond en bas à droite : on le tire = le charm grandit ET tourne en même temps, avec un seul doigt.
+       Il « s'accroche » droit ou penché à 45°. On bouge toujours le charm en le glissant. Le vrai Personnaliser n'est pas modifié (ici, dans le studio seulement). */
+    const CSS_POI = `.pzPoign{border:1.5px dashed rgba(255,255,255,.95)!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(0,0,0,.18);margin:-8px 0 0 -8px!important;padding:8px!important}
+      .pzPoign .tr,.pzPoign .mi{display:none!important}
+      .pzPoign b{width:34px!important;height:34px!important;box-shadow:0 4px 10px -3px rgba(0,0,0,.45)!important;font-size:15px!important}
+      .pzPoign .sx{left:-17px!important;top:-17px!important;right:auto!important;background:#1E1C1B!important;color:#fff!important}
+      .pzPoign .tg{right:-17px!important;bottom:-17px!important;background:#fff!important;color:#1E1C1B!important;font-size:0!important}
+      .pzPoign .tg::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center/contain no-repeat}
+      .pzPoign.tire .tg{background:#C83C6E!important;color:#fff!important}
+      .pzAngle{position:fixed;left:50%;top:14px;translate:-50% 0;z-index:9999;height:28px;padding:0 12px;border-radius:99px;background:rgba(30,28,27,.85);color:#fff;font:500 12px/28px Jost,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}
+      .pzAngle.on{opacity:1}`;
+    const aimant = a => { const r = Math.round(a / 45) * 45; return Math.abs(a - r) < 6 ? r : a; };
+    const branchePoignee = () => { const S = P.D, SW = S && S.defaultView; if (!S || !SW || S._poignee) return; S._poignee = true;
+      const st = S.createElement("style"); st.textContent = CSS_POI; S.head.appendChild(st);
+      const pill = S.createElement("div"); pill.className = "pzAngle"; S.body.appendChild(pill);
+      let t = null;
+      /* écouté sur la FENÊTRE du site, avant le code de la page : la poignée fait ici les deux à la fois (taille + angle) */
+      SW.addEventListener("pointerdown", e => { const k = e.target.closest && e.target.closest(".pzPoign .tg"); if (!k) return; const c = S.querySelector(".lgn-sticker.choisiC"); if (!c) return;
+        e.preventDefault(); e.stopImmediatePropagation(); const r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        t = { c, cx, cy, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a: Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI, s: c._s, r: c._r || 0, id: e.pointerId };
+        try { k.setPointerCapture(e.pointerId); } catch (x) {} k.closest(".pzPoign").classList.add("tire"); }, { capture: true, passive: false });
+      SW.addEventListener("pointermove", e => { if (!t || e.pointerId !== t.id) return; e.preventDefault(); e.stopImmediatePropagation(); const c = t.c;
+        const d = Math.hypot(e.clientX - t.cx, e.clientY - t.cy), a = Math.atan2(e.clientY - t.cy, e.clientX - t.cx) * 180 / Math.PI;
+        const s = Math.max(28, Math.min(260, t.s * d / t.d)), old = c._s;
+        c.style.left = parseFloat(c.style.left) - (s - old) / 2 + "px"; c.style.top = parseFloat(c.style.top) - (s - old) / 2 + "px";
+        c._s = s; c._r = Math.round(aimant(t.r + a - t.a)); c.style.width = c.style.height = s + "px"; c.style.rotate = c._r + "deg";
+        P.choisit(c); pill.textContent = `${((c._r % 360) + 360) % 360}° · ${Math.round(s / 74 * 100)} %`; pill.classList.add("on"); }, { capture: true, passive: false });
+      const fin = e => { if (!t || e.pointerId !== t.id) return; e.stopImmediatePropagation(); const pg = S.querySelector(".pzPoign"); if (pg) pg.classList.remove("tire"); pill.classList.remove("on"); t = null; };
+      SW.addEventListener("pointerup", fin, true); SW.addEventListener("pointercancel", fin, true); };
+    setInterval(branchePoignee, 700);
+    /* la petite bulle d'aide de la page : « deux doigts… » → le nouveau geste */
+    { const bu = D.getElementById("bulle"); if (bu) new MutationObserver(() => { if (/deux doigts|tirez ⤡/i.test(bu.textContent)) bu.textContent = "Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner"; }).observe(bu, { childList: true, characterData: true, subtree: true }); }
     const bijMet = (k, on) => { on ? bijOn.add(k) : bijOn.delete(k);
       if (k === "etoiles") { while (P.nbEtoiles()) P.enleveEtoiles(); if (on) { P.etoiles(); P.etoiles(); } } bijPose(); };
 
@@ -350,11 +386,11 @@ html.sTri body{overflow:hidden!important}
     let ouvert = "", snap = null;
     const corps = pan.querySelector(".sCorps"), titre = pan.querySelector(".sH b");
     const HAUT = { look: 290, entete: 290, fond: 290, ecriture: 290, bijoux: 290, charms: 290 };   /* 28/11 nuit (Marie) : tout s'ouvre à la même hauteur */
-    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Touche pour essayer"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
+    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Touche pour essayer"], fond: ["Ton fond", "Touche pour essayer"], ecriture: ["Ton écriture", "Touche pour essayer"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé · puis tire son rond ↻"] };
     const ORDRE = ["entete", "ecriture", "fond", "bijoux", "charms"];
     let pages = null, attenteP = 0;
     const prev = pan.querySelector(".sPrev"), next = pan.querySelector(".sNext");
-    const arrive = (k, force) => { if (!force && ouvert === k) return; ouvert = k; titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
+    const arrive = (k, force) => { if (!force && ouvert === k) return; ouvert = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
       const i = ORDRE.indexOf(k); prev.disabled = i <= 0; next.classList.toggle("fin", i === ORDRE.length - 1); next.textContent = i === ORDRE.length - 1 ? "✓" : "›";
       corps.querySelectorAll(".sPts i").forEach((x, j) => x.classList.toggle("on", j === i));
       if (k === "fond" || k === "charms") onglet(k);
