@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Charms · 2 idées pour les poser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* 29/11 (Marie : « pour les charms, donne-moi des idées de comment on peut positionner […] pour que ce soit plus simple pour les autres […]
+   il faudrait que ce soit plus fluide pour les tourner ») : 2 façons de bouger / agrandir / tourner un charm AVEC UN SEUL DOIGT. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#F3EDE8;font:400 14px Jost,sans-serif;color:#2B1D20;overscroll-behavior:none}
+h1{font:400 20px Jost,sans-serif;text-align:center;padding:18px 12px 4px}
+.sous{text-align:center;color:#8A817A;font-size:13px;padding:0 16px 12px}
+.onglets{display:none;justify-content:center;gap:8px;padding:0 0 12px}
+.onglets button{height:36px;padding:0 16px;border:0;border-radius:99px;background:#fff;font:400 14px Jost,sans-serif;color:#2B1D20}
+.onglets button.on{background:#1E1C1B;color:#fff}
+.duo{display:flex;justify-content:center;gap:40px;padding:0 12px 30px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.col h2{font:500 16px Jost,sans-serif}
+.col p{max-width:340px;text-align:center;color:#6E6460;font-size:13px;line-height:1.4}
+.tel{position:relative;width:340px;height:640px;border-radius:44px;background:#1E1C1B;padding:9px;box-shadow:0 30px 60px -30px rgba(43,29,32,.55)}
+.ecran{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#F7D9E3 radial-gradient(circle at 20% 15%,#FBE7EE,transparent 55%);touch-action:none;user-select:none;-webkit-user-select:none}
+.photo{position:absolute;left:34px;right:34px;top:46px;height:300px;border-radius:26px;background:#222 url(../../loginail-site/exemple-dilerna/haut.jpg) center/cover;box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.carte{position:absolute;left:22px;right:22px;top:362px;height:118px;border-radius:20px;background:#EFC9D4;text-align:center;padding-top:16px}
+.carte small{display:block;font-size:8.5px;letter-spacing:.18em;color:#9B7480}
+.carte b{display:block;font:400 34px "Bebas Neue",sans-serif;color:#7A1F3A;margin:4px 0 8px}
+.carte i{display:inline-block;height:28px;padding:0 18px;border-radius:99px;background:#C83C6E;color:#fff;font:500 9px/28px Jost,sans-serif;letter-spacing:.14em;font-style:normal}
+/* un charm posé */
+.ch{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;will-change:transform;cursor:grab;z-index:2}
+.ch img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28));transition:filter .2s}
+.ch.leve img{filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
+.ch.entre{animation:entre .42s cubic-bezier(.3,1.6,.4,1)}
+@keyframes entre{from{opacity:0;scale:.3}}
+/* IDÉE 1 : le cadre avec sa poignée */
+.sel{position:absolute;left:0;top:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .15s}
+.sel.on{opacity:1}
+.sel .bord{position:absolute;inset:0;border:1.5px dashed rgba(255,255,255,.95);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.sel .poi,.sel .x{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;pointer-events:auto;box-shadow:0 4px 10px -3px rgba(0,0,0,.45)}
+.sel .poi{right:-17px;bottom:-17px;background:#fff;color:#1E1C1B}
+.sel .x{left:-17px;top:-17px;background:#1E1C1B;color:#fff;font-size:15px}
+.sel .poi svg{width:18px;height:18px}
+.sel.tourne .poi{background:#C83C6E;color:#fff}
+.angle{position:absolute;left:50%;top:12px;translate:-50% 0;z-index:4;height:28px;padding:0 12px;border-radius:99px;background:rgba(30,28,27,.85);color:#fff;font:500 12px/28px Jost,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+.angle.on{opacity:1}
+/* le plateau du bas */
+.bas{position:absolute;left:0;right:0;bottom:0;height:148px;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px -18px rgba(43,29,32,.4);padding:12px 12px 0}
+.bas .t{text-align:center;font-size:12.5px;color:#8A817A;margin-bottom:9px}
+.rang{display:flex;gap:8px;justify-content:center}
+.rang button{width:56px;height:56px;border:0;border-radius:14px;background:#F7F1EC;display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
+.rang button:active{transform:scale(.88)}
+.rang img{width:42px;height:42px;object-fit:contain}
+/* IDÉE 2 : les réglettes */
+.regle{position:absolute;inset:0;background:#fff;border-radius:26px 26px 0 0;padding:12px 18px 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1.1)}
+.regle.on{transform:none}
+.ligne{display:flex;align-items:center;gap:10px;height:38px}
+.ligne span{width:58px;font-size:13px;color:#4F4643}
+.ligne input{flex:1;accent-color:#C83C6E;height:28px}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btns button{flex:1;height:36px;border:0;border-radius:99px;font:500 13.5px Jost,sans-serif}
+.btns .retire{background:#F5EFEA;color:#2B1D20}.btns .fini{background:#1E1C1B;color:#fff}
+.ecran.r .ch.choisi img{outline:1.5px dashed #fff;outline-offset:4px;border-radius:12px}
+.aide{position:absolute;left:50%;bottom:158px;translate:-50% 0;white-space:nowrap;z-index:4;height:30px;padding:0 14px;border-radius:99px;background:rgba(30,28,27,.85);color:#fff;font:400 12px/30px Jost,sans-serif;transition:opacity .4s}
+.aide.cache{opacity:0}
+@media (max-width:780px){
+  .onglets{display:flex}
+  .duo{gap:0}
+  .col{display:none}.col.on{display:flex}
+  .tel{width:min(340px,92vw);height:min(640px,calc(100vh - 200px))}
+  .col p,.col h2{display:none}
+}
+</style>
+</head>
+<body>
+<h1>Poser un charm : 2 idées</h1>
+<div class="sous">Touche un charm en bas pour le poser, puis bouge-le, agrandis-le, tourne-le. Un seul doigt.</div>
+<div class="onglets"><button type="button" class="on" data-v="1">Idée 1 · La poignée</button><button type="button" data-v="2">Idée 2 · Les réglettes</button></div>
+<div class="duo">
+  <div class="col on" data-v="1">
+    <h2>1 · La poignée</h2>
+    <p>Comme sur Instagram : tu touches le charm, un petit rond blanc apparaît dans son coin. Tu le tires pour agrandir ET tourner en même temps. ✕ pour l'enlever.</p>
+    <div class="tel"><div class="ecran" id="e1"></div></div>
+  </div>
+  <div class="col" data-v="2">
+    <h2>2 · Les réglettes</h2>
+    <p>Tu touches le charm : en bas, deux réglettes « Taille » et « Tourner ». Tu le déplaces au doigt sur la photo.</p>
+    <div class="tel"><div class="ecran r" id="e2"></div></div>
+  </div>
+</div>
+<script>
+const CH = "../../loginail-site/charms/";
+const PLATEAU = ["cerises", "bouledisco-rose", "cerisecoeur", "cadenascoeurrose", "brochenoeudrubis"];
+const fond = e => { e.innerHTML = `<div class="photo"></div><div class="carte"><small>PROTHÉSISTE ONGULAIRE · PORTO-VECCHIO</small><b>DILERNA</b><i>RÉSERVER UN CRÉNEAU</i></div>`; };
+/* un charm : x, y (centre), s (taille), a (angle) ; posé par transform pour rester fluide (une image par trame au plus) */
+function Charm(ecran, nom, x, y) { const d = document.createElement("div"); d.className = "ch entre"; d.innerHTML = `<img src="${CH + nom}.webp" alt="">`;
+  ecran.appendChild(d); const c = { d, x, y, s: 1, a: 0, raf: 0 };
+  c.pose = () => { if (c.raf) return; c.raf = requestAnimationFrame(() => { c.raf = 0; d.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.a}deg) scale(${c.s})`; if (c.apres) c.apres(); }); };
+  c.pose(); return c; }
+/* déplacer au doigt (les deux idées) */
+function glisse(c, ecran, choisir) { let dx = 0, dy = 0, id = null;
+  c.d.addEventListener("pointerdown", e => { e.stopPropagation(); id = e.pointerId; c.d.setPointerCapture(id); const r = ecran.getBoundingClientRect();
+    dx = e.clientX - r.left - c.x; dy = e.clientY - r.top - c.y; c.d.classList.add("leve"); choisir(c); });
+  c.d.addEventListener("pointermove", e => { if (e.pointerId !== id) return; const r = ecran.getBoundingClientRect();
+    c.x = Math.max(10, Math.min(r.width - 10, e.clientX - r.left - dx)); c.y = Math.max(10, Math.min(r.height - 160, e.clientY - r.top - dy)); c.pose(); });
+  const fin = e => { if (e.pointerId !== id) return; id = null; c.d.classList.remove("leve"); };
+  c.d.addEventListener("pointerup", fin); c.d.addEventListener("pointercancel", fin); }
+const aimant = a => { const r = Math.round(a / 45) * 45; return Math.abs(a - r) < 6 ? r : a; };   /* droit, ou penché à 45° : il « s'accroche » */
+function plateau(ecran, texte, ajoute) { const b = document.createElement("div"); b.className = "bas";
+  b.innerHTML = `<div class="t">${texte}</div><div class="rang">${PLATEAU.map(n => `<button type="button" data-n="${n}"><img src="${CH + n}.webp" alt=""></button>`).join("")}</div>`;
+  ecran.appendChild(b); b.querySelector(".rang").addEventListener("click", e => { const t = e.target.closest("button"); if (t) ajoute(t.dataset.n); }); return b; }
+
+/* ---------- IDÉE 1 : LA POIGNÉE ---------- */
+(() => { const e = document.getElementById("e1"); fond(e); let cur = null; const L = [];
+  const sel = document.createElement("div"); sel.className = "sel";
+  sel.innerHTML = `<div class="bord"></div><div class="x">✕</div><div class="poi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>`;
+  e.appendChild(sel); const ang = document.createElement("div"); ang.className = "angle"; e.appendChild(ang);
+  const cadre = () => { if (!cur) { sel.classList.remove("on"); return; } const t = 64 * cur.s + 16;
+    sel.style.width = sel.style.height = t + "px"; sel.style.transform = `translate(${cur.x - t / 2}px,${cur.y - t / 2}px) rotate(${cur.a}deg)`; sel.classList.add("on"); };
+  const choisir = c => { cur = c; L.forEach(x => x.d.style.zIndex = x === c ? 3 : 2); cur.apres = cadre; cadre(); };
+  e.addEventListener("pointerdown", ev => { if (ev.target === e || ev.target.classList.contains("photo") || ev.target.closest(".carte")) { cur = null; cadre(); } });
+  sel.querySelector(".x").addEventListener("click", () => { if (!cur) return; const c = cur; c.d.animate([{ opacity: 1 }, { opacity: 0, scale: .2 }], { duration: 200 }).onfinish = () => c.d.remove(); L.splice(L.indexOf(c), 1); cur = null; cadre(); });
+  /* la poignée : la distance au centre = la taille, l'angle autour du centre = la rotation (un seul doigt) */
+  const poi = sel.querySelector(".poi"); let p0 = null;
+  poi.addEventListener("pointerdown", ev => { ev.stopPropagation(); if (!cur) return; poi.setPointerCapture(ev.pointerId); const r = e.getBoundingClientRect();
+    const vx = ev.clientX - r.left - cur.x, vy = ev.clientY - r.top - cur.y; p0 = { d: Math.hypot(vx, vy), t: Math.atan2(vy, vx), s: cur.s, a: cur.a }; sel.classList.add("tourne"); });
+  poi.addEventListener("pointermove", ev => { if (!p0 || !cur) return; const r = e.getBoundingClientRect(); const vx = ev.clientX - r.left - cur.x, vy = ev.clientY - r.top - cur.y;
+    cur.s = Math.max(.5, Math.min(3, p0.s * Math.hypot(vx, vy) / p0.d)); cur.a = aimant(p0.a + (Math.atan2(vy, vx) - p0.t) * 180 / Math.PI);
+    ang.textContent = `${Math.round(((cur.a % 360) + 360) % 360)}° · ${Math.round(cur.s * 100)} %`; ang.classList.add("on"); cur.pose(); });
+  const fin = () => { p0 = null; sel.classList.remove("tourne"); ang.classList.remove("on"); }; poi.addEventListener("pointerup", fin); poi.addEventListener("pointercancel", fin);
+  const ajoute = (n, x, y, a, s) => { const r = e.getBoundingClientRect(); const c = Charm(e, n, x ?? r.width / 2 + (Math.random() * 80 - 40), y ?? 190 + (Math.random() * 60 - 30));
+    if (a) c.a = a; if (s) c.s = s; c.pose(); L.push(c); glisse(c, e, choisir); choisir(c); };
+  plateau(e, "Touche un charm pour le poser", ajoute);
+  ajoute("cerises", 92, 92, -14, 1.1); ajoute("bouledisco-rose", 236, 290, 10, .9); cur = null; cadre();
+})();
+
+/* ---------- IDÉE 2 : LES RÉGLETTES ---------- */
+(() => { const e = document.getElementById("e2"); fond(e); let cur = null; const L = [];
+  const bas = plateau(e, "Touche un charm pour le poser", n => ajoute(n));
+  const rg = document.createElement("div"); rg.className = "regle";
+  rg.innerHTML = `<div class="ligne"><span>Taille</span><input type="range" min="50" max="300" value="100" data-k="s"></div>
+    <div class="ligne"><span>Tourner</span><input type="range" min="-180" max="180" value="0" data-k="a"></div>
+    <div class="btns"><button type="button" class="retire">Retirer</button><button type="button" class="fini">✓ C'est bon</button></div>`;
+  bas.appendChild(rg); const [iS, iA] = rg.querySelectorAll("input");
+  const aide = document.createElement("div"); aide.className = "aide cache"; aide.textContent = "Glisse le charm au doigt pour le placer"; e.appendChild(aide);
+  const choisir = c => { cur = c; L.forEach(x => { x.d.classList.toggle("choisi", x === c); x.d.style.zIndex = x === c ? 3 : 2; }); iS.value = Math.round(c.s * 100); iA.value = Math.round(c.a); rg.classList.add("on"); };
+  const lache = () => { cur = null; L.forEach(x => x.d.classList.remove("choisi")); rg.classList.remove("on"); };
+  iS.addEventListener("input", () => { if (cur) { cur.s = iS.value / 100; cur.pose(); } });
+  iA.addEventListener("input", () => { if (cur) { cur.a = aimant(+iA.value); cur.pose(); } });
+  rg.querySelector(".fini").onclick = lache;
+  rg.querySelector(".retire").onclick = () => { if (!cur) return; const c = cur; c.d.animate([{ opacity: 1 }, { opacity: 0, scale: .2 }], { duration: 200 }).onfinish = () => c.d.remove(); L.splice(L.indexOf(c), 1); lache(); };
+  e.addEventListener("pointerdown", ev => { if (ev.target === e || ev.target.classList.contains("photo") || ev.target.closest(".carte")) lache(); });
+  const ajoute = (n, x, y, a, s, sans) => { const r = e.getBoundingClientRect(); const c = Charm(e, n, x ?? r.width / 2 + (Math.random() * 80 - 40), y ?? 190 + (Math.random() * 60 - 30));
+    if (a) c.a = a; if (s) c.s = s; c.pose(); L.push(c); glisse(c, e, choisir); if (!sans) { choisir(c); aide.classList.remove("cache"); setTimeout(() => aide.classList.add("cache"), 2200); } };
+  ajoute("cerises", 92, 92, -14, 1.1, 1); ajoute("bouledisco-rose", 236, 290, 10, .9, 1);
+})();
+
+/* téléphone : un onglet par idée */
+document.querySelector(".onglets").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".col").forEach(x => x.classList.toggle("on", x.dataset.v === b.dataset.v)); });
+</script>
+</body>
+</html>
