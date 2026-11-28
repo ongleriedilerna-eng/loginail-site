@@ -191,6 +191,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .kDef::-webkit-scrollbar{display:none}
 .kSec>b{position:sticky;top:0;z-index:2;display:block;background:linear-gradient(#fff 70%,rgba(255,255,255,0));font:500 10px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:4px 2px 3px;height:18px;box-sizing:border-box}
 .kG{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:42px;gap:0 2px;padding-bottom:6px}
+.kSous{display:block;font:400 11.5px Jost,sans-serif;font-style:normal;color:#A39892;padding:2px 3px 1px}
 .kC{border:0;background:none;padding:0;display:grid;place-items:center;position:relative;border-radius:12px;-webkit-tap-highlight-color:transparent}
 .kC img{width:34px;height:34px;object-fit:contain;pointer-events:none}
 .kC.on{background:#F7E6EC}
@@ -781,7 +782,12 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         /* 29/11 soir (Marie : « ça prend trop une partie de l'écran […] un seul trait en haut : la loupe à gauche des familles, les 3 petits traits après la boule de billard ») */
         const barre = () => { bar.innerHTML = `<button type="button" data-f="loupe" aria-label="Chercher un charm">${LOUPE}</button>` + (FAV.length ? `<button type="button" data-f="fav" aria-label="Favoris">${ICO_FAV}</button>` : "")
           + FAM.map(f => `<button type="button" data-f="${f.i}" aria-label="${f.nom}"><img src="${f.ic}" alt=""></button>`).join(""); };
-        const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(f => sec(f.i, f.nom, f.L)).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
+        /* 29/11 soir (Marie : « dans cœur et nœud, d'abord les cœurs, ensuite les nœuds […] et pour le reste aussi ») : chaque famille rangée par SORTE puis par COULEUR
+           (charms-rangement.js) ; chaque sorte commence une nouvelle ligne, avec son petit nom */
+        const RANG = W.parent.CH_RANGEMENT || {};
+        const secFam = f => { const G = RANG[f.nom]; if (!G) return sec(f.i, f.nom, f.L); const ok = new Set(f.L);
+          return `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b>${G.map(([g, L]) => { const L2 = L.filter(n => ok.has(n)); return L2.length ? `<i class="kSous">${g}</i><div class="kG">${L2.map(cell).join("")}</div>` : ""; }).join("")}</section>`; };
+        const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(secFam).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(F => { FAM = F; dessine(); }); };
         def.innerHTML = `<p class="kVide">✦</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem("lgnClavierCh2")) essai(); else setTimeout(attend, 250); }; attend();
         clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected) return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
