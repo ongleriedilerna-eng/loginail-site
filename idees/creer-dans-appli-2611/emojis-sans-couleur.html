@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Les emojis, sans les couleurs</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=Cherry+Bomb+One&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit — ce que Marie aime / n'aime pas, mis bout à bout :
+   ♥ la 6 (emojis) « je l'adore » ; la 3 (plein noir sur beige) « très vite fait » ; la 4 (beige, emojis plus petits) « à la limite »
+   ✗ « enfantin », « trop de couleurs », les ronds nacrés / noirs / perle.
+   → on garde la FORME des emojis (ce qu'elle adore), sur le rond beige (la 4), et on enlève les couleurs (une seule teinte). */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 16px;max-width:370px;line-height:1.4}
+.v{max-width:440px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:12px 6px 12px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.v h2{margin:0 8px 12px;font:500 15px Jost,sans-serif;display:flex;gap:8px;align-items:baseline}
+.v h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:14px;flex:none}
+.v h2 small{font-weight:400;font-size:12.5px;color:#8A817A}
+.bar{display:flex;justify-content:space-around}
+.b{flex:1;max-width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
+.rd{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;line-height:1;background:#F6F1EE;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(30,28,27,.1),0 8px 14px -10px rgba(60,30,40,.5)}
+.e{font-size:24px;display:block}
+.aa{font-family:'Cherry Bomb One';font-size:20px}
+/* une seule teinte */
+.nb .e{filter:grayscale(1) contrast(1.15)}
+.nude .e{filter:grayscale(1) sepia(.75) saturate(.8) brightness(.95)}
+.rose .e{filter:grayscale(1) sepia(1) hue-rotate(295deg) saturate(1.3) brightness(1.02)}
+.sil .e{filter:brightness(0);opacity:.82}
+.taupe .e{filter:brightness(0) invert(.38) sepia(.5) saturate(.6);opacity:.9}
+</style></head><body>
+<h1>Les emojis, sans les couleurs</h1>
+<p class="st">Tu adores les emojis (ta 6), tu aimes à la limite le rond beige (la 4), et il y avait trop de couleurs. Alors : la forme des emojis, sur le rond beige, en UNE seule teinte.</p>
+<div id="L"></div>
+<script>
+const N = ["En-tête", "Fond", "Écriture", "Bijoux", "Charms"];
+const S6 = ["🖼️", "🎨", "📿", "💎"], CHIC = ["🪞", "🎀", "💍", "💎"];
+const V = [
+  ["Noir et blanc", "les emojis de ta 6, en gris", "nb", S6, "#2B1D20"],
+  ["Nude", "les emojis de ta 6, couleur nude / caramel, comme tes icônes d'en-têtes", "nude", S6, "#8C6F5E"],
+  ["Rose poudré", "les emojis de ta 6, tout en vieux rose", "rose", S6, "#B97A8E"],
+  ["Silhouettes noires", "juste la forme en noir (miroir, nœud, bague, diamant)", "sil", CHIC, "#1E1C1B"],
+  ["Silhouettes taupe", "la même chose, en taupe doux", "taupe", CHIC, "#6E5F57"],
+];
+document.getElementById("L").innerHTML = V.map(([t, d, cl, E, c], i) => `<section class="v ${cl}"><h2><b>${i + 1}</b>${t}<small>${d}</small></h2><div class="bar">${
+  [E[0], E[1], null, E[2], E[3]].map((x, j) => `<div class="b"><span class="rd">${x ? `<span class="e">${x}</span>` : `<span class="aa" style="color:${c}">Aa</span>`}</span>${N[j]}</div>`).join("")}</div></section>`).join("");
+</script>
+</body></html>

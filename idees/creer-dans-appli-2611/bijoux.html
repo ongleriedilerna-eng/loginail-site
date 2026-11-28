@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Créer son site : En-tête → Écriture → Fond → Bijoux</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E3DD;font-family:Jost,sans-serif;color:#1E1C1B;padding:14px 8px 30px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13px;color:#6B625C;margin:0 0 14px}
+.tel{margin:0 auto;width:calc(393px * var(--k));height:calc(800px * var(--k));border-radius:calc(46px * var(--k));box-shadow:0 0 0 calc(9px * var(--k)) #1E1C1B,0 24px 50px -20px rgba(0,0,0,.45);overflow:hidden;position:relative;background:#fff}
+.tel iframe{position:absolute;left:0;top:0;width:393px;height:800px;border:0;transform:scale(var(--k));transform-origin:0 0}
+:root{--k:.86}
+/* sur un vrai téléphone : en plein écran */
+@media (max-width:700px){
+ body{padding:0;overflow:hidden;height:100dvh}
+ h1,p.st{display:none}
+ .tel{width:100vw;height:100dvh;border-radius:0;box-shadow:none}
+ .tel iframe{width:100%;height:100%;transform:none}
+}
+</style>
+<script src="colonne.js?v=2711g"></script>
+<script src="icones-entetes.js?v=2711d"></script>
+<script src="emoji-bijoux.js?v=2811b"></script>
+<script src="guide.js?v=2811n"></script>
+</head><body>
+<h1>En-tête → Écriture → Fond → Bijoux</h1>
+<p class="st">La vraie page Personnaliser. À l'étape 4, touche un bijou pour le poser sur ton site.</p>
+<div class="tel"><iframe id="guide" title="Créer son site"></iframe></div>
+<script>
+const ajuste = () => document.documentElement.style.setProperty("--k", Math.max(.55, Math.min(.86, (innerHeight - 120) / 800)));
+ajuste(); addEventListener("resize", ajuste);
+const SRC = (/^(localhost|127\.)/.test(location.hostname) ? "../../loginail-creer/" : "perso-d127/") + "personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&exemple=dilerna");
+const f = document.getElementById("guide"); f.src = SRC;
+COLONNE.suit(f.contentWindow); GUIDE.suit(f.contentWindow);
+</script>
+</body></html>

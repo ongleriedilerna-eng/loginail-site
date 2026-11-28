@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Les bijoux en emojis : avant / retravaillés</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&display=swap" rel="stylesheet">
+<script src="emoji-bijoux.js?v=2811b"></script>
+<style>
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 25px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 18px;max-width:360px;line-height:1.4}
+.bloc{max-width:520px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:14px 10px 14px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.bloc h2{margin:0 6px 12px;font:500 15px Jost,sans-serif}
+.rang{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.t{height:112px;border-radius:16px;background:linear-gradient(160deg,#FFF7FA,#F4ECF8 55%,#FDF1EA);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:#4F4643;text-align:center;line-height:1.15;padding:0 4px}
+.t .av{font-size:30px;line-height:1}
+</style></head><body>
+<h1>Les bijoux en emojis</h1>
+<p class="st">En haut : les emojis d'avant. En bas : les mêmes, retravaillés (un rond nacré, le bracelet et les charms qui pendent vraiment, des éclats qui brillent).</p>
+<section class="bloc"><h2>Avant</h2><div class="rang" id="av"></div></section>
+<section class="bloc"><h2>Retravaillés ✦</h2><div class="rang" id="ap"></div></section>
+<script>
+document.head.insertAdjacentHTML("beforeend", `<style>${EMOJI_BIJOUX.css}</style>`);
+const B = [["xperles", "Rideau de perles"], ["xbracelet", "Bracelet de charms"], ["xsusp", "Charms suspendus"], ["zdisco", "Boule disco"], ["zbulles", "Bulles de charms"], ["etoiles", "Étoiles qui brillent"]];
+document.getElementById("av").innerHTML = B.map(([k, n], i) => `<div class="t"><span class="av">${EMOJI_BIJOUX.avant(k)}</span>${i + 1} · ${n}</div>`).join("");
+document.getElementById("ap").innerHTML = B.map(([k, n], i) => `<div class="t">${EMOJI_BIJOUX.ic(k)}${i + 1} · ${n}</div>`).join("");
+</script>
+</body></html>

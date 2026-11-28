@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · 5 nouvelles en-têtes : seul le haut change</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit (Marie : « on enlève les en-têtes qu'on a, on voit ensemble 5 nouvelles […] dans les en-têtes, il n'y a que le HAUT qui change
+   […] l'écriture, elle est toujours au même endroit, donc c'est beaucoup plus simple ») :
+   la CARTE (métier, nom, avis, bouton) est EXACTEMENT au même endroit dans les 5 ; seule la photo du haut change de forme. */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 18px;max-width:370px;line-height:1.4}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,170px));justify-content:center;gap:22px 16px}
+@media (min-width:760px){.g{grid-template-columns:repeat(5,170px)}}
+.it{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.it b{font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center}
+.it b i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:12px}
+.it small{font-size:11.5px;color:#8A817A;line-height:1.3;max-width:165px}
+.tel{position:relative;width:170px;height:340px;border-radius:26px;overflow:hidden;background:#F4EEE7;box-shadow:0 0 0 4px #1E1C1B,0 18px 30px -16px rgba(60,30,40,.5)}
+.tel::before{content:"";position:absolute;z-index:5;left:50%;top:7px;width:46px;height:12px;margin-left:-23px;border-radius:9px;background:#1E1C1B}
+.ph{position:absolute;display:block;background:url("../../loginail-site/exemple-dilerna/haut.jpg") center 40%/cover}
+/* la CARTE : la même partout */
+.carte{position:absolute;z-index:3;left:12px;right:12px;top:182px;height:132px;border-radius:16px;background:#EFD3D3;box-shadow:0 10px 20px -14px rgba(90,30,50,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 8px}
+.carte .k{font-size:6.5px;letter-spacing:.14em;color:#9A6B72;text-transform:uppercase}
+.carte .n{font:500 25px 'Playfair Display',serif;color:#7A1F33;line-height:1}
+.carte .a{font-size:7.5px;color:#9A6B72}
+.carte .btn{margin-top:5px;padding:7px 14px;border-radius:99px;background:#C8346A;color:#fff;font-size:7px;letter-spacing:.14em}
+/* les 5 hauts */
+.v1 .ph{left:0;right:0;top:0;height:200px}                                                     /* plein cadre */
+.v2 .ph{left:24px;right:24px;top:26px;height:168px;border-radius:61px 61px 6px 6px;box-shadow:0 0 0 4px #fff} /* arche */
+.v3 .ph{left:14px;right:14px;top:26px;height:166px;border-radius:22px}                          /* fenêtre arrondie */
+.v4 .ph{left:0;right:0;top:0;height:206px;clip-path:path("M0 0H170V176C140 196 112 168 85 182C58 196 30 170 0 186Z")}  /* vague */
+.v5 .pol{position:absolute;left:26px;right:26px;top:26px;height:150px;background:#fff;border-radius:4px;transform:rotate(-3.5deg);box-shadow:0 12px 22px -12px rgba(0,0,0,.45);padding:8px 8px 26px;box-sizing:border-box}
+.v5 .pol .ph{position:relative;display:block;width:100%;height:100%;border-radius:2px}
+.v5 .pol small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:400 10px Italiana,serif;color:#6B625C}
+</style></head><body>
+<h1>5 nouvelles en-têtes</h1>
+<p class="st">La carte avec ton nom est EXACTEMENT au même endroit dans les 5 : seule la photo du haut change. Dis-moi les numéros que tu gardes.</p>
+<div class="g" id="G"></div>
+<script>
+const carte = `<div class="carte"><span class="k">Prothésiste ongulaire · Porto-Vecchio</span><span class="n">Dilerna</span><span class="a">★★★★★ 5,0 · 67 avis Google</span><span class="btn">RÉSERVER UN CRÉNEAU</span></div>`;
+const V = [
+  ["Plein cadre", "ta photo de bord à bord, la carte posée dessus", `<i class="ph"></i>`],
+  ["Arche", "ta photo dans une arche, liseré blanc", `<i class="ph"></i>`],
+  ["Fenêtre arrondie", "ta photo avec de grands coins ronds, le fond se voit autour", `<i class="ph"></i>`],
+  ["Vague", "ta photo de bord à bord, le bas en vague douce", `<i class="ph"></i>`],
+  ["Polaroïd", "ta photo dans un cadre blanc, un peu penché", `<span class="pol"><i class="ph"></i><small>Dilerna</small></span>`],
+];
+document.getElementById("G").innerHTML = V.map(([n, d, h], i) => `<div class="it"><div class="tel v${i + 1}">${h}${carte}</div><b><i>${i + 1}</i>${n}</b><small>${d}</small></div>`).join("");
+</script>
+</body></html>

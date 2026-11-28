@@ -1,0 +1,415 @@
+/* 28/11 · CRÉER / MODIFIER SON SITE « EN STUDIO » (Marie : « dans Personnaliser mon site, t'as 4 trucs à changer, c'est beaucoup plus simple […]
+   si je clique sur en-tête, je veux qu'il y ait uniquement les en-têtes […] une qui s'affiche en grand, plus avancée que les autres, et derrière il y en a d'autres […]
+   les fonds : elle clique sur fond, il y a juste les catégories, elle clique sur une catégorie et ça lui montre les fonds […] un bouton avec une flèche, c'est ok, c'est validé »).
+   Remplace le « pas à pas » (D135) : PAS de parcours obligé.
+   · Son site en grand, toujours visible ; en bas 5 boutons ronds qui montrent ce qu'elle a déjà : ✦ Looks · En-tête · Fond · Écriture · Charms.
+   · Elle touche un bouton → UN panneau monte du bas, avec seulement ça ; son site change en direct ; ✓ = je garde, ✕ = je reviens comme avant (comme l'éditeur Bitmoji / les stories).
+   · En-tête : défilé « en vedette » (celle du milieu en grand devant, les autres plus petites derrière, de biais) ; on glisse vite, le site suit.
+   · Fond : d'abord les catégories en grandes cases, puis les fonds de la catégorie (« ‹ » pour revenir).
+   · Écriture : les familles (Élégantes, Attachées, Gourmandes, Vintage, Folles, À la main) et toutes leurs écritures, en rectangles 2 par ligne.
+   · Charms : les 6 bijoux d'abord (emojis retravaillés), puis ses charms et les familles.
+   Maquette posée sur la colonne (colonne.js) et le vrai Personnaliser D127 ; rien n'est changé dans la page elle-même. STUDIO.suit(fenêtre). */
+(() => {
+  const GARDE_ENT = ["bandeau", "cadre", "hsans", "harche"];   /* 28/11 nuit (Marie : « tu m'as mis les étoiles, les bulles, ça va pas ») : Cachet et étoiles et Photo ronde enlevées — les en-têtes restent CLEAN ; étoiles et bulles sont dans Effets */   /* 28/11 nuit (Marie) : En direct et Réactions enlevées — « ça bouge, les en-têtes doivent être très clean » */   /* 28/11 (Marie : « on peut en mettre 8 […] les en-têtes qu'on avait mises dans les looks ») : + Photo ronde, En direct, Réactions */
+  const BIJ = [["xperles", "📿", "Rideau de perles"], ["xbracelet", "🔗", "Bracelet de charms"], ["xsusp", "🎐", "Charms suspendus"], ["zdisco", "🪩", "Boule disco"], ["zbulles", "🫧", "Bulles de charms"], ["etoiles", "⭐", "Étoiles qui brillent"],
+    /* 28/11 nuit : + 6 */ ["xsavon", "🫧", "Bulles de savon"], ["xscint", "✨", "Scintillement"], ["zpluie", "🍒", "Pluie de charms"], ["xcollier", "🤍", "Collier de perles"], ["xguirlande", "💡", "Guirlande lumineuse"], ["xchrome", "💖", "Cœurs chromés"],
+    /* 28/11 nuit : + 8 */ ["xbokeh", "💫", "Lumières floues"], ["xbonbons", "🍬", "Pluie de bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms dans des bulles"], ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"]];
+  const CSS = `
+html.col.studio{--ongH:98px!important;--basH:98px!important;--panH:300px}
+/* 28/11 (Marie : « faire en sorte que le téléphone ne devienne pas petit […] il arrive et il se pose, comme dans IMVU ») : il garde sa taille, le panneau passe devant son bas */
+html.col.studio body #app #scene{perspective:900px}
+html.col.studio body #app #tel{transform-origin:50% 0!important;opacity:0}
+html.col.studio.sPret body #app #tel{opacity:1;transition:transform .55s cubic-bezier(.3,1.35,.5,1),opacity .3s!important}
+html.col.studio body #app #tel{transform:translateY(var(--sY,0px)) scale(var(--sZ,1))!important}
+/* le petit bond quand un panneau s'ouvre (Marie : « j'aime bien que le téléphone fasse un petit bond ») */
+html.col.studio body #app #tel.sBond{animation:sBond .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes sBond{0%{translate:0 0}30%{translate:0 -16px}62%{translate:0 4px}100%{translate:0 0}}
+html.col.studio body #app #onglets,html.col.studio body #app #reglages,html.col.studio body #app .catBoxF,html.col.studio body #app #catBox{display:none!important}
+html.col.studio body #app .haut #publier{display:none!important}
+html.col.studio body #app #scene{right:0!important;padding:4px 10px 10px!important;top:calc(var(--sat,0px) + 58px)!important;transition:bottom .32s cubic-bezier(.2,.9,.25,1)}
+html.col.studio body #app #tel{margin:0 auto!important;border-radius:24px!important;box-shadow:0 0 0 4px #1E1C1B,0 18px 34px -16px rgba(60,30,40,.55)!important}
+html.col.studio body #app #tel .ecr{border-radius:22px!important}
+html.col.studio body #app #tel.sPop{animation:sPop .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes sPop{40%{scale:.975;opacity:.8}}
+html.col.studio body #app .haut #annul,html.col.studio body #app .haut #refaire,html.col.studio body #app .haut #oeilH{display:none!important}
+#sRet{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:230px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#2B1D20;font:400 22px Jost,sans-serif;line-height:1;cursor:pointer;box-shadow:0 8px 18px -12px rgba(60,30,40,.5),inset 0 0 0 1px rgba(30,28,27,.08);-webkit-tap-highlight-color:transparent}
+#sRet:disabled{opacity:.35}
+#sLooks{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:124px;height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;color:#2B1D20;font:500 14.5px Jost,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.5px #1E1C1B,0 8px 18px -12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent}
+#sLooks b{color:#1E1C1B;font-weight:500}
+#sFini{position:fixed;z-index:40;top:calc(var(--sat,0px) + 9px);right:12px;height:40px;padding:0 16px;border:0;border-radius:99px;color:#fff;font:500 14.5px Jost,sans-serif;cursor:pointer;background:#1E1C1B;box-shadow:0 8px 18px -10px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+@keyframes sNacre{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+/* la barre des 5 boutons */
+#sBar{position:fixed;z-index:37;left:0;right:0;bottom:0;height:calc(98px + var(--sab,0px));padding:10px 6px var(--sab,0px);box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 26px -18px rgba(0,0,0,.35);display:flex;justify-content:space-around;font-family:Jost,sans-serif}
+.sB{flex:1;max-width:80px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 12px Jost,sans-serif;color:#4F4643;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 28/11 (Marie : « écriture, le rond, comme avant ; pour le reste, dans le même esprit ») */
+.sB .rd{position:relative;width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#F6F1EE;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(30,28,27,.1),0 8px 14px -10px rgba(60,30,40,.5);transition:transform .15s}
+.sB .rd .aa{color:#2B1D20}
+.sB .rd svg{width:28px!important;height:28px!important}
+.sB .rd .emoR{font-size:24px;line-height:1;display:block;filter:grayscale(1) sepia(1) hue-rotate(295deg) saturate(1.3) brightness(1.02)}
+.sB:active .rd{transform:scale(.92)}
+.sB .rd>.vi{position:absolute;inset:0}
+.sB .rd>.vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.sB .rd svg{width:34px;height:auto;display:block}
+.sB .rd .aa{font-size:22px;color:#2B1D20;line-height:1}
+.sB .rd img{width:38px;height:38px;object-fit:contain}
+.sB .rd .bjI{transform:scale(.78)}
+.sB .rd.nacre{background:linear-gradient(135deg,#F3B6CC,#C9B3EC 55%,#F6C7A8);color:#fff;font-size:22px}
+.sB.vu .rd::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #C83C6E}
+/* le panneau qui monte */
+#sPan{position:fixed;z-index:38;left:0;right:0;bottom:0;height:calc(var(--panH) + var(--sab,0px));padding-bottom:var(--sab,0px);box-sizing:border-box;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -16px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.25,1);font-family:Jost,sans-serif}
+html.sOuv #sPan{transform:none}
+.sH{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:10px 12px 4px}
+.sH b{text-align:center;font:500 16px Jost,sans-serif;color:#2B1D20}
+.sH b small{display:block;font:400 11.5px Jost,sans-serif;color:#8A817A;margin-top:1px}
+.sX,.sOk{width:44px;height:44px;border:0;border-radius:50%;font:400 20px Jost,sans-serif;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.sX{background:#F6F1EE;color:#4F4643}
+.sOk{color:#fff;background:#1E1C1B;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);font-size:21px}
+.sX:active,.sOk:active{transform:scale(.9)}
+.sOk.saut{animation:sSaut .5s cubic-bezier(.3,1.6,.4,1)}
+@keyframes sSaut{35%{transform:scale(1.15)}}
+.sCorps{flex:1;min-height:0;position:relative;overflow:hidden}
+.sVue{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .3s}
+.sVue.gauche{transform:translateX(-30%);opacity:0;pointer-events:none}
+.sVue.droite{transform:translateX(30%);opacity:0;pointer-events:none}
+.sGr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;align-content:start;gap:10px;padding:8px 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sGr::-webkit-scrollbar{display:none}
+.sChips{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 16px 4px;scrollbar-width:none}
+.sChips::-webkit-scrollbar{display:none}
+.sChips button{flex:none;height:32px;padding:0 14px;border:0;border-radius:99px;background:#F6F1EE;color:#4F4643;font:400 13px Jost,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sChips button.on{background:#2B1D20;color:#fff}
+/* EN-TÊTE : le défilé en vedette */
+.cfT{flex:1;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 calc(50% - 55px);perspective:700px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cfT::-webkit-scrollbar{display:none}
+.cfI{flex:none;width:110px;height:100%;border:0;background:none;padding:0;scroll-snap-align:center;display:grid;place-items:center;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.cfI svg{width:92px;height:auto;display:block;filter:drop-shadow(0 14px 18px rgba(60,30,40,.3))}
+.cfNom{flex:none;text-align:center;font:500 15px Jost,sans-serif;color:#B5475E;padding:2px 0 12px;min-height:20px}
+.cfNom small{display:block;font:400 11.5px Jost,sans-serif;color:#8A817A}
+/* FOND : les catégories, puis les fonds */
+.fCats{grid-template-columns:repeat(3,1fr);gap:14px 12px;padding-top:10px}
+.fCat{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 13px Jost,sans-serif;color:#2B1D20;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fCat .vi{position:relative;width:100%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#F6F1EE;box-shadow:0 10px 18px -14px rgba(60,30,40,.55),inset 0 0 0 1px rgba(30,28,27,.06);transition:transform .15s}
+.fCat:active .vi{transform:scale(.95)}
+.fCat .vi *,.fT .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.fCat .vi.fav{display:grid;place-items:center;color:#E0457B;font-size:30px;background:#FDEEF3}
+.fRet{flex:none;display:flex;align-items:center;gap:6px;padding:4px 16px 2px;border:0;background:none;font:500 14px Jost,sans-serif;color:#B5475E;cursor:pointer;align-self:flex-start}
+.fRet i{font-style:normal;font-size:20px;line-height:1}
+.fFonds{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;gap:8px}
+.fT{position:relative;border:0;padding:0;height:78px;border-radius:14px;overflow:hidden;background:#F6F1EE;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);-webkit-tap-highlight-color:transparent}
+.fT .vi{position:absolute;inset:0;pointer-events:none}
+.fT.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #C83C6E}
+.fT.pop,.eC.pop,.cT.pop,.bT.pop{animation:sPopT .35s cubic-bezier(.3,1.6,.4,1)}
+@keyframes sPopT{40%{transform:scale(1.08)}}
+/* ÉCRITURE : rectangles 2 par ligne */
+.sChips.eRonds{justify-content:center;gap:22px;padding:4px 16px 0}
+.sChips.eRonds button{height:auto;padding:0;background:none!important;color:#4F4643!important;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 12px Jost,sans-serif}
+.sChips.eRonds button i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1;color:#1E1C1B;background:#fff;box-shadow:inset 0 0 0 1.5px #1E1C1B;transition:background .2s,color .2s,transform .2s}
+.sChips.eRonds button.on i{background:#1E1C1B;color:#fff;transform:scale(1.06)}
+.sChips.eRonds button.on{color:#1E1C1B!important;font-weight:500}
+.eZone{flex:1;min-height:0;display:flex;flex-direction:column}
+.cfT.eT{padding:0 calc(50% - 95px)}
+.cfI.eI{width:190px}
+.eI .eC{width:180px;height:104px;box-shadow:inset 0 0 0 1px rgba(30,28,27,.08),0 14px 20px -14px rgba(60,30,40,.45)}
+.eC{position:relative;height:78px;border:0;border-radius:16px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.eC b{font-weight:400;font-size:30px;line-height:1.1;color:#2B1D20;white-space:nowrap}
+.eC span{font:500 9.5px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6B625C;background:#fff;border-radius:99px;padding:3px 9px}
+.eC.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E,0 10px 18px -12px rgba(200,60,110,.6)}
+.eC.on span{color:#B5475E}
+/* CHARMS et BIJOUX */
+.bGr{grid-template-columns:repeat(3,1fr);gap:10px}
+/* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
+.bGr .bT{height:80px;gap:3px}
+.bGr .bT .bjI{transform:scale(.86);margin:-4px 0 -5px}
+.bGr .bT.loin{filter:blur(1.8px);opacity:.75;transition:filter .3s,opacity .3s}
+.bGr.vu .bT.loin{filter:none;opacity:1}
+.bT{position:relative;height:100px;border:0;border-radius:16px;background:linear-gradient(160deg,#FFF7FA,#F4ECF8 55%,#FDF1EA);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;line-height:1.15;text-align:center;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bT .ok,.cT .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#C83C6E;color:#fff;font-size:11px;line-height:18px;text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.4,1)}
+.bT.on{box-shadow:0 0 0 2.5px #C83C6E;background:linear-gradient(160deg,#FDE6EF,#EEDFF8 55%,#FCE3D6)}
+.bT.on .ok,.cT.on .ok{transform:scale(1)}
+.cGr{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:62px;gap:8px}
+.cT{position:relative;border:0;height:62px;border-radius:14px;background:#FBF7F4;box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);padding:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cT img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.cT.on{background:#FDEEF3;box-shadow:0 0 0 2.5px #C83C6E}
+.sVide{grid-column:1/-1;font:400 13px/1.45 Jost,sans-serif;color:#8A817A;text-align:center;padding:24px 10px}
+/* LOOKS */
+.lT{flex:1;display:flex;gap:12px;align-items:center;overflow-x:auto;padding:4px 16px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.lT::-webkit-scrollbar{display:none}
+.lC{flex:none;width:96px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;scroll-snap-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lC .lPh{position:relative;display:block;flex:none;width:92px;height:150px;border-radius:16px;overflow:hidden;background:#F6F1EE;box-shadow:inset 0 0 0 2.2px #2B1D20,0 12px 18px -12px rgba(60,30,40,.5)}
+.lC .lPh .vi,.lC .lPh .vi *{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;border-radius:0!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;background-size:cover}
+.lC .lPh b{position:absolute;z-index:2;left:6px;right:6px;top:50%;transform:translateY(-50%);text-align:center;font-weight:400;font-size:16px;line-height:1.05;color:#1E1C1B;text-shadow:0 0 6px rgba(255,255,255,.9)}
+.lC .lPh img{position:absolute;z-index:2;width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+.lC.on .ph{box-shadow:inset 0 0 0 2.2px #2B1D20,0 0 0 3px #fff,0 0 0 5px #C83C6E}
+.lC.on{color:#B5475E;font-weight:500}
+/* la petite bulle du début */
+#sBulle{position:fixed;z-index:39;left:50%;bottom:calc(98px + var(--sab,0px) + 12px);transform:translateX(-50%);background:rgba(43,29,32,.92);color:#fff;font:400 13.5px Jost,sans-serif;padding:9px 15px;border-radius:99px;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(0,0,0,.6);transition:opacity .35s,transform .35s;pointer-events:none}
+#sBulle.part{opacity:0;transform:translate(-50%,8px)}
+#sBulle::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){#sPan,.sVue,#sFini{transition:none!important;animation:none!important}}`;
+
+  function pose(D) {
+    const W = D.defaultView, R = D.documentElement; if (R.classList.contains("studio") || R._sAttente) return;
+    const P = W.Pilote; if (!P || !P.pret || !D.getElementById("tel")) return;   /* on attend que son site soit prêt */
+    const st = D.createElement("style"); st.textContent = CSS; D.head.appendChild(st); R.classList.add("studio");
+    const IE = window.ICONES_ENTETES, EB = window.EMOJI_BIJOUX, esc = v => W.CSS.escape(v), $ = s => D.querySelector(s), $$ = s => [...D.querySelectorAll(s)];
+    if (EB) { const s2 = D.createElement("style"); s2.textContent = EB.css; D.head.appendChild(s2); }
+    try { P.policesCss(); } catch (e) {}
+    const onglet = o => { const t = $(`#onglets>[data-o="${o}"]`); if (t) t.click(); };
+    const pop = () => { const T = $("#tel"); if (T) { T.classList.remove("sPop"); void T.offsetWidth; T.classList.add("sPop"); } const ok = $(".sOk"); if (ok) { ok.classList.remove("saut"); void ok.offsetWidth; ok.classList.add("saut"); } };
+    const popT = b => { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
+
+    /* ---- son site en grand, toujours visible : le téléphone entier, à la hauteur qui reste ---- */
+    const mini = () => { const s = $("#scene"), T = $("#tel"), f = $("#site"); if (!s || !T || !f) return;
+      const cs = W.getComputedStyle(s), w = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), k = Math.min(h / 760, w / 390);
+      const tw = Math.round(390 * k) + "px", th = Math.round(760 * k) + "px";
+      if (T.style.width !== tw) T.style.width = tw; if (T.style.height !== th) T.style.height = th;
+      if (f.style.height !== "760px") f.style.height = "760px"; if (f.style.width !== "390px") f.style.width = "390px"; const tr = `scale(${k})`; if (f.style.transform !== tr) f.style.transform = tr; };
+    new W.MutationObserver(mini).observe($("#tel"), { attributes: true, attributeFilter: ["style"] });
+    new W.MutationObserver(mini).observe($("#site"), { attributes: true, attributeFilter: ["style"] });
+    W.addEventListener("resize", () => setTimeout(mini, 50)); $("#scene").addEventListener("transitionend", mini);
+    const remini = () => [0, 80, 200, 340, 500].forEach(t => setTimeout(mini, t));
+
+    /* ---- ce qu'elle a en ce moment ---- */
+    const entNow = () => { const v = $("#lEnt .ent.on[data-k]"); return v ? v.dataset.k : (P.etat && P.etat.entete) || ""; };
+    const fondNow = () => (P.etat && P.etat.fond) || "";
+    const polNow = () => (P.etat && P.etat.police) || "";
+    const idxF = f => P.fonds().findIndex(x => x[0] === f);
+    const mini0 = n => new URL("../loginail-site/charms-mini/" + n + ".webp", D.baseURI).href;
+    const nomPol = (() => { const m = {}; return k => { if (!m[k]) try { P.polices().forEach(([q, n]) => m[q] = n); } catch (e) {} return m[k] || k; }; })();   /* la liste des écritures peut arriver après : on la relit au besoin */
+
+    /* ---- les BIJOUX (le calque d'effet de ses en-têtes décorées, posé par-dessus n'importe quelle en-tête) ---- */
+    const bijOn = new Set();
+    const CSS_BIJ = `.bjW{position:absolute!important;z-index:30!important;pointer-events:none!important;background:none!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important;overflow:hidden!important;animation:none!important;transform:none!important;border-radius:0!important}
+      .bjW.pzh{inset:0!important}.bjW .he-txt,.bjW .he-ph{display:none!important}`;
+    const bijPose = () => { const S = P.D, SW = S && S.defaultView; if (!S || !SW || !SW.entete || !SW.__eT) return;
+      if (!S.getElementById("gBijCss")) { const c = S.createElement("style"); c.id = "gBijCss"; c.textContent = CSS_BIJ; S.head.appendChild(c); }
+      const h = S.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); if (!h) return;
+      if (SW.getComputedStyle(h).position === "static") h.style.position = "relative";
+      BIJ.forEach(([k]) => { if (k === "etoiles") return; const l = h.querySelector(`:scope>.bjW[data-k="${k}"]`);
+        if (bijOn.has(k) && !l) { let html = ""; try { html = SW.entete(k, ...SW.__eT); } catch (e) {} if (!html) return;
+          const tmp = S.createElement("div"); tmp.innerHTML = html; const n = tmp.firstElementChild; if (!n) return;
+          const w = S.createElement("div"); w.dataset.k = k; const acc = h.style.getPropertyValue("--acc"); if (acc) w.style.setProperty("--acc", acc);
+          const fx = n.querySelector(".x-fx"), stg = n.querySelector(".pz-st");
+          if (fx) { w.className = `hent he-w-${k} bjW`; w.appendChild(fx); }
+          else if (stg) { stg.querySelectorAll(":scope>.he-ph,:scope>.pz-ph,:scope>.pz-bas,:scope>.pz-nuit,:scope>.pz-nuit2,:scope>.pz-tint").forEach(x => x.remove());   /* le ciel de nuit des feux d'artifice : enlevé, on garde sa photo */ w.className = `hent he-w-${k} pzh bjW`; w.appendChild(stg); }
+          else return;
+          h.appendChild(w); w.animate([{ opacity: 0, translate: "0 -24px" }, { opacity: 1, translate: "0 0" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.2)" }); }
+        if (!bijOn.has(k) && l) l.remove(); });
+      const ph = h.querySelector(".he-ph"); h.querySelectorAll(":scope>.bjW:not(.pzh)").forEach(w => { const s = w.style, imp = (a, v) => { if (s.getPropertyValue(a) !== v) s.setProperty(a, v, "important"); };
+        if (!ph) { ["left", "top", "right", "bottom"].forEach(a => imp(a, "0px")); return; }
+        const a = h.getBoundingClientRect(), b = ph.getBoundingClientRect(), cs = SW.getComputedStyle(ph);
+        imp("left", Math.round(b.left - a.left) + "px"); imp("top", Math.round(b.top - a.top) + "px"); imp("width", Math.round(b.width) + "px"); imp("height", Math.round(b.height) + "px");
+        imp("border-radius", cs.borderRadius || "0px"); if (cs.clipPath && cs.clipPath !== "none") imp("clip-path", cs.clipPath); }); };
+    setInterval(bijPose, 600);
+    const bijMet = (k, on) => { on ? bijOn.add(k) : bijOn.delete(k);
+      if (k === "etoiles") { while (P.nbEtoiles()) P.enleveEtoiles(); if (on) { P.etoiles(); P.etoiles(); } } bijPose(); };
+
+    /* ---- les gestes sur la vraie page ---- */
+    const metEnt = k => { onglet("entete"); const v = $(`#lEnt .ent[data-k="${esc(k)}"]`); if (v) v.click(); else try { P.entete(k); } catch (e) {} pop(); remini(); revise(); };
+    /* la forme de la photo : un style posé dans son site (la case et la carte ne bougent pas) */
+    let formeOn = (window.FORMES_PHOTO && FORMES_PHOTO.depart) || "c1";   /* 28/11 nuit : la base = n° 1 Carré, sans cadre */
+    const metForme = k => { formeOn = k; const FP = window.FORMES_PHOTO; if (!FP) return; const S = P.D; if (!S) return;
+      let st2 = S.getElementById("gForme"); if (!st2) { st2 = S.createElement("style"); st2.id = "gForme"; S.head.appendChild(st2); } st2.textContent = FP.css(k); pop(); };
+    setTimeout(() => metForme(formeOn), 300);
+    const metPol = k => { try { P.police(k); } catch (e) {} pop(); [150, 500].forEach(t => setTimeout(() => { if (ouvert === "ecriture") surLeNom(); }, t)); };
+    const revise = () => [250, 700].forEach(t => setTimeout(() => { if (ouvert) vise(ouvert); }, t));   /* l'en-tête change de taille : la caméra suit */
+    const vraieCat = c => $(`#catF .catI[data-c="${esc(c)}"]`);
+    const metFond = f => { onglet("fond"); let v = $(`#lFond .vg[data-f="${esc(f)}"]`); if (!v) { const t = vraieCat("Tous"); if (t) t.click(); v = $(`#lFond .vg[data-f="${esc(f)}"]`); }
+      if (v) v.click(); else try { P.fond(f); P.assortir && P.assortir(); } catch (e) {} pop(); };
+
+    /* ---- l'écran : « J'ai fini », la barre des 5 boutons, le panneau ---- */
+    const fini = D.createElement("button"); fini.type = "button"; fini.id = "sFini"; fini.textContent = "J'ai fini ✦";
+    fini.onclick = () => { const p = $("#publier"); if (p) p.click(); }; D.body.appendChild(fini);
+    const ret = D.createElement("button"); ret.type = "button"; ret.id = "sRet"; ret.setAttribute("aria-label", "Revenir en arrière"); ret.textContent = "‹";
+    ret.onclick = () => { const a = $("#annul"); if (a && !a.disabled) { a.click(); setTimeout(majBoutons, 600); } }; D.body.appendChild(ret);
+    setInterval(() => { const a = $("#annul"); ret.disabled = !a || a.disabled; }, 500);
+    const lk = D.createElement("button"); lk.type = "button"; lk.id = "sLooks"; lk.innerHTML = "<b>✦</b> Looks"; lk.onclick = () => ouvre("look"); D.body.appendChild(lk);
+    const BOUTONS = [["entete", "En-tête"], ["fond", "Fond"], ["ecriture", "Écriture"], ["bijoux", "Effets"], ["charms", "Charms"]];   /* 28/11 (Marie) : les looks passent en haut, les bijoux ont leur bouton */
+    const bar = D.createElement("div"); bar.id = "sBar";
+    bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
+    const pan = D.createElement("div"); pan.id = "sPan";
+    pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><b></b><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div>`; D.body.appendChild(pan);
+    const bulle = D.createElement("div"); bulle.id = "sBulle"; bulle.textContent = "Touche ce que tu veux changer ✦"; D.body.appendChild(bulle);
+    const ferme0 = () => bulle.classList.add("part"); setTimeout(ferme0, 5000);
+    /* les boutons montrent ce qu'elle a déjà (comme Bitmoji) */
+    /* les 5 ronds du bas : en noir et blanc, tous pareils (Marie : « le rond des en-têtes, il est pas beau […] on devrait tout mettre en noir et blanc ») */
+    const ICO = {"entete": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4F4643\" stroke-width=\"1.6\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"3\"/><path d=\"M4 11h16\"/><circle cx=\"12\" cy=\"7\" r=\"1.6\"/></svg>", "fond": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4F4643\" stroke-width=\"1.6\"><path d=\"M5 11l6-6 7 7-6 6z\"/><path d=\"M11 5L9 3\"/><path d=\"M19 15c0 2 1.5 3 1.5 4.3a1.5 1.5 0 01-3 0C17.5 18 19 17 19 15z\"/></svg>", "bijoux": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4F4643\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M3.5 5c3.5 6 13.5 6 17 0\"/><circle cx=\"7.5\" cy=\"9.4\" r=\"1\"/><circle cx=\"12\" cy=\"10.6\" r=\"1\"/><circle cx=\"16.5\" cy=\"9.4\" r=\"1\"/><path d=\"M12 11.6v2.4\"/><path d=\"M12 14l2.4 2.6L12 20l-2.4-3.4z\"/></svg>", "charms": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#4F4643\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 4h10l4 5-9 11L3 9z\"/><path d=\"M3 9h18M9 4l3 16 3-16\"/></svg>"};   /* 28/11 nuit (Marie : « il y avait 2 A, mais pas cette typographie-là ») : les icônes des onglets d'avant (colonne.js) */
+    const majBoutons = () => { const rd = k => bar.querySelector(`.sB[data-k="${k}"] .rd`);
+      /* 28/11 nuit (Marie choisit la 3 de emojis-sans-couleur.html) : les emojis de sa 6, tout en ROSE POUDRÉ, sur le rond beige */
+      /* 28/11 nuit (Marie : « j'aime bien comment ça fait Écriture, mais le reste, c'est pas assez en dessin ») : 4 dessins pleins et ronds, vieux rose, comme le « Aa » */
+      const DES = {"entete": "<svg viewBox=\"0 0 28 28\" width=\"30\" height=\"30\"><rect x=\"6\" y=\"2.5\" width=\"16\" height=\"23\" rx=\"4.5\" fill=\"#B97A8E\"/><rect x=\"8.6\" y=\"5.6\" width=\"10.8\" height=\"8.6\" rx=\"2.4\" fill=\"#fff\"/><rect x=\"9.8\" y=\"16.6\" width=\"8.4\" height=\"2.2\" rx=\"1.1\" fill=\"#fff\"/><rect x=\"11.2\" y=\"20.4\" width=\"5.6\" height=\"2\" rx=\"1\" fill=\"#fff\" opacity=\".8\"/></svg>", "fond": "<svg viewBox=\"0 0 28 28\" width=\"30\" height=\"30\"><rect x=\"3\" y=\"3\" width=\"22\" height=\"22\" rx=\"6\" fill=\"#B97A8E\"/><g fill=\"#fff\"><circle cx=\"9\" cy=\"9\" r=\"2.2\"/><circle cx=\"19\" cy=\"9\" r=\"2.2\"/><circle cx=\"14\" cy=\"14\" r=\"2.2\"/><circle cx=\"9\" cy=\"19\" r=\"2.2\"/><circle cx=\"19\" cy=\"19\" r=\"2.2\"/></g></svg>", "bijoux": "<svg viewBox=\"0 0 28 28\" width=\"30\" height=\"30\" fill=\"#B97A8E\"><path d=\"M11 3.5c.8 5.2 2.3 6.7 7.5 7.5-5.2.8-6.7 2.3-7.5 7.5-.8-5.2-2.3-6.7-7.5-7.5 5.2-.8 6.7-2.3 7.5-7.5z\"/><path d=\"M20.5 15c.5 3 1.3 3.8 4.3 4.3-3 .5-3.8 1.3-4.3 4.3-.5-3-1.3-3.8-4.3-4.3 3-.5 3.8-1.3 4.3-4.3z\"/></svg>", "charms": "<svg viewBox=\"0 0 28 28\" width=\"30\" height=\"30\"><circle cx=\"14\" cy=\"5\" r=\"2.6\" fill=\"none\" stroke=\"#B97A8E\" stroke-width=\"2.2\"/><path d=\"M14 25s-9-5.6-9-12.2A5.2 5.2 0 0 1 14 9.6a5.2 5.2 0 0 1 9 3.2C23 19.4 14 25 14 25z\" fill=\"#B97A8E\"/><path d=\"M9.8 12.6a2.6 2.6 0 0 1 2.6-1.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".85\"/></svg>"};
+      ["entete", "fond", "bijoux", "charms"].forEach(k => { rd(k).className = "rd"; rd(k).innerHTML = DES[k]; });
+      let fb = "'Cherry Bomb One'"; try { fb = P.famille("bonbon").replace(/"/g, "'"); } catch (x) {}
+      rd("ecriture").className = "rd"; rd("ecriture").innerHTML = `<span class="aa" style="font-family:${fb};color:#B97A8E;font-size:20px">Aa</span>`; };
+    const majBoutons0 = () => { const rd = k => bar.querySelector(`.sB[data-k="${k}"] .rd`);
+      const bj = BIJ.find(([k]) => bijOn.has(k)); rd("bijoux").className = "rd nacre"; rd("bijoux").innerHTML = EB && bj ? EB.ic(bj[0]) : `<span class="aa" style="color:#fff">✦</span>`;
+      const e = entNow(); rd("entete").innerHTML = IE && GARDE_ENT.includes(e) ? IE.svg(e, "frenchnude") : (IE ? IE.svg("cadre", "frenchnude") : "");
+      const v = $("#lFond .vg.on"), i = idxF(fondNow()); rd("fond").innerHTML = `<i class="vi">${v ? v.innerHTML : (i >= 0 ? P.vignetteFond(i) : "")}</i>`;
+      let ff = ""; try { ff = P.famille(polNow()); } catch (x) {} rd("ecriture").innerHTML = `<span class="aa" style="font-family:${ff.replace(/"/g, "'")}">Aa</span>`;
+      const po = P.poses ? P.poses() : []; rd("charms").innerHTML = po.length ? `<img src="${mini0(po[0])}" alt="">` : `<span class="aa">💎</span>`; };
+    setTimeout(majBoutons, 300); setInterval(() => { if (!R.classList.contains("sOuv")) majBoutons(); }, 2500);
+
+    /* ---- ouvrir / garder / annuler ---- */
+    let ouvert = "", snap = null;
+    const corps = pan.querySelector(".sCorps"), titre = pan.querySelector(".sH b");
+    const HAUT = { look: 290, entete: 290, fond: 290, ecriture: 290, bijoux: 290, charms: 290 };   /* 28/11 nuit (Marie) : tout s'ouvre à la même hauteur */
+    const TITRES = { look: ["Les looks", "Un toucher : tout ton site change"], entete: ["Ton en-tête", "Glisse ← →"], fond: ["Ton fond", "Choisis une catégorie"], ecriture: ["Ton écriture", "Glisse ← →"], bijoux: ["Tes effets", "Touche = posé · retouche = enlevé"]   /* 28/11 nuit (Marie : « charms et bijoux, c'est un peu la même chose, en nom ») : « Bijoux » devient « Effets » */, charms: ["Tes charms", "Touche = posé"] };
+    const ouvre = k => { ferme0(); ouvert = k; snap = { forme: formeOn, ent: entNow(), pol: polNow(), fond: fondNow(), poses: (P.poses ? P.poses() : []).slice(), bij: new Set(bijOn) };
+      R.style.setProperty("--panH", HAUT[k] + "px"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
+      const T0 = $("#tel"); if (T0) { T0.classList.remove("sBond"); void T0.offsetWidth; T0.classList.add("sBond"); }
+      if (vise(k)) [200, 700].forEach(t => setTimeout(() => { if (ouvert === k) vise(k); }, t)); else poseTel();
+      corps.innerHTML = ""; try { VUES[k](corps); } catch (e) { console.warn(e); corps.innerHTML = `<p class="sVide">Oups, ça n'a pas marché. Ferme et réessaie.</p>`; } R.classList.add("sOuv"); remini(); };
+    /* la place du téléphone : la même tout le temps, celle de l'étape Bijoux (on voit l'en-tête, le nom, le bouton ; le bas est sous le panneau) */
+    const CAM = ["entete", "ecriture", "fond", "bijoux"];
+    const poseTel = () => { if (CAM.includes(ouvert)) return; const T0 = $("#tel"), sc = $("#scene"); if (!T0 || !sc) return; const cs = W.getComputedStyle(sc);
+      const top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop), H = T0.offsetHeight; if (!H) return;
+      const haut = Math.max(52, top0 - 8), bas = W.innerHeight - HAUT.bijoux - 10, z = Math.max(.6, Math.min(1, (bas - haut) / (H * .82)));
+      R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round(haut - top0) + "px"); };
+    /* il est posé AVANT d'apparaître : pas de saut au chargement */
+    const pret = (n = 0) => { const T0 = $("#tel"); poseTel(); if (T0 && T0.offsetHeight > 100) setTimeout(() => R.classList.add("sPret"), 60); else if (n < 60) setTimeout(() => pret(n + 1), 80); else R.classList.add("sPret"); };
+    setTimeout(pret, 20); [400, 1200].forEach(t => setTimeout(poseTel, t)); W.addEventListener("resize", () => setTimeout(poseTel, 120)); setInterval(poseTel, 1500);
+    /* la « caméra » de l'écriture : le téléphone monte et grandit pour que son NOM soit au milieu de ce qu'on voit */
+    const surLeNom = () => { const T0 = $("#tel"), sc = $("#scene"), f = $("#site"); if (!T0 || !sc || !f) return false;
+      let h1 = null; try { h1 = P.D.querySelector('.ecran:not([data-rideau]) [data-s="accueil"] h1') || P.D.querySelector(".ecran:not([data-rideau]) h1"); } catch (e) {} if (!h1) return false;
+      const m = /scale\(([\d.]+)\)/.exec(f.style.transform || ""), kS = m ? +m[1] : 1, r = h1.getBoundingClientRect(), yTel = (r.top + r.height / 2) * kS;
+      const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop), z = 1.08;
+      const yc = (58 + (W.innerHeight - HAUT.ecriture)) / 2; R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round(yc - top0 - z * yTel) + "px"); return true; };
+    /* la caméra : le téléphone avance sur ce qu'elle change — En-tête : tout le haut de son site ; Effets : la photo ; Fond : tout l'écran ; Écriture : son nom */
+    const vise = k => { if (k === "ecriture") return surLeNom(); if (!CAM.includes(k)) return false;
+      const T0 = $("#tel"), sc = $("#scene"), f = $("#site"); if (!T0 || !sc || !f) return false;
+      const m = /scale\(([\d.]+)\)/.exec(f.style.transform || ""), kS = m ? +m[1] : 1; let yTop = 0, yBot = T0.offsetHeight;
+      if (k !== "fond") { let el = null; try { const h = P.D.querySelector('.ecran:not([data-rideau]) [data-s="accueil"]'); el = k === "bijoux" ? ((h && h.querySelector(".he-ph")) || h) : h; } catch (e) {}
+        if (!el) return false; const r = el.getBoundingClientRect(); yTop = Math.max(0, r.top * kS); yBot = Math.min(T0.offsetHeight, r.bottom * kS); }
+      const cs = W.getComputedStyle(sc), top0 = sc.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+      const vT = 62, vB = W.innerHeight - HAUT[k] - 8, h = Math.max(40, yBot - yTop), z = Math.max(.45, Math.min(1.1, (vB - vT) * .96 / h));
+      R.style.setProperty("--sZ", z.toFixed(3)); R.style.setProperty("--sY", Math.round((vT + vB) / 2 - top0 - z * (yTop + h / 2)) + "px"); return true; };
+    const ferme = () => { ouvert = ""; poseTel(); R.classList.remove("sOuv"); remini(); setTimeout(majBoutons, 400); };
+    const annule = () => { const s = snap; if (!s) return ferme();
+      if (s.ent && entNow() !== s.ent) metEnt(s.ent);
+      if (s.forme && formeOn !== s.forme) metForme(s.forme);
+      if (s.pol && polNow() !== s.pol) metPol(s.pol);
+      if (s.fond && fondNow() !== s.fond) metFond(s.fond);
+      try { const now = P.poses(); now.filter(n => !s.poses.includes(n)).forEach(n => P.charm(n)); s.poses.filter(n => !now.includes(n)).forEach(n => P.charm(n)); } catch (e) {}
+      BIJ.forEach(([k]) => { if (bijOn.has(k) !== s.bij.has(k)) bijMet(k, s.bij.has(k)); });
+      ferme(); };
+    bar.addEventListener("click", e => { const b = e.target.closest(".sB"); if (b) ouvre(b.dataset.k); });
+    pan.querySelector(".sOk").onclick = ferme; pan.querySelector(".sX").onclick = annule;
+
+    /* ---- le DÉFILÉ EN VEDETTE (en-têtes, écritures) : celle du milieu en grand devant, les autres plus petites derrière, de biais ;
+       on glisse vite, le site suit (160 ms après l'arrêt) ---- */
+    const defile = (T, cle, actuel, applique, nomDe) => { const its = [...T.querySelectorAll(".cfI")], nom = T.parentElement.querySelector(".cfNom");
+      let centre = "", attente = 0, raf = 0;
+      const dessine = () => { raf = 0; const tc = T.scrollLeft + T.clientWidth / 2; let best = null, bd = 1e9;
+        its.forEach(b => { const d = (b.offsetLeft + b.offsetWidth / 2 - tc) / b.offsetWidth, a = Math.min(Math.abs(d), 2.4);
+          b.style.transform = `translateX(${(-d * 26).toFixed(1)}px) rotateY(${Math.max(-50, Math.min(50, -d * 34)).toFixed(1)}deg) scale(${(1 - a * .2).toFixed(3)})`;
+          b.style.opacity = (1 - a * .3).toFixed(2); b.style.zIndex = 20 - Math.round(a * 5);
+          if (Math.abs(d) < bd) { bd = Math.abs(d); best = b; } });
+        if (best && best.dataset[cle] !== centre) { centre = best.dataset[cle]; if (nom) nom.innerHTML = `${nomDe(centre)}<small>${its.indexOf(best) + 1} sur ${its.length}</small>`; }
+        clearTimeout(attente); attente = setTimeout(() => { if (centre && centre !== actuel()) applique(centre); }, 160); };
+      T.addEventListener("scroll", () => { if (!raf) raf = W.requestAnimationFrame(dessine); }, { passive: true });
+      const vers = (b, lisse) => T.scrollTo({ left: b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2, behavior: lisse ? "smooth" : "auto" });
+      its.forEach(b => b.addEventListener("click", () => vers(b, true)));
+      W.requestAnimationFrame(() => { const b = its.find(x => x.dataset[cle] === actuel()) || its[0]; if (!b) return; centre = b.dataset[cle]; vers(b, false); dessine(); clearTimeout(attente); }); };
+
+    /* ---- les panneaux ---- */
+    const VUES = {
+      /* EN-TÊTE : le défilé en vedette */
+      /* 28/11 nuit (Marie) : UNE en-tête (Photo encadrée, sa capture) ; on fait défiler les FORMES de la photo — la carte du bas ne bouge jamais */
+      entete: c => { const FP = window.FORMES_PHOTO; if (FP) { if (entNow() !== "cadre") metEnt("cadre");
+          c.innerHTML = `<div class="sVue"><div class="cfT">${FP.liste.map(f => `<button type="button" class="cfI" data-k="${f.k}" aria-label="${f.nom}">${FP.svg(f.k)}</button>`).join("")}</div><div class="cfNom"></div></div>`;
+          defile(c.querySelector(".cfT"), "k", () => formeOn, metForme, k => (FP.liste.find(f => f.k === k) || {}).nom || ""); return; }
+        onglet("entete"); const L = GARDE_ENT.map(k => IE.liste.find(e => e.cle === k)).filter(Boolean);
+        c.innerHTML = `<div class="sVue"><div class="cfT">${L.map(e => `<button type="button" class="cfI" data-k="${e.cle}" aria-label="${e.nom}">${IE.svg(e.cle, "frenchnude")}</button>`).join("")}</div><div class="cfNom"></div></div>`;
+        defile(c.querySelector(".cfT"), "k", entNow, metEnt, k => (L.find(e => e.cle === k) || {}).nom || ""); },
+
+      /* FOND : d'abord les catégories, puis les fonds de la catégorie */
+      fond: c => { onglet("fond");
+        const cats = $$("#catF .catI[data-c]").filter(x => x.dataset.c !== "Tous");
+        const tous = vraieCat("Tous");
+        c.innerHTML = `<div class="sVue vA"><div class="sGr fCats">${[tous, ...cats].filter(Boolean).map(x => { const v = x.querySelector(".vgI"), n = x.dataset.c === "Tous" ? "Tous" : (x.querySelector("span") || x).textContent.trim();
+            return `<button type="button" class="fCat" data-c="${x.dataset.c.replace(/"/g, "&quot;")}"><i class="vi">${v ? v.innerHTML : ""}</i>${n}</button>`; }).join("")}</div></div>
+          <div class="sVue vB droite"><button type="button" class="fRet"><i>‹</i><span>Catégories</span></button><div class="sGr fFonds"></div></div>`;
+        const vA = c.querySelector(".vA"), vB = c.querySelector(".vB"), g = c.querySelector(".fFonds");
+        const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
+        const montreCat = cat => { const r = vraieCat(cat); if (r) r.click();
+          setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none").slice(0, 300);
+            g.innerHTML = L.length ? L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join("") : `<p class="sVide">Rien ici pour l'instant.</p>`;
+            g.scrollTop = 0; marque(); }, 220);
+          c.querySelector(".fRet span").textContent = cat === "Tous" ? "Tous les fonds" : cat; titre.innerHTML = `Ton fond<small>Touche pour essayer</small>`;
+          vA.classList.add("gauche"); vB.classList.remove("droite"); };
+        c.querySelector(".fCats").addEventListener("click", e => { const b = e.target.closest(".fCat"); if (b) montreCat(b.dataset.c); });
+        c.querySelector(".fRet").onclick = () => { vA.classList.remove("gauche"); vB.classList.add("droite"); titre.innerHTML = `Ton fond<small>Choisis une catégorie</small>`; };
+        g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return; ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
+
+      /* ÉCRITURE : les familles, et toutes leurs écritures en rectangles */
+      ecriture: c => { /* les familles d'écritures d'avant (D60) : la page D127 les a vidées, on reprend la liste (familles-ecritures.js posé à côté) */
+        const F = (window.FAMILLES_ECRITURES && window.FAMILLES_ECRITURES.length ? window.FAMILLES_ECRITURES : (W.FAMILLES_ECRITURES || [])), ok = new Set(P.polices().map(x => x[0]));
+        /* 3 styles × 10 écritures (les 10 de D127 sont dedans) ; une écriture qui n'existe pas dans la page est sautée */
+        const TROIS = [["Chic", "chic", ["chic", "elegante", "feminine", "luxe", "mode", "magazine", "couture", "moderne", "astres", "mystique"]],
+          ["Attachée", "manuscrite", ["manuscrite", "calligraphie", "parisienne", "romantique", "plume", "dentelle", "satin", "princesse", "montecarlo", "ballet"]],
+          ["Fun", "bonbon", ["bonbon", "pinup", "seventies", "y2k", "gothique", "feutre", "retro", "ronde", "bulle", "artdeco"]]];
+        const fams = TROIS.map(([n, ex, L]) => [n, L.filter(k => ok.has(k)), ex]).filter(f => f[1].length);
+        const deja = fams.findIndex(f => f[1].includes(polNow()));
+        c.innerHTML = `<div class="sVue"><div class="sChips eRonds">${fams.map((f, i) => { let ff = ""; try { ff = P.famille(f[2]).replace(/"/g, "'"); } catch (e) {}
+          return `<button type="button" data-i="${i}"><i style="font-family:${ff}">Aa</i>${f[0]}</button>`; }).join("")}</div><div class="eZone"></div></div>`;
+        const z = c.querySelector(".eZone"), nom = (P.nomSalon && P.nomSalon()) || "Mon salon";
+        const ajuste = () => z.querySelectorAll(".eC b").forEach(n => { let f = 30; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 18 && f > 12) { f -= 1; n.style.fontSize = f + "px"; } });
+        const montre = i => { c.querySelectorAll(".sChips button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+          z.innerHTML = `<div class="cfT eT">${fams[i][1].map(k => { let ff = ""; try { ff = P.famille(k).replace(/"/g, "'"); } catch (e) {}
+            return `<button type="button" class="cfI eI" data-k="${k}"><span class="eC"><b style="font-family:${ff}">${nom}</b><span>${nomPol(k)}</span></span></button>`; }).join("")}</div><div class="cfNom"></div>`;
+          ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
+          defile(z.querySelector(".cfT"), "k", polNow, k => { ferme0(); metPol(k); }, nomPol); };
+        c.querySelector(".sChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) montre(+b.dataset.i); });
+        montre(deja >= 0 ? deja : 0); const on = c.querySelector(".sChips button.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); },
+
+      /* CHARMS : les bijoux d'abord, puis ses charms et les familles */
+      charms: c => { onglet("charms");
+        c.innerHTML = `<div class="sVue"><div class="sChips"><button type="button" data-i="miens" class="on">Mes charms</button></div><div class="sGr"></div></div>`;
+        /* les familles de charms arrivent un peu après (la page les dessine quand on ouvre ses charms) */
+        const ajouteFams = (n = 0) => { const fams = $$("#famCh .rayonC[data-i]").filter(f => !/Vos charms/.test(f.textContent)); if (!fams.length) { if (n < 12) setTimeout(() => ajouteFams(n + 1), 200); return; }
+          c.querySelector(".sChips").insertAdjacentHTML("beforeend", fams.map(f => `<button type="button" data-i="${f.dataset.i}">${(f.querySelector("span") || f).textContent.trim()}</button>`).join(""));
+          if (!(P.poses() || []).length) { const t = c.querySelectorAll(".sChips button")[1]; if (t) t.click(); } };   /* aucun charm posé : on ouvre « Tous les charms » */
+        ajouteFams();
+        const g = c.querySelector(".sGr"); let mode = "miens";
+        const tuile = (n, src) => `<button type="button" class="cT${(P.poses() || []).includes(n) ? " on" : ""}" data-n="${n}"><img loading="lazy" decoding="async" src="${src}" alt=""><i class="ok">✓</i></button>`;
+        const remplit = () => { g.className = "sGr " + (mode === "bij" ? "bGr" : "cGr"); g.scrollTop = 0;
+          if (mode === "bij") { g.innerHTML = BIJ.map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${EB ? EB.ic(k) : `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join(""); return; }
+          if (mode === "miens") { const po = P.poses() || []; g.innerHTML = po.length ? po.map(n => tuile(n, mini0(n))).join("") : `<p class="sVide">Tu n'as encore posé aucun charm.<br>Choisis une famille au-dessus ✦</p>`; return; }
+          const L = $$("#lCh .ch[data-n]").filter(x => W.getComputedStyle(x).display !== "none").slice(0, 200);
+          g.innerHTML = L.map(x => { const im = x.querySelector("img"), s = im ? (im.getAttribute("src") || im.dataset.mini || "") : ""; return tuile(x.dataset.n, s ? new URL(s, D.baseURI).href : mini0(x.dataset.n)); }).join(""); };
+        c.querySelector(".sChips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.i;
+          c.querySelectorAll(".sChips button").forEach(x => x.classList.toggle("on", x === b));
+          if (mode !== "bij" && mode !== "miens") { const f = $(`#famCh .rayonC[data-i="${esc(mode)}"]`); if (f) f.click(); setTimeout(remplit, 250); } else remplit(); });
+        g.addEventListener("click", e => { ferme0();
+          const bj = e.target.closest(".bT"); if (bj) { const on = !bijOn.has(bj.dataset.k); bijMet(bj.dataset.k, on); bj.classList.toggle("on", on); popT(bj); pop(); return; }
+          const t = e.target.closest(".cT"); if (!t) return; const n = t.dataset.n, v = $(`#lCh .ch[data-n="${esc(n)}"]`);
+          if (v && mode !== "miens") v.click(); else try { P.charm(n); } catch (x) {}
+          setTimeout(() => { const on = (P.poses() || []).includes(n); t.classList.toggle("on", on); if (mode === "miens" && !on) t.remove(); }, 120); popT(t); pop(); });
+        remplit(); },
+
+      /* BIJOUX : les 6, une touche = posé / enlevé */
+      bijoux: c => { c.innerHTML = `<div class="sVue"><div class="sGr bGr">${BIJ.map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+        const gB = c.querySelector(".bGr"); gB.querySelectorAll(".bT").forEach((b, i) => b.classList.toggle("loin", i >= 6));
+        gB.addEventListener("scroll", () => gB.classList.toggle("vu", gB.scrollTop > 8), { passive: true });   /* elle glisse : les flous deviennent nets */
+        c.querySelector(".bGr").addEventListener("click", e => { const bj = e.target.closest(".bT"); if (!bj) return; ferme0(); const on = !bijOn.has(bj.dataset.k); bijMet(bj.dataset.k, on); bj.classList.toggle("on", on); popT(bj); pop(); }); },
+
+      /* LOOKS : ses looks tout prêts (D53), recalés sur les 5 en-têtes */
+      look: c => { const idxFond = (() => { try { return W.eval("idxFond"); } catch (e) { return idxF; } })();
+        const ME = { bulles: "hsans", xcollier: "harche", xscint: "wcachet2", live: "cadre", coeurparticules: "hsans", xperlecoeur: "harche", xreac: "bandeau", xperles: "wcachet2" };
+        const LK = (W.LOOKS_MARIE || []).map(L => ({ ...L, e: GARDE_ENT.includes(L.e) ? L.e : (ME[L.e] || "cadre") }));
+        if (!LK.length || !W.appliqueLook) { c.innerHTML = `<p class="sVide">Pas encore de looks.</p>`; return; }
+        const spots = [[8, 8], [62, 12], [56, 76]];
+        c.innerHTML = `<div class="sVue"><div class="lT">${LK.map((L, i) => { const k = idxFond(L.f); let ff = ""; try { ff = P.famille(L.p).replace(/"/g, "'"); } catch (e) {}
+          return `<button type="button" class="lC" data-i="${i}"><span class="lPh"><i class="vi">${k >= 0 ? P.vignetteFond(k) : ""}</i><b style="font-family:${ff}">${L.n}</b>${(L.c || []).slice(0, 3).map((n, j) => `<img src="${mini0(n)}" alt="" style="left:${spots[j][0]}%;top:${spots[j][1]}%">`).join("")}</span>${L.n}</button>`; }).join("")}</div></div>`;
+        let enCours = null;
+        c.querySelector(".lT").addEventListener("click", async e => { const b = e.target.closest(".lC"); if (!b || enCours) return; ferme0();
+          c.querySelectorAll(".lC").forEach(x => x.classList.toggle("on", x === b)); pop();
+          const haut = () => { try { const bx = P.D.querySelector(".defile"); if (bx) bx.scrollTo({ top: 0 }); if (P.D.scrollingElement) P.D.scrollingElement.scrollTop = 0; } catch (x) {} }, gd = setInterval(haut, 60);
+          enCours = W.appliqueLook(LK[+b.dataset.i]).catch(() => {}); await enCours; enCours = null; clearInterval(gd); haut(); remini(); }); },
+    };
+    remini();
+  }
+  function suit(racine) { const tour = w => { try { const D = w.document; if (D.documentElement.classList.contains("col") && !D.documentElement.classList.contains("studio") && D.getElementById("onglets")) pose(D);
+      for (let i = 0; i < w.frames.length; i++) tour(w.frames[i]); } catch (e) {} };
+    setInterval(() => tour(racine), 300); }
+  window.STUDIO = { pose, suit };
+})();

@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Les ronds du bas : laquelle ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=Bebas+Neue&family=Shrikhand&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="icones-entetes.js?v=2811e"></script>
+<style>
+/* 28/11 nuit (Marie : « c'était pas cette écriture-là pour les ronds ») : les versions des ronds du bas, côte à côte, pour qu'elle montre la bonne */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 16px;max-width:360px;line-height:1.4}
+.v{max-width:430px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:12px 6px 10px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.v h2{margin:0 8px 10px;font:500 15px Jost,sans-serif;display:flex;gap:8px;align-items:baseline}
+.v h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:14px;flex:none}
+.v h2 small{font-weight:400;font-size:12.5px;color:#8A817A}
+.bar{display:flex;justify-content:space-around}
+.b{flex:1;max-width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
+.rd{position:relative;width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.beige .rd{background:#F6F1EE;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(30,28,27,.1),0 8px 14px -10px rgba(60,30,40,.5)}
+.noir .rd{background:#fff;box-shadow:inset 0 0 0 1.5px #1E1C1B,0 8px 14px -12px rgba(0,0,0,.45)}
+.rd svg{width:28px;height:28px}
+.rd .ph svg{width:34px;height:auto}
+.rd .aa{font-size:22px;line-height:1;color:#2B1D20}
+.rd.nacre{background:linear-gradient(135deg,#F3B6CC,#C9B3EC 55%,#F6C7A8)!important;color:#fff;font-size:22px}
+.rd .fd{position:absolute;inset:0;background:#EDE1D0}
+.rd .fd::after{content:"";position:absolute;left:52%;top:-10%;width:22%;height:130%;background:#C2557A;border-radius:40px;transform:rotate(18deg)}
+.ec{outline:2.5px solid #E0457B;outline-offset:3px;border-radius:50%}
+</style></head><body>
+<h1>Les ronds du bas : laquelle ?</h1>
+<p class="st">Le rond « Écriture » est entouré en rose. Dis-moi juste le numéro de celle que tu voulais.</p>
+<div id="L"></div>
+<script>
+const T = (c, s) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+const D = { entete: '<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><rect x="8.2" y="5" width="7.6" height="7" rx="1.2"/><path d="M9 14.6h6M10 16.8h4"/>',
+  fond: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
+  bijoux: '<path d="M3 5c4 6 14 6 18 0"/><circle cx="7.2" cy="9.6" r="1.1"/><circle cx="12" cy="10.8" r="1.1"/><circle cx="16.8" cy="9.6" r="1.1"/><path d="M12 12v3"/><path d="M12 15l2.6 2.8L12 21l-2.6-3.2z"/>',
+  charms: '<path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/><path d="M12 8V4.5M10.6 3.5h2.8"/>' };
+const ent = ICONES_ENTETES.svg("cadre", "frenchnude");
+const V = [
+  ["Le tout premier (cet après-midi)", "les vrais petits dessins, « AA » en lettres hautes", "beige",
+    [["En-tête", `<span class="ph">${ent}</span>`], ["Fond", `<i class="fd"></i>`], ["Écriture", `<span class="aa" style="font-family:'Bebas Neue';font-size:24px">AA</span>`], ["Bijoux", "✦", "nacre"], ["Charms", `<span class="aa">💎</span>`]]],
+  ["Noir et blanc (ce soir)", "cercles noirs, dessins au trait, « Aa » gras penché", "noir",
+    [["En-tête", T("#1E1C1B", D.entete)], ["Fond", T("#1E1C1B", D.fond)], ["Écriture", `<span class="aa" style="font-family:Shrikhand;color:#1E1C1B">Aa</span>`], ["Bijoux", T("#1E1C1B", D.bijoux)], ["Charms", T("#1E1C1B", D.charms)]]],
+  ["Maintenant", "ronds beiges, dessins foncés, « Aa » gras penché", "beige",
+    [["En-tête", T("#2B1D20", D.entete)], ["Fond", T("#2B1D20", D.fond)], ["Écriture", `<span class="aa" style="font-family:Shrikhand">Aa</span>`], ["Bijoux", T("#2B1D20", D.bijoux)], ["Charms", T("#2B1D20", D.charms)]]],
+  ["Noir et blanc, « Aa » chic", "comme la 2, avec un « Aa » fin et élégant", "noir",
+    [["En-tête", T("#1E1C1B", D.entete)], ["Fond", T("#1E1C1B", D.fond)], ["Écriture", `<span class="aa" style="font-family:'Playfair Display';color:#1E1C1B;font-size:24px">Aa</span>`], ["Bijoux", T("#1E1C1B", D.bijoux)], ["Charms", T("#1E1C1B", D.charms)]]],
+  ["Les onglets d'avant ✦ (c'est elle maintenant)", "« Aa » penché fin, comme les onglets de Personnaliser", "beige",
+    [["En-tête", `<svg viewBox="0 0 24 24" fill="none" stroke="#4F4643" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 11h16"/><circle cx="12" cy="7" r="1.6"/></svg>`], ["Fond", `<svg viewBox="0 0 24 24" fill="none" stroke="#4F4643" stroke-width="1.6"><path d="M5 11l6-6 7 7-6 6z"/><path d="M11 5L9 3"/><path d="M19 15c0 2 1.5 3 1.5 4.3a1.5 1.5 0 01-3 0C17.5 18 19 17 19 15z"/></svg>`], ["Écriture", `<span class="aa" style="font-family:Georgia,serif;font-style:italic;color:#4F4643;font-size:21px">Aa</span>`], ["Bijoux", `<svg viewBox="0 0 24 24" fill="none" stroke="#4F4643" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 5c3.5 6 13.5 6 17 0"/><circle cx="7.5" cy="9.4" r="1"/><circle cx="12" cy="10.6" r="1"/><circle cx="16.5" cy="9.4" r="1"/><path d="M12 11.6v2.4"/><path d="M12 14l2.4 2.6L12 20l-2.4-3.4z"/></svg>`], ["Charms", `<svg viewBox="0 0 24 24" fill="none" stroke="#4F4643" stroke-width="1.6" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/></svg>`]]],
+];
+document.getElementById("L").innerHTML = V.map(([t, d, cl, B], i) => `<section class="v ${cl}"><h2><b>${i + 1}</b>${t}<small>${d}</small></h2><div class="bar">${B.map(([n, ic, x]) => `<div class="b"><span class="rd ${x || ""} ${n === "Écriture" ? "ec" : ""}">${ic}</span>${n}</div>`).join("")}</div></section>`).join("");
+</script>
+</body></html>
