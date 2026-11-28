@@ -426,11 +426,13 @@ html.sTri body{overflow:hidden!important}
         /* le recadrage = la taille du motif (% de la case) et sa place ; sans réglage, la case garde son dessin d'origine */
         /* deux sortes de carrés : une IMAGE qui se répète (on change sa taille et sa place) ou un DESSIN fait de morceaux (oursons qui tombent…) :
            là on agrandit la case « en coulisse » puis on la réduit → les morceaux deviennent plus petits et on en voit plus */
-        const PROPS = ["background-size", "background-position", "background-repeat", "--kz", "--px", "--py"];
+        const PROPS = ["background-size", "background-position", "background-repeat", "transform", "transform-origin", "--kz", "--px", "--py"];
         const pose = (vi, r) => { const t = vi && vi.querySelector(".tuile"); if (!t) return;
           PROPS.forEach(q => t.style.removeProperty(q)); if (t.dataset.o0) t.setAttribute("style", t.dataset.o0); else t.dataset.o0 = t.getAttribute("style") || "";
           if (!r) return; const [x, y, z] = r, k = z / 100, im = (k2, v) => t.style.setProperty(k2, v, "important");
-          if (!t.children.length) { im("background-size", `${z}% auto`); im("background-position", `${x}% ${y}%`); im("background-repeat", "repeat"); return; }
+          /* 29/11 (Marie : « je veux pas que ça fasse un trait comme ça ») : une IMAGE ne se répète plus (les copies côte à côte faisaient des traits) :
+             on l'agrandit seulement (jamais plus petite que la case) et on choisit quelle partie on voit */
+          if (!t.children.length) { const kk = Math.max(1, k); im("transform", `scale(${kk})`); im("transform-origin", `${x}% ${y}%`); return; }
           /* un dessin : la taille de chaque morceau (--kz) et la place de l'ensemble (--px, --py) */
           t.style.setProperty("--kz", k); t.style.setProperty("--px", x); t.style.setProperty("--py", y); };
         const habille = () => g.querySelectorAll(".fT").forEach(b => { const n = b.dataset.f; pose(b.querySelector(".vi"), ST.reg[n]); b.classList.toggle("garde", ST.tri[n] === "g"); b.classList.toggle("enleve", ST.tri[n] === "e"); });
@@ -450,13 +452,16 @@ html.sTri body{overflow:hidden!important}
           const v = b.querySelector(".vi").cloneNode(true); v.querySelectorAll(".tuile").forEach(t => { if (t.dataset.o0 !== undefined) t.setAttribute("style", t.dataset.o0); });
           cadre.prepend(v); cadre.style.aspectRatio = `${b.clientWidth} / ${b.clientHeight}`;
           W.requestAnimationFrame(() => { const k = cadre.clientWidth / (b.clientWidth || 1); [["width", b.clientWidth + "px"], ["height", b.clientHeight + "px"], ["right", "auto"], ["bottom", "auto"], ["transform", `scale(${k})`], ["transform-origin", "0 0"]].forEach(([q, val]) => v.style.setProperty(q, val, "important")); });
-          pose(v, r); zoom.value = r ? r[2] : 100;
+          const dessin = !!(v.querySelector(".tuile") && v.querySelector(".tuile").children.length); zoom.min = dessin ? 20 : 100;
+          cadre.querySelector(".aide").textContent = dessin ? "Glisse au doigt pour placer le motif" : "Glisse au doigt · + pour agrandir";
+          pose(v, r); zoom.value = r ? Math.max(+zoom.min, r[2]) : 100;
           const L = tous(), i = L.indexOf(b), t = ST.tri[n]; ed.querySelector(".nom").innerHTML = `${n}<small>${i + 1} sur ${L.length}${t === "g" ? " · ♥ gardé" : t === "e" ? " · ✕ enlevé" : ""}</small>`; ta.classList.remove("on"); compte(); };
         const garde = r => { if (!cur) return; ST.reg[cur.dataset.f] = r; ecrit(); pose(cadre.querySelector(".vi"), r); pose(cur.querySelector(".vi"), r); };
         let x0 = 0, y0 = 0, r0 = null;
         cadre.addEventListener("pointerdown", e => { if (!cur) return; x0 = e.clientX; y0 = e.clientY; r0 = (ST.reg[cur.dataset.f] || [50, 50, +zoom.value]).slice(); try { cadre.setPointerCapture(e.pointerId); } catch (x) {} });
         cadre.addEventListener("pointermove", e => { if (!r0) return; const cl = v => Math.max(0, Math.min(100, v));
-          garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100).toFixed(1), r0[2]]); });
+          const zz = Math.max(1, r0[2] / 100), dess = +zoom.min < 100, sg = dess ? 1 : 1 / Math.max(.2, zz - 1 || .2);
+          garde([+cl(r0[0] - (e.clientX - x0) / cadre.clientWidth * 100 * sg).toFixed(1), +cl(r0[1] - (e.clientY - y0) / cadre.clientHeight * 100 * sg).toFixed(1), r0[2]]); });
         ["pointerup", "pointercancel"].forEach(t => cadre.addEventListener(t, () => { r0 = null; }));
         zoom.addEventListener("input", () => { const r = (ST.reg[cur.dataset.f] || [50, 50, 100]).slice(); r[2] = +zoom.value; garde(r); });
         const suivant = () => { const L = tous(), i = L.indexOf(cur); const nx = L.slice(i + 1).find(x => !ST.tri[x.dataset.f]) || L[i + 1]; if (nx) { montre(nx); } else { ed.classList.remove("on"); R.classList.remove("sTri"); habille(); } };
