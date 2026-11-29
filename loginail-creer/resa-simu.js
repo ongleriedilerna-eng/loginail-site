@@ -72,6 +72,11 @@
   .rs .jours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;margin:0 -22px;padding-left:22px;padding-right:22px}
   .rs .jr{flex:none;width:58px;border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:16px;padding:9px 0;text-align:center;cursor:pointer;font:300 12px Jost;color:#1E1C1B}
   .rs .jr b{display:block;font:300 21px Jost;margin:2px 0}
+  .rs .mo{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 4px}
+  .rs .mo b{font:400 17px Jost;color:#1E1C1B;letter-spacing:.02em;text-align:center}
+  .rs .mo button{width:44px;height:44px;border:0;background:none;border-radius:50%;font:300 26px/1 Jost;color:#1E1C1B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .12s}
+  .rs .mo button:active{transform:scale(.9)}
+  .rs .mo button:disabled{opacity:.2;cursor:default}
   .rs .jr:disabled{opacity:.35;cursor:default;background:none}
   .rs .jr.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
@@ -159,9 +164,18 @@
   rs.querySelector("[data-rx]").onclick = ferme;
   if (typeof glisse === "function") glisse(rf, () => rf, (dx, dy) => { if (dy > 90) ferme(); }, false, e => !e.target.closest("input,button,a,label"));
 
-  /* les 14 prochains jours, avec ses horaires */
-  const prochains = () => { const t = []; const d = new Date(); d.setHours(0, 0, 0, 0);
-    for (let k = 0; k < 14; k++) { const x = new Date(d); x.setDate(d.getDate() + k); const j = (x.getDay() + 6) % 7; t.push({ date: x, j, h: BR.horaires?.[j] || null }); } return t; };
+  /* 29/11 (Marie : « Oui, 12 mois ») : sa story « Partager mes dispos » montre 12 mois, la cliente doit pouvoir réserver ce qu'elle a vu.
+     Avant : les 14 prochains jours. Maintenant : « ‹ Décembre › » au-dessus des jours, de ce mois-ci à dans 11 mois
+     (le serveur accepte jusqu'à 366 jours, sql/45). moisV = le mois montré (0 = ce mois-ci). */
+  const NMOIS = 11;
+  let moisV = 0;
+  const auj0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const moisDe = date => { const a = new Date(); return (date.getFullYear() - a.getFullYear()) * 12 + date.getMonth() - a.getMonth(); };
+  /* les jours du mois montré (à partir d'aujourd'hui pour ce mois-ci), avec ses horaires */
+  const prochains = (m = moisV) => { const t = [], a = auj0(), d = m ? new Date(a.getFullYear(), a.getMonth() + m, 1) : a, fin = new Date(a.getFullYear(), a.getMonth() + m + 1, 1);
+    for (const x = new Date(d); x < fin; x.setDate(x.getDate() + 1)) { const y = new Date(x), j = (y.getDay() + 6) % 7; t.push({ date: y, j, h: BR.horaires?.[j] || null }); } return t; };
+  const nomMoisV = m => { const a = new Date(), d = new Date(a.getFullYear(), a.getMonth() + m, 1), n = d.toLocaleDateString("fr-FR", { month: "long" });
+    return n.charAt(0).toUpperCase() + n.slice(1) + (d.getFullYear() !== a.getFullYear() ? " " + d.getFullYear() : ""); };
   const creneaux = (jour, dur) => { if (!jour.h) return [];
     const debut = minutes(jour.h.d), fin = minutes(jour.h.f), pd = jour.h.pd && minutes(jour.h.pd), pf = jour.h.pf && minutes(jour.h.pf);
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
@@ -205,22 +219,34 @@
         <button class="go" id="ago" disabled>ME PRÉVENIR</button>
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
       rf.scrollTop = 0; return; }
-    if (etape === 2) { const P = prochains();
-      /* 18/11 : « &resa=2026-11-24 » (lien de l'e-mail de la liste d'attente) → ce jour-là directement */
-      if (!jourChoisi && jourVoulu) { jourChoisi = P.find(x => cle(x.date) === jourVoulu && ouvertJ(x)) || null; jourVoulu = ""; }
-      if (!jourChoisi) jourChoisi = P.find(x => creneaux(x, R.duree).length) || P.find(ouvertJ) || P[0];
+    if (etape === 2) {
+      /* 18/11 : « &resa=2026-11-24 » (lien de l'e-mail de la liste d'attente) → ce jour-là directement (et son mois) */
+      if (!jourChoisi && jourVoulu) { const [y, mo, dd] = jourVoulu.split("-").map(Number), m = moisDe(new Date(y, mo - 1, dd));
+        if (m >= 0 && m <= NMOIS) { moisV = m; jourChoisi = prochains().find(x => cle(x.date) === jourVoulu && ouvertJ(x)) || null; } jourVoulu = ""; }
+      /* à l'ouverture : le premier jour où il reste une place, dans ce mois-ci ou les suivants (comme avant sur 14 jours) */
+      if (!jourChoisi) { let m = 0, J = null; for (; m <= NMOIS && !J; m++) J = prochains(m).find(x => creneaux(x, R.duree).length);
+        if (J) { moisV = m - 1; jourChoisi = J; } else { moisV = 0; const P0 = prochains(0); jourChoisi = P0.find(ouvertJ) || P0[0]; } }
+      else if (moisDe(jourChoisi.date) !== moisV) { const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; }
+      const P = prochains(), sl = rf._mo === moisV ? (rf.querySelector(".jours") || {}).scrollLeft || 0 : 0;
       const ici = place && !place.tout && cle(jourChoisi.date) === place.cle;
       const c = creneaux(jourChoisi, R.duree).filter(t => !ici || (t >= place.d && t + R.duree <= place.f));
       const jt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
       /* 18/11 (liste d'attente) : un jour complet n'est plus grisé, on peut le toucher pour demander à être prévenue ; seul un jour fermé reste grisé */
-      rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2><div class="jours">${P.map((x, k) => { const n = creneaux(x, R.duree).length, o = ouvertJ(x);
+      rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>
+        <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
+        <div class="jours">${P.map((x, k) => { const n = creneaux(x, R.duree).length, o = ouvertJ(x);
           return `<button class="jr ${x.date.getTime() === jourChoisi.date.getTime() ? "on" : ""}${o && !n ? " plein" : ""}" data-j="${k}" ${o ? "" : "disabled"}>${JOURS[x.j].slice(0, 3)}<b>${x.date.getDate()}</b>${o && !n ? "<small>complet</small>" : x.date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</button>`; }).join("")}</div>
         ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, désolée"}</div>` : ""}
         ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}">${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ? <u>Prévenez-moi si une place se libère</u></button>`}`
           : ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>`
           : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, vous êtes prévenue par e-mail.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
           : `<div class="rien">Pas de créneau ce jour-là.</div>`}`;
-      rf._P = P; window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
+      rf._P = P;
+      /* le rang des jours garde sa place quand on touche un jour ; un autre mois repart au début ; le jour choisi reste visible */
+      { const J = rf.querySelector(".jours"), on = J && J.querySelector(".jr.on"); if (J) { J.scrollLeft = sl;
+          if (on && (on.offsetLeft < J.scrollLeft || on.offsetLeft + on.offsetWidth > J.scrollLeft + J.clientWidth)) J.scrollLeft = on.offsetLeft - 22; } }
+      rf._mo = moisV;
+      window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><input class="champ" id="rp" placeholder="Prénom" autocomplete="given-name"><input class="champ" id="rn" placeholder="Nom" autocomplete="family-name"></div>
       <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel"><input class="champ" id="re" type="email" placeholder="E-mail" autocomplete="email">
@@ -259,7 +285,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 15);
+  async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
       (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
   /* la prestation touchée n'est plus là, ou a changé : rien n'est enregistré, on lui remontre la liste à jour */
@@ -333,6 +359,8 @@
       return; }
     if (t.dataset.p) { const p = BR.prestations[+t.dataset.p]; choisir(p, +t.dataset.p); jourChoisi = null; apresPresta(); return dessine(); }
     if (t.dataset.j) { jourChoisi = rf._P[+t.dataset.j]; return dessine(); }
+    if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null;
+      const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
     if (t.dataset.t) { R.heure = +t.dataset.t; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; return dessine(); }
     if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.okAnniv = !!rf.querySelector("#ranniv")?.checked; etape = 4; return dessine(); }
     if (t.hasAttribute("data-paye")) { t.textContent = t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
