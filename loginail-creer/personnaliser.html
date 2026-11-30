@@ -2772,6 +2772,10 @@ if (/[?&]studio(=|&|$)/.test(location.search)) {
     .forEach(f => document.write('<script src="' + S + f + '"><\/script>'));
   document.write('<style>html.sAttente:not(.sPret) body>*{visibility:hidden!important}html.sAttente:not(.sPret) body::after{content:"";position:fixed;inset:0;z-index:99999;background:#F4EEE7 radial-gradient(circle,#C9A0AF 0 7px,transparent 7.5px) center/100% 100% no-repeat;animation:sRespire 1.4s ease-in-out infinite}@keyframes sRespire{50%{opacity:.55}}<\/style>');
   document.write('<script>COLONNE.suit(window);STUDIO.suit(window);setTimeout(function(){document.documentElement.classList.add("sPret")},20000);<\/script>');
+  /* 30/11 (Marie : un seul chargement, « mon chargement nouveau ») : le studio prêt → on le dit à l'appli, qui enlève son écran d'attente (logo + charms) */
+  new MutationObserver((_, ob) => { if (!document.documentElement.classList.contains("sPret")) return; ob.disconnect();
+    try { parent !== window && parent.postMessage({ loginail: "studio-pret" }, "*"); } catch (e) {} })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 }
 </script>
 </body>
