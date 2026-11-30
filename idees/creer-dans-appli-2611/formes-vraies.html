@@ -1,0 +1,67 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Ta vraie en-tête, 10 formes de photo</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit (Marie : « ouvre-les-moi vraiment pour que je comprenne […] je t'ai demandé un truc comme le carré qui est là ») :
+   SON VRAI SITE avec l'en-tête « Photo encadrée » (sa capture) ; on ne change QUE la forme de la photo, dans la même case :
+   la photo garde sa place et sa taille, la carte du bas ne bouge pas d'un pixel. */
+html,body{margin:0;height:100%;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B}
+body{display:flex;flex-direction:column;align-items:center}
+.haut{width:100%;text-align:center;padding:10px 12px 6px;box-sizing:border-box}
+.haut b{display:block;font:400 22px Italiana,serif}
+.haut span{font-size:12.5px;color:#6B625C}
+.tel{position:relative;flex:1;min-height:0;aspect-ratio:390/760;max-width:94vw;border-radius:28px;overflow:hidden;box-shadow:0 0 0 5px #1E1C1B,0 20px 40px -18px rgba(0,0,0,.5);background:#fff}
+.tel iframe{position:absolute;left:0;top:0;width:390px;height:760px;border:0;transform-origin:0 0}
+.bas{width:100%;padding:12px 0 calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+.fl{flex:none;width:44px;height:44px;margin:0 6px;border:0;border-radius:50%;background:#fff;font-size:22px;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.chips{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:40px;padding:0 14px;border:0;border-radius:99px;background:#fff;color:#4F4643;font:400 14px Jost,sans-serif;box-shadow:inset 0 0 0 1px rgba(30,28,27,.1)}
+.chips button.on{background:#1E1C1B;color:#fff}
+.chips button i{font-style:normal;font-weight:500;margin-right:5px}
+</style></head><body>
+<div class="haut"><b id="T">1 · Carré doux</b><span>Ton vrai site · seule la forme de la photo change</span></div>
+<div class="tel" id="tel"><iframe id="f" title="Ton site"></iframe><div id="ov" style="position:absolute;inset:0;z-index:2;touch-action:pan-y"></div></div>
+<div class="bas"><button class="fl" id="g" aria-label="Forme d'avant">‹</button><div class="chips" id="C"></div><button class="fl" id="d" aria-label="Forme suivante">›</button></div>
+<script>
+/* la case de la photo sur son site : 350 × 426 (Photo encadrée) ; chaque forme est découpée DANS cette case */
+const W0 = 350, H0 = 426, cx = W0 / 2, cy = H0 / 2;
+const pts = f => "polygon(" + Array.from({ length: 140 }, (_, i) => { const t = i / 140 * Math.PI * 2, [x, y] = f(t); return `${(cx + x).toFixed(1)}px ${(cy + y).toFixed(1)}px`; }).join(",") + ")";
+const F = [
+  ["Carré doux", "inset(0 round 26px)"],
+  ["Rond", "circle(172px at 50% 50%)"],
+  ["Arche", "inset(0 round 175px 175px 26px 26px)"],
+  ["Ovale", "ellipse(165px 210px at 50% 50%)"],
+  ["Festons", pts(t => { const r = 172 * (.93 + .07 * Math.abs(Math.cos(7 * t))); return [r * Math.cos(t), r * Math.sin(t)]; })],
+  ["Coins coupés", "polygon(44px 0,306px 0,350px 44px,350px 382px,306px 426px,44px 426px,0 382px,0 44px)"],
+  ["Cœur", pts(t => { const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); return [x * 10.6, (y + 2) * 10.6]; })],
+  ["Fleur", pts(t => { const r = 172 * (.88 + .12 * Math.cos(4 * t)); return [r * Math.cos(t), r * Math.sin(t)]; })],
+  ["Coussin", "inset(38px 0 round 120px)"],
+  ["Pilule", "inset(0 48px round 999px)"],
+];
+let i = 0;
+const f = document.getElementById("f");
+f.src = "../../loginail-creer/pret.html?v=1511m&nouveau&essai&exemple=dilerna&entete=cadre";
+const applique = () => { document.getElementById("T").textContent = `${i + 1} · ${F[i][0]}`;
+  document.querySelectorAll("#C button").forEach((b, k) => b.classList.toggle("on", k === i));
+  const b = document.querySelectorAll("#C button")[i]; if (b) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  try { const D = f.contentDocument; let s = D.getElementById("formeCss"); if (!s) { s = D.createElement("style"); s.id = "formeCss"; D.head.appendChild(s); }
+    s.textContent = `body>.bandeau,.lgn-guide,.bulleAide,.pc-cap{display:none!important}
+.he-txt{opacity:1!important;transform:none!important}
+.he-w-cadre .wx-cad{width:${W0}px!important;max-width:none!important;height:${H0}px!important;clip-path:${F[i][1]};transition:clip-path .35s}`;
+    const box = D.querySelector(".defile") || D.scrollingElement; if (box) box.scrollTop = 0; } catch (e) {} };
+document.getElementById("C").innerHTML = F.map(([n], k) => `<button type="button"><i>${k + 1}</i>${n}</button>`).join("");
+document.getElementById("C").onclick = e => { const b = e.target.closest("button"); if (!b) return; i = [...b.parentNode.children].indexOf(b); applique(); };
+document.getElementById("g").onclick = () => { i = (i + F.length - 1) % F.length; applique(); };
+document.getElementById("d").onclick = () => { i = (i + 1) % F.length; applique(); };
+/* glisser sur le téléphone = forme suivante / d'avant */
+let x0 = null; const tel = document.getElementById("tel"), ov = document.getElementById("ov");
+ov.addEventListener("pointerdown", e => { x0 = e.clientX; });
+ov.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { i = (i + (dx < 0 ? 1 : F.length - 1)) % F.length; applique(); } });
+/* le téléphone tient dans l'écran */
+const taille = () => { const k = tel.clientWidth / 390; f.style.transform = `scale(${k})`; };
+addEventListener("resize", taille); new ResizeObserver(taille).observe(tel);
+f.addEventListener("load", () => { taille(); [300, 1200, 3000].forEach(t => setTimeout(applique, t)); });
+applique();
+</script>
+</body></html>

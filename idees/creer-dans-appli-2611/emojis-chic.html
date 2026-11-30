@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Les icônes en emojis, mais chic</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=Cherry+Bomb+One&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit (Marie : « la 6 [emojis], je l'aime bien, mais ça fait enfantin, mais je l'adore ; la 3, à la limite, très vite fait ») :
+   les emojis gardés, mais traités comme ses bijoux (rond nacré, éclats) ou posés sur du noir : moins « enfant », plus bijouterie */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 16px;max-width:360px;line-height:1.4}
+.v{max-width:440px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:12px 6px 12px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.v h2{margin:0 8px 12px;font:500 15px Jost,sans-serif;display:flex;gap:8px;align-items:baseline}
+.v h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:14px;flex:none}
+.v h2 small{font-weight:400;font-size:12.5px;color:#8A817A}
+.bar{display:flex;justify-content:space-around}
+.b{flex:1;max-width:80px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643}
+.rd{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;line-height:1}
+.rd .e{font-size:27px;filter:drop-shadow(0 3px 4px rgba(120,50,80,.25));animation:flotte 3.2s ease-in-out infinite}
+.rd .s{position:absolute;right:4px;top:3px;font-size:11px;animation:brille 1.8s ease-in-out infinite}
+.rd .aa{font-size:22px}
+@keyframes flotte{50%{translate:0 -2px}}@keyframes brille{0%,100%{opacity:.35;scale:.75}50%{opacity:1;scale:1.1}}
+.nacre{background:radial-gradient(circle at 35% 30%,#fff 0 30%,#FBE3EC 60%,#EBDDF7 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 8px 14px -8px rgba(150,60,100,.5)}
+.noir{background:radial-gradient(circle at 35% 30%,#3A3432,#1E1C1B 70%);box-shadow:0 8px 14px -8px rgba(0,0,0,.6)}
+.beige{background:#F6F1EE;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(30,28,27,.1),0 8px 14px -10px rgba(60,30,40,.5)}
+.perle{background:radial-gradient(circle at 35% 28%,#fff 0 25%,#F3ECE6 55%,#E2D6CC 100%);box-shadow:inset 0 -3px 6px rgba(160,130,110,.25),0 0 0 1px rgba(201,165,94,.55),0 8px 14px -8px rgba(120,90,60,.45)}
+.petit .e{font-size:22px}
+@media (prefers-reduced-motion:reduce){.rd *{animation:none!important}}
+</style></head><body>
+<h1>Les emojis, mais chic</h1>
+<p class="st">On garde tes emojis, en moins « enfant » : traités comme tes bijoux. Dis-moi le numéro (ou un mélange).</p>
+<div id="L"></div>
+<script>
+const N = ["En-tête", "Fond", "Écriture", "Bijoux", "Charms"];
+const e = (x, s = true) => `<span class="e">${x}</span>${s ? `<i class="s">✨</i>` : ""}`;
+const aa = (f, c, it) => `<span class="aa" style="font-family:${f};color:${c};${it ? "font-style:italic" : ""}">Aa</span>`;
+const V = [
+  ["Comme tes bijoux", "rond nacré, petits éclats qui brillent — le même habit que l'étape Bijoux", "nacre", [e("🪞"), e("🎀"), aa("'Cherry Bomb One'", "#E0457B"), e("💍"), e("💎")]],
+  ["Perle et or", "un rond comme une perle, liseré doré : bijouterie", "perle", [e("🪞", false), e("🎀", false), aa("'Playfair Display'", "#8C6F3E", true), e("💍", false), e("💎", false)]],
+  ["Sur du noir", "les emojis brillent sur un rond noir : contraste chic", "noir", [e("🪞"), e("🎀"), aa("'Cherry Bomb One'", "#F2A5BF"), e("💍"), e("💎")]],
+  ["Beige, emojis plus petits", "discret : l'emoji est un détail, pas un dessin d'enfant", "beige petit", [e("🪞", false), e("🎀", false), aa("'Cherry Bomb One'", "#E0457B"), e("💍", false), e("💎", false)]],
+  ["Ta 6, retravaillée", "les mêmes emojis que la 6, avec l'habit des bijoux", "nacre", [e("🖼️"), e("🎨"), aa("'Cherry Bomb One'", "#E0457B"), e("📿"), e("💎")]],
+];
+document.getElementById("L").innerHTML = V.map(([t, d, cl, I], i) => `<section class="v"><h2><b>${i + 1}</b>${t}<small>${d}</small></h2><div class="bar">${I.map((ic, j) => `<div class="b"><span class="rd ${cl}">${ic}</span>${N[j]}</div>`).join("")}</div></section>`).join("");
+</script>
+</body></html>

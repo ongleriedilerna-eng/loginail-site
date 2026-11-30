@@ -21,7 +21,7 @@
 const OK = ["https://app.loginail.fr", "capacitor://localhost", location.origin];   /* 14/11 : + l'appli iPhone */
 const PAGES = { style: "coups-de-coeur.html?vrai&appli", perso: "maquette-perso.html", charms: "charms-presentoir.html?vrai&appli" };
 /* 26/11 (Marie) : « Personnaliser mon site » dans l'appli = 4 lignes ; En-tête, Fond et Écriture ouvrent Personnaliser directement sur leur onglet (?onglet=, que loginail-creer/personnaliser.html lit déjà) ; Charms = la pose des charms */
-const ETAPES = { entete: "entete", fond: "fond", ecriture: "ecriture" };
+const ETAPES = { entete: "entete", fond: "fond", ecriture: "ecriture", effets: "effets", charms: "charms" };   /* 30/11 (D135) : le studio a aussi Effets et Charms : Charms s'ouvre dans le studio (plus le présentoir) */
 const p0 = new URLSearchParams(location.search).get("p") || "perso", etape = ETAPES[p0] || "";
 const ou = (etape ? "perso" : p0).replace(/^style$/, "perso");   /* 14/11 : plus de cartes à glisser */
 addEventListener("message", m => {
@@ -33,7 +33,11 @@ addEventListener("message", m => {
     const f = b.arrondi ? "&arrondi=1" : b.coffin ? "&coffin=1" : b.epure ? "&epure=1" : "";
     const q = new URLSearchParams({ style: b.style || 1, couleur: b.couleur || "noir", mode: "jour", police: b.police || "elegante", paillettes: b.paillettes || "non" });
     if (b.fond) q.set("fond", b.fond);
-    location.replace("maquette-perso.html?v=1511s&vrai=1&appli=1" + (etape ? "&onglet=" + etape : "") + "&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
+    /* 28/11 (Marie : « je clique sur un truc, ça bug, je mets valider ça valide pas, j'ai fini mon site ça finit pas ») : depuis l'appli, son site EXISTE déjà →
+       jamais la démo « Créer le mien » (look Sirène) : elle remplaçait son site par le « classique » au 1er toucher, rechargeait la page (son choix perdu)
+       et « J'ai fini mon site » ne renvoyait rien à l'appli. ?ouverture=0 = Personnaliser s'ouvre directement sur SON site. */
+    /* 30/11 (D135, Marie : « le brancher pour de vrai ») : &studio = Personnaliser s'ouvre en STUDIO (5 boutons, un panneau à la fois), sur le bon panneau (&onglet=) */
+    location.replace("maquette-perso.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
   } else location.replace(PAGES[ou] || PAGES.perso);
 });
 /* on dit à l'appli qu'on est prêt à recevoir son site */

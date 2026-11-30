@@ -1,0 +1,28 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Les icônes des 6 bijoux</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&display=swap" rel="stylesheet">
+<script src="icones-entetes.js?v=2711d"></script>
+<script src="icones-bijoux.js?v=2811a"></script>
+<style>
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 25px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 18px;max-width:360px;line-height:1.4}
+.bloc{max-width:520px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:14px 10px 14px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.bloc h2{margin:0 6px 12px;font:500 15px Jost,sans-serif}
+.rang{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.rang.cinq{grid-template-columns:repeat(5,1fr)}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4F4643;text-align:center;line-height:1.2}
+.ic svg{width:100%;max-width:96px;height:auto;display:block}
+.rang.cinq .ic svg{max-width:70px}.rang.cinq .ic{font-size:10.5px}
+</style></head><body>
+<h1>Les icônes des 6 bijoux</h1>
+<p class="st">Même style que les en-têtes : le trait noir, ta photo nude, et le bijou posé dessus.</p>
+<section class="bloc"><h2>Les 6 bijoux</h2><div class="rang" id="bij"></div></section>
+<section class="bloc"><h2>Pour comparer : les 5 en-têtes</h2><div class="rang cinq" id="ent"></div></section>
+<script>
+const B = [["xperles", "Rideau de perles"], ["xbracelet", "Bracelet de charms"], ["xsusp", "Charms suspendus"], ["zdisco", "Boule disco"], ["zbulles", "Bulles de charms"], ["etoiles", "Étoiles qui brillent"]];
+document.getElementById("bij").innerHTML = B.map(([k, n], i) => `<div class="ic">${ICONES_BIJOUX.svg(k)}<span>${i + 1} · ${n}</span></div>`).join("");
+const E = ["bandeau", "cadre", "hsans", "harche", "wcachet2"];
+document.getElementById("ent").innerHTML = E.map(k => `<div class="ic">${ICONES_ENTETES.svg(k, "frenchnude")}<span>${ICONES_ENTETES.liste.find(e => e.cle === k).nom}</span></div>`).join("");
+</script>
+</body></html>

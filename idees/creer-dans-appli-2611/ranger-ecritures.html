@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ranger tes 27 écritures</title>
+<link href="../../loginail-site/polices.css" rel="stylesheet"><link href="../../loginail-site/polices-sites.css?v=1911" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* 30/11 (Marie : « les écritures, c'est moi qui vais les ranger […] j'ai dit ranger, pas trier ») :
+   elle met les 27 dans SON ordre, au doigt (rester appuyée puis glisser, comme les applis sur l'iPhone). Le studio suit cet ordre. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:#F3EDE8;font:400 14px Jost,sans-serif;color:#2B1D20;padding:16px 10px 120px}
+h1{font:500 19px Jost,sans-serif;text-align:center}
+.st{text-align:center;color:#7A6E69;font-size:13px;margin:4px 10px 14px;line-height:1.4}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto;position:relative}
+.t{position:relative;height:84px;border-radius:16px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation;transition:transform .22s cubic-bezier(.2,.9,.3,1),box-shadow .2s}
+.t i{position:absolute;left:8px;top:6px;font:500 11px Jost,sans-serif;font-style:normal;color:#B3A6A0}
+.t b{font-weight:400;font-size:22px;line-height:1.1;white-space:nowrap;max-width:94%;overflow:hidden;color:#2B1D20}
+.t span{font-size:11.5px;color:#8A817A}
+.t.prise{z-index:5;transition:none;box-shadow:0 18px 30px -12px rgba(60,30,40,.45),inset 0 0 0 1.5px #C83C6E;background:#fff}
+.t.trou{opacity:.25}
+.bas{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(243,237,232,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;gap:8px;justify-content:center}
+.bas button{height:44px;padding:0 18px;border:0;border-radius:99px;font:500 14.5px Jost,sans-serif}
+.envoi{background:#1E1C1B;color:#fff}.zero{background:#fff;color:#2B1D20;box-shadow:inset 0 0 0 1px rgba(30,28,27,.12)}
+textarea{display:none;width:100%;max-width:560px;margin:14px auto 0;height:70px;font:12px monospace;border-radius:10px;border:1px solid #ddd;padding:8px}
+textarea.on{display:block}
+</style>
+</head>
+<body>
+<h1>Range tes 27 écritures</h1>
+<p class="st">Reste appuyée sur une écriture, puis glisse-la à sa place. Le studio suit ton ordre tout de suite.</p>
+<div class="g" id="G"></div>
+<textarea id="T" readonly></textarea>
+<div class="bas"><button type="button" class="zero" id="Z">Ordre de départ</button><button type="button" class="envoi" id="E">Envoyer à Claude</button></div>
+<script src="ecritures-donnees.js?v=3011a"></script>
+<script src="ecritures-choisies.js?v=2811a"></script>
+<script>
+const CLE = "lgnOrdreEcritures", NOM = "Dilerna";
+const INFO = new Map((window.ECRITURES_DONNEES || []).map(([k, n, f]) => [k, { n, f }]));
+const DEPART = (window.ECRITURES_27 || []).slice();
+let ordre = (() => { try { const o = JSON.parse(localStorage.getItem(CLE) || "null"); if (o && o.length) { const ok = o.filter(k => DEPART.includes(k)); return ok.concat(DEPART.filter(k => !ok.includes(k))); } } catch (e) {} return DEPART.slice(); })();
+const G = document.getElementById("G");
+const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(ordre)); } catch (e) {} };
+const dessine = () => { G.innerHTML = ordre.map((k, i) => { const x = INFO.get(k) || { n: k, f: "Jost" }; return `<div class="t" data-k="${k}"><i>${i + 1}</i><b style="font-family:${x.f.replace(/"/g, "'")}">${NOM}</b><span>${x.n}</span></div>`; }).join(""); };
+dessine();
+/* rester appuyée (0,25 s) puis glisser : la case suit le doigt, les autres se poussent */
+let prise = null, tAppui = 0, x0 = 0, y0 = 0, auto = 0;
+const caseSous = (x, y) => { const L = [...G.querySelectorAll(".t:not(.prise)")]; return L.find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }); };
+G.addEventListener("pointerdown", e => { const c = e.target.closest(".t"); if (!c) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(tAppui);
+  tAppui = setTimeout(() => { prise = { c, k: c.dataset.k, dx: 0, dy: 0 }; c.classList.add("prise"); try { navigator.vibrate && navigator.vibrate(10); } catch (x) {} }, 250); });
+G.addEventListener("pointermove", e => { if (!prise) { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) clearTimeout(tAppui); return; }
+  e.preventDefault(); prise.c.style.transform = `translate(${e.clientX - x0}px,${e.clientY - y0}px) scale(1.06)`;
+  const cible = caseSous(e.clientX, e.clientY); if (cible && cible.dataset.k !== prise.k) {
+    const avant = new Map([...G.children].map(c => [c.dataset.k, c.getBoundingClientRect()]));
+    const i = ordre.indexOf(prise.k), j = ordre.indexOf(cible.dataset.k); ordre.splice(i, 1); ordre.splice(j, 0, prise.k);
+    const a0 = [prise.c.offsetLeft, prise.c.offsetTop]; G.innerHTML = ""; dessine();
+    const nouv = G.querySelector(`.t[data-k="${prise.k}"]`); nouv.classList.add("prise"); prise.c = nouv;
+    x0 += nouv.offsetLeft - a0[0]; y0 += nouv.offsetTop - a0[1];
+    nouv.style.transform = `translate(${e.clientX - x0}px,${e.clientY - y0}px) scale(1.06)`;
+    [...G.children].forEach(c => { if (c === nouv) return; const a = avant.get(c.dataset.k), b = c.getBoundingClientRect(); if (!a) return; const dx = a.left - b.left, dy = a.top - b.top; if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1)" }); }); }
+  /* près du haut ou du bas de l'écran : la page défile toute seule */
+  cancelAnimationFrame(auto); const bord = 70, v = e.clientY < bord ? -8 : e.clientY > innerHeight - 90 ? 8 : 0; if (v) { const f = () => { if (!prise) return; scrollBy(0, v); y0 -= v; auto = requestAnimationFrame(f); }; auto = requestAnimationFrame(f); } });
+const lache = () => { clearTimeout(tAppui); cancelAnimationFrame(auto); if (!prise) return; const c = prise.c; prise = null; c.classList.remove("prise"); c.style.transform = ""; garde(); dessine(); };
+G.addEventListener("pointerup", lache); G.addEventListener("pointercancel", lache);
+document.addEventListener("touchmove", e => { if (prise) e.preventDefault(); }, { passive: false });
+G.addEventListener("contextmenu", e => e.preventDefault());
+document.getElementById("Z").onclick = () => { ordre = DEPART.slice(); garde(); dessine(); };
+document.getElementById("E").onclick = () => { const t = "ORDRE-ECRITURES " + ordre.join(","); const T = document.getElementById("T"); T.value = t; T.classList.add("on"); T.select();
+  try { navigator.clipboard && navigator.clipboard.writeText(t).then(() => { document.getElementById("E").textContent = "Copié ✓ colle-le à Claude"; }); } catch (e) {} };
+</script>
+</body>
+</html>

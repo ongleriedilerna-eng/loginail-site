@@ -10,7 +10,7 @@
   const Q = new URLSearchParams(location.search);
   let on = Q.get("colonne") === "1", sat = Q.get("sat");
   try { on = on || sessionStorage.getItem("loginail-colonne") === "1"; if (sat == null) sat = sessionStorage.getItem("loginail-sat"); } catch (e) {}
-  if (!on || Q.get("colonne") === "0") return;
+  if (!on || Q.get("colonne") === "0" || Q.has("studio")) return;   /* 01/12 : dans le studio (D135), c'est sa propre colonne */
   const CSS = `
 html.col,html.col body{overflow:hidden}
 html.col body #app{display:block!important}

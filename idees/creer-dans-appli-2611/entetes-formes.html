@@ -1,0 +1,55 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · En-têtes : la photo change de forme, rien d'autre</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit (Marie, capture de « Photo encadrée ») : « j'aime pas que le carré touche le haut […] j'aime bien celui-là : un carré en haut, puis en bas le carré classique
+   […] des fois un carré, des fois un rond, mais la même taille, et le carré du bas ne bouge pas du tout ».
+   → la photo est TOUJOURS dans la même case (un peu sous le haut, avec un liseré blanc), seule sa FORME change ; la carte du bas est identique partout. */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 18px;max-width:370px;line-height:1.4}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,170px));justify-content:center;gap:22px 16px}
+@media (min-width:760px){.g{grid-template-columns:repeat(5,170px)}}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.it b{font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center}
+.it b i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:12px}
+.tel{position:relative;width:170px;height:340px;border-radius:26px;overflow:hidden;background:#F4EEE7 radial-gradient(120px 90px at 110% 20%,#E9C9D2 0,transparent 70%);box-shadow:0 0 0 4px #1E1C1B,0 18px 30px -16px rgba(60,30,40,.5)}
+.tel::before{content:"";position:absolute;z-index:5;left:50%;top:7px;width:46px;height:12px;margin-left:-23px;border-radius:9px;background:#1E1C1B}
+/* LA case de la photo : la même dans les 10 */
+.case{position:absolute;left:21px;right:21px;top:30px;height:150px;display:grid;place-items:center}
+.fr{position:relative;background:#fff;filter:drop-shadow(0 10px 14px rgba(60,30,40,.25))}
+.fr .ph{position:absolute;inset:3px;display:block;background:url("../../loginail-site/exemple-dilerna/haut.jpg") center 40%/cover}
+/* la carte : identique partout */
+.carte{position:absolute;z-index:3;left:12px;right:12px;top:192px;height:124px;border-radius:16px;background:#EFD3D3;box-shadow:0 10px 20px -14px rgba(90,30,50,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 8px}
+.carte .k{font-size:6.5px;letter-spacing:.14em;color:#9A6B72;text-transform:uppercase}
+.carte .n{font:500 25px 'Playfair Display',serif;color:#7A1F33;line-height:1}
+.carte .a{font-size:7.5px;color:#9A6B72}
+.carte .btn{margin-top:5px;padding:7px 14px;border-radius:99px;background:#C8346A;color:#fff;font-size:7px;letter-spacing:.14em}
+</style></head><body>
+<h1>La photo change de forme, rien d'autre</h1>
+<p class="st">La photo est toujours dans la même case, un peu sous le haut, comme sur ta capture. La carte du bas ne bouge jamais. Dis-moi les numéros que tu gardes.</p>
+<div class="g" id="G"></div>
+<script>
+/* une forme = des points (en %) pour clip-path, ou un arrondi */
+const P = f => "polygon(" + Array.from({ length: 120 }, (_, i) => { const t = i / 120 * Math.PI * 2, [x, y] = f(t); return `${(50 + x * 50).toFixed(2)}% ${(50 + y * 50).toFixed(2)}%`; }).join(",") + ")";
+const festons = P(t => { const r = .93 + .07 * Math.abs(Math.cos(7 * t)); return [r * Math.cos(t), r * Math.sin(t)]; });   /* des petits arrondis, comme une dentelle */
+const fleur = P(t => { const r = .9 + .1 * Math.cos(4 * t); return [r * Math.cos(t), r * Math.sin(t)]; });
+const coeur = P(t => { const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); return [x / 17, (y + 2.5) / 17]; });
+const coupe = "polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%)";
+const V = [
+  ["Carré doux", 128, 150, "border-radius:16px"],
+  ["Rond", 146, 146, "border-radius:50%"],
+  ["Arche", 120, 150, "border-radius:60px 60px 10px 10px"],
+  ["Ovale", 116, 150, "border-radius:50%"],
+  ["Festons", 146, 146, `clip-path:${festons}`],
+  ["Coins coupés", 128, 150, `clip-path:${coupe}`],
+  ["Cœur", 150, 140, `clip-path:${coeur}`],
+  ["Fleur", 138, 138, `clip-path:${fleur}`],
+  ["Coussin", 140, 140, "border-radius:38%"],
+  ["Pilule", 104, 150, "border-radius:99px"],
+];
+const carte = `<div class="carte"><span class="k">Prothésiste ongulaire · Porto-Vecchio</span><span class="n">Dilerna</span><span class="a">★★★★★ 5,0 · 67 avis Google</span><span class="btn">RÉSERVER UN CRÉNEAU</span></div>`;
+document.getElementById("G").innerHTML = V.map(([n, w, h, f, inner], i) => { const clip = /clip-path/.test(f);
+  return `<div class="it"><div class="tel"><div class="case"><span class="fr" style="width:${w}px;height:${h}px;${f}"><i class="ph" style="${clip ? f.replace(/clip-path:/, "clip-path:") : "border-radius:inherit"};${inner || ""}"></i></span></div>${carte}</div><b><i>${i + 1}</i>${n}</b></div>`; }).join("");
+</script>
+</body></html>

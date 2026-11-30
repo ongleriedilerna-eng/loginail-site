@@ -1,0 +1,2 @@
+/* 28/11 soir · les 27 écritures choisies par Marie sur ecritures-27.html (numéros 2, 4, 5, 6, 7, 10, 11, 23, 26, 27, 29, 31, 34, 35, 36, 41, 42, 52, 54, 60, 68, 71, 76, 87, 95, 96, 108) */
+window.ECRITURES_27 = ["manuscrite", "retro", "calligraphie", "parisienne", "chic", "seventies", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "feminine", "pinup", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe"];

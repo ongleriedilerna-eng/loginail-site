@@ -1,0 +1,41 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28/11 · Tous les ronds avec un A</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Italiana&family=DM+Serif+Display&family=Parisienne&family=Cherry+Bomb+One&family=Sancreek&family=Monoton&family=Permanent+Marker&family=Bebas+Neue&family=Shrikhand&family=Playfair+Display&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* 28/11 nuit (Marie : « montre-moi tous les ronds que tu as faits en A et je te dirai lequel c'était ») */
+body{margin:0;background:#EDE8E3;font-family:Jost,sans-serif;color:#1E1C1B;padding:18px 10px 40px}
+h1{font:400 24px Italiana,serif;text-align:center;margin:0 0 4px}
+p.st{text-align:center;font-size:13.5px;color:#6B625C;margin:0 auto 16px;max-width:360px;line-height:1.4}
+.g{max-width:440px;margin:0 auto 14px;background:#fff;border-radius:20px;padding:12px 8px 14px;box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.g h2{margin:0 6px 12px;font:500 14px Jost,sans-serif}.g h2 small{display:block;font-weight:400;font-size:12px;color:#8A817A}
+.l{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px}
+.c{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#4F4643;text-align:center;line-height:1.2}
+.c em{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:#1E1C1B;color:#fff;font-size:12px;margin-bottom:-2px}
+.r{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;line-height:1;color:#1E1C1B}
+.en{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(181,71,94,.28)}          /* les ronds de la version EN LIGNE */
+.be{background:#F6F1EE;box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px rgba(30,28,27,.1),0 8px 14px -10px rgba(60,30,40,.5)}
+.no{background:#fff;box-shadow:inset 0 0 0 1.5px #1E1C1B}
+.pl{background:#1E1C1B;color:#fff}
+</style></head><body>
+<h1>Tous les ronds avec un A</h1>
+<p class="st">Dis-moi juste le numéro de celui que tu cherchais.</p>
+<div id="L"></div>
+<script>
+const G = [
+  ["Nouveau : les mélanges de la 3 et de la 8 / 9", "l'écriture ronde « Cherry Bomb » de la 3, avec « Aa » comme la 8 et la 9", [
+    ["Aa", "'Cherry Bomb One'", "no", 25, "Rond noir"], ["Aa", "'Cherry Bomb One'", "be", 25, "Rond beige"], ["Aa", "'Cherry Bomb One'", "pl", 25, "Rond plein noir"],
+    ["AA", "'Cherry Bomb One'", "no", 22, "AA rond noir"], ["AA", "'Cherry Bomb One'", "be", 22, "AA rond beige"], ["A", "'Cherry Bomb One'", "no", 30, "Un seul A, rond noir"]]],
+  ["Personnaliser en ligne (loginail.fr) : les familles d'écritures", "un seul A, dans le style de la famille", [
+    ["A", "'DM Serif Display'", "en", 40, "Élégantes"], ["A", "Parisienne", "en", 42, "Attachées"], ["A", "'Cherry Bomb One'", "en", 38, "Gourmandes"],
+    ["A", "Sancreek", "en", 38, "Vintage"], ["A", "Monoton", "en", 38, "Folles"], ["A", "'Permanent Marker'", "en", 36, "À la main"]]],
+  ["Le studio : le rond « Écriture » en bas", "", [
+    ["AA", "'Bebas Neue'", "be", 26, "Le tout premier"], ["Aa", "Shrikhand", "no", 24, "Noir et blanc"], ["Aa", "Shrikhand", "be", 24, "Beige"],
+    ["Aa", "'Playfair Display'", "no", 26, "Noir et blanc chic"], ["<i>Aa</i>", "Georgia,serif", "be", 23, "Les onglets d'avant"]]],
+  ["Le studio : les 3 ronds dans Écriture", "", [
+    ["Aa", "'Playfair Display'", "no", 24, "Chic"], ["Aa", "'Great Vibes'", "no", 26, "Attachée"], ["Aa", "'Cherry Bomb One'", "pl", 24, "Fun (choisi)"]]],
+];
+let n = 0;
+document.getElementById("L").innerHTML = G.map(([t, d, L]) => `<section class="g"><h2>${t}${d ? `<small>${d}</small>` : ""}</h2><div class="l">${L.map(([a, f, cl, fs, nom]) =>
+  `<div class="c"><span class="r ${cl}" style="font-family:${f};font-size:${fs}px">${a}</span><span><em>${++n}</em><br>${nom}</span></div>`).join("")}</div></section>`).join("");
+</script>
+</body></html>
