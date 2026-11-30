@@ -29,6 +29,7 @@
   const ecoute = [];
   P.change = fn => ecoute.push(fn);
   const signale = quoi => ecoute.forEach(f => { try { f(quoi); } catch (e) { console.warn(e); } });
+  P.signale = signale;   /* 30/11 (D171) : l'écran « Ta photo » (perso/photo-entete.js) dit qu'elle a changé quelque chose */
   const clique = sel => { const b = P.D && P.D.querySelector(sel); if (b) b.click(); return b; };
   const attends = ms => new Promise(r => setTimeout(r, ms));
 

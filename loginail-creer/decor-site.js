@@ -70,21 +70,74 @@
   let vuH = null, vuPh = null; const ro = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(pose)) : null;
   const suisPhoto = (h, ph) => { if (!ro) return; if (h !== vuH) { if (vuH) ro.unobserve(vuH); vuH = h; ro.observe(h); } if (ph && ph !== vuPh) { if (vuPh) ro.unobserve(vuPh); vuPh = ph; ro.observe(ph); } };
 
+  /* ---- 30/11 (D171) : LE RECADRAGE DE SA PHOTO D'EN-TÊTE (écran « Ta photo » de Personnaliser, perso/photo-entete.js) ----
+     BR.cadrage = { s, cx, cy } : s = agrandissement (×1 à ×4), cx / cy = le point de la photo (0 à 1) qui est au centre de la case ;
+     ou { sans: 1 } = elle a enlevé sa photo (une case douce à ses couleurs à la place).
+     Posé sur TOUTES les cases de l'en-tête qui montrent sa photo du haut (fond d'image ou <img>), quelle que soit l'en-tête,
+     téléphone ET ordinateur : on recalcule pour la taille de chaque case, et on serre toujours pour qu'il n'y ait jamais de trou. */
+  let cadrage = null;
+  const okC = c => !!c && typeof c === "object" && (c.sans === 1 || [c.s, c.cx, c.cy].every(x => typeof x === "number" && isFinite(x)) && c.s >= 1 && c.s <= 4 && c.cx >= 0 && c.cx <= 1 && c.cy >= 0 && c.cy <= 1);
+  const netC = c => !okC(c) ? null : c.sans === 1 ? { sans: 1 } : { s: Math.round(c.s * 1000) / 1000, cx: Math.round(c.cx * 1e4) / 1e4, cy: Math.round(c.cy * 1e4) / 1e4 };
+  const abs = u => { try { return new URL(u, document.baseURI).href; } catch (e) { return u || ""; } };
+  const bgUrl = el => { const m = /url\((['"]?)(.*?)\1\)/.exec(el.style.backgroundImage || ""); return m ? m[2] : ""; };
+  /* sa photo du haut (la 1re du site, PH.g0) */
+  const une = () => { try { return typeof PH !== "undefined" && PH && PH.g0 ? abs(PH.g0) : ""; } catch (e) { return ""; } };
+  const dims = {}; const taille = u => { if (dims[u]) return dims[u];
+    dims[u] = [0, 0]; const im = new Image(); im.onload = () => { dims[u] = [im.naturalWidth, im.naturalHeight]; cadre(); }; im.src = u; return dims[u]; };
+  /* les cases de l'en-tête qui montrent sa photo du haut */
+  const cases = () => { const u = une(); if (!u) return [];
+    return [...document.querySelectorAll('[data-s="accueil"]')].flatMap(h => [...h.querySelectorAll(".he-ph,img")]).filter(el =>
+      !el.closest(".bjW") && abs(el.tagName === "IMG" ? el.getAttribute("src") || "" : bgUrl(el)) === u); };
+  /* pose une image n (largeur nw × nh) dans une case fw × fh, selon le recadrage c ; rend la taille et la place (en px) de l'image, toujours sans trou */
+  const place = (nw, nh, fw, fh, c) => { const k = Math.max(fw / nw, fh / nh) * c.s, w = nw * k, h = nh * k;
+    const cx = Math.min(1 - fw / 2 / w, Math.max(fw / 2 / w, c.cx)), cy = Math.min(1 - fh / 2 / h, Math.max(fh / 2 / h, c.cy));
+    return { w, h, x: fw / 2 - cx * w, y: fh / 2 - cy * h, cx, cy }; };
+  const PROPS = ["background-size", "background-position", "background-repeat", "box-shadow", "object-fit", "object-position", "scale", "transform-origin", "clip-path"];
+  const efface = el => { PROPS.forEach(p => el.style.removeProperty(p)); delete el.dataset.lgnC; };
+  const roC = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(cadre)) : null, vusC = new WeakSet();
+  function cadre() { const L = cases(), u = une();
+    document.querySelectorAll("[data-lgn-c]").forEach(el => { if (!cadrage || !L.includes(el)) efface(el); });
+    if (!cadrage || !u) return;
+    const imp = (el, p, v) => { if (el.style.getPropertyValue(p) !== v || el.style.getPropertyPriority(p) !== "important") el.style.setProperty(p, v, "important"); };
+    L.forEach(el => { el.dataset.lgnC = "1"; if (roC && !vusC.has(el)) { vusC.add(el); roC.observe(el); }
+      const img = el.tagName === "IMG";
+      if (cadrage.sans) {   /* plus de photo : une case douce, à la couleur de son site */
+        ["background-size", "background-position", "scale", "clip-path"].forEach(p => el.style.removeProperty(p));
+        el.style.setProperty("box-shadow", "inset 0 0 0 4000px #F1E6E3", "important");
+        el.style.setProperty("box-shadow", "inset 0 0 0 4000px color-mix(in srgb,var(--acc,#B5475E) 16%,#F7F0EC)", "important");
+        if (img) { imp(el, "object-fit", "none"); imp(el, "object-position", "-99999px -99999px"); }
+        else imp(el, "background-size", "0 0");
+        return; }
+      el.style.removeProperty("box-shadow");
+      const [nw, nh] = taille(u), fw = el.clientWidth, fh = el.clientHeight; if (!nw || !fw || !fh) return;
+      if (!img) { const p = place(nw, nh, fw, fh, cadrage);
+        imp(el, "background-size", `${p.w.toFixed(1)}px ${p.h.toFixed(1)}px`); imp(el, "background-position", `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`); imp(el, "background-repeat", "no-repeat"); return; }
+      /* une <img> (object-fit: cover) : on la place à ×1, puis on l'agrandit depuis le centre de sa case, et on recoupe ce qui dépasse */
+      const p = place(nw, nh, fw, fh, cadrage), k0 = Math.max(fw / nw, fh / nh), w0 = nw * k0, h0 = nh * k0, s = cadrage.s;
+      imp(el, "object-fit", "cover"); imp(el, "object-position", `${(fw / 2 - p.cx * w0).toFixed(1)}px ${(fh / 2 - p.cy * h0).toFixed(1)}px`);
+      if (s > 1.001) { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, d = ((s - 1) / (2 * s) * 100).toFixed(3) + "%";
+        imp(el, "transform-origin", "50% 50%"); imp(el, "scale", String(s)); imp(el, "clip-path", `inset(${d}${r ? ` round ${(r / s).toFixed(1)}px` : ""})`); }
+      else ["scale", "clip-path", "transform-origin"].forEach(p => el.style.removeProperty(p)); }); }
+
   /* après chaque dessin du site (pret.html l'appelle juste après avoir posé l'en-tête) */
-  const apres = () => { poseForme(); pose(); [120, 600, 1500].forEach(t => setTimeout(pose, t)); };
+  const apres = () => { poseForme(); pose(); cadre(); [120, 600, 1500].forEach(t => setTimeout(() => { pose(); cadre(); }, t)); };
 
   window.LGN_DECOR = {
     /* le studio : k = numéro de la forme, d = son dessin (FORMES_PHOTO) */
-    forme(k, d) { forme = okD(d) ? String(k || "") : ""; formeD = okD(d) ? d : ""; poseForme(); setTimeout(pose, 60); },
+    forme(k, d) { forme = okD(d) ? String(k || "") : ""; formeD = okD(d) ? d : ""; poseForme(); setTimeout(pose, 60); setTimeout(cadre, 60); },
     effets(L) { effets = [...new Set((L || []).filter(okK))]; pose(); },
+    /* D171 : l'écran « Ta photo » (null = comme avant, sans recadrage) */
+    cadrage(c) { cadrage = netC(c); cadre(); },
+    cadre, place, cases, une,
     pose, apres,
     /* ce qui part dans son site (perso-vrai.js → BR) */
-    etat: () => ({ forme, formeD, effets: effets.slice() })
+    etat: () => ({ forme, formeD, effets: effets.slice(), cadrage: cadrage ? Object.assign({}, cadrage) : null })
   };
 
   /* au départ : ce qui est enregistré dans son site */
   try { if (typeof BR !== "undefined" && BR) { if (okD(BR.formeD)) { forme = String(BR.forme || ""); formeD = BR.formeD; }
-      if (Array.isArray(BR.effets)) effets = [...new Set(BR.effets.filter(okK))]; } } catch (e) {}
+      if (Array.isArray(BR.effets)) effets = [...new Set(BR.effets.filter(okK))];
+      cadrage = netC(BR.cadrage); } } catch (e) {}
   anim = false; apres(); addEventListener("load", () => { apres(); setTimeout(() => { anim = true; }, 1600); });
-  addEventListener("resize", () => setTimeout(pose, 80));
+  addEventListener("resize", () => setTimeout(() => { pose(); cadre(); }, 80));
 })();
