@@ -1995,7 +1995,7 @@ body.surCharms .etoN.sousAide{margin:8px 0 2px!important}
   { const t = setInterval(() => { if (P.pret) { clearInterval(t); setTimeout(() => P.prechargePhotos && P.prechargePhotos(), 1500); } }, 300); }
   $("suivant").setAttribute("aria-label", "Étape suivante"); $("suivant").title = "Étape suivante";
   /* Charms : « J'ai fini mon site » (le même bouton que Publier) à la place des étoiles ; les étoiles passent sous le texte d'aide */
-  const fini = document.createElement("button"); fini.type = "button"; fini.className = "publier finiP"; fini.textContent = "J’ai fini mon site ✦";
+  const fini = document.createElement("button"); fini.type = "button"; fini.className = "publier finiP"; fini.textContent = "J’ai fini mon site";
   fini.onclick = () => $("publier").click(); document.querySelector(".pied").appendChild(fini);
   const eto = $("etoN"); if (eto) { eto.classList.add("sousAide"); const bx = document.createElement("div"); bx.className = "etoBox"; bx.appendChild(eto); $("aide").after(bx); }
 
@@ -2716,7 +2716,7 @@ body.grandC #lEnt .ent,#lEnt .ent{width:auto!important;margin:0!important}
 (function () {
   const $ = id => document.getElementById(id), B = document.body;
   /* 1. « J'ai fini mon site » en haut, tout le temps */
-  const pub = $("publier"); if (pub) { pub.textContent = "J’ai fini mon site ✦"; pub.classList.add("finiH"); pub.setAttribute("aria-label", "J’ai fini mon site"); }
+  const pub = $("publier"); if (pub) { pub.textContent = "J’ai fini mon site"; pub.classList.add("finiH"); pub.setAttribute("aria-label", "J’ai fini mon site"); }
   if (typeof ouvre === "function") { const o0 = ouvre; ouvre = function (o) { const r = o0.apply(this, arguments); B.classList.toggle("ongLook", o === "look"); return r; }; }
   /* 3. Écriture : le nombre d'écritures par famille, et la famille choisie toujours visible */
   /* chaque famille d'écritures : une pilule, « A » dans une de ses écritures + le nom */
