@@ -27,6 +27,8 @@ html.glisser body #app#app #scene{position:fixed!important;inset:0!important;pad
 html.glisser body #app#app #scene #tel{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:390px!important;height:${VU}px!important;margin:0!important;padding:0!important;
   transform-origin:0 0!important;transform:translate(var(--gx,0px),var(--gy,0px)) scale(var(--gz,1))!important;translate:none!important;scale:none!important;rotate:none!important;
   border-radius:var(--gr,0px)!important;box-shadow:var(--gs,none)!important;background:#F6F3EF!important;overflow:hidden!important;opacity:1!important;transition:none!important;animation:none!important;will-change:transform}
+/* 484 vignettes de fonds : seules celles près de l'écran sont dessinées (le reste attend qu'elle fasse défiler) */
+html.glisser body #sPan .fT{content-visibility:auto;contain-intrinsic-size:auto 80px}
 html.glisser body #app#app #scene #tel::before,html.glisser body #app#app #scene #tel::after,html.glisser body #app#app #scene #tel .ecr::before,html.glisser body #app#app #scene #tel .ecr::after{display:none!important}
 html.glisser body #app#app #scene #tel .ecr{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border-radius:inherit!important;overflow:hidden!important;box-shadow:none!important;transform:none!important;background:none!important}
 html.glisser body #app#app #scene #tel .ecr>*:not(#site){display:none!important}
@@ -35,8 +37,8 @@ html.glisser body #app#app #scene #tel iframe#site{position:absolute!important;l
 html.glisser body #sBar{background:none!important;box-shadow:none!important;height:auto!important;padding:0 6px!important;bottom:var(--gbb,0px)!important;transform:translateY(var(--gby,0px))!important;transition:none!important;z-index:41!important;pointer-events:none;opacity:var(--gbo,0)}
 html.glisser body #sBar .sPoiB{display:none!important}
 html.glisser body #sBar .sB{pointer-events:auto;opacity:0;transform:translateY(16px) scale(.6);transition:opacity .15s,transform .2s}
-html.glisser.gIn body #sBar .sB{opacity:1;transform:none;transition:opacity .25s calc(60ms + var(--gi,0) * 45ms),transform .5s cubic-bezier(.2,1.25,.35,1) calc(60ms + var(--gi,0) * 45ms)}
-html.glisser:not(.gOuv) body #sBar .sB,html.glisser.gBarX body #sBar .sB{pointer-events:none}
+html.glisser body #sBar.gIn .sB{opacity:1;transform:none;transition:opacity .25s calc(60ms + var(--gi,0) * 45ms),transform .5s cubic-bezier(.2,1.25,.35,1) calc(60ms + var(--gi,0) * 45ms)}
+html.glisser body #sBar:not(.gOuv) .sB,html.glisser body #sBar.gBarX .sB{pointer-events:none}
 html.glisser body #sBar .sB small{font-size:11px;line-height:1.25;font-weight:500;color:#1E1C1B;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:1px 7px;border-radius:10px;white-space:nowrap}
 /* 03/12 (Marie : « les ronds plus petits ») : rond 48 px (au lieu de 54 + son liseré), icônes réduites d'autant ; le bouton entier reste la zone de toucher (≥ 44 px) */
 html.glisser body #sBar .sB{gap:4px!important;min-height:44px;min-width:44px}
@@ -52,6 +54,10 @@ html.glisser body #sPan .sPoi{pointer-events:none}
 html.glisser body #sPan .gPlus{border:0;background:none;padding:2px 0 0;margin:0;font:500 12px Jost,system-ui,sans-serif;color:#B5475E;cursor:pointer;display:block;width:100%;text-align:center}
 /* la petite bulle d'aide de Personnaliser (« Touche ton charm… ») : sur le haut de la carte, sur 2 lignes s'il le faut, jamais hors de l'écran */
 html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!important;width:max-content!important;max-width:calc(100vw - 32px)!important;white-space:normal!important;text-align:center;border-radius:18px!important;z-index:45!important}
+/* 03/12 fluidité : la page « Fond » du tiroir a ~900 petites animations (ses vignettes de fonds). Elles dorment quand le tiroir est fermé,
+   pendant un geste et sur les pages qu'on ne voit pas : sinon tout l'écran (l'appli aussi) tombe à 2 images par seconde */
+html.glisser body #sPan.gDort *,html.glisser body #sPan .sPage.gHors *,html.glisser body #sPan .sPage[data-k=fond] .fT:not(.on) *{animation-play-state:paused!important}
+/* (vignettes des fonds : seule celle qu'elle a choisie bouge — son fond bouge en grand sur la carte ; ~140 animations qui déplacent « top » = toute la page recalculée à chaque image) */
 @media (prefers-reduced-motion:reduce){html.glisser body #sBar .sB{transform:none!important;transition:opacity .2s!important}}
 @media (max-width:340px){html.glisser body #sBar .sB small{padding:1px 5px}}`;
   document.head.appendChild(st);
@@ -69,8 +75,27 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
     return { x: (G.W - 390 * z) / 2, y: G.HAUTO, z }; };
 
   /* ---- l'état : p = l'appli qui tire (0 fermé → 1 carte) ; ouvert = le studio est là ; vis = ce qu'on voit du tiroir (px) ; ent = ronds + tiroir arrivés ---- */
-  let p = 0, ouvert = false, fermant = false, vis = 0, ent = 0, pose = true, OF = null;
-  const set = (k, v) => R.style.setProperty(k, v);
+  let p = 0, ouvert = false, fermant = false, vis = 0, ent = 0, pose = true, OF = null, aT = null, aE = null, g = null;
+  /* on écrit sur l'élément qui bouge (jamais sur <html> : toute la page se recalculerait à chaque image), et seulement ce qui a changé */
+  const vu = new Map(), cl = {};
+  const $i = id => document.getElementById(id);
+  const ecrit = (el, k, v, imp) => { if (!el) return; const m = vu.get(el) || {}; if (m[k] === v) return; m[k] = v; vu.set(el, m); el.style.setProperty(k, v, imp ? "important" : ""); };
+  const QUI = { "--gx": "tel", "--gy": "tel", "--gz": "tel", "--gr": "tel", "--gs": "tel", "--gbb": "sBar", "--gby": "sBar", "--gbo": "sBar" };
+  const set = (k, v) => { if (k === "--gph") return ecrit($i("sPan"), "height", v, 1); if (k === "--gpy") return ecrit($i("sPan"), "transform", `translateY(${v})`, 1);
+    ecrit($i(QUI[k]), k, v); if (k === "--gy") ecrit($i("bulle"), k, v); };
+  /* les classes vont sur les ronds ou le tiroir, jamais sur <html> : la page a ~15 000 éléments, Safari mettait ~150 ms à tout recalculer */
+  const OU = { gBarX: "sBar", gIn: "sBar", gOuv: "sBar", gDort: "sPan" };
+  const classe = (c, on) => { const el = $i(OU[c]); if (!el) return; if (el._gc && el._gc[c] === on) return; (el._gc = el._gc || {})[c] = on; el.classList.toggle(c, on); };
+  /* les pages du tiroir qu'on ne voit pas : leurs animations dorment (on suit le défilement de côté, pas un observateur recalculé à chaque image) */
+  const regarde = () => { const pg = document.querySelector("#sPan .sPages"); if (!pg || pg._gVu) return; pg._gVu = 1;
+    const maj = () => { const L = pg.clientWidth || 1, a = pg.scrollLeft / L; pg.querySelectorAll(":scope>.sPage").forEach((x, i) => { const hors = Math.abs(i - a) >= .999; if (x._gH !== hors) { x._gH = hors; x.classList.toggle("gHors", hors); } }); };
+    pg.addEventListener("scroll", maj, { passive: true }); maj(); };
+  /* pendant que ça bouge, les animations de son site (défilé Instagram, fond qui bouge) sont figées : la carte se déplace sans tout redessiner */
+  let gelOn = false, tGel = 0;
+  const gel = on => { if (gelOn === on) return; try { const d = P.D; if (!d || !d.documentElement) return; gelOn = on;
+      if (!d.getElementById("gGelSt")) { const st2 = d.createElement("style"); st2.id = "gGelSt"; st2.textContent = "html.gGel *,html.gGel *::before,html.gGel *::after{animation-play-state:paused!important}"; d.head.appendChild(st2); }
+      d.documentElement.classList.toggle("gGel", on); } catch (e) {} };
+  const bougeP = () => { clearTimeout(tGel); gel(true); tGel = setTimeout(() => { tGel = 0; if (!(g && g.suivi) && !aT && !aE) gel(false); }, 180); };
   function rend() {
     let x, y, z, c;
     if (!ouvert) { c = Math.max(0, Math.min(1, p)); const A = OF || geo(hM()), zC = G.s0 * 1.10; z = zC + (A.z - zC) * c; y = -18 * (1 - c) + A.y * c; x = (G.W - 390 * z) / 2; }
@@ -81,11 +106,14 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
     /* les ronds : juste au-dessus du tiroir ; ils s'effacent quand le tiroir devient grand */
     const m = hM(), g2 = hG(), v = Math.max(0, vis);
     set("--gbb", (G.safeB + 6) + "px"); set("--gby", (-Math.max(0, v - (v ? G.safeB : 0))).toFixed(1) + "px");
-    const bo = ent * Math.max(0, Math.min(1, 1 - (v - m) / ((g2 - m) * .45))); set("--gbo", String(bo)); R.classList.toggle("gBarX", bo < .3);
+    const bo = ent * Math.max(0, Math.min(1, 1 - (v - m) / ((g2 - m) * .45))); set("--gbo", String(bo)); classe("gBarX", bo < .3);
     /* le tiroir : pendant le geste, haut de 85 % et on le décale (rien ne se recalcule) ; posé, il a sa vraie hauteur (on peut tout faire défiler) */
     const sort = (1 - ent) * (m + 40);
     if (pose && vis > 0 && ent >= 1) { set("--gph", Math.round(vis) + "px"); set("--gpy", "0px"); }
     else { set("--gph", g2 + "px"); set("--gpy", (g2 - Math.max(-20, vis) + sort).toFixed(1) + "px"); }
+    classe("gDort", !ouvert || (vis < 1 && !aT && !(g && g.suivi)));
+    if ((g && g.suivi) || aT || aE) { clearTimeout(tGel); tGel = 0; gel(true); } else if (gelOn && !tGel) gel(false);
+    if (ouvert) regarde();
   }
 
   /* ressort façon Apple (amortissement 1 = sans rebond ; on part de la position et de la vitesse actuelles : on peut le rattraper) */
@@ -103,7 +131,7 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
   const projette = (v, dec = .994) => (v / 1000) * dec / (1 - dec);
 
   /* le tiroir va à 0 (fermé), moyen ou grand */
-  let aT = null, aE = null;
+  aT = null; aE = null;
   function tiroir(vers, vitesse) { if (aT) aT.stop(); pose = false;
     aT = ressort({ de: vis, vers, vitesse: vitesse || 0, response: .42, amorti: Math.abs(vitesse || 0) > 600 ? .86 : 1, maj: x => { vis = x; rend(); },
       fin: () => { aT = null; vis = vers; pose = true; rend(); if (vers === 0) { const s = S(); if (s && R.classList.contains("sOuv")) s.ferme(); } } }); aT.vers = vers; }
@@ -113,7 +141,7 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
   /* ---- le geste du tiroir (sur le tiroir et sur les ronds) : suit le doigt ; la grille défile, on ne tire que quand elle est tout en haut ---- */
   const defilant = (el, stop) => { for (let e = el; e && e !== stop; e = e.parentElement) { const cs = getComputedStyle(e);
       if (/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) return e; } return null; };
-  let g = null, apresGlisse = 0;
+  g = null; let apresGlisse = 0;
   const debut = (x, y, cible) => { g = null; if (!ouvert || ent < .99) return; const pan = cible.closest && cible.closest("#sPan"), bar = cible.closest && cible.closest("#sBar");
     if (!pan && !bar) return; if (cible.closest("input")) return;
     g = { x0: x, y0: y, suivi: false, sc: pan && !cible.closest(".sH") ? defilant(cible, pan) : null, hist: [{ y, t: performance.now() }] }; };
@@ -165,14 +193,16 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
       Object.keys(s0.libre || {}).forEach(q => { if (P.libre[q] !== s0.libre[q]) P.libre[q] = s0.libre[q]; }); try { P.couleurLibre("bl", P.libre.bl); } catch (e) {}
       if (signe() !== s0.signe) { enleveCharms(); const b = boite(); s0.charms.forEach(c => { const el = c.el.cloneNode(true); el._s = c.s; el._r = c.r; el._f = c.f; b.appendChild(el); }); }
     }, 350); }
-  function ouvre() { if (ouvert) return; ouvert = true; fermant = false; OF = null; if (aE) { aE.stop(); aE = null; } snap = prend(); R.classList.add("gOuv"); vis = hM(); ent = 0; rend();
+  let aAnnuler = 0;
+  const annuleTard = () => { clearTimeout(aAnnuler); aAnnuler = setTimeout(() => { aAnnuler = 0; annule(); }, 900); };
+  function ouvre() { if (ouvert) return; const enAttente = !!aAnnuler; if (enAttente) { clearTimeout(aAnnuler); aAnnuler = 0; annule(); } ouvert = true; fermant = false; OF = null; if (aE) { aE.stop(); aE = null; } if (!enAttente) snap = prend(); classe("gOuv", true); vis = hM(); ent = 0; rend();
     const s = S(); if (s) s.ouvre(dernier);
-    requestAnimationFrame(() => { R.classList.add("gIn"); entree(1); });
+    requestAnimationFrame(() => { classe("gIn", true); entree(1); });
     try { boite().scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }
   /* la carte repart TOUT DE SUITE avec l'appli (elle suit p depuis là où elle est) ; le tiroir et les ronds s'en vont en même temps */
   function ferme(ensuite) { if (!ouvert) { ensuite && ensuite(); return; } const g0 = geo(Math.min(Math.max(vis, 0), hM()));
-    if (aT) { aT.stop(); aT = null; } R.classList.remove("gIn"); ouvert = false; fermant = true; OF = g0; p = 1;
-    entree(0, () => { fermant = false; R.classList.remove("gOuv"); vis = 0; rend(); const s = S(); if (s && R.classList.contains("sOuv")) s.ferme(); });
+    if (aT) { aT.stop(); aT = null; } classe("gIn", false); ouvert = false; fermant = true; OF = g0; p = 1;
+    entree(0, () => { fermant = false; classe("gOuv", false); vis = 0; rend(); const s = S(); if (s && R.classList.contains("sOuv")) s.ferme(); });
     ensuite && ensuite(); }
   const enHaut = () => setTimeout(() => { try { boite().scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {} }, 200);
 
@@ -187,10 +217,10 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
     if (m.origin !== O || !m.data || typeof m.data !== "object") return;
     const d = m.data;
     if (d.loginail === "g-geo") { ["W", "H", "HAUTO", "s0", "safeB"].forEach(k => { if (typeof d[k] === "number" && isFinite(d[k])) G[k] = d[k]; }); rend(); }
-    else if (d.loginail === "g-p" && typeof d.p === "number") { p = d.p; if (!ouvert) rend(); }
+    else if (d.loginail === "g-p" && typeof d.p === "number") { p = d.p; if (!ouvert) { bougeP(); rend(); } }
     if (!P.pret) return;
     if (d.loginail === "g-ouvre") ouvre();
-    else if (d.loginail === "g-annule") { annule(); ferme(); enHaut(); }
+    else if (d.loginail === "g-annule") { ferme(); enHaut(); annuleTard(); }
     else if (d.loginail === "g-ferme") ferme();
     else if (d.loginail === "g-enregistre") { const r = window.enregistrePerso ? window.enregistrePerso() : false;
       if (r === true) { let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {} snap = prend(); dit({ loginail: "g-enregistre", br }); }
