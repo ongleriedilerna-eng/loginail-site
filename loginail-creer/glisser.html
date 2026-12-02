@@ -22,7 +22,7 @@ addEventListener("message", m => {
   const f = b.arrondi ? "&arrondi=1" : b.coffin ? "&coffin=1" : b.epure ? "&epure=1" : "";
   const q = new URLSearchParams({ style: b.style || 1, couleur: b.couleur || "noir", mode: "jour", police: b.police || "elegante", paillettes: b.paillettes || "non" });
   if (b.fond) q.set("fond", b.fond);
-  location.replace("personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&glisser=1&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
+  location.replace("personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1&glisser=1&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
 });
 const dis = () => { if (recu) return; try { parent.postMessage({ loginail: "pret", glisser: 1 }, "*"); } catch (e) {} setTimeout(dis, 600); }; dis();
 </script>

@@ -888,6 +888,11 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           enCours = W.appliqueLook(LK[+b.dataset.i]).catch(() => {}); await enCours; enCours = null; clearInterval(gd); haut(); remini(); }); },
     };
     remini();
+    /* 03/12 (D195, Mon site « tirer vers le bas ») : l'appli pose CE studio sous son site (loginail-creer/perso/glisser.js) et a besoin d'ouvrir,
+       fermer, prendre une photo de ses choix et tout remettre (✕). Rien ne change pour le studio lui-même. */
+    W.STUDIO_IN = { ouvre, ferme, get ouvert() { return ouvert; },
+      prend: () => ({ forme: formeOn, ent: entNow(), pol: polNow(), fond: fondNow(), poses: (P.poses ? P.poses() : []).slice(), bij: new Set(bijOn) }),
+      remet: s => { if (!s) return; snap = s; annule(); snap = null; }, majBoutons };
   }
   function suit(racine) { const tour = w => { try { const D = w.document; if (D.documentElement.classList.contains("col") && !D.documentElement.classList.contains("studio") && D.getElementById("onglets")) pose(D);
       for (let i = 0; i < w.frames.length; i++) tour(w.frames[i]); } catch (e) {} };
