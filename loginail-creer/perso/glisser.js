@@ -37,7 +37,15 @@ html.glisser body #sBar .sPoiB{display:none!important}
 html.glisser body #sBar .sB{pointer-events:auto;opacity:0;transform:translateY(16px) scale(.6);transition:opacity .15s,transform .2s}
 html.glisser.gIn body #sBar .sB{opacity:1;transform:none;transition:opacity .25s calc(60ms + var(--gi,0) * 45ms),transform .5s cubic-bezier(.2,1.25,.35,1) calc(60ms + var(--gi,0) * 45ms)}
 html.glisser:not(.gOuv) body #sBar .sB,html.glisser.gBarX body #sBar .sB{pointer-events:none}
-html.glisser body #sBar .sB small{font-size:11.5px;font-weight:500;color:#1E1C1B;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:2px 8px;border-radius:10px;white-space:nowrap}
+html.glisser body #sBar .sB small{font-size:11px;line-height:1.25;font-weight:500;color:#1E1C1B;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:1px 7px;border-radius:10px;white-space:nowrap}
+/* 03/12 (Marie : « les ronds plus petits ») : rond 48 px (au lieu de 54 + son liseré), icônes réduites d'autant ; le bouton entier reste la zone de toucher (≥ 44 px) */
+html.glisser body #sBar .sB{gap:4px!important;min-height:44px;min-width:44px}
+html.glisser body #sBar .sB .rd{width:48px!important;height:48px!important}
+html.glisser body #sBar .sB .rd svg{width:25px!important;height:25px!important}
+html.glisser body #sBar .sB .rd .aa{font-size:19.5px!important}
+html.glisser body #sBar .sB .rd .emoR{font-size:21px!important}
+html.glisser body #sBar .sB .rd img{width:34px!important;height:34px!important}
+html.glisser body #sBar .sB .rd.nacre{font-size:19.5px!important}
 /* le panneau du studio = le tiroir : sa hauteur suit le doigt (--gph, --gpy) */
 html.glisser body #sPan{height:var(--gph,300px)!important;transform:translateY(var(--gpy,110%))!important;transition:none!important;z-index:40!important}
 html.glisser body #sPan .sPoi{pointer-events:none}
@@ -45,7 +53,7 @@ html.glisser body #sPan .gPlus{border:0;background:none;padding:2px 0 0;margin:0
 /* la petite bulle d'aide de Personnaliser (« Touche ton charm… ») : sur le haut de la carte, sur 2 lignes s'il le faut, jamais hors de l'écran */
 html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!important;width:max-content!important;max-width:calc(100vw - 32px)!important;white-space:normal!important;text-align:center;border-radius:18px!important;z-index:45!important}
 @media (prefers-reduced-motion:reduce){html.glisser body #sBar .sB{transform:none!important;transition:opacity .2s!important}}
-@media (max-width:340px){html.glisser body #sBar .sB small{font-size:10.5px;padding:2px 6px}}`;
+@media (max-width:340px){html.glisser body #sBar .sB small{padding:1px 5px}}`;
   document.head.appendChild(st);
 
   const P = window.Pilote; if (!P) return;
@@ -55,7 +63,7 @@ html.glisser body #bulle{top:calc(var(--gy,60px) + 10px)!important;left:50%!impo
   const G = { W: innerWidth, H: innerHeight, HAUTO: 60, s0: innerWidth / 390, safeB: 0 };
   const hM = () => Math.round(Math.max(230, Math.min(330, G.H * .42)));
   const hG = () => Math.round(G.H * .85);
-  const BARH = () => (G.W < 341 ? 76 : 82);
+  const BARH = () => (G.W < 341 ? 68 : 72);   /* hauteur des ronds + étiquette (ronds 48 px, 03/12) */
   /* la carte pour un tiroir ouvert de v px : entre le haut et les ronds */
   const geo = v => { const bas = G.H - v - BARH() - 12 - (v ? 0 : G.safeB), z = Math.max(.25, Math.min(G.s0 * .9, (bas - G.HAUTO) / VU));
     return { x: (G.W - 390 * z) / 2, y: G.HAUTO, z }; };
