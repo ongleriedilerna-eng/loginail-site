@@ -1153,6 +1153,15 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 }
 @keyframes os-balance{0%,100%{rotate:-7deg}50%{rotate:7deg}}
 @media (prefers-reduced-motion:reduce){.ordi-seul .os-cerise,.ordi-seul .os-ch{animation:none}}
+/* Prix : carte Gratuit (D140) */
+.g-sous{color:#6A605B;font-size:15.5px;max-width:26em;margin:-22px auto 26px;text-wrap:pretty}
+.g-gratuit{max-width:440px;margin:0 auto 30px;background:#fff;border-radius:26px;padding:22px 20px;text-align:left;box-shadow:0 1px 2px rgba(30,28,27,.04),0 24px 50px -32px rgba(140,40,80,.4)}
+.g-tt{display:flex;justify-content:space-between;align-items:baseline}
+.g-tt b{font:400 40px/1 Titre,Georgia,serif;color:var(--encre)}
+.g-tt span{color:#6A605B;font-size:14px}
+.g-gratuit ul{list-style:none;display:grid;gap:11px;margin:16px 0 0;padding:16px 0 0;border-top:1px solid rgba(30,28,27,.08)}
+.g-gratuit li{display:flex;gap:11px;align-items:center;font-size:15.5px}
+.g-gratuit li svg{flex:none;width:20px;height:20px}
 </style></head>
 <body>
 <div class="ordi-seul">
@@ -1380,13 +1389,17 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 <section class="n-prixs" id="abonnement">
   <div class="k">Ton abonnement</div>
   <h2 class="serif">Un prix. <em>Tout dedans.</em></h2>
+  <p class="g-sous">L’appli est <b>gratuite, pour toujours</b>. Tu paies seulement si tu veux ton site en ligne.</p>
+  <div class="g-gratuit">
+    <div class="g-tt"><b>Gratuit</b><span>pour toujours</span></div>
+    <ul><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton agenda et tes fiches clientes</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ta caisse et ton bilan du mois</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ta liste d’attente</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Les anniversaires et « Elle me doit »</li></ul>
+  </div>
   <div class="n-prix">
     <span class="offert">Sans engagement</span>
     <div class="montant">49,99 €<small> /mois</small></div>
     <p class="rent">Rentabilisé avec une seule cliente en plus.</p>
-    <ul><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton site en ligne, à ton image</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rappels SMS illimités</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Réservations 24 h/24</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ta liste d’attente qui se remplit</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#FBE7EE"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#B03562" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>0 % de commission</li></ul>
+    <ul><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#B03562"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout le gratuit, en plus</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#B03562"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton site en ligne, à ton image</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#B03562"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Réservations 24&nbsp;h/24</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#B03562"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>0&nbsp;% de commission</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#B03562"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rappels SMS illimités</li></ul>
     <a class="as officiel" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="190" height="60"></a>
-    <p class="rent" style="margin-top:14px">L’agenda, les fiches clientes et la caisse&nbsp;: gratuits, pour toujours.</p>
     <p class="petit">Sans engagement. Payé avec ton compte Apple :<br>tu arrêtes quand tu veux, dans les Réglages de ton iPhone.</p>
   </div>
 </section>
@@ -1413,6 +1426,7 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 <section class="faq" style="padding-top:20px"><div class="wrap">
   <div class="k">Bon à savoir</div>
   <div style="margin-top:14px">
+    <details><summary>C’est vraiment gratuit&nbsp;?</summary><p>Oui. Ton agenda, tes fiches clientes et ta caisse sont gratuits, pour toujours. Tu paies seulement si tu veux ton site en ligne, tes réservations et tes SMS : 49,99&nbsp;€ par mois, sans engagement.</p></details>
     <details><summary>Pas douée en informatique&nbsp;?</summary><p>Tu colles ton lien Google Maps ou Planity dans l’appli. Elle récupère tes photos, tes prestations et tes prix. Ensuite, tout se change avec le doigt.</p></details>
     <details><summary>Mes clientes doivent télécharger l’appli&nbsp;?</summary><p>Non. Elles réservent sur ton site, depuis ton lien Instagram. L’appli, c’est pour toi.</p></details>
     <details><summary>Et si je n’aime pas&nbsp;?</summary><p>L’appli est gratuite&nbsp;: tu l’essaies autant que tu veux. L’abonnement est sans engagement&nbsp;: tu arrêtes quand tu veux, dans les Réglages de ton iPhone, sans frais.</p></details>
