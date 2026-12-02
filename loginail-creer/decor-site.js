@@ -71,12 +71,12 @@
   const suisPhoto = (h, ph) => { if (!ro) return; if (h !== vuH) { if (vuH) ro.unobserve(vuH); vuH = h; ro.observe(h); } if (ph && ph !== vuPh) { if (vuPh) ro.unobserve(vuPh); vuPh = ph; ro.observe(ph); } };
 
   /* ---- 30/11 (D171) : LE RECADRAGE DE SA PHOTO D'EN-TÊTE (écran « Ta photo » de Personnaliser, perso/photo-entete.js) ----
-     BR.cadrage = { s, cx, cy } : s = agrandissement (×1 à ×4), cx / cy = le point de la photo (0 à 1) qui est au centre de la case ;
+     BR.cadrage = { s, cx, cy } : s = agrandissement (×0,1 à ×4 ; 02/12 : sous ×1 = rétrécie), cx / cy = le point de la photo (0 à 1) qui est au centre de la case ;
      ou { sans: 1 } = elle a enlevé sa photo (une case douce à ses couleurs à la place).
      Posé sur TOUTES les cases de l'en-tête qui montrent sa photo du haut (fond d'image ou <img>), quelle que soit l'en-tête,
      téléphone ET ordinateur : on recalcule pour la taille de chaque case, et on serre toujours pour qu'il n'y ait jamais de trou. */
   let cadrage = null;
-  const okC = c => !!c && typeof c === "object" && (c.sans === 1 || [c.s, c.cx, c.cy].every(x => typeof x === "number" && isFinite(x)) && c.s >= 1 && c.s <= 4 && c.cx >= 0 && c.cx <= 1 && c.cy >= 0 && c.cy <= 1);
+  const okC = c => !!c && typeof c === "object" && (c.sans === 1 || [c.s, c.cx, c.cy].every(x => typeof x === "number" && isFinite(x)) && c.s >= .1 && c.s <= 4 && c.cx >= 0 && c.cx <= 1 && c.cy >= 0 && c.cy <= 1);
   const netC = c => !okC(c) ? null : c.sans === 1 ? { sans: 1 } : { s: Math.round(c.s * 1000) / 1000, cx: Math.round(c.cx * 1e4) / 1e4, cy: Math.round(c.cy * 1e4) / 1e4 };
   const abs = u => { try { return new URL(u, document.baseURI).href; } catch (e) { return u || ""; } };
   const bgUrl = el => { const m = /url\((['"]?)(.*?)\1\)/.exec(el.style.backgroundImage || ""); return m ? m[2] : ""; };
@@ -89,11 +89,17 @@
     return [...document.querySelectorAll('[data-s="accueil"]')].flatMap(h => [...h.querySelectorAll(".he-ph,img")]).filter(el =>
       !el.closest(".bjW") && abs(el.tagName === "IMG" ? el.getAttribute("src") || "" : bgUrl(el)) === u); };
   /* pose une image n (largeur nw × nh) dans une case fw × fh, selon le recadrage c ; rend la taille et la place (en px) de l'image, toujours sans trou */
+  /* 02/12 (Marie : « qu'elle puisse agrandir OU rétrécir ») : s < 1 = la photo plus petite que la case ; elle reste toujours entière DANS la case,
+     et le tour prend une couleur douce de son site (comme quand elle enlève sa photo) */
+  const borne = (v, a, b) => Math.min(Math.max(a, b), Math.max(Math.min(a, b), v));
   const place = (nw, nh, fw, fh, c) => { const k = Math.max(fw / nw, fh / nh) * c.s, w = nw * k, h = nh * k;
-    const cx = Math.min(1 - fw / 2 / w, Math.max(fw / 2 / w, c.cx)), cy = Math.min(1 - fh / 2 / h, Math.max(fh / 2 / h, c.cy));
+    const cx = borne(c.cx, fw / 2 / w, 1 - fw / 2 / w), cy = borne(c.cy, fh / 2 / h, 1 - fh / 2 / h);
     return { w, h, x: fw / 2 - cx * w, y: fh / 2 - cy * h, cx, cy }; };
+  const DOUX = "color-mix(in srgb,var(--acc,#B5475E) 16%,#F7F0EC)";
   const PROPS = ["background-size", "background-position", "background-repeat", "box-shadow", "object-fit", "object-position", "scale", "transform-origin", "clip-path"];
-  const efface = el => { PROPS.forEach(p => el.style.removeProperty(p)); delete el.dataset.lgnC; };
+  const PETIT = ["padding", "box-sizing", "background-color"];   /* posées seulement quand la photo est rétrécie (s < 1) */
+  const petitOff = el => { if (el.dataset.lgnS) { PETIT.forEach(p => el.style.removeProperty(p)); delete el.dataset.lgnS; } };
+  const efface = el => { PROPS.forEach(p => el.style.removeProperty(p)); petitOff(el); delete el.dataset.lgnC; };
   const roC = window.ResizeObserver ? new ResizeObserver(() => requestAnimationFrame(cadre)) : null, vusC = new WeakSet();
   function cadre() { const L = cases(), u = une();
     document.querySelectorAll("[data-lgn-c]").forEach(el => { if (!cadrage || !L.includes(el)) efface(el); });
@@ -111,7 +117,14 @@
       el.style.removeProperty("box-shadow");
       const [nw, nh] = taille(u), fw = el.clientWidth, fh = el.clientHeight; if (!nw || !fw || !fh) return;
       if (!img) { const p = place(nw, nh, fw, fh, cadrage);
+        if (cadrage.s < .999) { el.dataset.lgnS = "1"; imp(el, "background-color", DOUX); } else petitOff(el);
         imp(el, "background-size", `${p.w.toFixed(1)}px ${p.h.toFixed(1)}px`); imp(el, "background-position", `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`); imp(el, "background-repeat", "no-repeat"); return; }
+      /* une <img> rétrécie : sa photo posée dans un cadre intérieur (marges), le tour à la couleur douce */
+      if (cadrage.s < .999) { const p = place(nw, nh, fw, fh, cadrage); el.dataset.lgnS = "1";
+        ["scale", "clip-path", "transform-origin"].forEach(q => el.style.removeProperty(q));
+        imp(el, "box-sizing", "border-box"); imp(el, "background-color", DOUX); imp(el, "object-fit", "fill"); imp(el, "object-position", "50% 50%");
+        imp(el, "padding", `${Math.max(0, p.y).toFixed(1)}px ${Math.max(0, fw - p.x - p.w).toFixed(1)}px ${Math.max(0, fh - p.y - p.h).toFixed(1)}px ${Math.max(0, p.x).toFixed(1)}px`); return; }
+      petitOff(el);
       /* une <img> (object-fit: cover) : on la place à ×1, puis on l'agrandit depuis le centre de sa case, et on recoupe ce qui dépasse */
       const p = place(nw, nh, fw, fh, cadrage), k0 = Math.max(fw / nw, fh / nh), w0 = nw * k0, h0 = nh * k0, s = cadrage.s;
       imp(el, "object-fit", "cover"); imp(el, "object-position", `${(fw / 2 - p.cx * w0).toFixed(1)}px ${(fh / 2 - p.cy * h0).toFixed(1)}px`);

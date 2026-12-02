@@ -9,7 +9,7 @@
 <link rel="preload" href="../loginail-site/fonds-100.js?v=1511" as="script">
 <script>/* 02/12 (Marie : « ça part pas assez vite ») : dans l'appli (?studio), les 12 fichiers du studio partent dès l'arrivée (avant : découverts tout à la fin de la page) */
 if (/[?&]studio(=|&|$)/.test(location.search)) ["colonne.js?v=2711g", "icones-entetes.js?v=2811e", "emoji-bijoux.js?v=2811c", "familles-ecritures.js?v=2011", "formes-cent.js?v=2811a", "formes-nouvelles.js?v=2911b",
-  "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=3011w"]
+  "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=0212p"]
   .forEach(f => { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "../idees/creer-dans-appli-2611/" + f; document.head.appendChild(l); });
 </script>
 <script src="../charms-cat.js?v=11191412"></script>
@@ -2080,7 +2080,7 @@ body.surCharms .etoN.sousAide{margin:8px 0 2px!important}
 })();
 </script>
 <script src="perso/perso-vrai.js?v=3011d171"></script>
-<script src="perso/photo-entete.js?v=3011a"></script><!-- 30/11 (D171) : toucher sa photo d'en-tête = l'écran « Ta photo » -->
+<script src="perso/photo-entete.js?v=0212p"></script><!-- 30/11 (D171) : toucher sa photo d'en-tête = l'écran « Ta photo » -->
 <script src="perso/pipette.js?v=2111a"></script>
 <!-- 21/11 (Marie) : nouvelle ouverture (look Sirène + « Créer le mien » → classique), remplace le coup de baguette -->
 <script src="perso/ouverture.js?v=2711po"></script>
@@ -2782,7 +2782,7 @@ if (/[?&]studio(=|&|$)/.test(location.search)) {
   document.documentElement.classList.add("sAttente");
   const S = "../idees/creer-dans-appli-2611/";
   ["colonne.js?v=2711g", "icones-entetes.js?v=2811e", "emoji-bijoux.js?v=2811c", "familles-ecritures.js?v=2011", "formes-cent.js?v=2811a", "formes-nouvelles.js?v=2911b",
-   "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=3011w"]
+   "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=0212p"]
     .forEach(f => document.write('<script src="' + S + f + '"><\/script>'));
   document.write('<style>html.sAttente:not(.sPret) body>*{visibility:hidden!important}html.sAttente:not(.sPret) body::after{content:"";position:fixed;inset:0;z-index:99999;background:#F4EEE7 radial-gradient(circle,#C9A0AF 0 7px,transparent 7.5px) center/100% 100% no-repeat;animation:sRespire 1.4s ease-in-out infinite}@keyframes sRespire{50%{opacity:.55}}<\/style>');
   document.write('<script>COLONNE.suit(window);STUDIO.suit(window);setTimeout(function(){document.documentElement.classList.add("sPret")},20000);<\/script>');

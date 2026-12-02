@@ -5,6 +5,10 @@
    · « Changer de photo » = les photos de son iPhone ; « Enlever » = une question, puis une case rose « + Ajoute ta photo » ;
    · « Annuler » = rien ne change ; « C'est bon » = c'est sur son site.
    Sur la photo : une étiquette « Touche pour modifier » qui bat 3 fois.
+   02/12 (Marie : « Touche pour modifier, c'est moche » ; « qu'elle puisse agrandir OU rétrécir, là c'est bloqué ») :
+   · l'étiquette devient un petit rond de verre avec un crayon (façon iPhone), qui apparaît avec un ressort ;
+   · elle peut rétrécir sa photo (jusqu'à la voir entière, et au moins ×0,5) : le tour prend une couleur douce de son site ;
+   · aux limites (trop grand, trop petit, trop loin) la photo résiste comme un élastique, puis revient en douceur au lâcher (apple-design).
    Le recadrage vit dans son site (loginail-creer/decor-site.js : BR.cadrage), enregistré avec le reste (perso-vrai.js),
    et posé sur toutes les en-têtes avec photo, téléphone ET ordinateur. */
 (() => {
@@ -22,6 +26,7 @@
 #tpEdit .tpHaut b{font:italic 500 19px Literata,serif}
 #tpEdit .tpHaut span{min-width:70px}
 #tpEdit .tpScene{flex:1;position:relative;overflow:hidden;touch-action:none;min-height:0;cursor:grab}
+#tpEdit .tpFondS{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #tpEdit .tpScene img{position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #tpEdit .tpCadre{position:absolute;pointer-events:none;transform:scale(.94);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 #tpEdit.ouvert .tpCadre{transform:none}
@@ -59,23 +64,29 @@
 
   /* ce qui se pose DANS son site (l'étiquette et la case rose) — jamais sur le site publié : seulement ici, dans Personnaliser */
   const CSS_SITE = `
-.tpEt{position:absolute;z-index:40;background:rgba(255,255,255,.94);color:#1E1C1B;border-radius:99px;padding:6px 12px 6px 9px;font:400 12.5px/1 Jost,sans-serif;display:flex;align-items:center;gap:6px;
-  box-shadow:0 4px 12px -4px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;white-space:nowrap;transform-origin:100% 100%;animation:tpPouls 1.6s ease-in-out 3}
-.tpEt svg{width:14px;height:14px;flex:none}
-@keyframes tpPouls{50%{transform:scale(1.08)}}
+.tpEt{position:absolute;z-index:40;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 6px 16px -6px rgba(0,0,0,.4);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  animation:tpArrive .5s cubic-bezier(.34,1.56,.64,1) both;transition:transform .12s ease-out}
+.tpEt:active{transform:scale(.88)}
+.tpEt svg{width:17px;height:17px;flex:none}
+.tpEt::after{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:0 0 0 0 rgba(255,255,255,.75);animation:tpHalo 1.4s ease-out .5s 2;pointer-events:none}
+@keyframes tpArrive{from{opacity:0;transform:scale(.4)}}
+@keyframes tpHalo{to{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+@media (prefers-reduced-transparency:reduce){.tpEt{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .tpVide{position:absolute;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#B0607A;font:400 14px Jost,sans-serif;
   border:2px dashed #E3A9BA;border-radius:16px;background:rgba(255,255,255,.35);cursor:pointer;pointer-events:auto;box-sizing:border-box}
 .tpVide i{width:44px;height:44px;border-radius:50%;background:#E3A9BA;color:#fff;font:400 30px/42px Jost,sans-serif;text-align:center;font-style:normal}
-@media (prefers-reduced-motion:reduce){.tpEt{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.tpEt,.tpEt::after{animation:none}}`;
 
   { const st = D.createElement("style"); st.id = "tpCss"; st.textContent = CSS; D.head.appendChild(st); }
   const ed = D.createElement("div"); ed.id = "tpEdit"; ed.setAttribute("aria-hidden", "true"); ed.setAttribute("role", "dialog"); ed.setAttribute("aria-label", "Ta photo");
   ed.innerHTML = `<div class="tpCol">
     <div class="tpHaut"><button type="button" class="tpAnnuler">Annuler</button><b>Ta photo</b><span></span></div>
-    <div class="tpScene"><img class="tpImg" alt=""><svg class="tpVoile" aria-hidden="true"></svg><div class="tpCadre"></div><div class="tpAide">Glisse pour la placer · écarte deux doigts pour l'agrandir</div></div>
+    <div class="tpScene"><svg class="tpFondS" aria-hidden="true"></svg><img class="tpImg" alt=""><svg class="tpVoile" aria-hidden="true"></svg><div class="tpCadre"></div><div class="tpAide">Glisse pour la placer · pince pour l'agrandir ou la rétrécir</div></div>
     <div class="tpReg">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-      <input type="range" class="tpZoom" min="1" max="4" step="0.01" value="1" aria-label="Agrandir">
+      <input type="range" class="tpZoom" min="0.5" max="4" step="0.01" value="1" aria-label="Agrandir ou rétrécir">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/></svg>
     </div>
     <div class="tpActions">
@@ -90,13 +101,20 @@
     <button type="button" class="tpOui">Oui, enlever</button><button type="button" class="tpNon">Non, la garder</button></div>`;
   const pop = D.createElement("div"); pop.id = "tpPop";
   D.body.append(ed, conf, pop);
-  const q = s => ed.querySelector(s), sc = q(".tpScene"), img = q(".tpImg"), cad = q(".tpCadre"), voile = q(".tpVoile"), aide = q(".tpAide"), zoom = q(".tpZoom");
+  const q = s => ed.querySelector(s), sc = q(".tpScene"), fondS = q(".tpFondS"), img = q(".tpImg"), cad = q(".tpCadre"), voile = q(".tpVoile"), aide = q(".tpAide"), zoom = q(".tpZoom");
   const dit = t => { pop.textContent = t; pop.classList.add("vu"); clearTimeout(dit.t); dit.t = setTimeout(() => pop.classList.remove("vu"), 1600); };
 
   /* même calcul que le site (decor-site.js) : l'image couvre toujours tout le cadre */
+  const borne = (v, a, b) => Math.min(Math.max(a, b), Math.max(Math.min(a, b), v));
   const place = (nw, nh, fw, fh, c) => { const k = Math.max(fw / nw, fh / nh) * c.s, w = nw * k, h = nh * k;
-    const cx = Math.min(1 - fw / 2 / w, Math.max(fw / 2 / w, c.cx)), cy = Math.min(1 - fh / 2 / h, Math.max(fh / 2 / h, c.cy));
+    const cx = borne(c.cx, fw / 2 / w, 1 - fw / 2 / w), cy = borne(c.cy, fh / 2 / h, 1 - fh / 2 / h);
     return { w, h, x: fw / 2 - cx * w, y: fh / 2 - cy * h, cx, cy, k }; };
+  /* l'élastique d'Apple : plus on dépasse, moins ça suit */
+  const elast = (o, dim) => (o * dim * .55) / (dim + .55 * Math.abs(o));
+  /* le plus petit : la photo entière dans la case, et au moins ×0,5 */
+  const sMin = () => { if (!br || !br.w) return .5; const a = F.w / br.w, b = F.h / br.h; return Math.max(.1, Math.min(.5, Math.min(a, b) / Math.max(a, b))); };
+  const doux = () => { let c = ""; try { c = P.W.getComputedStyle(P.D.documentElement).getPropertyValue("--acc").trim(); } catch (e) {}
+    return `color-mix(in srgb,${c || "#B5475E"} 16%,#F7F0EC)`; };
   const charge = src => new Promise(ok => { const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok(null); i.src = src; });
   /* une photo de l'iPhone → une image légère (comme les autres photos de Personnaliser : 1400 px, JPEG) */
   const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
@@ -134,15 +152,30 @@
     Object.assign(cad.style, { width: fw + "px", height: fh + "px", left: F.x + "px", top: F.y + "px" });
     /* tout le dehors de la forme est assombri d'un seul calque sur toute la scène (pas de raccord) ; le trait blanc suit la forme */
     const W2 = sc.clientWidth, H2 = sc.clientHeight, t = `translate(${F.x} ${F.y}) scale(${F.w / Fs.w} ${F.h / Fs.h})`;
-    voile.setAttribute("viewBox", `0 0 ${W2} ${H2}`);
+    voile.setAttribute("viewBox", `0 0 ${W2} ${H2}`); fondS.setAttribute("viewBox", `0 0 ${W2} ${H2}`);
+    fondS.innerHTML = `<path transform="${t}" d="${Fs.d}" fill="${doux()}"/>`;
     voile.innerHTML = `<defs><mask id="tpMasque" maskUnits="userSpaceOnUse" x="0" y="0" width="${W2}" height="${H2}"><rect width="${W2}" height="${H2}" fill="#fff"/><path transform="${t}" d="${Fs.d}" fill="#000"/></mask></defs>
       <rect width="${W2}" height="${H2}" fill="rgba(20,18,18,.62)" mask="url(#tpMasque)"/>
       <path class="tpTrait" transform="${t}" d="${Fs.d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
     /* la grille (pendant qu'elle bouge) : juste sur la forme */
     try { const bb = voile.querySelector(".tpTrait").getBBox(), kx = F.w / Fs.w, ky = F.h / Fs.h;
       if (bb.width > 4 && bb.height > 4) Object.assign(cad.style, { left: F.x + bb.x * kx + "px", top: F.y + bb.y * ky + "px", width: bb.width * kx + "px", height: bb.height * ky + "px" }); } catch (e) {} };
-  const dessine = () => { if (!br || !br.w) return; const p = place(br.w, br.h, F.w, F.h, br); br.cx = p.cx; br.cy = p.cy;
-    Object.assign(img.style, { width: p.w + "px", height: p.h + "px", left: F.x + p.x + "px", top: F.y + p.y + "px" }); zoom.value = br.s; };
+  const dessine = libre => { if (!br || !br.w) return; const p = place(br.w, br.h, F.w, F.h, br);
+    let x = p.x, y = p.y;
+    if (libre) { x += elast(F.w / 2 - br.cx * p.w - p.x, F.w); y += elast(F.h / 2 - br.cy * p.h - p.y, F.h); }   /* pendant le geste : elle peut dépasser un peu, ça résiste */
+    else { br.cx = p.cx; br.cy = p.cy; }
+    Object.assign(img.style, { width: p.w + "px", height: p.h + "px", left: F.x + x + "px", top: F.y + y + "px" }); zoom.min = sMin().toFixed(2); zoom.value = br.s; };
+  /* au lâcher : retour en douceur à une place permise (ressort sans rebond, réponse 0,35 s) */
+  let ressort = 0;
+  const revient = () => { if (!br || !br.w) return; cancelAnimationFrame(ressort);
+    const s1 = Math.min(4, Math.max(sMin(), br.s)), p1 = place(br.w, br.h, F.w, F.h, { s: s1, cx: br.cx, cy: br.cy }), a = { s: br.s, cx: br.cx, cy: br.cy }, b = { s: s1, cx: p1.cx, cy: p1.cy };
+    if (Math.abs(a.s - b.s) < 1e-3 && Math.abs(a.cx - b.cx) < 1e-4 && Math.abs(a.cy - b.cy) < 1e-4) return dessine();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { Object.assign(br, b); return dessine(); }
+    const w = 2 * Math.PI / .35, t0 = performance.now();
+    const pas = now => { const t = (now - t0) / 1000, f = (1 + w * t) * Math.exp(-w * t);   /* amortissement critique */
+      br.s = b.s + (a.s - b.s) * f; br.cx = b.cx + (a.cx - b.cx) * f; br.cy = b.cy + (a.cy - b.cy) * f;
+      if (f < .002) { Object.assign(br, b); dessine(); return; } dessine(true); ressort = requestAnimationFrame(pas); };
+    ressort = requestAnimationFrame(pas); };
 
   const ouvre = async (neuve) => { const L = deco(), c = cible(); if (!L || !c) return;
     const e = L.etat(), cd = e.cadrage;
@@ -153,8 +186,11 @@
     br = neuve ? { src, s: 1, cx: .5, cy: .5, neuve: true } : Object.assign({ src, s: 1, cx: .5, cy: .5 }, cd && !cd.sans ? cd : {});
     br.w = t[0]; br.h = t[1]; img.src = src;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
+    croix(false);
     placeCadre(); dessine(); };
-  const ferme = () => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); };
+  /* 02/12 : dans l'appli, la croix (qui ferme Personnaliser) est en haut à gauche, sur « Annuler » : elle s'efface tant que « Ta photo » est ouvert */
+  const croix = vue => { try { if (parent !== window) parent.postMessage({ loginail: "croix", vue }, "*"); } catch (e) {} };
+  const ferme = () => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); croix(true); };
 
   q(".tpAnnuler").onclick = ferme;
   q(".tpOk").onclick = () => { const L = deco(); if (!L || !br) return ferme();
@@ -162,7 +198,7 @@
     if (br.neuve) { gardeSrc = br.src; try { P.choisitPhoto(br.src); } catch (e) {} }   /* la nouvelle photo devient sa photo du haut (et rejoint ses photos) */
     L.cadrage(c); try { P.signale && P.signale("photo"); } catch (e) {}
     ferme(); dit("Ta photo est sur ton site"); };
-  zoom.oninput = () => { if (!br) return; br.s = +zoom.value; dessine(); aide.classList.add("cache"); };
+  zoom.oninput = () => { if (!br) return; cancelAnimationFrame(ressort); br.s = Math.max(sMin(), +zoom.value); dessine(); aide.classList.add("cache"); };
 
   /* glisser (1 doigt) et agrandir (2 doigts) — comme la maquette */
   const doigts = new Map(); let dep = null;
@@ -170,15 +206,16 @@
     const c = p.length >= 2 ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 } : p[0];
     const d = p.length >= 2 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
     return { c, d, s: br.s, cx: br.cx, cy: br.cy }; };
-  sc.addEventListener("pointerdown", e => { if (!br) return; try { sc.setPointerCapture(e.pointerId); } catch (x) {} doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); dep = etat(); sc.classList.add("bouge"); aide.classList.add("cache"); });
+  sc.addEventListener("pointerdown", e => { if (!br) return; cancelAnimationFrame(ressort); try { sc.setPointerCapture(e.pointerId); } catch (x) {} doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); dep = etat(); sc.classList.add("bouge"); aide.classList.add("cache"); });
   sc.addEventListener("pointermove", e => { if (!doigts.has(e.pointerId) || !dep) return; e.preventDefault();
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const now = etat();
-    if (dep.d && now.d) br.s = Math.min(4, Math.max(1, dep.s * now.d / dep.d));
+    if (dep.d && now.d) { const brut = Math.log(dep.s * now.d / dep.d), lo = Math.log(sMin()), hi = Math.log(4);   /* en « log » : rétrécir et agrandir se sentent pareil */
+      br.s = Math.exp(brut > hi ? hi + elast(brut - hi, 1) : brut < lo ? lo + elast(brut - lo, 1) : brut); }
     const k = Math.max(F.w / br.w, F.h / br.h) * br.s;
-    br.cx = dep.cx - (now.c.x - dep.c.x) / (br.w * k); br.cy = dep.cy - (now.c.y - dep.c.y) / (br.h * k); dessine(); });
-  const leve = e => { doigts.delete(e.pointerId); dep = doigts.size ? etat() : null; if (!doigts.size) sc.classList.remove("bouge"); };
+    br.cx = dep.cx - (now.c.x - dep.c.x) / (br.w * k); br.cy = dep.cy - (now.c.y - dep.c.y) / (br.h * k); dessine(true); });
+  const leve = e => { doigts.delete(e.pointerId); dep = doigts.size ? etat() : null; if (!doigts.size) { sc.classList.remove("bouge"); revient(); } };
   sc.addEventListener("pointerup", leve); sc.addEventListener("pointercancel", leve);
-  sc.addEventListener("wheel", e => { if (!br) return; e.preventDefault(); br.s = Math.min(4, Math.max(1, br.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); dessine(); aide.classList.add("cache"); }, { passive: false });
+  sc.addEventListener("wheel", e => { if (!br) return; e.preventDefault(); br.s = Math.min(4, Math.max(sMin(), br.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); dessine(); aide.classList.add("cache"); }, { passive: false });
   /* Safari (iPhone) : pas de zoom de toute la page pendant qu'elle écarte deux doigts */
   ["gesturestart", "gesturechange"].forEach(t => ed.addEventListener(t, e => e.preventDefault()));
 
@@ -208,7 +245,7 @@
       gardeSrc = null; return r; }; }
 
   /* ---- dans son site : l'étiquette « Touche pour modifier », la case rose, et le toucher ---- */
-  const PINCEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="#1E1C1B" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>`;
+  const PINCEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="#1E1C1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5.5l3 3M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>`;
   function marque() { const S = P.D; if (!S || !S.body) return;
     if (!S.getElementById("tpCssSite")) { const st = S.createElement("style"); st.id = "tpCssSite"; st.textContent = CSS_SITE; S.head.appendChild(st); }
     const c = cible(), L = deco(), cd = L && L.etat().cadrage, sans = !!(c && (c.vide || (cd && cd.sans)));
@@ -219,7 +256,7 @@
     let x = c.h.querySelector(":scope>" + (sans ? ".tpVide" : ".tpEt"));
     if (!x) { x = S.createElement("div"); x.setAttribute("role", "button");
       if (sans) { x.className = "tpVide"; x.setAttribute("aria-label", "Ajoute ta photo"); x.innerHTML = "<i>+</i>Ajoute ta photo"; }
-      else { x.className = "tpEt"; x.setAttribute("aria-label", "Modifier ta photo"); x.innerHTML = PINCEAU + "Touche pour modifier"; }
+      else { x.className = "tpEt"; x.setAttribute("aria-label", "Modifier ta photo"); x.innerHTML = PINCEAU; }
       c.h.appendChild(x); }
     if (sans) Object.assign(x.style, { left: v.x + 10 + "px", top: v.y + 10 + "px", width: v.w - 20 + "px", height: v.h - 20 + "px" });
     else { const w = x.offsetWidth, hh = x.offsetHeight; Object.assign(x.style, { left: Math.max(v.x + 8, v.x + v.w - w - 10) + "px", top: v.y + v.h - hh - 10 + "px" }); } }
