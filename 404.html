@@ -3,53 +3,55 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Page introuvable · Loginail</title>
-<link rel="icon" href="/favicon.svg">
+<link rel="icon" href="/loginail-site/ciel/icone-ciel.svg">
 <style>
-@font-face{font-family:Abril;src:url(/loginail-site/polices/AbrilFatface-400-latin.woff2) format("woff2");font-display:swap}
+/* 02/12 · Ciel (D198) : titres en Unbounded 700 */
+@font-face{font-family:Abril;src:url(/loginail-site/polices/Unbounded-700-latin.woff2) format("woff2");font-display:swap;size-adjust:78%}
 @font-face{font-family:Jost;font-weight:400;src:url(/loginail-site/polices/Jost-400-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Jost;font-weight:500;src:url(/loginail-site/polices/Jost-500-latin.woff2) format("woff2");font-display:swap}
-:root{--fond:#F6EFEA;--encre:#1E1C1B;--doux:#5E5550;--fram:#B03562;--rose:#E0628C;--pale:#FBE7EE}
+:root{--fond:#EEF6FD;--encre:#1C2B4B;--doux:#5A6B85;--fram:#1C2B4B;--rose:#8EC5EE;--pale:#DDEFFD}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#FBE3EA 0,#F6EFEA 70%);color:var(--encre);font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#DDEFFD 0,#EEF6FD 70%);color:var(--encre);font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .barre{display:flex;align-items:center;justify-content:center;height:64px}
 .marque{display:flex;align-items:center;gap:9px;font:500 13px Jost;letter-spacing:.3em;text-decoration:none;color:inherit}
 .marque img{width:30px;height:30px;border-radius:9px}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 24px 60px;position:relative}
 .k{font:500 12px Jost;letter-spacing:.2em;text-transform:uppercase;color:var(--fram)}
 h1{font:400 clamp(30px,8.6vw,46px)/1.06 Abril,serif;letter-spacing:-.015em;margin-top:10px}
-h1 em{font-style:normal;color:var(--fram)}
+h1 em{font-style:normal;color:var(--encre);background:#FFEBA3;border-radius:99px;padding:0 .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 p{margin:12px auto 0;max-width:330px;color:var(--doux);font-size:17px}
-.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;margin-top:24px;border-radius:99px;background:var(--encre);color:#fff;font:500 16px Jost;text-decoration:none;box-shadow:0 18px 34px -16px rgba(30,28,27,.6);transition:transform .15s}
+.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;margin-top:24px;border-radius:99px;background:var(--encre);color:#fff;font:500 16px Jost;text-decoration:none;box-shadow:0 18px 34px -16px rgba(28,43,75,.6);transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .lien{display:inline-block;margin-top:14px;font-size:14.5px;color:var(--fram);text-underline-offset:3px}
-.ch{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(80,30,50,.22));animation:fl 6s ease-in-out infinite}
+.ch{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(30,46,80,.22));animation:fl 6s ease-in-out infinite}
 @keyframes fl{0%,100%{translate:0 0}50%{translate:0 -9px}}
 .v{display:none}
 /* 1 · le 404 avec la cerise */
 body.v1 .v1,body.v2 .v2,body.v3 .v3{display:block}
 .gros{display:flex;align-items:center;justify-content:center;gap:4px;font:400 clamp(110px,34vw,170px)/1 Abril,serif;color:var(--encre);letter-spacing:-.03em}
-.gros img{width:.74em;height:.74em;object-fit:contain;animation:balance 3.2s ease-in-out infinite;transform-origin:50% 8%;filter:drop-shadow(0 14px 14px rgba(80,30,50,.25))}
+.gros img{width:.74em;height:.74em;object-fit:contain;animation:balance 3.2s ease-in-out infinite;transform-origin:50% 8%;filter:drop-shadow(0 14px 14px rgba(30,46,80,.25))}
 @keyframes balance{0%,100%{rotate:-7deg}50%{rotate:7deg}}
 /* 2 · le créneau introuvable */
-.rdv{width:min(320px,100%);margin:0 auto 26px;background:#fff;border-radius:24px;padding:18px;text-align:left;box-shadow:0 26px 50px -30px rgba(120,40,70,.6);rotate:-2deg}
+.rdv{width:min(320px,100%);margin:0 auto 26px;background:#fff;border-radius:24px;padding:18px;text-align:left;box-shadow:0 26px 50px -30px rgba(50,105,151,.6);rotate:-2deg}
 .rdv small{font:500 11px Jost;letter-spacing:.16em;text-transform:uppercase;color:var(--doux)}
 .rdv .h{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
 .rdv .h b{font:400 44px/1 Abril,serif}
 .rdv .h i{font-style:normal;font:500 13px Jost;color:var(--fram);background:var(--pale);border-radius:99px;padding:5px 12px}
-.rdv .l{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed #E6D8D3}
+.rdv .l{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed #BFDFFA}
 .rdv .l span{width:38px;height:38px;border-radius:50%;background:var(--pale);display:grid;place-items:center;font:400 18px Abril,serif;color:var(--fram)}
 .rdv .l div{font-size:14.5px;line-height:1.3}.rdv .l div b{display:block;font-weight:500}
 .rdv .l div em{font-style:normal;color:var(--doux)}
 /* 3 · la pluie de charms */
 .pluie{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.pluie img{position:absolute;top:-70px;animation:tombe linear infinite;filter:drop-shadow(0 8px 10px rgba(80,30,50,.2))}
+.pluie img{position:absolute;top:-70px;animation:tombe linear infinite;filter:drop-shadow(0 8px 10px rgba(30,46,80,.2))}
 @keyframes tombe{to{transform:translateY(calc(100dvh + 140px)) rotate(200deg)}}
 body.v3 main>*:not(.pluie){position:relative;z-index:1}
 body.v3 h1{font-size:clamp(40px,12vw,64px)}
 @media (prefers-reduced-motion:reduce){.ch,.gros img,.pluie img{animation:none}.pluie img{top:auto;bottom:10px}}
+.marque{font:700 19px/1 Abril,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important}.marque img{width:40px!important;height:auto!important;border-radius:0!important}
 </style></head>
 <body>
-<header class="barre"><a class="marque" href="/"><img src="/loginail-site/icone-appli.svg" alt="">LOGINAIL</a></header>
+<header class="barre"><a class="marque" href="/"><img src="/loginail-site/ciel/logo-bleu-nuit.svg" alt="">loginail</a></header>
 <main>
   <!-- 1 -->
   <div class="v v1">
