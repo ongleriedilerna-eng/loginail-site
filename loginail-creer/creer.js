@@ -39,7 +39,7 @@ const PERSO = DEMO && !PO ? "personnaliser.html" + (Q.get("salon") === "moka" ? 
   : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour") + (PO ? "&ouverture=0&colonne=1" : "");
 
 /* ---------- le logo ---------- */
-const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="currentColor"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="currentColor"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F6F3EF)"/></g><text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="currentColor">LOGINAIL</text></svg>';
+const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#B03562"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#B03562"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F6F3EF)"/></g><text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="currentColor">LOGINAIL</text></svg>';
 $$("[data-logo]").forEach(e => { const a = document.createElement("a"); a.className = e.className; a.href = "../"; a.setAttribute("aria-label", "Loginail, accueil"); a.innerHTML = LOGO; a.style.color = "inherit"; e.replaceWith(a); });
 
 /* =====================================================================
