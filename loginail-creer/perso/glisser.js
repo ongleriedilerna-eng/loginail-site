@@ -42,7 +42,7 @@ html.glisser iframe#site{position:absolute!important;inset:0!important;width:100
   /* ---- les VRAIS choix ---- */
   function listes() {
     const FP = window.FORMES_PHOTO;
-    const entete = FP ? FP.liste.map(f => ({ k: f.k, n: String(f.nom).replace(/^\d+\s*·\s*/, ""), svg: FP.svg(f.k) })) : [];
+    const entete = FP ? FP.liste.map(f => ({ k: f.k, n: String(f.nom).replace(/^\d+\s*·\s*/, ""), svg: FP.svg(f.k), clip: FP.clip(f.k) })) : [];
     /* fonds : tous ceux que Marie a gardés (TRI_FONDS), la vignette = la vraie case du fond (couleur + image), recadrée comme dans le studio */
     const TRI = (window.TRI_FONDS || { tri: {}, reg: {} });
     const t = document.createElement("div"); const fonds = [];
