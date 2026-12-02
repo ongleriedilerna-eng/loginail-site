@@ -62,8 +62,12 @@
     if (t) { s.dataset.copie = 1; const c = document.createElement("style"); c.textContent = t; document.head.appendChild(c); } }); }
 
   P.branche = iframe => new Promise(ok => {
-    iframe.src = P.src();
-    iframe.addEventListener("load", async () => {
+    /* 02/12 (Marie : « quand j'appuie sur Personnaliser mon site, ça part pas assez vite ») : personnaliser.html lance déjà son site
+       dès que le cadre existe (sans attendre les ~20 fichiers de la page) ; s'il a la bonne adresse, on ne le recharge pas */
+    const s0 = P.src(), deja = iframe.getAttribute("src") === s0;
+    if (!deja) iframe.src = s0;
+    let parti = false; const go = () => { if (!parti) { parti = true; quand(); } };
+    const quand = async () => {
       const W = P.W = iframe.contentWindow, D = P.D = iframe.contentDocument; W.__pzFixe = 1; W.F100_AUSSI = 1;
       const st = D.createElement("style"); st.textContent = ".pret,.langues,.indiceD{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*:focus,*:focus-visible{outline:none!important}*{-webkit-tap-highlight-color:transparent}.lgn-sticker{outline:none!important}"; D.head.appendChild(st);
       renomme(D);
@@ -71,7 +75,10 @@
       /* 17/11 soir (Marie : « on doit mettre toutes les en-têtes ») : les 23 nouvelles en-têtes gardées (D21, D22),
          code de maquette idees/entetes-nouvelles/, injectées dans son site comme dans la maquette des en-têtes */
       /* 18/11 (Produit) : les nouvelles en-têtes sont maintenant DANS le site (pret.html charge entetes/entetes-plus*.js) */
-      if (!W.ENTETES || W.ENTETES.length < 40) for (const n of ["", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]) await new Promise(r => { const s = D.createElement("script"); s.src = `entetes/entetes-plus${n}.js?v=1811b`; s.onload = s.onerror = r; D.body.appendChild(s); });
+      /* 02/12 : pret.html charge DÉJÀ les 14 fichiers des en-têtes ; ENTETES est un « const » (pas sur window) → W.ENTETES était toujours vide
+         et les 14 fichiers étaient rechargés un par un (~0,8 s pour rien). On ne les recharge que s'ils manquent vraiment. */
+      const dejaEnt = D.querySelectorAll('script[src*="entetes/entetes-plus"]').length >= 14;
+      if (!dejaEnt && (!W.ENTETES || W.ENTETES.length < 40)) for (const n of ["", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]) await new Promise(r => { const s = D.createElement("script"); s.src = `entetes/entetes-plus${n}.js?v=1811b`; s.onload = s.onerror = r; D.body.appendChild(s); });
       try { const tous = W.eval("ENTETES"); const nom = k => (tous.find(x => x[0] === k) || [k, k])[1];
         P.ENT = GARDEES.filter(k => tous.some(x => x[0] === k)).map(k => [k, nom(k)]); } catch (e) { console.warn(e); }
       await attends(250); copieStyles();
@@ -86,7 +93,10 @@
       setTimeout(() => P.prechargePhotos(), 1500);
       brancheGestes();   /* 17/11 (Marie) : on ne touche plus le site pour choisir la partie à colorer (inutile) */
       P.pret = true; ok(P); signale("pret");
-    }, { once: true });
+    };
+    iframe.addEventListener("load", go, { once: true });
+    /* son site a déjà fini de charger avant que cette page soit prête : on continue tout de suite */
+    try { if (deja && iframe.contentDocument && iframe.contentDocument.readyState === "complete" && iframe.contentWindow.location.href !== "about:blank") go(); } catch (e) {}
   });
 
   /* 17/11 (Marie : « écran blanc, puis noir, ça bug ») — le RIDEAU : juste avant un changement, une copie figée de ce qu'elle voit

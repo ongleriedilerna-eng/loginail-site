@@ -37,7 +37,8 @@ addEventListener("message", m => {
        jamais la démo « Créer le mien » (look Sirène) : elle remplaçait son site par le « classique » au 1er toucher, rechargeait la page (son choix perdu)
        et « J'ai fini mon site » ne renvoyait rien à l'appli. ?ouverture=0 = Personnaliser s'ouvre directement sur SON site. */
     /* 30/11 (D135, Marie : « le brancher pour de vrai ») : &studio = Personnaliser s'ouvre en STUDIO (5 boutons, un panneau à la fois), sur le bon panneau (&onglet=) */
-    location.replace("maquette-perso.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
+    /* 02/12 (Marie : « ça part pas assez vite ») : tout droit sur Personnaliser (avant : détour par maquette-perso.html, 227 Ko pour rien, qui y renvoyait) */
+    location.replace("loginail-creer/personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
   } else location.replace(PAGES[ou] || PAGES.perso);
 });
 /* on dit à l'appli qu'on est prêt à recevoir son site */

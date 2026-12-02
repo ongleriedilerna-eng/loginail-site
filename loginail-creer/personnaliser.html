@@ -7,6 +7,11 @@
 <link href="../polices.css" rel="stylesheet">
 <!-- 21/11 (Marie : « ça met énormément de temps à charger ») : le gros fichier des fonds (2,7 Mo) part DÈS l'arrivée, en même temps que son site, au lieu d'attendre la fin -->
 <link rel="preload" href="../loginail-site/fonds-100.js?v=1511" as="script">
+<script>/* 02/12 (Marie : « ça part pas assez vite ») : dans l'appli (?studio), les 12 fichiers du studio partent dès l'arrivée (avant : découverts tout à la fin de la page) */
+if (/[?&]studio(=|&|$)/.test(location.search)) ["colonne.js?v=2711g", "icones-entetes.js?v=2811e", "emoji-bijoux.js?v=2811c", "familles-ecritures.js?v=2011", "formes-cent.js?v=2811a", "formes-nouvelles.js?v=2911b",
+  "formes-photo.js?v=3011c", "ecritures-choisies.js?v=2811a", "tri-fonds-marie.js?v=2911b", "charms-taille.js?v=3011a", "charms-rangement.js?v=3011a", "studio.js?v=3011w"]
+  .forEach(f => { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "../idees/creer-dans-appli-2611/" + f; document.head.appendChild(l); });
+</script>
 <script src="../charms-cat.js?v=11191412"></script>
 <script src="perso/charms-noms.js?v=11191412"></script>
 <script src="perso/charms-couleurs.js?v=1911a"></script>
@@ -1014,6 +1019,13 @@ var RONDS = (() => { try { return Object.assign({}, window.RONDS_THEMES || {}, J
     <button class="vueCliente" id="vueCliente"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Voir comme ma cliente</span></button>
     <div class="tel" id="tel"><div class="ecr"><iframe id="site" title="Votre site"></iframe><div class="msgTel" id="msgTel"></div><div class="attente" id="attente">Votre site arrive…</div><div class="defileIndice" id="defileIndice"><span class="doigt"><i></i></span>Faites défiler<span class="lg"> votre site</span></div></div></div>
   </div>
+<script>/* 02/12 (Marie : « ça part pas assez vite ») : son site (pret.html, le plus gros morceau) part TOUT DE SUITE, au lieu d'attendre les ~20 fichiers
+   de la page (il partait à 3,5 s sur ~7,5 s). Même adresse que Pilote.src() (perso-pilote.js), qui ne le recharge donc pas. */
+(() => { try { const Q = new URLSearchParams(location.search); let s = Q.get("src") || ""; if (!/^loginail-creer\/pret\.html(\?|$)/.test(s)) return;
+  let b = null; try { b = JSON.parse(localStorage.getItem("loginail-brouillon") || "null"); } catch (e) {}
+  if (Q.has("vrai") && b && b.entete) s = s.replace(/([?&])essai(=[^&]*)?(&|$)/, (m, a, x, c) => c ? a : "");
+  document.getElementById("site").src = "../" + s; } catch (e) {} })();
+</script>
   <div class="reglages" id="reglages">
     <div class="poignee" id="poignee" role="separator" aria-orientation="vertical" aria-label="Agrandir les réglages" title="Tirez pour agrandir" tabindex="0"><b>‹ ›</b><small>Tirez pour agrandir</small></div>
     <div class="onglets" role="tablist" id="onglets">
@@ -1071,7 +1083,7 @@ var RONDS = (() => { try { return Object.assign({}, window.RONDS_THEMES || {}, J
 </div>
 <script src="perso/bouge-un.js?v=2511b"></script>
 <script src="perso/cadre-entetes.js?v=2411f"></script>
-<script src="perso/perso-pilote.js?v=3011d171"></script>
+<script src="perso/perso-pilote.js?v=0212vite"></script>
 <script>/* 21/11 : dans la LISTE, des charms en petite taille (160 px, ~8 Ko au lieu de ~150 Ko) ; sur le site, la grande image */window.imgMini=n=>`../loginail-site/charms-mini/${n}.webp?q=256`;   /* 21/11 : version B choisie par Marie (256 px, qualité 95, ~22 Ko au lieu de ~140) */</script>
 <script>
 const $ = id => document.getElementById(id), P = Pilote;
