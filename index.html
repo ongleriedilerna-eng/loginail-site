@@ -34,7 +34,7 @@
 :root{--fond:#EEF6FD;--carte:#fff;--encre:#1C2B4B;--doux:#5A6B85;--fram:#1C2B4B;--rose:#8EC5EE;--pale:#DDEFFD;--ligne:rgba(28,43,75,.09);
   /* le haut (direction A : clair) */
   --h-fond:radial-gradient(120% 70% at 50% 0,#DDEFFD 0,#EEF6FD 70%);--h-encre:#1C2B4B;--h-doux:#5A6B85;--h-accent:#1C2B4B;--h-bulle:#fff;--h-bulle-t:#1C2B4B;--h-sol:rgba(28,43,75,.18)}
-body.B{--h-fond:linear-gradient(170deg,#2A3D63 0,#1C2B4B 60%,#16223D 100%);--h-encre:#fff;--h-doux:rgba(255,255,255,.86);--h-accent:#FFEBA3;--h-bulle:#F2F9FE;--h-bulle-t:#1C2B4B;--h-sol:rgba(19,29,51,.35)}
+body.B{--h-fond:linear-gradient(170deg,#2A3D63 0,#1C2B4B 60%,#16223D 100%);--h-encre:#fff;--h-doux:rgba(255,255,255,.86);--h-accent:#FFF3C4;--h-bulle:#F2F9FE;--h-bulle-t:#1C2B4B;--h-sol:rgba(19,29,51,.35)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--fond);color:var(--encre);font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -56,7 +56,7 @@ a{color:inherit}
 .haut h1{font-size:clamp(33px,9.2vw,68px);margin-top:12px}
 .haut h1 em{font-style:inherit;position:relative;white-space:nowrap}
 .haut h1 em svg{position:absolute;left:-2%;bottom:-.06em;width:104%;height:.2em;color:var(--rose);overflow:visible}
-body.B .haut h1 em svg{color:#FFEBA3}
+body.B .haut h1 em svg{color:#FFF3C4}
 .haut h1 em path{stroke-dasharray:1;stroke-dashoffset:1;animation:trait 1s .5s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes trait{to{stroke-dashoffset:0}}
 .haut .chapo{margin:14px auto 0;max-width:430px;font-size:17px;color:var(--h-doux)}
@@ -1171,7 +1171,7 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 .pB .b{font-size:min(12vw,52px)!important;line-height:1.02!important;white-space:normal;text-wrap:balance}
 /* ---------- 02/12 · Identité « Ciel » (D198) ----------
    Titres General Sans 700 (D202), textes Jost ; UN mot surligné jaune pastel par écran, arrondi comme la pilule. */
-h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n-prixs h2 em,.choix .titre em,.tl-c.nuit .tl-r em{font-style:normal;color:#1C2B4B!important;background:#FFEBA3;border-radius:99px;padding:0 .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n-prixs h2 em,.choix .titre em,.tl-c.nuit .tl-r em{font-style:normal;color:#1C2B4B!important;background:#FFF3C4;border-radius:99px;padding:0 .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .serif,.titre{letter-spacing:-.02em;line-height:1.14}
 .n-t1 .a,.n-t1 .c{font-family:Jost,system-ui,sans-serif!important;font-weight:500!important;letter-spacing:0!important}
 .n-t1 .b{color:#1C2B4B!important;margin:8px 0 6px!important;letter-spacing:-.02em}
@@ -1179,7 +1179,7 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
 .marque img,.os-marque img{width:40px!important;height:auto!important;border-radius:0!important;aspect-ratio:290/126}
 </style><style id="prix-0312">
 /* Section prix D201 (maquette idees/prix-0312) — tout est rangé sous .px */
-.px{--ciel:#C8E6FC;--clair:#EEF6FD;--nuit:#1C2B4B;--jaune:#FFEBA3;--gris:#5E6B80;--ligne:rgba(28,43,75,.10);max-width:1080px;margin:0 auto;padding:70px 20px 72px;text-align:center;color:var(--nuit)}
+.px{--ciel:#C8E6FC;--clair:#EEF6FD;--nuit:#1C2B4B;--jaune:#FFF3C4;--gris:#5E6B80;--ligne:rgba(28,43,75,.10);max-width:1080px;margin:0 auto;padding:70px 20px 72px;text-align:center;color:var(--nuit)}
 .px .px-titre{font-family:Titre,Jost,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.12;font-size:clamp(26px,6.6vw,44px);margin:0 auto;max-width:14ch}
 .px .px-titre em{white-space:nowrap}
 .px .px-chapo{font-size:16.5px;color:var(--gris);margin:12px auto 0;max-width:34ch;line-height:1.5}
