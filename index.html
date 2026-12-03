@@ -1485,11 +1485,11 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
     <button type="button" aria-pressed="true" data-p="mois">Au mois</button>
     <button type="button" aria-pressed="false" data-p="an">À l’année <span class="px-eco">−15&nbsp;%</span></button>
   </div>
-  <p class="px-sous" id="pxSous">Sans engagement&nbsp;: tu arrêtes quand tu veux.</p>
+  <p class="px-sous" id="pxSous">7 jours gratuits, puis sans engagement&nbsp;: tu arrêtes quand tu veux.</p>
 
   <div class="px-cartes">
     <article class="px-carte px-pro" aria-labelledby="t-pro">
-      <h3 id="t-pro">Loginail Pro</h3>
+      <h3 id="t-pro">Loginail Plus</h3>
       <p class="px-pour">Ton salon ouvert 24&nbsp;h/24, sans rien gérer.</p>
       <div class="px-prix" aria-live="polite">
         <span class="px-gros" id="pxGros">49<sup>,99&nbsp;€</sup></span><span class="px-par">/ mois</span>
@@ -1526,9 +1526,9 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
   </ul>
 
   <details class="px-tout">
-    <summary>Voir tout ce qui est gratuit ou Pro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <summary>Voir tout ce qui est gratuit ou Plus <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <table>
-      <thead><tr><th scope="col">Ce que tu as</th><th scope="col">Gratuit</th><th scope="col" class="px-cp">Pro</th></tr></thead>
+      <thead><tr><th scope="col">Ce que tu as</th><th scope="col">Gratuit</th><th scope="col" class="px-cp">Plus</th></tr></thead>
       <tbody>
         <tr class="px-gr"><td colspan="3">Ton salon au quotidien</td></tr>
         <tr><td>Agenda à tes horaires, vacances</td><td>✓</td><td class="px-cp">✓</td></tr>
@@ -1565,8 +1565,8 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
   b.hidden=false;
   var gros=document.getElementById('pxGros'),factu=document.getElementById('pxFactu'),sous=document.getElementById('pxSous');
   var P={
-    mois:{g:'49<sup>,99 €</sup>',f:'Payé chaque mois par Apple.',s:'Sans engagement : tu arrêtes quand tu veux.'},
-    an:{g:'42<sup>,50 €</sup>',f:'<b>509,99 € une fois par an</b>, soit <b>89,89 €</b> de moins qu’au mois.',s:'Payé une fois par an. Tu arrêtes quand tu veux, il ne se renouvelle pas.'}
+    mois:{g:'49<sup>,99 €</sup>',f:'Payé chaque mois par Apple.',s:'7 jours gratuits, puis sans engagement : tu arrêtes quand tu veux.'},
+    an:{g:'42<sup>,50 €</sup>',f:'<b>509,99 € une fois par an</b>, soit <b>89,89 €</b> de moins qu’au mois.',s:'7 jours gratuits, puis payé une fois par an. Tu arrêtes quand tu veux, il ne se renouvelle pas.'}
   };
   b.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t||t.getAttribute('aria-pressed')==='true')return;
@@ -1601,10 +1601,10 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
 <section class="faq" style="padding-top:20px"><div class="wrap">
   <div class="k">Bon à savoir</div>
   <div style="margin-top:14px">
-    <details><summary>C’est vraiment gratuit&nbsp;?</summary><p>Oui. Ton agenda, tes fiches clientes et ta caisse sont gratuits, pour toujours. Tu paies seulement si tu veux ton site en ligne, tes réservations et tes SMS : 49,99&nbsp;€ par mois, sans engagement.</p></details>
+    <details><summary>C’est vraiment gratuit&nbsp;?</summary><p>Oui. Ton agenda, tes fiches clientes et ta caisse sont gratuits, pour toujours. Tu paies seulement si tu veux ton site en ligne, tes réservations et tes SMS : 49,99&nbsp;€ par mois, sans engagement, après 7 jours gratuits.</p></details>
     <details><summary>Pas douée en informatique&nbsp;?</summary><p>Tu colles ton lien Google Maps ou Planity dans l’appli. Elle récupère tes photos, tes prestations et tes prix. Ensuite, tout se change avec le doigt.</p></details>
     <details><summary>Mes clientes doivent télécharger l’appli&nbsp;?</summary><p>Non. Elles réservent sur ton site, depuis ton lien Instagram. L’appli, c’est pour toi.</p></details>
-    <details><summary>Et si je n’aime pas&nbsp;?</summary><p>L’appli est gratuite&nbsp;: tu l’essaies autant que tu veux. L’abonnement est sans engagement&nbsp;: tu arrêtes quand tu veux, dans les Réglages de ton iPhone, sans frais.</p></details>
+    <details><summary>Et si je n’aime pas&nbsp;?</summary><p>L’appli est gratuite&nbsp;: tu l’essaies autant que tu veux. L’abonnement commence par 7 jours gratuits, puis il est sans engagement&nbsp;: tu arrêtes quand tu veux, dans les Réglages de ton iPhone, sans frais.</p></details>
     <details><summary>Les SMS sont payants&nbsp;?</summary><p>Non. Les SMS de rappel sont compris dans les 49,99&nbsp;€, sans limite.</p></details>
     <details><summary>Ça marche sur Android&nbsp;?</summary><p>Pour l’instant, l’appli est sur iPhone. Tes clientes, elles, réservent depuis n’importe quel téléphone.</p></details>
   </div>
