@@ -39,7 +39,7 @@ const PERSO = DEMO && !PO ? "personnaliser.html" + (Q.get("salon") === "moka" ? 
   : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour") + (PO ? "&ouverture=0&colonne=1" : "");
 
 /* ---------- le logo ---------- */
-const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#B03562"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#B03562"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F6F3EF)"/></g><text x="160" y="42" font-family="Jost,sans-serif" font-weight="300" font-size="22" letter-spacing="9" fill="currentColor">LOGINAIL</text></svg>';
+const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1C2B4B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1C2B4B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F8FBFE)"/></g><text x="160" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="currentColor">LOGINAIL</text></svg>';
 $$("[data-logo]").forEach(e => { const a = document.createElement("a"); a.className = e.className; a.href = "../"; a.setAttribute("aria-label", "Loginail, accueil"); a.innerHTML = LOGO; a.style.color = "inherit"; e.replaceWith(a); });
 
 /* =====================================================================
@@ -182,7 +182,7 @@ $("sans").onclick = () => { location.href = "remplir.html?sans"; };
    3 · LES CHARMS PARTOUT, posés seulement dans les espaces vides (jamais sur un texte, la case, un bouton ; jamais coupés)
    ===================================================================== */
 const M = "../loginail-site/charms-mini/";
-const CH = ["coeurchrome", "noeudgelee", "bouledisco", "lampeuv", "coeurgeleerose", "cadeau", "bottedisco", "coeurcristal", "coeurperles", "libellule", "coeurdisco", "flamme", "cocktail", "pinceacheveux", "baladeur", "cabriolet", "serum", "croissant"];
+const CH = ["coeurchrome", "noeudargent", "bouledisco", "lunechrome", "perle", "cadeau", "bottedisco", "coeurcristal", "coeurperles", "libellule", "coeurdisco", "flamme", "cocktail", "pinceacheveux", "baladeur", "cabriolet", "serum", "croissant"];
 const ORDI = [[.05,.16,110,-14],[.17,.32,62,10],[.07,.5,86,-8],[.2,.66,56,12],[.05,.82,104,8],[.18,.9,58,-10],[.29,.22,46,6],[.3,.78,50,-6],[.12,.06,44,10],
               [.94,.18,100,12],[.83,.32,60,-10],[.92,.5,88,8],[.8,.66,58,-12],[.94,.84,110,-8],[.82,.92,56,10],[.71,.2,46,-6],[.7,.8,50,8],[.62,.92,42,-10],[.38,.92,44,6],[.5,.95,36,0]];
 const TEL = [[.09,.09,50,-14],[.91,.1,52,12],[.33,.13,32,8],[.7,.15,36,-8],[.07,.3,38,10],[.93,.33,40,-10],[.06,.47,34,-6],[.94,.5,36,8],
@@ -212,7 +212,7 @@ function pose(sec, cible) {
     h += `<img src="${M}${CH[n % CH.length]}.webp" alt="" style="left:${x - S.left}px;top:${y - S.top}px;--t:${tt}px;--r:${r}deg;--d:${(.15 + n * .09).toFixed(2)}s;--f:${(4.2 + (n % 5) * .37).toFixed(2)}s">`; n++;
   });
   (O ? ETOILES_O : ETOILES_T).forEach(([fx, fy], i) => { const x = S.left + fx * S.width, y = S.top + fy * S.height;
-    if (libre(x - 8, y - 8, 16)) h += `<i style="left:${x - S.left}px;top:${y - S.top}px;--d:${(i * .4).toFixed(1)}s;--t:${O ? 17 : 13}px">✦</i>`; });
+    if (libre(x - 8, y - 8, 16)) h += `<i style="left:${x - S.left}px;top:${y - S.top}px;--d:${(i * .4).toFixed(1)}s;--t:${O ? 17 : 13}px">•</i>`; });
   cible.innerHTML = h;
 }
 /* l'écran caché se mesure quand même : on le rend « visible » sans le montrer, le temps de mesurer */
@@ -300,7 +300,7 @@ function reset() {
 /* les étoiles ✦ qui jaillissent */
 function eclate(nb = 22) {
   const z = document.querySelector("#s2 .eclat"); if (!z || RM) return;
-  for (let i = 0; i < nb; i++) { const e = document.createElement("i"); e.textContent = "✦"; e.style.fontSize = (11 + Math.random() * 10) + "px";
+  for (let i = 0; i < nb; i++) { const e = document.createElement("i"); e.textContent = "•"; e.style.fontSize = (11 + Math.random() * 10) + "px";
     const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110; z.appendChild(e);
     e.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px)) scale(1.15)`, opacity: 0 }],
       { duration: 850 + Math.random() * 450, easing: "cubic-bezier(.1,.8,.3,1)" }).onfinish = () => e.remove(); }

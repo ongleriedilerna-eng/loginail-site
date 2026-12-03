@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ton site est prêt · Loginail</title>
-<meta name="theme-color" content="#F6F3EF">
+<meta name="theme-color" content="#F8FBFE">
 <link href="../polices.css" rel="stylesheet">
-<style>@font-face{font-family:"Cormorant Garamond";font-weight:500;src:url(../loginail-site/polices/CormorantGaramond-500-latin.woff2) format("woff2")}</style>
+<style>@font-face{font-family:TitreC;font-style:normal;font-weight:100 900;size-adjust:80%;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}@font-face{font-family:TitreC;font-style:italic;font-weight:100 900;size-adjust:80%;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}@font-face{font-family:Titre;font-style:normal;font-weight:100 900;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}@font-face{font-family:"Cormorant Garamond";font-weight:500;src:url(../loginail-site/polices/CormorantGaramond-500-latin.woff2) format("woff2")}</style>
 <style>
 /* 18/11 nuit · « Votre site est prêt » (Marie : « la page décisive : tout sur UN écran, sans descendre ; le carré, on le garde ;
    le titre sur une ligne ; le téléphone plus petit ; une fête : des charms qui tombent tout autour »).
    Tour de table : Marketing (textes, 2 avantages, rassurance sous le bouton), Design (hauteurs, chute des charms SES charms autour),
    Business (prix + conditions obligatoires, case jamais cochée d'avance, lien vers les conditions d'abonnement). */
-:root{--fond:#F6F3EF;--noir:#1E1C1B;--muted:#6B625C;--rose:#D97A9C;--roseF:#B03562;--ligne:rgba(30,28,27,.12);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+:root{--fond:#F8FBFE;--noir:#1C2B4B;--muted:#5A6B85;--rose:#7FB6E3;--roseF:#1C2B4B;--ligne:rgba(28,43,75,.12);--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--fond);color:var(--noir);font-family:Jost,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input{font:inherit;color:inherit}
 .page{position:relative;z-index:2;height:100dvh;max-width:440px;margin:0 auto;padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 10px);display:flex;flex-direction:column;align-items:center}
@@ -30,19 +30,19 @@ button,input{font:inherit;color:inherit}
 @keyframes respire{50%{transform:scale(1.06);opacity:.8}}
 .titres{flex:none;display:flex;flex-direction:column;align-items:center;margin-top:12px;animation:monte .7s .15s cubic-bezier(.2,.8,.3,1) both}
 .kick{font:500 10.5px Jost,sans-serif;letter-spacing:.22em;color:var(--roseF)}
-h1{margin:4px 0 0;font:400 34px/1 "Cormorant Garamond",serif;letter-spacing:-.01em;white-space:nowrap}
+h1{margin:4px 0 0;font:400 34px/1 TitreC,Jost,sans-serif;letter-spacing:-.01em;white-space:nowrap}
 h1 em{font-style:italic}
 /* le carré */
 .carte{position:relative;z-index:3;flex:none;width:100%;margin-top:12px;padding:14px 16px 12px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px var(--ligne),0 20px 36px -28px rgba(80,30,50,.45);animation:monte .7s .25s cubic-bezier(.2,.8,.3,1) both}
 .offre{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.offre b{display:block;font:400 25px/1 "Cormorant Garamond",serif}.offre b em{font-style:italic}
+.offre b{display:block;font:400 25px/1 TitreC,Jost,sans-serif}.offre b em{font-style:normal}
 .offre span{display:block;margin-top:2px;font:300 12.5px Jost,sans-serif;color:var(--muted)}
-.offre small{flex:none;padding:6px 10px;border-radius:999px;background:#FBF1F4;color:var(--roseF);font:500 9.5px/1.3 Jost,sans-serif;letter-spacing:.12em;text-align:center}
+.offre small{flex:none;padding:6px 10px;border-radius:999px;background:#EEF6FD;color:var(--roseF);font:500 9.5px/1.3 Jost,sans-serif;letter-spacing:.12em;text-align:center}
 .plus{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 0 2px;padding-top:9px;border-top:1px solid var(--ligne);font:300 12.5px/1.3 Jost,sans-serif}
-.plus span::before{content:"✦ ";color:var(--rose)}
+.plus span::before{content:"✓ ";color:var(--rose)}
 .plus b{font-weight:500}
-.champ{width:100%;height:46px;margin-top:8px;border:1px solid rgba(30,28,27,.22);border-radius:999px;padding:0 18px;background:#fff;font:400 16px Jost,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
-.champ:focus{border-color:var(--noir);box-shadow:0 0 0 4px rgba(30,28,27,.06)}
+.champ{width:100%;height:46px;margin-top:8px;border:1px solid rgba(28,43,75,.22);border-radius:999px;padding:0 18px;background:#fff;font:400 16px Jost,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.champ:focus{border-color:var(--noir);box-shadow:0 0 0 4px rgba(28,43,75,.06)}
 .mdp{position:relative}.mdp .champ{padding-right:70px}
 .oeil{position:absolute;right:6px;top:11px;height:36px;padding:0 12px;border:0;border-radius:999px;background:none;font:400 13px Jost,sans-serif;color:var(--muted);cursor:pointer}
 .cgv{display:flex;gap:9px;align-items:center;margin-top:9px;font:300 12.5px/1.35 Jost,sans-serif;color:var(--muted);cursor:pointer}
@@ -56,7 +56,7 @@ h1 em{font-style:italic}
 .fin{display:none;text-align:center}
 body.envoye .fin{display:block}body.envoye .avant{display:none}
 .env{width:50px;height:38px;color:var(--roseF)}
-.fin h2{margin:4px 0 0;font:400 30px/1 "Cormorant Garamond",serif}.fin h2 em{font-style:italic}
+.fin h2{margin:4px 0 0;font:400 30px/1 TitreC,Jost,sans-serif}.fin h2 em{font-style:normal}
 .fin p{margin:8px auto 0;max-width:32ch;font:300 13.5px/1.45 Jost,sans-serif;color:var(--muted)}.fin p b{color:var(--noir);font-weight:500;word-break:break-all}.fin p.spams{margin-top:6px;max-width:none;font-size:12.5px}.fin p.spams b{word-break:normal}
 .etapes{margin-top:12px;display:grid;gap:7px;text-align:left}
 .etapes div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--fond);font:300 13px/1.3 Jost,sans-serif}
@@ -82,25 +82,25 @@ body.envoye .fin{display:block}body.envoye .avant{display:none}
 .ecranA{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;background:var(--a-c);color:var(--a-fonce);font-family:Jost,sans-serif;overflow:hidden}
 .aHaut{position:relative;padding:58px 22px 12px;background:linear-gradient(180deg,var(--a-h1),var(--a-h2) 70%,var(--a-c))}
 .aHaut>i{position:absolute;font-style:normal;color:var(--a-acc);font-size:15px;opacity:.7}
-.aMois{font:400 15px Jost,sans-serif;color:#776D64}
-.aLigne{display:flex;align-items:center;gap:10px;margin-top:2px}.aTitre{flex:1;font:400 50px/1.1 "Cormorant Garamond",serif}
+.aMois{font:400 15px Jost,sans-serif;color:#6E7A8E}
+.aLigne{display:flex;align-items:center;gap:10px;margin-top:2px}.aTitre{flex:1;font:400 50px/1.1 TitreC,Jost,sans-serif}
 .aRond{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 14px -8px rgba(0,0,0,.25)}.aRond svg{width:20px;height:20px}
-.aSem{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font:400 15px Jost,sans-serif;color:#5d554e}.aSem span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:18px}
+.aSem{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font:400 15px Jost,sans-serif;color:#5A6B85}.aSem span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:18px}
 .aJours{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;text-align:center}
-.aJours div{padding:8px 0 9px;border-radius:16px}.aJours small{display:block;font:400 12.5px Jost,sans-serif;color:#776D64}.aJours b{display:block;font:400 23px/1.2 "Cormorant Garamond",serif}
+.aJours div{padding:8px 0 9px;border-radius:16px}.aJours small{display:block;font:400 12.5px Jost,sans-serif;color:#6E7A8E}.aJours b{display:block;font:400 23px/1.2 TitreC,Jost,sans-serif}
 .aJours i{display:block;width:5px;height:5px;margin:3px auto 0;border-radius:50%;background:var(--a-acc);opacity:.7}
 .aJours .on{background:var(--a-fonce);color:#fff}.aJours .on small{color:rgba(255,255,255,.75)}.aJours .on i{background:#fff}
-.aJour{padding:14px 22px 10px;font:400 15px Jost,sans-serif;color:#5d554e}
-.aCarte{position:relative;margin:0 14px;height:470px;border-radius:24px 24px 0 0;background:#fff;box-shadow:0 0 0 1px rgba(30,28,27,.06)}
-.aH{position:absolute;left:0;right:0;border-top:1px solid rgba(30,28,27,.07)}.aH span{position:absolute;left:14px;top:-9px;padding-right:6px;background:#fff;font:400 13px Jost,sans-serif;color:#776D64}
+.aJour{padding:14px 22px 10px;font:400 15px Jost,sans-serif;color:#5A6B85}
+.aCarte{position:relative;margin:0 14px;height:470px;border-radius:24px 24px 0 0;background:#fff;box-shadow:0 0 0 1px rgba(28,43,75,.06)}
+.aH{position:absolute;left:0;right:0;border-top:1px solid rgba(28,43,75,.07)}.aH span{position:absolute;left:14px;top:-9px;padding-right:6px;background:#fff;font:400 13px Jost,sans-serif;color:#6E7A8E}
 .aRdv{position:absolute;left:62px;right:12px;padding:9px 12px;border-radius:14px;background:var(--a-rose);border-left:3px solid var(--a-acc);overflow:hidden}
-.aRdv b{font:500 15px Jost,sans-serif}.aRdv em{margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff;font:400 11.5px Jost,sans-serif;font-style:normal;color:var(--a-acc)}.aRdv span{display:block;margin-top:2px;font:300 12.5px Jost,sans-serif;color:#5d554e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aRdv b{font:500 15px Jost,sans-serif}.aRdv em{margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff;font:400 11.5px Jost,sans-serif;font-style:normal;color:var(--a-acc)}.aRdv span{display:block;margin-top:2px;font:300 12.5px Jost,sans-serif;color:#5A6B85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aPlus{position:absolute;right:20px;bottom:104px;width:58px;height:58px;border-radius:50%;background:var(--a-fonce);color:#fff;display:grid;place-items:center;font:300 34px/1 Jost,sans-serif;box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
-.aBarre{position:absolute;left:0;right:0;bottom:0;height:88px;padding:10px 6px 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--a-c);border-top:1px solid rgba(30,28,27,.07);text-align:center;color:#8a8076}
+.aBarre{position:absolute;left:0;right:0;bottom:0;height:88px;padding:10px 6px 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--a-c);border-top:1px solid rgba(28,43,75,.07);text-align:center;color:#8794A8}
 .aBarre svg{width:26px;height:26px}.aBarre span{display:block;font:400 12px Jost,sans-serif}.aBarre .on{color:var(--a-fonce)}
 .aNotif{position:absolute;left:12px;right:12px;top:50px;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 14px 30px -14px rgba(0,0,0,.35);transform:translateY(-190%);transition:transform .45s cubic-bezier(.2,.8,.3,1)}
 .aNotif.on{transform:none}.aNotif i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--a-fonce);color:#fff;font-style:normal}
-.aNotif span{font:300 13.5px/1.35 Jost,sans-serif;color:#5d554e}.aNotif b{display:block;font:500 14.5px Jost,sans-serif;color:var(--a-fonce)}
+.aNotif span{font:300 13.5px/1.35 Jost,sans-serif;color:#5A6B85}.aNotif b{display:block;font:500 14.5px Jost,sans-serif;color:var(--a-fonce)}
 .cadreA img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s}
 .cadreA img.on{opacity:1}
 .cadreA .fT-encoche{top:5px}
@@ -109,13 +109,13 @@ body.envoye .fin{display:block}body.envoye .avant{display:none}
 /* les 4 avantages en 2 colonnes */
 .plus4{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:9px 0 2px;padding-top:9px;border-top:1px solid var(--ligne)}
 .plus4>div{display:flex;gap:7px;align-items:flex-start}
-.plus4 i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#E9A9BF,#D97A9C);color:#fff;font-size:8px;font-style:normal;margin-top:1px}
+.plus4 i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8EC5EE,#7FB6E3);color:#fff;font-size:8px;font-style:normal;margin-top:1px}
 .plus4 span{font:300 11.5px/1.25 Jost,sans-serif;color:var(--muted)}
 .plus4 b{display:block;font:500 12.5px/1.25 Jost,sans-serif;color:var(--noir)}
 @media (min-width:900px){.etq{font-size:12px;padding:5px 12px;bottom:-13px}}
 .msg{margin:6px 0 0;min-height:0;text-align:center;font:400 12.5px/1.35 Jost,sans-serif;color:var(--roseF)}.msg:empty{display:none}
 .renv{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:none;font:300 13px Jost,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.etoileV{position:fixed;z-index:50;pointer-events:none;color:#E99AB6;text-shadow:0 0 8px rgba(233,154,182,.8)}
+.etoileV{position:fixed;z-index:50;pointer-events:none;color:#8EC5EE;text-shadow:0 0 8px rgba(142,197,238,.8)}
 /* petits écrans (Safari avec ses barres) : on serre encore */
 @media (max-height:700px) and (max-width:899px){.kick{display:none}h1{font-size:30px}.offre b{font-size:22px}.offre span{font-size:12px}.champ{height:44px;margin-top:7px}.oeil{top:11px}.go{height:48px;margin-top:8px}.carte{padding-top:12px}}
 /* ordinateur : son site à gauche, le reste à droite, tout dans l'écran */
@@ -144,17 +144,17 @@ body.envoye .fin{display:block}body.envoye .avant{display:none}
   </div></div>
   <div class="droite">
     <div class="titres" id="titres">
-      <div class="kick" id="kick">✦ C'EST FAIT</div>
+      <div class="kick" id="kick">C'EST FAIT</div>
       <h1>Ton site est <em>prêt</em>.</h1>
     </div>
     <div class="carte" id="carte">
       <div class="avant">
         <div class="offre"><div><b>1 mois <em>offert</em></b><span>puis 49,99 € par mois</span></div><small>SANS<br>ENGAGEMENT</small></div>
-        <div class="plus4"><div><i>✦</i><span><b>Ton site</b>à ton nom</span></div><div><i>✦</i><span><b>Réservation en ligne</b>+ SMS de rappel</span></div><div><i>✦</i><span><b>Ton appli</b>agenda, clientes, caisse</span></div><div><i>✦</i><span><b>0 % de commission</b>sur tes rendez-vous</span></div></div>
+        <div class="plus4"><div><i>✓</i><span><b>Ton site</b>à ton nom</span></div><div><i>✓</i><span><b>Réservation en ligne</b>+ SMS de rappel</span></div><div><i>✓</i><span><b>Ton appli</b>agenda, clientes, caisse</span></div><div><i>✓</i><span><b>0 % de commission</b>sur tes rendez-vous</span></div></div>
         <input class="champ" id="mail" type="email" inputmode="email" autocomplete="email" placeholder="Ton adresse e-mail">
         <div class="mdp"><input class="champ" id="mdp" type="password" autocomplete="new-password" placeholder="Mot de passe (8 caractères min.)"><button class="oeil" type="button" id="oeil">Voir</button></div>
         <label class="cgv"><input type="checkbox" id="cgv"><span>J'accepte les <a href="../conditions-abonnement.html" target="_blank" rel="noopener">conditions</a> et la <a href="../confidentialite.html" target="_blank" rel="noopener">confidentialité</a>.</span></label>
-        <button class="go" id="go" disabled>Activer mon site ✦</button>
+        <button class="go" id="go" disabled>Activer mon site</button>
         <p class="msg" id="msgA" role="status"></p>
         <p class="petit"><b>Rien n'est prélevé</b> pendant le mois offert · arrêt en 1 clic.</p>
       </div>
@@ -182,7 +182,7 @@ const $ = id => document.getElementById(id);
 const DEMO = /[?&]demo/.test(location.search);   /* ?demo : la page avec le site d'exemple, pour la montrer (aucun compte créé) */
 if (!FINI.aDuSite && !DEMO) location.replace("index.html");
 $("logo").innerHTML = LOGO;
-$("kick").textContent = "✦ C'EST FAIT !";   /* 21/11 (Marie) : juste « C'est fait ! », sans prénom (jamais « Léa ») */
+$("kick").textContent = "C'EST FAIT !";   /* 21/11 (Marie) : juste « C'est fait ! », sans prénom (jamais « Léa ») */
 /* le téléphone prend la hauteur qui reste (rien ne défile) */
 const tb = $("telB"), sc = $("scene");
 /* 2 téléphones : son site devant, son appli derrière à droite (Marie : « qu'elles voient qu'il y a aussi l'appli pour tout gérer ») */
@@ -225,7 +225,7 @@ function dessineAppli(boite, br) {
   const total = R.reduce((s, r) => s + P[r[3]].p, 0);
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   boite.style.cssText += `--a-c:${T.c};--a-rose:${T.rose};--a-acc:${T.acc};--a-fonce:${T.fonce};--a-h1:${T.h1};--a-h2:${T.h2}`;
-  boite.innerHTML = `<div class="aHaut"><i style="left:60%;top:64px">✦</i><i style="left:86%;top:30px;font-size:11px">✦</i>
+  boite.innerHTML = `<div class="aHaut"><i style="left:60%;top:64px">•</i><i style="left:86%;top:30px;font-size:11px">•</i>
       <div class="aMois">${M[auj.getMonth()][0].toUpperCase() + M[auj.getMonth()].slice(1)} ${auj.getFullYear()}</div>
       <div class="aLigne"><div class="aTitre">Agenda</div><span class="aRond">${ic('<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>')}</span><span class="aRond">${ic('<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>')}</span></div>
       <div class="aSem"><span>‹</span>Du ${lun.getDate()} au ${fin.getDate()} ${M[fin.getMonth()]}<span>›</span></div>
@@ -235,7 +235,7 @@ function dessineAppli(boite, br) {
       ${R.map((r, i) => `<div class="aRdv${i === 0 ? " enl" : ""}" style="top:${26 + r[4] * 64}px;height:${r[5] * 64 - 8}px"><b>${r[0]}</b>${i === 0 ? "<em>en ligne</em>" : ""}<span>${r[1]} — ${r[2]} · ${P[r[3]].n}</span></div>`).join("")}</div>
     <div class="aPlus">+</div>
     <div class="aBarre">${[["Accueil", '<path d="M4 11l8-7 8 7v9H4z"/>'], ["Agenda", '<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>'], ["Clientes", '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>'], ["Mon site", '<rect x="7" y="3" width="10" height="18" rx="2.5"/>'], ["Réglages", '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>']].map(([n, d], i) => `<div class="${i === 1 ? "on" : ""}">${ic(d)}<span>${n}</span></div>`).join("")}</div>
-    <div class="aNotif"><i>✦</i><span><b>Nouvelle réservation</b>Emma Roux · ${P[0].n} · jeudi 14:00</span></div>`;
+    <div class="aNotif"><i>✓</i><span><b>Nouvelle réservation</b>Emma Roux · ${P[0].n} · jeudi 14:00</span></div>`;
   /* à l'échelle du petit téléphone */
   const cadre = boite.parentElement, ech = () => { boite.style.transform = `scale(${cadre.clientWidth / 390})`; }; ech(); new ResizeObserver(ech).observe(cadre);
   /* une réservation arrive, puis repart */
@@ -276,11 +276,11 @@ async function envoie() {
     }
     const q = new URLSearchParams(); if (bid) q.set("b", bid);
     const { data: inscr, error } = await coffre.auth.signUp({ email: adr, password: $("mdp").value, options: { emailRedirectTo: retourMail("fin.html?" + q.toString()), data: { brouillon: leger, ...infosMail() } } });
-    $("go").textContent = "Activer mon site ✦";
+    $("go").textContent = "Activer mon site";
     if (!error && inscr?.user && !inscr.user.identities?.length) { $("msgA").textContent = "Tu as déjà un compte avec cette adresse : connecte-toi dans l'appli Loginail."; verif(); return; }
     if (error) { $("msgA").textContent = /rate|limit|seconds/i.test(error.message) ? "Trop d'essais d'un coup. Réessaie dans une minute." : /password/i.test(error.message) ? "Choisis un mot de passe plus long (8 caractères ou plus)." : "Le compte n'a pas pu être créé. Vérifie l'adresse et réessaie."; verif(); return; }
     montreMails(adr);
-  } catch (e) { $("go").textContent = "Activer mon site ✦"; $("msgA").textContent = "Pas de connexion. Vérifie ton internet et réessaie."; verif(); }
+  } catch (e) { $("go").textContent = "Activer mon site"; $("msgA").textContent = "Pas de connexion. Vérifie ton internet et réessaie."; verif(); }
 }
 $("go").onclick = envoie;
 $("mail").addEventListener("keydown", e => { if (e.key === "Enter" && !$("go").disabled) envoie(); });
@@ -295,7 +295,7 @@ function montreMails(adr) { $("adrMail").textContent = adr; document.body.classL
   const melange = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const liste = melange(siens.length ? siens : ["cerises", "cerisedisco", "cerisecoeur", "ceriseruban", "noeudcerise", "cerisesverre", "cerisesor", "etoilecerise", "cupcakecerise", "cerisesemail"]);
   /* la couleur des étoiles : celle de son fond, rendue assez vive pour se voir sur le beige de la page */
-  const couleurEtoile = (() => { const h = (window.TEINTES_FONDS || {})[br.fond]; if (!h) return "#E99AB6";
+  const couleurEtoile = (() => { const h = (window.TEINTES_FONDS || {})[br.fond]; if (!h) return "#8EC5EE";
     let [r, g, b] = [1, 3, 5].map(k => parseInt(h.substr(k, 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let l = (mx + mn) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, t = 0;
     if (d) t = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); t = (t + 360) % 360;
     if (s < .12) return l < .3 ? "#C9A86A" : "#D9B97A";                     /* fond blanc, gris ou noir : des étoiles dorées */
@@ -322,7 +322,7 @@ function montreMails(adr) { $("adrMail").textContent = adr; document.body.classL
     /* les étoiles : elles apparaissent juste après les charms, puis scintillent doucement */
     for (let k = 0; k < nbE; k++) {
       const s = (gd ? 12 : 9) + Math.random() * (gd ? 12 : 8), xy = place(s, .9); if (!xy) continue;
-      const e = document.createElement("i"); e.className = "etF"; e.textContent = "✦";
+      const e = document.createElement("i"); e.className = "etF"; e.textContent = "•";
       e.style.cssText = `left:${xy[0]}px;top:${xy[1]}px;font-size:${s}px;color:${couleurEtoile};--d:${(Math.random() * 2.4).toFixed(2)}s;--a:${(900 + k * 90)}ms`; fete.appendChild(e);
     }
   };
