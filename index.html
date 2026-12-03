@@ -1177,7 +1177,80 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
 .n-t1 .b{color:#1C2B4B!important;margin:8px 0 6px!important;letter-spacing:-.02em}
 .marque,.os-marque{font:700 18px/1 Titre,Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;font-style:normal!important;color:#1C2B4B}
 .marque img,.os-marque img{width:40px!important;height:auto!important;border-radius:0!important;aspect-ratio:290/126}
-</style></head>
+</style><style id="prix-0312">
+/* Section prix D201 (maquette idees/prix-0312) — tout est rangé sous .px */
+.px{--ciel:#C8E6FC;--clair:#EEF6FD;--nuit:#1C2B4B;--jaune:#FFEBA3;--gris:#5E6B80;--ligne:rgba(28,43,75,.10);max-width:1080px;margin:0 auto;padding:70px 20px 72px;text-align:center;color:var(--nuit)}
+.px .px-titre{font-family:Titre,Jost,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.12;font-size:clamp(26px,6.6vw,44px);margin:0 auto;max-width:14ch}
+.px .px-titre em{white-space:nowrap}
+.px .px-chapo{font-size:16.5px;color:var(--gris);margin:12px auto 0;max-width:34ch;line-height:1.5}
+.px-bascule{position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:340px;margin:28px auto 0;padding:5px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--ligne),0 14px 30px -22px rgba(28,43,75,.5)}
+.px-bascule[hidden]{display:none}
+.px-bascule button{position:relative;z-index:1;border:0;background:none;cursor:pointer;font:500 15.5px Jost,sans-serif;color:var(--gris);height:46px;padding:0 10px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:color .25s ease;-webkit-tap-highlight-color:transparent}
+.px-bascule button[aria-pressed=true]{color:#fff}
+.px-pouce{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--nuit);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.px-bascule.an .px-pouce{transform:translateX(100%)}
+.px-eco{font:500 14px Jost,sans-serif;opacity:.8}
+.px .px-sous{font-size:13.5px;color:var(--gris);margin-top:10px;min-height:20px}
+.px-bascule[hidden]+.px-sous{margin-top:16px}
+.px-cartes{display:grid;gap:16px;margin:28px auto 0;max-width:420px;text-align:left}
+.px-carte{border-radius:28px;padding:28px 24px 24px;background:#fff;box-shadow:inset 0 0 0 1px var(--ligne)}
+.px-carte h3{font:500 13px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin:0}
+.px .px-pour{font-size:15px;color:var(--gris);margin-top:4px}
+.px-carte ul{list-style:none;display:grid;gap:12px;margin:22px 0 24px;padding:0}
+.px-carte li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.35}
+.px-carte li svg{flex:none;width:22px;height:22px;margin-top:-1px}
+.px-carte li small{display:block;font-size:13.5px;color:var(--gris)}
+.px-pro{background:var(--nuit);color:#fff;box-shadow:0 34px 60px -30px rgba(28,43,75,.75)}
+.px .px-pro .px-pour,.px-pro li small{color:rgba(255,255,255,.68)}
+.px-prix{display:flex;align-items:flex-end;gap:8px;margin-top:18px;min-height:76px}
+.px-gros{font-family:Titre,Jost,sans-serif;font-weight:700;font-size:58px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.px-gros sup{font-size:.42em;vertical-align:.95em;margin-left:2px;letter-spacing:0;line-height:0}
+.px-par{font-size:16px;padding-bottom:7px;color:rgba(255,255,255,.75);white-space:nowrap}
+.px-gros.px-change{animation:pxMonte .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pxMonte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.px .px-factu{font-size:14px;color:rgba(255,255,255,.75);margin-top:6px;min-height:21px}
+.px-factu b{color:#fff;font-weight:500}
+.px-bouton{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:58px;padding:10px 18px;border-radius:18px;border:0;font:500 16.5px Jost,sans-serif;line-height:1.3;text-decoration:none;cursor:pointer;transition:transform .16s ease;-webkit-tap-highlight-color:transparent}
+.px-bouton:active{transform:scale(.97)}
+.px-bouton span{font:400 13px Jost,sans-serif;opacity:.75;margin-top:1px}
+.px-pro .px-bouton{background:#fff;color:var(--nuit)}
+.px-libre{background:none;box-shadow:none;padding:8px 4px 0}
+.px-libre .px-bouton{background:#fff;color:var(--nuit);box-shadow:inset 0 0 0 1px var(--ligne)}
+.px .px-apres{font-size:13px;line-height:1.45;margin-top:12px;color:rgba(255,255,255,.68);text-align:center}
+.px-libre .px-prix{min-height:0;margin-top:14px}
+.px-libre .px-gros{font-size:40px}
+.px-libre .px-par{color:var(--gris);padding-bottom:3px}
+.px-confiance{list-style:none;max-width:420px;margin:36px auto 0;padding:0;text-align:left;font-size:15px;line-height:1.45;color:var(--gris)}
+.px-confiance li{padding:13px 0;border-top:1px solid var(--ligne)}
+.px-confiance li:last-child{border-bottom:1px solid var(--ligne)}
+.px-confiance b{color:var(--nuit);font-weight:500}
+.px .px-tout{max-width:720px;margin:40px auto 0;text-align:left;border:0;padding:0}
+.px .px-tout summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15.5px Jost,sans-serif;height:52px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--ligne);-webkit-tap-highlight-color:transparent}
+.px .px-tout summary::after{content:none}
+.px .px-tout summary::-webkit-details-marker{display:none}
+.px-tout summary svg{width:18px;height:18px;transition:transform .25s ease}
+.px-tout[open] summary svg{transform:rotate(180deg)}
+.px-tout table{width:100%;border-collapse:separate;border-spacing:0;margin-top:16px;background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1px var(--ligne);overflow:hidden;font-size:14.5px;line-height:1.35}
+.px-tout th,.px-tout td{padding:12px 14px;border-bottom:1px solid var(--ligne);vertical-align:middle}
+.px-tout thead th{background:#fff;font:500 12px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);text-align:center}
+.px-tout thead th:first-child{text-align:left}
+.px-tout thead th.px-cp{color:var(--nuit)}
+.px-tout td:not(:first-child){text-align:center;width:76px}
+.px-tout td.px-cp{background:rgba(200,230,252,.35)}
+.px-tout tr.px-gr td{background:var(--clair);font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);padding:10px 14px;text-align:left}
+.px-tout tbody tr:last-child td{border-bottom:0}
+.px-tout .px-non{color:#A7B1C0}
+@media (max-width:359px){.px{padding-left:16px;padding-right:16px}.px-carte{padding:24px 18px 20px}.px-gros{font-size:52px}.px-tout th,.px-tout td{padding:11px 10px}.px-tout td:not(:first-child){width:62px}.px-bascule button{font-size:14.5px}.px-bouton{font-size:15.5px;padding:10px 12px}}
+@media (min-width:860px){
+  .px{padding:96px 40px 110px}
+  .px-cartes{grid-template-columns:1fr 1.12fr;max-width:860px;align-items:center;gap:22px}
+  .px-libre{order:1}.px-pro{order:2;padding:36px 32px 30px}
+  .px-confiance{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;max-width:860px}
+  .px-confiance li:nth-last-child(2){border-bottom:1px solid var(--ligne)}
+}
+@media (prefers-reduced-motion:reduce){.px *{transition:none!important;animation:none!important}}
+</style>
+</head>
 <body>
 <div class="ordi-seul">
   <div class="os-marque"><img src="loginail-site/ciel/logo-bleu-nuit.svg" alt="">LOGINAIL</div>
@@ -1400,24 +1473,111 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
     <div><i>📊</i><b>Ton bilan du mois</b><span>Ce que tu as gagné, tes dépenses, ce qu’il faut garder pour l’URSSAF.</span></div>
   </div>
 </div></section>
-<!-- 5 · L'ABONNEMENT (maquette D) -->
-<section class="n-prixs" id="abonnement">
-  <div class="k">Ton abonnement</div>
-  <h2 class="serif">Un prix. <em>Tout dedans.</em></h2>
-  <p class="g-sous">L’appli est <b>gratuite, pour toujours</b>. Tu paies seulement si tu veux ton site en ligne.</p>
-  <div class="g-gratuit">
-    <div class="g-tt"><b>Gratuit</b><span>pour toujours</span></div>
-    <ul><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#DDEFFD"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#1C2B4B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton agenda et tes fiches clientes</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#DDEFFD"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#1C2B4B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ta caisse du jour</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#DDEFFD"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#1C2B4B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ta liste d’attente</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#DDEFFD"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#1C2B4B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Les anniversaires et « Elle me doit »</li></ul>
+<!-- 5 · LES PRIX (D201, maquette idees/prix-0312/section-prix.html) -->
+<!-- RÉGLAGE : data-annuel="non" = la bascule « À l'année » est cachée (formule 509,99 € pas encore créée chez Apple, D200).
+     Le jour où la formule existe chez Apple : remplacer "non" par "oui". -->
+<section class="px" id="abonnement" data-annuel="non" aria-labelledby="t-prix">
+  <h2 class="px-titre" id="t-prix">Ton site en ligne, au prix <em>d’une pose</em>.</h2>
+  <p class="px-chapo">L’appli est gratuite. Tu paies seulement quand tu veux recevoir des réservations.</p>
+
+  <div class="px-bascule" id="pxBascule" role="group" aria-label="Payer au mois ou à l’année" hidden>
+    <span class="px-pouce" aria-hidden="true"></span>
+    <button type="button" aria-pressed="true" data-p="mois">Au mois</button>
+    <button type="button" aria-pressed="false" data-p="an">À l’année <span class="px-eco">−15&nbsp;%</span></button>
   </div>
-  <div class="n-prix">
-    <span class="offert">Sans engagement</span>
-    <div class="montant">49,99 €<small> /mois</small></div>
-    <p class="rent">Rentabilisé avec une seule cliente en plus.</p>
-    <ul><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout le gratuit, en plus</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton site en ligne, à ton image</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Réservations 24&nbsp;h/24</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>0&nbsp;% de commission</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rappels SMS illimités</li><li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1C2B4B"/><path d="M6 10.3l2.6 2.5L14 7.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton bilan du mois (dépenses, URSSAF)</li></ul>
-    <a class="as officiel" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="190" height="60"></a>
-    <p class="petit">Sans engagement. Payé avec ton compte Apple :<br>tu arrêtes quand tu veux, dans les Réglages de ton iPhone.</p>
+  <p class="px-sous" id="pxSous">Sans engagement&nbsp;: tu arrêtes quand tu veux.</p>
+
+  <div class="px-cartes">
+    <article class="px-carte px-pro" aria-labelledby="t-pro">
+      <h3 id="t-pro">Loginail Pro</h3>
+      <p class="px-pour">Ton salon ouvert 24&nbsp;h/24, sans rien gérer.</p>
+      <div class="px-prix" aria-live="polite">
+        <span class="px-gros" id="pxGros">49<sup>,99&nbsp;€</sup></span><span class="px-par">/ mois</span>
+      </div>
+      <p class="px-factu" id="pxFactu">Payé chaque mois par Apple.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#C8E6FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ton site en ligne<small>loginail.fr/tonsalon, à mettre dans ta bio Insta</small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#C8E6FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Réservations 24&nbsp;h/24<small>Tes clientes réservent seules, même la nuit</small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#C8E6FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rappels SMS illimités<small>Moins de lapins, sans y penser</small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#C8E6FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>0&nbsp;% de commission<small>Chaque euro de tes poses reste à toi</small></span></li>
+      </ul>
+      <a class="px-bouton" href="loginail-creer/telecharger.html">Télécharger l’appli sur l’App&nbsp;Store<span>puis « Mettre mon site en ligne » dans l’appli</span></a>
+      <p class="px-apres">Tu crées ton site gratuitement. Tu paies seulement le jour où tu le mets en ligne.</p>
+    </article>
+
+    <article class="px-carte px-libre" aria-labelledby="t-libre">
+      <h3 id="t-libre">Gratuit</h3>
+      <p class="px-pour">Pour gérer ton salon, pour toujours.</p>
+      <div class="px-prix"><span class="px-gros">0&nbsp;€</span><span class="px-par">pour toujours</span></div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Agenda et fiches clientes</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Caisse et carte de fidélité</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ton site créé et personnalisé, en brouillon</span></li>
+      </ul>
+      <a class="px-bouton" href="loginail-creer/telecharger.html">Télécharger l’appli gratuite<span>sur l’App Store, sans carte bancaire</span></a>
+    </article>
   </div>
+
+  <ul class="px-confiance" aria-label="Avant de payer">
+    <li><b>Le paiement passe par Apple.</b> Loginail ne voit jamais ta carte bancaire.</li>
+    <li><b>Tu arrêtes quand tu veux,</b> en deux touches dans les Réglages de ton iPhone.</li>
+    <li><b>Si tu arrêtes, tu ne perds rien&nbsp;:</b> tes clientes, ton agenda et ta caisse restent dans l’appli gratuite.</li>
+    <li><b>Loginail est faite par Marie,</b> prothésiste à l’onglerie Dilerna, qui s’en sert tous les jours.</li>
+  </ul>
+
+  <details class="px-tout">
+    <summary>Voir tout ce qui est gratuit ou Pro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <table>
+      <thead><tr><th scope="col">Ce que tu as</th><th scope="col">Gratuit</th><th scope="col" class="px-cp">Pro</th></tr></thead>
+      <tbody>
+        <tr class="px-gr"><td colspan="3">Ton salon au quotidien</td></tr>
+        <tr><td>Agenda à tes horaires, vacances</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Fiches clientes (couleurs, photos, notes)</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Anniversaires, « elle me doit », lapins</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Envoyer mes dispos en 1 touche</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Caisse, bilan, montant URSSAF</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Carte de fidélité</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Importer tes clientes</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr class="px-gr"><td colspan="3">Ton site</td></tr>
+        <tr><td>Créé tout seul depuis ton lien Google Maps ou Planity</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Personnaliser&nbsp;: en-têtes, fonds, écritures, charms</td><td>✓</td><td class="px-cp">✓</td></tr>
+        <tr><td>Site en ligne (loginail.fr/tonsalon)</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr class="px-gr"><td colspan="3">Tes clientes</td></tr>
+        <tr><td>Réservations en ligne 24&nbsp;h/24</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr><td>Rappels SMS illimités</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr><td>Acompte et règle d’annulation</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr><td>Alerte à chaque réservation ou annulation</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr><td>Cartes cadeaux à vendre</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr class="px-gr"><td colspan="3">Ton argent</td></tr>
+        <tr><td>Mes dépenses</td><td class="px-non">—</td><td class="px-cp">✓</td></tr>
+        <tr><td>Commission sur tes prestations</td><td>0&nbsp;%</td><td class="px-cp">0&nbsp;%</td></tr>
+      </tbody>
+    </table>
+  </details>
 </section>
+<script>
+(function(){
+  var s=document.getElementById('abonnement'),b=document.getElementById('pxBascule');
+  if(!s||!b)return;
+  /* Aperçu hors loginail.fr seulement (copie locale, Wi-Fi) : ?annuel=1 montre la bascule. En ligne, seul le réglage data-annuel compte. */
+  var apercu=!/(^|\.)loginail\.fr$/.test(location.hostname)&&/[?&]annuel=1\b/.test(location.search);
+  if(s.getAttribute('data-annuel')!=='oui'&&!apercu)return;
+  b.hidden=false;
+  var gros=document.getElementById('pxGros'),factu=document.getElementById('pxFactu'),sous=document.getElementById('pxSous');
+  var P={
+    mois:{g:'49<sup>,99 €</sup>',f:'Payé chaque mois par Apple.',s:'Sans engagement : tu arrêtes quand tu veux.'},
+    an:{g:'42<sup>,50 €</sup>',f:'<b>509,99 € une fois par an</b>, soit <b>89,89 €</b> de moins qu’au mois.',s:'Payé une fois par an. Tu arrêtes quand tu veux, il ne se renouvelle pas.'}
+  };
+  b.addEventListener('click',function(e){
+    var t=e.target.closest('button');if(!t||t.getAttribute('aria-pressed')==='true')return;
+    var p=t.getAttribute('data-p');
+    b.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===t?'true':'false')});
+    b.classList.toggle('an',p==='an');
+    gros.innerHTML=P[p].g;factu.innerHTML=P[p].f;sous.textContent=P[p].s;
+    gros.classList.remove('px-change');void gros.offsetWidth;gros.classList.add('px-change');
+  });
+})();
+</script>
 
 <!-- 6 · MARIE + WHATSAPP -->
 <section class="marie" style="padding-top:10px"><div class="wrap duo"><div class="boite vu">
