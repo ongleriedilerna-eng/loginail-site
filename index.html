@@ -23,9 +23,9 @@
 <meta name="description" content="Loginail, l’appli tout-en-un des prothésistes ongulaires : agenda, fiches clientes, SMS de rappel illimités et ton site internet à ton image. L’appli est gratuite ; ton site en ligne et tes réservations : 49,99 €/mois, sans engagement.">
 <style>
 /* 28/11 nuit (D149, Marie : « on fait tout avec Literata italique ») : UNE écriture de titres = Literata italique 800, fichier FIXE (une graisse variable s’affiche maigre dans Safari). Les deux déclarations (droite / penchée) pointent sur le même fichier : jamais de fausse italique ni de faux gras. */
-/* 02/12 · Ciel (D198) : les titres passent en Unbounded 700 (fichier FIXE, Safari affiche maigre les polices variables). size-adjust : Unbounded est bien plus large que Literata, on la ramène à la même place. */
-@font-face{font-family:Titre;font-style:normal;font-weight:100 900;src:url(loginail-site/polices/Unbounded-700-latin.woff2) format("woff2");font-display:swap;size-adjust:78%}
-@font-face{font-family:Titre;font-style:italic;font-weight:100 900;src:url(loginail-site/polices/Unbounded-700-latin.woff2) format("woff2");font-display:swap;size-adjust:78%}
+/* 03/12 (D202, Marie : « la 10 ») : titres et nom LOGINAIL en General Sans 700 (Fontshare, gratuite), fichier FIXE hébergé chez nous ; plus de size-adjust (General Sans est ~22 % moins large qu'Unbounded : à 100 % elle prend la même place qu'Unbounded à 78 %, lettres un peu plus hautes). Avant : 02/12 · Ciel (D198) : les titres passent en Unbounded 700 (fichier FIXE, Safari affiche maigre les polices variables). size-adjust : Unbounded est bien plus large que Literata, on la ramène à la même place. */
+@font-face{font-family:Titre;font-style:normal;font-weight:100 900;src:url(loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Titre;font-style:italic;font-weight:100 900;src:url(loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Literata;font-style:italic;font-weight:800;src:url(loginail-site/polices/Literata-800-italique-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Literata;font-style:normal;font-weight:600;src:url(loginail-site/polices/Literata-600-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Abril;src:url(loginail-site/polices/AbrilFatface-400-latin.woff2) format("woff2");font-display:swap}
@@ -1170,17 +1170,17 @@ p,li,small,.tl-d,.tl-st span,.tl-l small{text-wrap:pretty}
 .pB .c{font-size:min(5vw,21px);margin-top:4px;opacity:.8}
 .pB .b{font-size:min(12vw,52px)!important;line-height:1.02!important;white-space:normal;text-wrap:balance}
 /* ---------- 02/12 · Identité « Ciel » (D198) ----------
-   Titres Unbounded 700, textes Jost ; UN mot surligné jaune pastel par écran, arrondi comme la pilule. */
+   Titres General Sans 700 (D202), textes Jost ; UN mot surligné jaune pastel par écran, arrondi comme la pilule. */
 h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n-prixs h2 em,.choix .titre em,.tl-c.nuit .tl-r em{font-style:normal;color:#1C2B4B!important;background:#FFEBA3;border-radius:99px;padding:0 .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .serif,.titre{letter-spacing:-.02em;line-height:1.14}
 .n-t1 .a,.n-t1 .c{font-family:Jost,system-ui,sans-serif!important;font-weight:500!important;letter-spacing:0!important}
 .n-t1 .b{color:#1C2B4B!important;margin:8px 0 6px!important;letter-spacing:-.02em}
-.marque,.os-marque{font:700 19px/1 Titre,Jost,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;color:#1C2B4B}
+.marque,.os-marque{font:700 18px/1 Titre,Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;font-style:normal!important;color:#1C2B4B}
 .marque img,.os-marque img{width:40px!important;height:auto!important;border-radius:0!important;aspect-ratio:290/126}
 </style></head>
 <body>
 <div class="ordi-seul">
-  <div class="os-marque"><img src="loginail-site/ciel/logo-bleu-nuit.svg" alt="">loginail</div>
+  <div class="os-marque"><img src="loginail-site/ciel/logo-bleu-nuit.svg" alt="">LOGINAIL</div>
   <img class="os-cerise" src="loginail-site/charms-mini/cerisedisco.webp" alt="">
   <h1>Télécharge <em>l’appli</em></h1>
   <a class="os-as" href="https://apps.apple.com/fr/iphone/search?term=Loginail"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="190" height="60"></a>
@@ -1193,7 +1193,7 @@ h1 em,h2 em,.titre em,.tl-r em,.car .fx h3 em,.ordi-seul h1 em,.n-sites h2 em,.n
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pomme" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 1.43c0 1.14-.5 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.2-2.98.81-.94 2.15-1.64 3.25-1.68.03.13.06.28.06.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8C4.04 18.38 3 15.57 3 12.92c0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.62 0 2.89.06 4.38 2.19-.13.09-2.39 1.37-2.39 4.19 0 3.26 2.86 4.42 2.96 4.45z"/></symbol></svg>
 
 <header class="barre"><div class="wrap">
-  <a class="marque" href="#haut"><img src="loginail-site/ciel/logo-bleu-nuit.svg" alt="">loginail</a>
+  <a class="marque" href="#haut"><img src="loginail-site/ciel/logo-bleu-nuit.svg" alt="">LOGINAIL</a>
   <div class="droite"><a class="compte" href="https://app.loginail.fr/" aria-label="Se connecter à mon espace pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Se connecter</span></a><a class="dl" href="loginail-creer/telecharger.html">Télécharger</a></div>
 </div></header>
 
