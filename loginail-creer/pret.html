@@ -3540,5 +3540,6 @@ if(new URLSearchParams(location.search).has("activer"))setTimeout(()=>{try{ouvre
 var rq=(location.search.match(/[?&]r=([^&#]*)/)||[])[1],r=(rq?decodeURIComponent(rq)+".":document.referrer||"").toLowerCase(),src=!r||r.indexOf(location.host)>=0?"direct":/google\./.test(r)?"google":/instagram\./.test(r)?"instagram":/facebook\.|fb\./.test(r)?"facebook":/tiktok\./.test(r)?"tiktok":"autre";
 var compte=function(q){try{fetch("https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/compte_visite",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq","Content-Type":"application/json"},body:JSON.stringify({s:S,src:src,q:q})}).catch(function(){})}catch(e){}};
 compte("visite");var deja=false;document.addEventListener("click",function(e){if(!deja&&e.target.closest&&e.target.closest("[data-res]")){deja=true;compte("reserver")}},true);})();</script>
+<script src="vernis-photo-site.js?v=vp0512"></script>
 </body>
 </html>
