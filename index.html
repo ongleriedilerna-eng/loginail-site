@@ -2,6 +2,17 @@
 <!-- 26/11 nuit (Marie : « Oui, remplace ») : nouvel accueil « l'appli d'abord » (D129). 27/11 : version 2 avec les retours de Marie. Anciens accueils : historique git. -->
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<!-- entree-0612 : animation d'entrée (D224 + D226), une fois par visite ; tout le reste est dans loginail-site/entree.js. ?entree=oui la rejoue, ?entree=non la passe. -->
+<style>html.entree-on:not(.entree-prise) body::after{content:"";position:fixed;inset:0;z-index:2147483000;background:radial-gradient(70% 50% at 50% 42%,#E2F2FE,#F8FBFE 75%)}</style>
+<script>(function(){var q=location.search,h=document.documentElement,cle='loginail-entree';
+if(/[?&]entree=non/.test(q))return;
+try{if(sessionStorage.getItem(cle)&&!/[?&]entree=oui/.test(q))return;sessionStorage.setItem(cle,'1')}catch(e){return}
+h.classList.add('entree-on');
+function lache(){h.classList.remove('entree-on')}
+var s=document.createElement('script');s.src='loginail-site/entree.js?v=0612';s.async=true;s.onerror=lache;
+setTimeout(function(){if(!h.classList.contains('entree-prise'))lache()},2500);
+document.head.appendChild(s)})();</script>
+<link rel="preload" href="loginail-site/polices/GeneralSans-700.woff2" as="font" type="font/woff2" crossorigin>
 <title>Loginail · L’application la plus complète pour les prothésistes ongulaires</title>
 <link rel="icon" href="loginail-site/ciel/icone-ciel.svg">
 <meta name="theme-color" content="#EEF6FD">
