@@ -42,7 +42,7 @@ html.iph .ecran>.fermeban{padding-top:46px}
   document.head.appendChild(css);
 
   /* les boutons posés en haut de l'écran (menu, langue, « Prendre rendez-vous »…) descendent sous la bande */
-  const HORS = /^(defile|fermeban|voile|voileM|menu|feuille|grand|fiche|cookies|act|dk-panel|fab-menu|resbar|dock|dispo2|cta|mot|barre-nav)$/;
+  const HORS = /^(defile|fermeban|voile|voileM|menu|feuille|grand|fiche|cookies|act|dk-panel|fab-menu|resbar|dock|dispo2|cta|mot|barre-nav|f100|fond-site|lm-voile|lm-pan|ile)$/;
   const pose = e => {
     let b = e.querySelector(":scope>.fermeban");
     if (!b) { b = document.createElement("div"); b.className = "fermeban"; b.setAttribute("role", "status"); b.innerHTML = esc(MSG); e.prepend(b); }
@@ -58,9 +58,9 @@ html.iph .ecran>.fermeban{padding-top:46px}
       const t = parseFloat(cs.top); if (isFinite(t) && t < 140) x.classList.add("fb-bas"); });
   };
   const tout = () => document.querySelectorAll(".ecran").forEach(pose);
-  /* monte() refait l'écran (langue, en-tête…) : on repose la bande */
+  /* monte() refait l'écran (langue, en-tête…) et le bouton menu arrive après : on repose la bande et on redescend les boutons du haut */
   new MutationObserver(() => { clearTimeout(tout.t); tout.t = setTimeout(tout, 60); }).observe(document.body, { childList: true, subtree: false });
-  document.querySelectorAll(".ecran").forEach(e => new MutationObserver(() => { if (!e.querySelector(":scope>.fermeban")) { clearTimeout(tout.t); tout.t = setTimeout(tout, 30); } }).observe(e, { childList: true }));
+  document.querySelectorAll(".ecran").forEach(e => new MutationObserver(() => { clearTimeout(tout.t); tout.t = setTimeout(tout, 30); }).observe(e, { childList: true }));
   tout(); setTimeout(tout, 400); setTimeout(tout, 1500);
   addEventListener("resize", () => { clearTimeout(tout.t); tout.t = setTimeout(tout, 100); });
   if (document.fonts) document.fonts.ready.then(tout);
