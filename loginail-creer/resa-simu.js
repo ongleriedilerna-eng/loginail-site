@@ -113,6 +113,12 @@
   .rs .chg{margin:0 0 6px;padding:14px 16px;border-radius:18px;background:#F6E4E2;color:#7E2F2F;text-align:center;font:400 14px/1.45 Jost;overflow-wrap:anywhere}
   .rs .chg b{display:block;margin-bottom:3px;font:500 15.5px/1.35 Jost}
   .rs .petit{margin:12px 4px 0;text-align:center;font:300 12.5px/1.5 Jost;color:#8a8076}
+  /* 07/12 (Marie : « il faut leur vrai e-mail ») : faute de frappe proposée sous l'e-mail, et l'adresse relue sur « On confirme ? » */
+  .rs .rs-sugg{margin:8px 6px 0;font:400 13.5px/1.4 Jost;color:#3d3631}
+  .rs .rs-sugg button{all:unset;cursor:pointer;font-weight:600;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  .rs .rs-mail{margin:14px 4px 0;text-align:center;font:400 14px/1.5 Jost;color:#3d3631}
+  .rs .rs-mail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
+  .rs .rs-mail button{all:unset;cursor:pointer;margin-left:8px;font-weight:500;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
   /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
   .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
   .rs .petit.pmail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
@@ -156,6 +162,24 @@
   document.head.append(css);
   tel.insertAdjacentHTML("beforeend", `<div class="rs" id="rs" style="--rs:${encre}"><div class="rv" data-rx></div><div class="rf" id="rf"></div></div>`);
   const rs = document.getElementById("rs"), rf = document.getElementById("rf");
+  /* 07/12 (Marie : « il faut leur vrai e-mail ») : e-mail obligatoire et bien formé ; faute de frappe sur une boîte connue = on propose la bonne ;
+     sur « On confirme ? », l'adresse relue en gras avec « Modifier ». Rien n'est corrigé sans qu'elle touche. */
+  const mailOk = v => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v);
+  const BOITES = ["gmail.com", "hotmail.fr", "hotmail.com", "yahoo.fr", "yahoo.com", "outlook.fr", "outlook.com", "icloud.com", "me.com", "live.fr", "live.com", "msn.com", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr", "laposte.net", "bbox.fr", "aol.com", "gmx.fr", "gmx.com", "protonmail.com", "proton.me", "ymail.com", "googlemail.com", "hotmail.be", "outlook.be", "live.be", "skynet.be", "yahoo.be"];
+  const ecart = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : 99);
+    return d[a.length][b.length]; };
+  const proposeMail = v => { const m = /^([^\s@]+)@([^\s@]+)$/.exec(v.trim().toLowerCase()); if (!m) return "";
+    const dom0 = m[2].replace(/,/g, ".").replace(/\.+$/, ""), dom = ({ "gmail.fr": "gmail.com", "icloud.fr": "icloud.com", "gmail.co": "gmail.com" })[dom0] || dom0; if (BOITES.includes(dom)) return dom === m[2] ? "" : `${m[1]}@${dom}`;
+    let mieux = "", min = 3; BOITES.forEach(b => { const e = ecart(dom, b); if (e < min) { min = e; mieux = b; } });
+    return mieux ? `${m[1]}@${mieux}` : ""; };
+  const mailLigne = () => R.email ? `<p class="rs-mail">La confirmation sera envoyée à <b>${esc(R.email)}</b><button data-modmail>Modifier</button></p>` : "";
+  function majSugg() { const c = rf.querySelector("#re"), z = rf.querySelector(".rs-sugg"); if (!c || !z) return;
+    const v = c.value.trim(), p = v.includes("@") && /[.,][a-z]{2,}$/i.test(v) ? proposeMail(v) : "";
+    /* même texte = on ne touche à rien : sinon le bouton est remplacé entre l'appui et le relâché, et le toucher se perd */
+    const h = p && p !== v.toLowerCase() ? `Vous vouliez dire <button data-sugg="${esc(p)}">${esc(p)}</button> ?` : v && !mailOk(v) && document.activeElement !== c ? "Cette adresse e-mail n’est pas complète." : "";
+    if (z.innerHTML !== h) z.innerHTML = h; z.hidden = !h; }
   let R = {}, etape = 1, jourChoisi = null, att = 0, preplus = null;   /* att : 0 = non, 1 = formulaire liste d'attente, 2 = « C'est noté » */
   let jourVoulu = (location.search.match(/[?&]resa=(\d{4}-\d{2}-\d{2})/) || [])[1] || "";
   /* 19/11 (Marie) : depuis l'e-mail « Une place s'est libérée », on arrive DIRECTEMENT sur le jour et la place libérée,
@@ -251,16 +275,17 @@
       rf._mo = moisV;
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
-      <div class="deux"><input class="champ" id="rp" placeholder="Prénom" autocomplete="given-name"><input class="champ" id="rn" placeholder="Nom" autocomplete="family-name"></div>
-      <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel"><input class="champ" id="re" type="email" placeholder="E-mail" autocomplete="email">
+      <div class="deux"><input class="champ" id="rp" placeholder="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"><input class="champ" id="rn" placeholder="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div>
+      <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(R.tel || "")}"><input class="champ" id="re" type="email" placeholder="E-mail (pour la confirmation)" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
-      <label><input type="checkbox" id="rc"><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
+      <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo" disabled>CONTINUER</button>`;
+    if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
     if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>
-      ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}
+      ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
-    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}
+    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
     else if (etape === 4) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>Acompte à payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
@@ -332,6 +357,8 @@
   rf.addEventListener("click", ev => {
     const t = ev.target.closest("button"); if (!t) return;
     if (t.hasAttribute("data-rx")) return ferme();
+    if (t.dataset.sugg) { const c = rf.querySelector("#re"); c.value = t.dataset.sugg; majSugg(); rf.dispatchEvent(new Event("input")); return; }
+    if (t.hasAttribute("data-modmail")) { etape = 3; dessine(); const c = rf.querySelector("#re"); if (c) { c.focus(); c.select(); } return; }
     if (t.hasAttribute("data-ret")) {
       if (etape === 2 && R.offre) { etape = 1.5; return dessine(); }   /* ses petits plus sont gardés */
       if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; return ferme(); }   /* retour = le site, là où elle a touché */
@@ -364,7 +391,7 @@
     if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null;
       const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
     if (t.dataset.t) { R.heure = +t.dataset.t; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; return dessine(); }
-    if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.okAnniv = !!rf.querySelector("#ranniv")?.checked; etape = 4; return dessine(); }
+    if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; etape = 4; return dessine(); }
     if (t.hasAttribute("data-paye")) { t.textContent = t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
       setTimeout(() => { etape = 5; try { localStorage.setItem("loginail-resa", JSON.stringify({ ...R, salon: BR.nom, rue: BR.rue, cp: BR.cp, ville: BR.ville, placeId: BR.placeId }));
         const L = lis("loginail-resas") || []; L.push({ id: Date.now(), date: R.jour, heure: R.heure, duree: R.duree, prenom: R.prenom, nom: R.nomC, tel: R.tel, email: R.email, okAnniv: !!R.okAnniv, presta: R.nom, prix: R.prix, acompte: R.acompte, vu: false }); localStorage.setItem("loginail-resas", JSON.stringify(L)); } catch (e) {} dessine(); }, 900); return; }
@@ -383,6 +410,8 @@
   rf.addEventListener("input", () => { const a = rf.querySelector("#ago");
     if (a) a.disabled = !(rf.querySelector("#ap").value.trim() && rf.querySelector("#at").value.replace(/\D/g, "").length >= 10 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rf.querySelector("#ae").value.trim()));
     const g = rf.querySelector("#rgo"); if (!g) return;
-    g.disabled = !(rf.querySelector("#rp").value.trim() && rf.querySelector("#rt").value.trim().replace(/\D/g, "").length >= 10 && rf.querySelector("#rc").checked); });
+    g.disabled = !(rf.querySelector("#rp").value.trim() && rf.querySelector("#rt").value.trim().replace(/\D/g, "").length >= 10 && mailOk(rf.querySelector("#re").value.trim()) && rf.querySelector("#rc").checked);
+    clearTimeout(rf._sg); rf._sg = setTimeout(majSugg, 700); });
+  rf.addEventListener("focusout", e => { if (e.target.id === "re") majSugg(); });
   rf.addEventListener("change", () => rf.dispatchEvent(new Event("input")));
 })();
