@@ -113,6 +113,9 @@
   .rs .chg{margin:0 0 6px;padding:14px 16px;border-radius:18px;background:#F6E4E2;color:#7E2F2F;text-align:center;font:400 14px/1.45 Jost;overflow-wrap:anywhere}
   .rs .chg b{display:block;margin-bottom:3px;font:500 15.5px/1.35 Jost}
   .rs .petit{margin:12px 4px 0;text-align:center;font:300 12.5px/1.5 Jost;color:#8a8076}
+  /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
+  .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
+  .rs .petit.pmail b{font-weight:600;color:#1f1a17;word-break:break-all}
   .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:300 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
   .rs .jr.plein.on{background:#fff;border-style:solid;border-color:var(--rs);color:#1E1C1B}
   .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:300 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
@@ -269,7 +272,7 @@
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">C’est réservé !</h2>
       <div class="recap"><div><span>Prestation</span><b>${esc(R.nom)}</b></div><div><span>Quand</span><b>${R.jourTxt} à ${hm(R.heure)}</b></div><div><span>Où</span><b>${esc(BR.nom)}<br>${esc(BR.rue)}, ${esc(BR.cp)} ${esc(BR.ville)}</b></div>${REEL ? "" : `<div><span>Acompte payé</span><b>${euros(R.acompte)}</b></div>`}</div>
-      ${REEL ? `<p class="petit">Le salon a bien reçu votre réservation.${R.email ? ` Un e-mail de confirmation part à ${esc(R.email)} : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
+      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
   }
