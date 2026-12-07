@@ -125,7 +125,7 @@
   .rs .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
   .rs .ac-c{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:84px;box-sizing:border-box;margin:0;padding:12px;border:1px solid rgba(30,28,27,.12);border-radius:18px;background:#fff;color:#1E1C1B;font:300 14.5px Jost;text-align:left;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   .rs .ac-c:active{transform:scale(.96)}
-  .rs .ac-c .em{font-size:21px;line-height:1}
+  .rs .ac-c{justify-content:flex-end}   /* 07/12 (Marie) : les emoji des petits plus restent dans l'appli de la pro, jamais sur le site des clientes */
   .rs .ac-c b{display:block;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
   .rs .ac-c small{display:block;margin-top:3px;font:300 12.5px Jost;color:#6B625C}
   .rs .ac-c.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
@@ -204,7 +204,7 @@
     if (etape === 1.5) { const I = BR.prestations.map((p, i) => i).filter(i => estPlus(BR.prestations[i])), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Et avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
         <div class="ac${ouvert ? " tout" : ""}">${I.map((i, k) => { const p = BR.prestations[i];
-          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><span class="em" aria-hidden="true">${esc(K.emo(p))}</span>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
+          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false">${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
         ${I.length > 4 ? `<button class="att" data-acv><u>Voir les ${I.length - 4} autre${I.length > 5 ? "s" : ""}</u></button>` : ""}
         ${I.some(i => parOngle(BR.prestations[i])) ? `<p class="petit">« / ongle » : touchez, puis + ou − pour le nombre d’ongles.</p>` : ""}
         <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>CONTINUER</button></div>`;
