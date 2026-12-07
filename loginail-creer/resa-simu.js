@@ -115,7 +115,7 @@
   .rs .petit{margin:12px 4px 0;text-align:center;font:300 12.5px/1.5 Jost;color:#8a8076}
   /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
   .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
-  .rs .petit.pmail b{font-weight:600;color:#1f1a17;word-break:break-all}
+  .rs .petit.pmail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
   .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:300 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
   .rs .jr.plein.on{background:#fff;border-style:solid;border-color:var(--rs);color:#1E1C1B}
   .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:300 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
