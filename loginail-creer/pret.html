@@ -3439,13 +3439,15 @@ function apres(ecran){
     if(ti&&!ti.parentElement.querySelector(".verif"))ti.insertAdjacentHTML("afterend",`<div class="verif"><span>Tarifs trouvés en ligne.<br>Vérifiez qu’ils sont à jour.</span><a href="index.html?tarifs${location.search.includes("iphone")?"&iphone":""}">Vérifier</a></div>`)}
   const pub=location.search.includes("public"),def=ecran.querySelector(".defile");
   // le plan
-  if(window.maplibregl&&D.gps){const [la,lo]=D.gps.split(",").map(Number);
+  /* 08/12 (Marie : « la carte sur le site ne s'affiche pas ») : la bibliothèque du plan n'était jamais chargée sur loginail.fr (seulement dans l'appli) ; on la charge quand le plan approche de l'écran (800 Ko, la page reste rapide) */
+  const chargeCarte=()=>window.__carteLib||(window.__carteLib=new Promise((ok,ko)=>{if(window.maplibregl)return ok();const l=document.createElement("link");l.rel="stylesheet";l.href="vendor/maplibre-gl.css";document.head.append(l);const sc=document.createElement("script");sc.src="vendor/maplibre-gl.js";sc.onload=ok;sc.onerror=ko;document.head.append(sc)}));
+  if(D.gps){const [la,lo]=D.gps.split(",").map(Number);
     ecran.querySelectorAll(".plan").forEach(pl=>{if(pl.querySelector(".lmap"))return;pl.classList.add("vraie");const c=document.createElement("div");c.className="lmap";pl.append(c);
-      const cartePlusTard=()=>{const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:15,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+      const cartePlusTard=()=>chargeCarte().then(()=>{const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:15,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
       m.touchZoomRotate.disableRotation();
       const pt=document.createElement("div");pt.className="lpoint";pt.style.setProperty("--pt",(typeof INKJ!=="undefined"&&BR&&INKJ[BR.couleur])||"#1E1C1B");
       new maplibregl.Marker({element:pt}).setLngLat([lo,la]).addTo(m);
-      new ResizeObserver(()=>m.resize()).observe(c)};
+      new ResizeObserver(()=>m.resize()).observe(c)}).catch(e=>{console.warn(e);pl.classList.remove("vraie");c.remove()});
       if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cartePlusTard()}},{rootMargin:"500px"});io.observe(pl)}else cartePlusTard()})}
   // Instagram (site n°1) : un carrousel de 9 petites photos qui défilent, à la place de la grille
   ecran.querySelectorAll(".grille").forEach(gr=>{const ims=[...new Set([...gr.querySelectorAll("img")].map(i=>i.src))];if(!ims.length)return;
