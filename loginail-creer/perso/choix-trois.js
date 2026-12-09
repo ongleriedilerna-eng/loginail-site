@@ -16,8 +16,8 @@
   css.textContent = `
   @font-face{font-family:LgnGS;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-weight:700;font-display:swap}
   html.choix3 .haut,html.choix3 #reglages,html.choix3 #astuces,html.choix3 #vueCliente,html.choix3 #defileIndice,html.choix3 #ambiance,html.choix3 .ouvB{display:none!important}
-  html.choix3,html.choix3 body{background:#EEF6FD!important}
-  html.choix3 .app{display:flex!important;flex-direction:column;height:100dvh;background:#EEF6FD}
+  html.choix3,html.choix3 body{background:#F8FBFE!important}
+  html.choix3 .app{display:flex!important;flex-direction:column;height:100dvh;background:radial-gradient(120% 70% at 50% 30%,#fff 0%,#F8FBFE 60%) #F8FBFE}   /* 09/12 (Marie) : le même fond que « Un lien suffit. » */
   html.choix3 .scene{flex:1;min-height:0;padding:10px 0 6px!important}
   .c3-haut{flex:none;text-align:center;padding:calc(var(--c3sat,env(safe-area-inset-top)) + 18px) 20px 0;color:#1C2B4B}
   .c3-logo{display:inline-flex;align-items:center;gap:8px}

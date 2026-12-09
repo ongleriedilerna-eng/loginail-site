@@ -496,3 +496,5 @@ li:nth-child(2) .carte{animation-delay:-2s}li:nth-child(3) .carte{animation-dela
 .ou-lien:active{opacity:.6}
 /* 09/12 : le logo n'est plus que le mot LOGINAIL (sans la pilule) : même hauteur de lettres qu'avant */
 .logo{width:56px}.tete .logo{width:72px}.logo-page{width:72px}
+/* 09/12 (Marie : « on enlève les charms ») : plus de charms autour de « Un lien suffit. » */
+#deco1{display:none!important}

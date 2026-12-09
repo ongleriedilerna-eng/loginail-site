@@ -18,9 +18,12 @@
      Ensuite : « Ton site est prêt. » (Personnaliser ?choix=1). -->
 <style>
 @font-face{font-family:LgnGS;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--ciel:#C8E6FC;--clair:#EEF6FD;--nuit:#1C2B4B;--gris:#6B7790;--ligne:#D5DEE9}
+:root{--ciel:#C8E6FC;--clair:#F8FBFE;--nuit:#1C2B4B;--gris:#6B7790;--ligne:#D5DEE9}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--clair);font-family:Jost,system-ui,sans-serif;color:var(--nuit);-webkit-text-size-adjust:100%}
+/* 09/12 (Marie) : le même fond que « Un lien suffit. » (blanc au centre, bleu très pâle autour) */
+html{background:var(--clair)}
+body{background:radial-gradient(120% 70% at 50% 30%,#fff 0%,#F8FBFE 60%) no-repeat var(--clair)}
+html,body{height:100%;font-family:Jost,system-ui,sans-serif;color:var(--nuit);-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 .page{min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 22px)}
 .logo{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -66,7 +69,7 @@ h1{font:700 32px/1.1 LgnGS,Jost,sans-serif;letter-spacing:-.01em;text-align:cent
 .prix{flex:none;display:flex;align-items:center;width:96px;height:44px;border:1.5px solid var(--ligne);border-radius:12px;padding:0 10px;background:#fff;transition:border-color .15s,background .15s}
 .prix input{width:100%;border:0;outline:0;font-size:17px;font-weight:500;background:transparent;text-align:right}
 .prix span{margin-left:4px;color:var(--gris);font-size:16px}
-.prix.ok{border-color:var(--nuit);background:var(--clair)}
+.prix.ok{border-color:var(--nuit);background:#EEF6FD}
 .ajout{display:block;margin:14px auto 0;background:none;border:0;font-size:16px;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:4px}
 @media (max-height:640px){.page{padding-top:calc(env(safe-area-inset-top) + 12px)}.compte{margin:12px 0 6px}h1{font-size:27px}.sous{font-size:16px}.champ{margin-top:20px}}
 @media (prefers-reduced-motion:reduce){.q.entre,.secoue{animation:none}}
