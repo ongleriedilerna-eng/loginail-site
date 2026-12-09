@@ -4,3 +4,4 @@ Disallow: /idees/
 Disallow: /essai-
 
 Sitemap: https://loginail.fr/sitemap.xml
+Sitemap: https://loginail.fr/sitemap-salons.xml
