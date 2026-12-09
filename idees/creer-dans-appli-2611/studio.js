@@ -424,10 +424,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         P.choisit(c); pill.textContent = `${((c._r % 360) + 360) % 360}° · ${Math.round(s / 74 * 100)} %`; pill.classList.add("on"); }, { capture: true, passive: false });
       const fin = e => { if (!t || e.pointerId !== t.id) return; e.stopImmediatePropagation(); const pg = S.querySelector(".pzPoign"); if (pg) pg.classList.remove("tire"); pill.classList.remove("on"); t = null; };
       SW.addEventListener("pointerup", fin, true); SW.addEventListener("pointercancel", fin, true);
-      SW.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
-        if (t.closest && (t.closest(".lgn-sticker") || t.closest(".pzPoign"))) return;
-        if (S.querySelector(".lgn-sticker.choisiC")) return;   /* la page lâche le charm choisi ; le toucher d'après referme */
-        setTimeout(() => ferme(), 0); }, true); };
+      /* 08/12 (Marie : « faut pas que l'écran bouge en haut et en bas si elle est dans charms ») : toucher son site sur Charms ne referme PLUS le panneau
+         (il se refermait, son site descendait, puis remontait au charm suivant). Sur Charms, on referme avec la flèche ‹ ou un autre rond. */ };
     setInterval(branchePoignee, 700);
     /* la petite bulle d'aide de la page : « deux doigts… » → le nouveau geste */
     { const bu = D.getElementById("bulle"); if (bu) new MutationObserver(() => { if (/deux doigts|tirez ⤡/i.test(bu.textContent)) bu.textContent = "Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner"; }).observe(bu, { childList: true, characterData: true, subtree: true }); }
@@ -510,9 +508,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     prev.onclick = () => { const i = ici(); if (i > 0) va(ORDRE[i - 1], true); };
     next.onclick = () => { const i = ici(); if (i < ORDRE.length - 1) va(ORDRE[i + 1], true); };
     const fermeur = D.createElement("div"); fermeur.id = "sFermer"; fermeur.onclick = () => ferme(); D.body.appendChild(fermeur);   /* toucher son site au-dessus = on referme */
-    /* 29/11 : sur Charms (voile enlevé pour attraper ses charms), toucher le fond AUTOUR du téléphone referme aussi */
-    D.addEventListener("pointerdown", e => { if (ouvert !== "charms" || !R.classList.contains("sOuv")) return; const t = e.target;
-      if (!t.closest || t.closest("#sPan") || t.closest("button") || t.closest("a") || t.closest("input") || t.closest("#bulle")) return; setTimeout(() => ferme(), 0); });
+    /* 08/12 : sur Charms, toucher autour du téléphone ne referme plus non plus (l'écran ne doit pas bouger) */
     const ouvre = k => { ferme0(); clearTimeout(tRange); R.classList.remove("sRepos", "sRange");
       if (k !== "look") { pan.classList.remove("sSeul"); R.style.setProperty("--panH", HAUT[k] + "px");
         if (!pages || !corps.querySelector(".sPages")) construitPages();
