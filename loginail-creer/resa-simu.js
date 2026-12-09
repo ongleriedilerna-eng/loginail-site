@@ -263,10 +263,10 @@
         <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
         <div class="jours">${P.map((x, k) => { const n = creneaux(x, R.duree).length, o = ouvertJ(x);
           return `<button class="jr ${x.date.getTime() === jourChoisi.date.getTime() ? "on" : ""}${o && !n ? " plein" : ""}" data-j="${k}" ${o ? "" : "disabled"}>${JOURS[x.j].slice(0, 3)}<b>${x.date.getDate()}</b>${o && !n ? "<small>complet</small>" : x.date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</button>`; }).join("")}</div>
-        ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, désolée"}</div>` : ""}
+        ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, pardon"}</div>` : ""}
         ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}">${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ? <u>Prévenez-moi si une place se libère</u></button>`}`
           : ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>`
-          : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, vous êtes prévenue par e-mail.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
+          : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
           : `<div class="rien">Pas de créneau ce jour-là.</div>`}`;
       rf._P = P;
       /* le rang des jours garde sa place quand on touche un jour ; un autre mois repart au début ; le jour choisi reste visible */
