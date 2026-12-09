@@ -3151,7 +3151,7 @@ function tiroirs(ecran){
   groupes.forEach((g,i)=>{
     const its=D.presta[i].items,px=its.map(it=>parseFloat(String(it.p||"").replace(",","."))).filter(n=>!isNaN(n));
     const tir=document.createElement("div");tir.className="tir";
-    tir.innerHTML=`<button type="button" class="tir-h"><b></b><small>${its.length}${px.length?` · ${des} ${euros(Math.min(...px))}`:""}</small><i></i></button><div class="tir-c"><div></div></div>`;
+    tir.innerHTML=`<button type="button" class="tir-h"><b></b><small>${its.length}${px.length?` · ${des} ${(m => (Number.isInteger(Math.round(m * 100) / 100) ? String(Math.round(m)) : (Math.round(m * 100) / 100).toFixed(2).replace(".", ",")) + " €")(Math.min(...px))}`:""}</small><i></i></button><div class="tir-c"><div></div></div>`;
     tir.querySelector("b").textContent=g.nom;
     g.avant.before(tir);const boite=tir.querySelector(".tir-c>div");g.el.forEach(e=>boite.append(e));
     if(g.avant.classList.contains("pc"))g.avant.remove();
