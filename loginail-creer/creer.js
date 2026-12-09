@@ -36,7 +36,11 @@ const poErreur = t => { if (!PO || !t) return false; try { parent.postMessage({ 
 /* ?po=1&demo : l'essai de l'appli (?parcours) — aucune lecture de lien (payante) : un salon d'exemple, mais SON vrai Personnaliser (qui renvoie le site à l'appli) */
 if (PO && DEMO) fetch("exemple-dilerna.json").then(r => r.json()).then(d => { d.nom = "Nails by Drimf"; window.__exPo = d; }).catch(() => {});
 const PERSO = DEMO && !PO ? "personnaliser.html" + (Q.get("salon") === "moka" ? "?salon=marie" : "")
-  : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour") + (PO ? "&ouverture=0&colonne=1" : "");
+  : "personnaliser.html?vrai=1&genre=classique&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&style=1&couleur=lin&police=elegante&paillettes=non&mode=jour") + "&ouverture=0&colonne=0&choix=1";
+/* 09/12 (D253) : à la fin, « Ton site est prêt. » avec 3 looks à toucher (Personnaliser ?choix=1, perso/choix-trois.js) au lieu de tous les réglages.
+   Avant, s'il manque son téléphone ou ses prix : « Seulement ce qui manque » (manque.html), une question à la fois, avec « Plus tard ». */
+const MANQUE = "manque.html";
+const manqueQuelqueChose = () => !DEMO && (!String(B.nom || "").trim() || !String(B.telephone || "").trim() || !(B.prestations || []).some(p => p && String(p.prix ?? "").trim() !== ""));
 
 /* ---------- le logo ---------- */
 const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1C2B4B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1C2B4B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F8FBFE)"/></g><text x="160" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="currentColor">LOGINAIL</text></svg>';
@@ -162,17 +166,17 @@ champ.addEventListener("keydown", e => { if (e.key === "Enter") $("creer").click
 $("coller").onclick = async () => {
   let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) {}
   if (t && t.trim()) { champ.value = t.trim(); if (verifie()) return; }
-  champ.focus(); dit(t ? "Ce lien n’est pas reconnu. Touche Google Maps, Planity… pour voir où le trouver." : "Reste appuyée dans la case, puis touche « Coller ».");
+  champ.focus(); dit(t ? "Ce lien n’est pas reconnu. Touche « Où trouver mon lien ? » pour voir où le trouver." : "Reste appuyée dans la case, puis touche « Coller ».");
 };
 $("creer").onclick = () => {
   const l = lienDe(champ.value);
   if (!l) { dit("Colle d’abord ton lien.", "err"); champ.focus(); return; }
   if (estInsta(l)) return dit("Instagram ne suffit pas : colle ta fiche Google Maps, ta page Planity ou Booksy, ou ton site.", "err");
-  if (!sorte(l)) return dit("Ce lien n’est pas reconnu. Touche Google Maps, Planity… pour voir où le trouver.", "err");
+  if (!sorte(l)) return dit("Ce lien n’est pas reconnu. Touche « Où trouver mon lien ? » pour voir où le trouver.", "err");
   dit(""); champ.blur(); charge(l);
 };
 /* « Je n'ai pas de lien, je le remplis moi-même » → la page où elle écrit tout (remplir.html) */
-$("sans").onclick = () => { location.href = "remplir.html?sans"; };
+$("sans").onclick = () => { location.href = "manque.html?sans"; };   /* 09/12 (D253) : 4 questions, une à la fois (manque.html) au lieu de 7 (remplir.html) */
 
 /* téléphone : les 3 cartes « 1er mois offert / Sans carte bancaire / Prêt en 1 minute » se relaient toutes les 2,6 s */
 { const c = $$(".offres .offre-c"); let i = 0;
@@ -192,8 +196,8 @@ const ordi = () => matchMedia("(min-width:900px)").matches;
 const rect = el => el.getBoundingClientRect();
 function pose(sec, cible) {
   const S = rect(sec), O = ordi(), m = O ? 22 : 6;
-  const sel = O ? ".tete .logo,.pas-h,h1,.sous,.ou,.sources,.ligne-lien,.msg,.offre-c,.pied,.milieu>*,.points.cartes li,#phrase"
-                : ".logo,.etape,h1,.sous,.ou,.sources,.lien,.go,.offre-c,.pied,.milieu>*,.points.cartes li,#phrase";
+  const sel = O ? ".tete .logo,.pas-h,h1,.sous,.ou,.ou-lien,.sources,.ligne-lien,.msg,.offre-c,.pied,.milieu>*,.points.cartes li,#phrase"
+                : ".logo,.etape,h1,.sous,.ou,.ou-lien,.sources,.lien,.go,.offre-c,.pied,.milieu>*,.points.cartes li,#phrase";
   const evite = [];
   /* les cartes du chargement sont mesurées comme si elles étaient toutes là (elles apparaissent une à une) */
   sec.querySelectorAll(sel).forEach(el => {
@@ -349,13 +353,15 @@ async function charge(lien) {
   await lecture; if (j !== jeton) return;
   if (erreur) {
     /* Planity, Booksy, son site : salon pas retrouvé sur Google → elle complète (ses prix se liront depuis son lien) */
-    if (!estGoogle(lien) && !/connexion/i.test(erreur)) { location.href = "remplir.html?sans&site=" + encodeURIComponent(lien); return; }
+    if (!estGoogle(lien) && !/connexion/i.test(erreur)) { location.href = "manque.html?sans&site=" + encodeURIComponent(lien); return; }
     BODY.dataset.e = "lien"; dit(erreur, "err"); return;   /* ?po=1 : c'est l'appli qui montre l'erreur (dit → poErreur) */
   }
-  garde(); prepareSuite();
-  if (RM) { location.replace(PERSO); return; }   // mouvements réduits : directement Personnaliser
+  garde(); const manque = manqueQuelqueChose();
+  if (!manque) prepareSuite();
+  if (RM) { location.replace(manque ? MANQUE : PERSO); return; }   // mouvements réduits : directement la suite
   await attends(350); if (j !== jeton) return;
   BODY.classList.add("pret"); eclate();
+  if (manque) { await attends(900); if (j === jeton) location.href = MANQUE; return; }   // 09/12 (D253) : il manque son téléphone ou ses prix
   fin(j);
 }
 

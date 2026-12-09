@@ -490,3 +490,7 @@ li:nth-child(2) .carte{animation-delay:-2s}li:nth-child(3) .carte{animation-dela
 }
 
 /* production : le chargement est toujours la version C */
+
+/* 09/12 (D253) : « Où trouver mon lien ? », un seul lien à la place des 5 boutons */
+.ou-lien{display:block;margin:18px auto 0;padding:6px 4px;background:none;border:0;font:500 15px Jost,sans-serif;color:var(--noir);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ou-lien:active{opacity:.6}

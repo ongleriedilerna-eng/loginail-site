@@ -238,6 +238,8 @@ html.public .hc-bas{bottom:44px}
 .tel .ecran::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px #0d0d0d;pointer-events:none;z-index:90}
 .verif{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:13px 14px 13px 16px;border:1px dashed currentColor;border-radius:14px;font:300 13px/1.45 Jost,sans-serif;letter-spacing:0;text-transform:none}
 .verif span{opacity:.85}
+/* 09/12 (D252) : les prestations d'exemple, grisées (le titre et « Il manque tes prix » restent nets) */
+.presta-ex>*:not(.ti3):not(.ti):not(.manqueP){opacity:.42}.manqueP b{font-weight:500}
 .verif a{flex:none;padding:10px 16px;border-radius:999px;border:1px solid currentColor;color:inherit;text-decoration:none;font:400 10.5px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase}
 .tir{border-bottom:1px solid rgba(128,120,112,.28)}
 .tir-h{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:20px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -2271,11 +2273,16 @@ else{
   const hEn=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return `${h}:${String(m).padStart(2,"0")}`};
   const duree=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
   const euros=p=>{if(p==null||p==="")return "Sur devis";const n=+String(p).replace(",",".");return isFinite(n)?`${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`:`${p} €`;};   /* 09/12 : centimes à 2 chiffres (55,50 €) */
-  const items=BR.prestations.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
+  /* 09/12 (D252, Marie : « vos prestations seront ici plus tard, avec un prix d'exemple ») : pas encore de prix (« Je les mettrai plus tard ») →
+     dans SON aperçu, 3 prestations d'exemple grisées + « Il manque tes prix » ; sur le site public (?public), la partie Prestations est cachée
+     (de faux prix ne s'affichent jamais devant ses clientes : prix affichés = vrais prix) */
+  const prestaEx=!BR.prestations.length&&!location.search.includes("public");
+  const PRS=prestaEx?[{nom:"Pose gel",prix:45,duree:90},{nom:"Remplissage",prix:35,duree:75},{nom:"Semi-permanent mains",prix:30,duree:45}]:BR.prestations;
+  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni","Uñas esculpidas","Nagelmodellage"],["f_semi","Semi-permanent","Gel polish","Semipermanente","Semipermanente","Gel-Lack"],["f_remp","Remplissages","Infills","Refill","Rellenos","Auffüllen"],["f_depo","Déposes","Removals","Rimozioni","Retirados","Ablösen"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure","Manicura y pedicura","Maniküre & Pediküre"],["f_art","Options","Extras","Extra","Extras","Extras"],["f_autre","Et aussi","Also","Inoltre","Y también","Außerdem"]];
   FAMILLES.forEach(([k,fr,en,it,es,de])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it;L.es[k]=es;L.de[k]=de});
   /* 23/11 (D109-D110) : les « petits plus » (chrome, strass, nail art…) ont leur famille, même règle que l'appli (LOGI_PRESTA.estPlus) */
-  const estP=it=>{const K=window.LOGI_PRESTA;return !!(K&&K.estPlus&&K.estPlus(BR.prestations[it.i]))};
+  const estP=it=>{const K=window.LOGI_PRESTA;return !!(K&&K.estPlus&&PRS[it.i]&&K.estPlus(PRS[it.i]))};
   const famille=it=>{if(estP(it))return"f_art";const n=String(L.fr[it.k]).toLowerCase();
     if(/remplissage|entretien|retouche/.test(n))return"f_remp";
     if(/dépose\s*(&|et|\+|\/)\s*repose/.test(n))return"f_pose";
@@ -2325,7 +2332,7 @@ else{
     Object.assign(L.it,{avisG:s?"recensioni "+s:"recensioni",avis:s?"Recensioni "+s:"Recensioni"});
     Object.assign(L.es,{avisG:s?"reseñas de "+s:"reseñas",avis:s?"Reseñas de "+s:"Reseñas"});Object.assign(L.de,{avisG:s?s+"-Bewertungen":"Bewertungen",avis:s?s+"-Bewertungen":"Bewertungen"})}
   Object.assign(DPLEIN,{nom:nomCourt(BR.nom,BR.ville),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
-    presta:familles(items),avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
+    presta:familles(items),prestaEx,prestaVide:!BR.prestations.length,avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
     horaires:(BR.horaires||Array(7).fill(null)).map(h=>h?(h.pd&&h.pf?[heure(h.d),heure(h.f),heure(h.pd),heure(h.pf)]:[heure(h.d),heure(h.f)]):null),   /* 18/11 : pause du midi (pd → pf) si elle en a une */
     rue:BR.rue,cp:`${BR.cp} ${BR.ville}`.trim(),tel:BR.telephone||"",insta:BR.insta||(APERCU?"@votre.instagram":null),instaEx:!BR.insta&&APERCU,
     gps:BR.position?`${BR.position.latitude},${BR.position.longitude}`:"",
@@ -3454,6 +3461,14 @@ function apres(ecran){
   try{(document.fonts?.ready||Promise.resolve()).then(()=>ajusteNom(ecran))}catch(e){console.warn(e)}
   if(!location.search.includes("public")&&BR.prestationsTrouvees&&!BR.tarifsVerifies){const ti=ecran.querySelector('[data-s="presta"]');
     if(ti&&!ti.parentElement.querySelector(".verif"))ti.insertAdjacentHTML("afterend",`<div class="verif"><span>Tarifs trouvés en ligne.<br>Vérifiez qu’ils sont à jour.</span><a href="index.html?tarifs${location.search.includes("iphone")?"&iphone":""}">Vérifier</a></div>`)}
+  /* 09/12 (D252) : pas encore de prix → exemples grisés + « Il manque tes prix » (elle seule) ; site public : la partie est cachée */
+  if(D.prestaEx){const ti=ecran.querySelector('[data-s="presta"]'),sec=ti&&ti.parentElement;
+    if(sec&&!sec.querySelector(".manqueP")){sec.classList.add("presta-ex");ti.insertAdjacentHTML("afterend",`<div class="verif manqueP"><span><b>Il manque tes prix.</b><br>Ce sont des exemples : toi seule les vois. Tes clientes verront cette partie avec tes vrais prix.</span><a href="manque.html?prix">Mettre mes prix</a></div>`);
+      /* dans Personnaliser, son site est dans un cadre : la page des prix s'ouvre à la place de Personnaliser (même site), puis « C'est bon » y revient */
+      sec.querySelector(".manqueP a").onclick=e=>{let w=window;try{if(parent!==window&&parent.location.host===location.host)w=parent}catch(x){}
+        e.preventDefault();w.location.href=new URL("manque.html?prix&retour="+encodeURIComponent(w.location.href),location.href).href}}}
+  if(D.prestaVide&&location.search.includes("public")){const ti=ecran.querySelector('[data-s="presta"]');if(ti)(ti.closest(".sec")||ti.parentElement).style.display="none";
+    document.querySelectorAll('a[data-va="presta"]').forEach(a=>a.style.display="none")}
   const pub=location.search.includes("public"),def=ecran.querySelector(".defile");
   // le plan
   /* 08/12 (Marie : « la carte sur le site ne s'affiche pas ») : la bibliothèque du plan n'était jamais chargée sur loginail.fr (seulement dans l'appli) ; on la charge quand le plan approche de l'écran (800 Ko, la page reste rapide) */

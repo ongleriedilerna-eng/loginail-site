@@ -12,7 +12,7 @@
   try { if (po) { sessionStorage.setItem("loginail-colonne", "1"); if (q.get("sat")) sessionStorage.setItem("loginail-sat", q.get("sat")); } else sessionStorage.removeItem("loginail-colonne"); } catch (e) {}
   if (p === "creer" || p === "zero") { try { sessionStorage.setItem("loginail-appli-creer", "1"); localStorage.removeItem("loginail-reprise"); if (po) localStorage.removeItem("loginail-brouillon"); } catch (e) {}
     const l = q.get("lien");
-    location.replace(p === "zero" ? "loginail-creer/remplir.html?sans&appli=1" : "loginail-creer/index.html?appli=1" + (po ? "&po=1" : "") + (po && q.has("demo") ? "&demo" : "") + (l ? "&lien=" + encodeURIComponent(l) : "")); }
+    location.replace(p === "zero" ? "loginail-creer/manque.html?sans&appli=1" : "loginail-creer/index.html?appli=1" + (po ? "&po=1" : "") + (po && q.has("demo") ? "&demo" : "") + (l ? "&lien=" + encodeURIComponent(l) : "")); }
   else try { sessionStorage.removeItem("loginail-appli-creer"); } catch (e) {} }</script>
 <script>
 /* 09/11 (Marie) : le pont entre l'appli (app.loginail.fr) et les pages de loginail.fr qui changent son site
