@@ -21,9 +21,7 @@
   html.choix3 .scene{flex:1;min-height:0;padding:10px 0 6px!important}
   .c3-haut{flex:none;text-align:center;padding:calc(var(--c3sat,env(safe-area-inset-top)) + 18px) 20px 0;color:#1C2B4B}
   .c3-logo{display:inline-flex;align-items:center;gap:8px}
-  .c3-logo i{width:42px;height:22px;border-radius:11px;background:#1C2B4B;position:relative}
-  .c3-logo i::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
-  .c3-logo b{font:700 11px LgnGS,Jost,sans-serif;letter-spacing:.04em}
+  .c3-logo b{font:700 13px LgnGS,Jost,sans-serif;letter-spacing:.04em}
   .c3-haut h1{font:700 30px/1.1 LgnGS,Jost,sans-serif;letter-spacing:-.01em;margin:12px 0 0;color:#1C2B4B}
   .c3-bas{flex:none;padding:0 22px calc(env(safe-area-inset-bottom) + 18px);text-align:center;color:#1C2B4B;font-family:Jost,sans-serif}
   .c3-bas p{margin:0;font-size:15px;color:#6B7790}
@@ -46,7 +44,7 @@
   { let sat = Q.get("sat"); try { if (sat == null) sat = sessionStorage.getItem("loginail-sat"); } catch (e) {} if (sat && +sat > 0) document.documentElement.style.setProperty("--c3sat", (+sat) + "px"); }
 
   const app = document.getElementById("app"), scene = document.getElementById("scene");
-  scene.insertAdjacentHTML("beforebegin", `<div class="c3-haut"><span class="c3-logo"><i></i><b>LOGINAIL</b></span><h1>Ton site est prêt.</h1></div>`);
+  scene.insertAdjacentHTML("beforebegin", `<div class="c3-haut"><span class="c3-logo"><b>LOGINAIL</b></span><h1>Ton site est prêt.</h1></div>`);
   scene.insertAdjacentHTML("afterend", `<div class="c3-bas"><p>Choisis celui que tu préfères :</p>
     <div class="c3-choix" id="c3choix">${CHOIX.map((c, i) => `<button type="button" data-c="${i}" class="${i === DEPART ? "on" : ""}" aria-label="${c.n}" aria-pressed="${i === DEPART}"><img src="../loginail-site/apercus-univers/look-roue-${c.img}.webp" alt=""></button>`).join("")}</div>
     <button type="button" class="c3-go" id="c3go" disabled>C’est mon site</button><p class="c3-petit">Tu pourras tout changer après.</p></div>`);

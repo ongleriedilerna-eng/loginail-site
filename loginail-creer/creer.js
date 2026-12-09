@@ -43,7 +43,8 @@ const MANQUE = "manque.html";
 const manqueQuelqueChose = () => !DEMO && (!String(B.nom || "").trim() || !String(B.telephone || "").trim() || !(B.prestations || []).some(p => p && String(p.prix ?? "").trim() !== ""));
 
 /* ---------- le logo ---------- */
-const LOGO = '<svg viewBox="0 -2 330 72" aria-label="Loginail"><g transform="scale(.5)"><rect x="0" y="5" width="225" height="120" rx="60" fill="#1C2B4B"/><path d="M172 21H215C254 21 282 42 282 65C282 88 254 109 215 109H172A44 44 0 0 1 172 21Z" fill="#1C2B4B"/><path d="M172 28H213C247 28 274 47 274 65C274 83 247 102 213 102H172A37 37 0 0 1 172 28Z" fill="var(--logo-fond,#F8FBFE)"/></g><text x="160" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="currentColor">LOGINAIL</text></svg>';
+/* 09/12 (Marie : « enlève le logo, on va juste laisser l'écriture ») : en haut, seulement le mot LOGINAIL, sans la pilule */
+const LOGO = '<svg viewBox="0 18 168 30" aria-label="Loginail"><text x="0" y="42" font-family="Titre,Jost,sans-serif" font-weight="700" font-size="25" letter-spacing=".5" fill="currentColor">LOGINAIL</text></svg>';
 $$("[data-logo]").forEach(e => { const a = document.createElement("a"); a.className = e.className; a.href = "../"; a.setAttribute("aria-label", "Loginail, accueil"); a.innerHTML = LOGO; a.style.color = "inherit"; e.replaceWith(a); });
 
 /* =====================================================================
