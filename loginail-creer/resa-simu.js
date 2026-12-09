@@ -19,7 +19,7 @@
   /* 22/11 (sql/31) : le serveur reçoit ce que la cliente a VU (nom, prix, durée), pas seulement une place dans la liste */
   const vue = i => { const p = BR.prestations[i]; return { nom: p.nom ?? null, prix: p.prix ?? null, duree: p.duree ?? null }; };
   /* 22/11 : sans prix = « Sur devis », comme sur le site (avant : « 0 € ») */
-  const euros = n => n == null || n === "" ? "Sur devis" : `${String(Math.round(n * 100) / 100).replace(".", ",")} €`;
+  const euros = n => n == null || n === "" ? "Sur devis" : `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
   const prixDe = p => p.prix == null || p.prix === "" ? null : p.prix;
   const K = window.LOGI_PRESTA;   /* 22/11 (D80) : texte, « à partir de », photos (prestations-detail.js) */
   /* 23/11 (D109-D110) : après la prestation, « Et avec ça ? » (les petits plus, même règle que l'appli : LOGI_PRESTA.estPlus).
@@ -300,7 +300,7 @@
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
   }
-  const montant = n => `${String(Math.round(n * 100) / 100).replace(".", ",")} €`;
+  const montant = n => `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
   function majPlus() {
     rf.querySelectorAll(".ac-c[data-ac]").forEach(b => { const i = +b.dataset.ac, p = BR.prestations[i], on = i in R.plus, n = R.plus[i] || 1;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);

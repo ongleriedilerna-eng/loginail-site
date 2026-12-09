@@ -647,7 +647,7 @@ function corps(m) {
     <p class="phx-t">Ou touchez vos prestations</p>
     <div class="puces">${SUGG.map(s => `<button type="button" data-sugg="${esc(s)}" class="${brouillonP.some(p => p.nom === s) ? "pris" : ""}">${s}</button>`).join("")}</div>
     ${brouillonP.map((p, i) => p.ferme
-      ? `<button type="button" class="pastille" data-po="${i}"><span>${esc(p.nom)}</span><b>${String(p.prix ?? "").trim() === "" ? "Sur devis" : (p.typePrix === "des" ? "à partir de " : "") + esc(String(p.prix).replace(".", ",")) + " €"} · ${dureeTxt(p.duree)}</b></button>`
+      ? `<button type="button" class="pastille" data-po="${i}"><span>${esc(p.nom)}</span><b>${String(p.prix ?? "").trim() === "" ? "Sur devis" : (p.typePrix === "des" ? "à partir de " : "") + esc((n => isFinite(n) ? (Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ",")) : String(p.prix))(+String(p.prix).replace(",", "."))) + " €"} · ${dureeTxt(p.duree)}</b></button>`
       : `<div class="pr"><input class="champ nomp" data-pn="${i}" value="${esc(p.nom)}" placeholder="Nom de la prestation">
       <div class="prix"><input class="champ" data-pp="${i}" inputmode="decimal" value="${p.prix ?? ""}" placeholder="Prix ou vide"></div>
       <select data-pd="${i}" aria-label="Durée">${[...new Set([...DUREES, p.duree])].sort((a, b) => a - b).map(d => `<option value="${d}" ${d === p.duree ? "selected" : ""}>${dureeTxt(d)}</option>`).join("")}</select>

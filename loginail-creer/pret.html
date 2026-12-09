@@ -1872,7 +1872,7 @@ html.edition .hent,html.edition .hent *{animation-duration:1ms!important;animati
 /* nuit : le texte posé sur une couleur fixe reste lisible */
 .hent.he-loge,.hent.he-loge .kick,.hent.he-loge .note{color:#F6EBDD}
 </style>
-<script src="prestations-detail.js?v=2411t"></script>
+<script src="prestations-detail.js?v=centimes0912"></script>
 <script src="midi-resa.js?v=2211midi"></script>
 <style id="retours2511">/* 25/11 (Marie) : retours sur le site des salons */
 /* 1. sur ordinateur, plus de faux téléphone noir ni d'étiquette « C2 Version choisie » : le site prend toute la hauteur */
@@ -2270,7 +2270,7 @@ else{
   const hFr=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return m?`${h}h${String(m).padStart(2,"0")}`:`${h}h`};
   const hEn=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return `${h}:${String(m).padStart(2,"0")}`};
   const duree=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}`;
-  const euros=p=>p==null||p===""?"Sur devis":`${String(p).replace(".",",")} €`;
+  const euros=p=>{if(p==null||p==="")return "Sur devis";const n=+String(p).replace(",",".");return isFinite(n)?`${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`:`${p} €`;};   /* 09/12 : centimes à 2 chiffres (55,50 €) */
   const items=BR.prestations.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni","Uñas esculpidas","Nagelmodellage"],["f_semi","Semi-permanent","Gel polish","Semipermanente","Semipermanente","Gel-Lack"],["f_remp","Remplissages","Infills","Refill","Rellenos","Auffüllen"],["f_depo","Déposes","Removals","Rimozioni","Retirados","Ablösen"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure","Manicura y pedicura","Maniküre & Pediküre"],["f_art","Options","Extras","Extra","Extras","Extras"],["f_autre","Et aussi","Also","Inoltre","Y también","Außerdem"]];
   FAMILLES.forEach(([k,fr,en,it,es,de])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it;L.es[k]=es;L.de[k]=de});
@@ -3151,7 +3151,7 @@ function tiroirs(ecran){
   groupes.forEach((g,i)=>{
     const its=D.presta[i].items,px=its.map(it=>parseFloat(String(it.p||"").replace(",","."))).filter(n=>!isNaN(n));
     const tir=document.createElement("div");tir.className="tir";
-    tir.innerHTML=`<button type="button" class="tir-h"><b></b><small>${its.length}${px.length?` · ${des} ${String(Math.min(...px)).replace(".",",")} €`:""}</small><i></i></button><div class="tir-c"><div></div></div>`;
+    tir.innerHTML=`<button type="button" class="tir-h"><b></b><small>${its.length}${px.length?` · ${des} ${euros(Math.min(...px))}`:""}</small><i></i></button><div class="tir-c"><div></div></div>`;
     tir.querySelector("b").textContent=g.nom;
     g.avant.before(tir);const boite=tir.querySelector(".tir-c>div");g.el.forEach(e=>boite.append(e));
     if(g.avant.classList.contains("pc"))g.avant.remove();
@@ -3470,7 +3470,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=neutre0812"></script><script src="legal-site.js?v=neutre0812"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=centimes0912"></script><script src="legal-site.js?v=neutre0812"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=2011b"><script src="ecrin-vivant.js?v=2011b"></script>
 <script src="carte-cadeau-site.js?v=cc0912"></script>
