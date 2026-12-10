@@ -219,6 +219,11 @@
     const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span></div>` : "";
     const avant = R.p && K.note(R.pv) ? `<p class="petit prix-note">${K.note(R.pv)}</p>` : "";
     /* juste avant de réserver : chaque partie et le total (seulement s'il y a des petits plus) */
+    /* 10/12 (D260, Marie) : « Vous avez un modèle en photo ? », facultatif ; la prothésiste la voit dans la fiche du rendez-vous (« Son modèle »).
+       La photo part APRÈS la réservation (fonction photo-modele) : si elle rate, la réservation est quand même faite. */
+    const blocPhoto = () => R.photo
+      ? `<div class="rph on"><img src="${R.photo}" alt=""><span><b>Votre photo est jointe</b><small>Seule la prothésiste la verra.</small></span><button class="rph-x" data-ph-x aria-label="Retirer la photo">×</button></div>`
+      : `<label class="rph"><input type="file" accept="image/*" id="rphf" hidden><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Vous avez un modèle en photo ?</b><small>Facultatif. La prothésiste le voit avant votre venue.</small></span></label>`;
     const detail = () => R.ordre && R.ordre.length ? [[R.p, 1]].concat(R.ordre.map(i => [BR.prestations[i], R.plus[i]]))
       .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+p.prix * n)}</b></div>`).join("")
       + `<div class="rs-t"><span>Total · ${duree(R.duree)}</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>` : "";
@@ -276,16 +281,16 @@
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><input class="champ" id="rp" placeholder="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"><input class="champ" id="rn" placeholder="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div>
-      <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(R.tel || "")}"><input class="champ" id="re" type="email" placeholder="E-mail (pour la confirmation)" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>
+      <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(R.tel || "")}"><input class="champ" id="re" type="email" placeholder="E-mail (pour la confirmation)" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo" disabled>CONTINUER</button>`;
     if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
-    if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>
+    if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
-    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
+    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
     else if (etape === 4) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>Acompte à payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
@@ -296,7 +301,7 @@
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">C’est réservé !</h2>
       <div class="recap"><div><span>Prestation</span><b>${esc(R.nom)}</b></div><div><span>Quand</span><b>${R.jourTxt} à ${hm(R.heure)}</b></div><div><span>Où</span><b>${esc(BR.nom)}<br>${esc(BR.rue)}, ${esc(BR.cp)} ${esc(BR.ville)}</b></div>${REEL ? "" : `<div><span>Acompte payé</span><b>${euros(R.acompte)}</b></div>`}</div>
-      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
+      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
   }
@@ -399,7 +404,7 @@
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
-        .then(() => { etape = 5; dessine(); })
+        .then(async () => { if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
@@ -413,5 +418,36 @@
     g.disabled = !(rf.querySelector("#rp").value.trim() && rf.querySelector("#rt").value.trim().replace(/\D/g, "").length >= 10 && mailOk(rf.querySelector("#re").value.trim()) && rf.querySelector("#rc").checked);
     clearTimeout(rf._sg); rf._sg = setTimeout(majSugg, 700); });
   rf.addEventListener("focusout", e => { if (e.target.id === "re") majSugg(); });
+  /* 10/12 (D260) : la photo-modèle part juste après la réservation ; le serveur la rattache au rendez-vous qui vient d'être créé
+     (même salon, même heure, même téléphone, créé il y a moins de 15 min). 15 s au plus : la cliente n'attend jamais plus. */
+  const FPHOTO = "https://scfhaombuptmrlkdhcsl.supabase.co/functions/v1/photo-modele";
+  const envoiePhoto = async debut => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+    try { const r = await fetch(FPHOTO, { method: "POST", signal: ac.signal, headers: { apikey: CLE, "Content-Type": "application/json" },
+        body: JSON.stringify({ s: window.LOGI_SLUG, debut, tel: R.tel, image: R.photo }) }); return r.ok; }
+    catch (e) { return false; } finally { clearTimeout(t); } };
+  rf.addEventListener("change", ev => { if (ev.target.id !== "rphf") return; const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) return;
+    const lu = () => { const sauve = { prenom: rf.querySelector("#rp")?.value, nomC: rf.querySelector("#rn")?.value, tel: rf.querySelector("#rt")?.value, email: rf.querySelector("#re")?.value, cgu: rf.querySelector("#rc")?.checked };
+      Object.assign(R, sauve); dessine(); };
+    /* l'image est réduite DANS le téléphone (1600 px, JPEG) : légère à envoyer, et les infos cachées de la photo (lieu…) disparaissent */
+    const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      R.photo = c.toDataURL("image/jpeg", .82); URL.revokeObjectURL(u); lu(); }; im.onerror = () => URL.revokeObjectURL(u); im.src = u; });
+  rf.addEventListener("click", ev => { if (!ev.target.closest("[data-ph-x]")) return; ev.stopPropagation();
+    Object.assign(R, { prenom: rf.querySelector("#rp")?.value, nomC: rf.querySelector("#rn")?.value, tel: rf.querySelector("#rt")?.value, email: rf.querySelector("#re")?.value, cgu: rf.querySelector("#rc")?.checked }); delete R.photo; dessine(); }, true);
+  { const st = document.createElement("style"); st.textContent = `
+    .rs .rph{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border:1.5px dashed rgba(30,28,27,.22);border:1.5px dashed color-mix(in srgb,var(--rs) 55%,transparent);border-radius:18px;background:#fff;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+    .rs .rph input{display:none!important}
+    .rs .rph:active{transform:scale(.98)}
+    .rs .rph i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--rs) 12%,#fff);color:var(--rs)}
+    .rs .rph span{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .rs .rph b{font:500 15px/1.25 Jost,sans-serif;color:#1e1c1b}
+    .rs .rph small{font:300 12.5px/1.35 Jost,sans-serif;color:#6f665e}
+    .rs .rph.on{border-style:solid;border-color:color-mix(in srgb,var(--rs) 40%,transparent);cursor:default}
+    .rs .rph.on img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}
+    .rs .rph.on span{flex:1}
+    .rs .rph-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#f1ece7;color:#5d554e;font-size:18px;line-height:1;cursor:pointer}
+    .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:300 13.5px/1.35 Jost,sans-serif;color:#3d3631}
+    .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }
   rf.addEventListener("change", () => rf.dispatchEvent(new Event("input")));
 })();
