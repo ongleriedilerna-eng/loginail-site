@@ -122,6 +122,9 @@
   .rs .fin-p{font:400 15px/1.35 Jost}.rs .fin-m{font:300 13.5px Jost;color:#6B625C;margin-top:3px}
   .rs .fin-map{height:150px;margin:18px 0 0;border-radius:18px;overflow:hidden;background:#e9e5df;position:relative}
   .rs .fin-map .maplibregl-ctrl-attrib{font-size:8.5px}
+  .rs .fin-map{touch-action:none}.rs .fin-map .lpoint{cursor:pointer;transition:transform .15s ease-out}.rs .fin-map .lpoint:active{transform:scale(.88)}
+  .rs .fin-go{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--rs);color:var(--rs);font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+  .rs .fin-go:active{transform:scale(.96)}
   .rs .fin-a{text-align:center;margin-top:10px;font:400 14px/1.45 Jost}.rs .fin-a b{display:block;font-weight:500}.rs .fin-a small{display:block;font-weight:300;color:#6B625C}
   .rs .rs-mail{margin:14px 4px 0;text-align:center;font:400 14px/1.5 Jost;color:#3d3631}
   .rs .rs-mail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
@@ -220,12 +223,22 @@
   const ouvertJ = x => { if (!x.h) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
   /* 11/12 : on réserve dès « Vos coordonnées » (vrai site, ou exemple sans acompte à payer) */
   const direct = () => REEL || !R.acompte;
+  /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
+  const versGps = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue, PA = A && A.position;
+    let dest = "";
+    if (PA && PA.latitude) dest = `${+PA.latitude},${+PA.longitude}`;
+    else if (A) dest = [A.rue, A.cp, A.ville].filter(Boolean).join(" ");
+    else if (!cache && BR.position && BR.position.latitude && !BR.position.zone) dest = `${+BR.position.latitude},${+BR.position.longitude}`;
+    else if (!cache) dest = [BR.rue, BR.cp, BR.ville].filter(Boolean).join(" ");
+    if (!dest) return "";
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return ios ? `https://maps.apple.com/?daddr=${encodeURIComponent(dest)}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`; };
   const fin = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue;
     const adr = A ? `${esc(A.rue)}<small>${esc(A.cp || "")} ${esc(A.ville || "")}</small>` : cache ? `${esc(BR.ville || "")}<small>L’adresse exacte est dans votre e-mail de confirmation.</small>` : `${esc(BR.rue)}<small>${esc(BR.cp || "")} ${esc(BR.ville || "")}</small>`;
     const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
     return `<div class="fin"><div class="fin-j">${esc(qd)}</div><div class="fin-h">${hm(R.heure)}</div>
       <div class="fin-p">${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}</div><div class="fin-m">${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}</div></div>
-      <div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}</div>`; };
+      <div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`; };
   /* le plan de « C'est réservé » : le point exact (adresse cachée : celui que le serveur donne après la réservation, sinon un quartier) */
   const carteLib = () => window.maplibregl ? Promise.resolve() : (window.__carteLib = window.__carteLib || new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.append(l); const sc = document.createElement("script"); sc.src = "vendor/maplibre-gl.js"; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }));
   function montePlan() { const c = rf.querySelector(".fin-map"); if (!c) return;
@@ -236,12 +249,14 @@
     else { zone = true; try { if (typeof D !== "undefined" && D && D.gps) g = String(D.gps).split(",").map(Number); } catch (e) {} if (!g && P && P.latitude) g = [+P.latitude, +P.longitude]; }
     if (!g || !isFinite(g[0]) || !isFinite(g[1])) { c.remove(); return; }
     const [la, lo] = g, coul = getComputedStyle(rs).getPropertyValue("--rs").trim() || "#1E1C1B";
-    carteLib().then(() => { if (!c.isConnected) return; const m = new maplibregl.Map({ container: c, style: "https://tiles.openfreemap.org/styles/positron", center: [lo, la], zoom: zone ? 12.4 : 14.6, interactive: false, attributionControl: { compact: true } });
+    carteLib().then(() => { if (!c.isConnected) return; const m = new maplibregl.Map({ container: c, style: "https://tiles.openfreemap.org/styles/positron", center: [lo, la], zoom: zone ? 12.4 : 14.6, interactive: true, scrollZoom: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, cooperativeGestures: false, attributionControl: { compact: true } });
+      m.touchZoomRotate.disableRotation();
       m.on("load", () => c.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));   /* le petit « i » seulement */
       if (zone) m.on("load", () => { const k = Math.cos(la * Math.PI / 180), pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI; pts.push([lo + 600 * Math.sin(a) / (111320 * k), la + 600 * Math.cos(a) / 111320]); }
         m.addSource("zone", { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [pts] } } });
         m.addLayer({ id: "zone-f", type: "fill", source: "zone", paint: { "fill-color": coul, "fill-opacity": .16 } }); m.addLayer({ id: "zone-l", type: "line", source: "zone", paint: { "line-color": coul, "line-width": 2, "line-opacity": .55 } }); });
-      else { const pt = document.createElement("div"); pt.className = "lpoint"; pt.style.setProperty("--pt", coul); new maplibregl.Marker({ element: pt }).setLngLat([lo, la]).addTo(m); } }).catch(() => c.remove());
+      else { const pt = document.createElement("div"); pt.className = "lpoint"; pt.style.setProperty("--pt", coul); const lien = versGps(); if (lien) { pt.setAttribute("role", "link"); pt.setAttribute("aria-label", "Ouvrir l’itinéraire"); pt.addEventListener("click", e => { e.stopPropagation(); window.open(lien, "_blank", "noopener"); }); }
+        new maplibregl.Marker({ element: pt }).setLngLat([lo, la]).addTo(m); } }).catch(() => c.remove());
   }
   function dessine() {
     document.documentElement.dataset.resa = String(etape);
