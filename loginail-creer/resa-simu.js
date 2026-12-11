@@ -300,11 +300,15 @@
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">C’est réservé !</h2>
-      <div class="recap"><div><span>Prestation</span><b>${esc(R.nom)}</b></div><div><span>Quand</span><b>${R.jourTxt} à ${hm(R.heure)}</b></div><div><span>Où</span><b>${esc(BR.nom)}<br>${esc(BR.rue)}, ${esc(BR.cp)} ${esc(BR.ville)}</b></div>${REEL ? "" : `<div><span>Acompte payé</span><b>${euros(R.acompte)}</b></div>`}</div>
+      <div class="recap"><div><span>Prestation</span><b>${esc(R.nom)}</b></div><div><span>Quand</span><b>${R.jourTxt} à ${hm(R.heure)}</b></div><div><span>Où</span>${ouHtml()}</div>${REEL ? "" : `<div><span>Acompte payé</span><b>${euros(R.acompte)}</b></div>`}</div>
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
   }
+  /* 11/12 (sql/54) : adresse cachée → la rue vient du serveur après la réservation ; sinon la ville et où la trouver */
+  const ouHtml = () => R.adr && R.adr.rue ? `<b>${esc(BR.nom)}<br>${esc(R.adr.rue)}, ${esc(R.adr.cp || "")} ${esc(R.adr.ville || "")}</b>`
+    : BR.adresseCachee || !BR.rue ? `<b>${esc(BR.nom)}<br>${esc(BR.ville || "")}<small style="display:block;margin-top:4px;font-weight:300">L’adresse exacte est dans votre e-mail de confirmation et dans le SMS de rappel.</small></b>`
+    : `<b>${esc(BR.nom)}<br>${esc(BR.rue)}, ${esc(BR.cp)} ${esc(BR.ville)}</b>`;
   const montant = n => `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
   function majPlus() {
     rf.querySelectorAll(".ac-c[data-ac]").forEach(b => { const i = +b.dataset.ac, p = BR.prestations[i], on = i in R.plus, n = R.plus[i] || 1;
@@ -404,7 +408,9 @@
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
-        .then(async () => { if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
+        .then(async id => { /* 11/12 (sql/54) : adresse cachée = le site ne connaît pas la rue ; la cliente qui vient de réserver la reçoit ici */
+          if (BR.adresseCachee && typeof id === "string") { try { R.adr = await rpc("adresse_rdv", { p_rdv: id }); } catch (e) {} }
+          if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }

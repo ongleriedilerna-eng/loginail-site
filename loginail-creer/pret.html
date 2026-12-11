@@ -2349,11 +2349,11 @@ else{
   if(new URLSearchParams(location.search).has("essai-zone"))BR.adresseCachee=true;   /* 11/12 : pour montrer le rond sans toucher aux réglages d'une pro */
   if(BR.adresseCachee){DPLEIN.rue="Sur rendez-vous";DPLEIN.cp=BR.ville||"";DPLEIN.cache=true;
     /* 11/12 (Marie : « pas pile le point, un rond, faut faire gaffe aux gens qui la connaissent pas ») : la pro reçoit chez elle,
-       on montre un QUARTIER : le centre du rond est décalé de 250 à 450 m (toujours le même pour un salon), le rond fait 800 m,
+       on montre un QUARTIER : le centre du rond est décalé de 200 à 350 m (toujours le même pour un salon), le rond fait 600 m (Marie : « un tout petit peu plus petit »),
        donc la maison est dedans mais jamais au milieu. Si le serveur a déjà flouté (position.zone), on ne refait rien. */
     const P0=BR.position;
     if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
-      const an=(h%360)*Math.PI/180,m=250+(h>>>9)%200,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
+      const an=(h%360)*Math.PI/180,m=200+(h>>>9)%150,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
       DPLEIN.gps=`${r3(la+m*Math.cos(an)/111320)},${r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}`}}
   if(!DPLEIN.avis.length)DPLEIN.nb=0;
   D=DPLEIN;
@@ -3487,11 +3487,11 @@ function apres(ecran){
   if(D.gps){const [la,lo]=D.gps.split(",").map(Number);
     ecran.querySelectorAll(".plan").forEach(pl=>{if(pl.querySelector(".lmap"))return;pl.classList.add("vraie");const c=document.createElement("div");c.className="lmap";pl.append(c);
       const cartePlusTard=()=>chargeCarte().then(()=>{const zone=!!D.cache;
-      const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:zone?12.8:15,maxZoom:zone?14:22,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+      const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:zone?13.2:15,maxZoom:zone?14:22,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
       m.touchZoomRotate.disableRotation();
       const coul=(typeof INKJ!=="undefined"&&BR&&INKJ[BR.couleur])||"#1E1C1B";
-      /* 11/12 : adresse cachée = un rond de 800 m (un quartier), pas de point ; on ne peut pas zoomer jusqu'aux maisons */
-      if(zone)m.on("load",()=>{const R=800,k=Math.cos(la*Math.PI/180),pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+R*Math.sin(a)/(111320*k),la+R*Math.cos(a)/111320])}
+      /* 11/12 : adresse cachée = un rond de 600 m (un quartier), pas de point ; on ne peut pas zoomer jusqu'aux maisons */
+      if(zone)m.on("load",()=>{const R=600,k=Math.cos(la*Math.PI/180),pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+R*Math.sin(a)/(111320*k),la+R*Math.cos(a)/111320])}
         m.addSource("zone",{type:"geojson",data:{type:"Feature",geometry:{type:"Polygon",coordinates:[pts]}}});
         m.addLayer({id:"zone-f",type:"fill",source:"zone",paint:{"fill-color":coul,"fill-opacity":.16}});
         m.addLayer({id:"zone-l",type:"line",source:"zone",paint:{"line-color":coul,"line-width":2,"line-opacity":.55}})});
@@ -3518,7 +3518,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=photo1012"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=zone1112"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=2011b"><script src="ecrin-vivant.js?v=2011b"></script>
 <script src="carte-cadeau-site.js?v=cc0912"></script>
