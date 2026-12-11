@@ -118,16 +118,9 @@
   .rs .rs-sugg button{all:unset;cursor:pointer;font-weight:600;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
   /* 11/12 (Marie : « revoir la prise de rdv après Continuer », « pas en ticket », « c'est bien d'avoir la maps exacte ») :
      plus d'étape « On confirme ? » ; « C'est réservé » = le jour, l'heure en grand, puis le plan exact et l'adresse */
-  .rs .fin{text-align:center;margin-top:2px}.rs .fin-j{font:300 20px/1.2 Jost}.rs .fin-h{font:200 52px/1.05 Jost;margin:2px 0 6px}
-  .rs .fin-p{font:400 15px/1.35 Jost}.rs .fin-m{font:300 13.5px Jost;color:#6B625C;margin-top:3px}
   .rs .fin-map{height:150px;margin:18px 0 0;border-radius:18px;overflow:hidden;background:#e9e5df;position:relative}
   .rs .fin-map .maplibregl-ctrl-attrib{font-size:8.5px}
-  /* maquette 11/12 (?fin=e : la page de calendrier ; ?fin=f : la phrase) */
-  .rs .fe{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
-  .rs .fe-cal{width:92px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 8px 22px -12px rgba(30,28,27,.45);text-align:center;flex:none}
-  .rs .fe-mo{background:var(--rs);color:#F6F3EF;font:500 11px Jost;letter-spacing:.18em;text-transform:uppercase;padding:6px 0 5px}
-  .rs .fe-d{font:300 44px/1 Jost;color:#1E1C1B;padding:8px 0 2px}.rs .fe-w{font:400 12.5px Jost;color:#6B625C;padding:0 0 9px}
-  .rs .fe-t{text-align:left}.rs .fe-h{font:200 46px/1 Jost;color:#1E1C1B}.rs .fe-p{font:400 15px/1.3 Jost;margin-top:6px}.rs .fe-m{font:300 13.5px Jost;color:#6B625C;margin-top:2px}
+  /* 11/12 (Marie : « Je garde F ») : « C’est réservé, Léa ! On vous attend <date> pour votre … » */
   .rs .ff{text-align:center;margin-top:4px;font:300 17px/1.5 Jost;color:#1E1C1B;padding:0 6px}
   .rs .ff b{display:block;font:400 24px/1.3 Jost;color:var(--rs);margin:4px 0}.rs .ff small{display:block;font:300 13.5px Jost;color:#6B625C;margin-top:4px}
   .rs .fin-map{touch-action:none}.rs .fin-map .lpoint{cursor:pointer;transition:transform .15s ease-out}.rs .fin-map .lpoint:active{transform:scale(.88)}
@@ -241,18 +234,12 @@
     if (!dest) return "";
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     return ios ? `https://maps.apple.com/?daddr=${encodeURIComponent(dest)}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`; };
-  const FIN = (new URLSearchParams(location.search).get("fin") || "").toLowerCase();   /* maquette 11/12, à retirer après le choix de Marie */
   const fin = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue;
     const adr = A ? `${esc(A.rue)}<small>${esc(A.cp || "")} ${esc(A.ville || "")}</small>` : cache ? `${esc(BR.ville || "")}<small>L’adresse exacte est dans votre e-mail de confirmation.</small>` : `${esc(BR.rue)}<small>${esc(BR.cp || "")} ${esc(BR.ville || "")}</small>`;
     const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
     const pm = `${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}`, mx = `${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}`;
-    const dt = new Date(R.date), bas = `<div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`;
-    if (FIN === "e") return `<div class="fe"><div class="fe-cal"><div class="fe-mo">${dt.toLocaleDateString("fr-FR", { month: "long" })}</div><div class="fe-d">${dt.getDate()}</div><div class="fe-w">${dt.toLocaleDateString("fr-FR", { weekday: "long" })}</div></div>
-      <div class="fe-t"><div class="fe-h">${hm(R.heure)}</div><div class="fe-p">${pm}</div><div class="fe-m">${mx}</div></div></div>` + bas;
-    if (FIN === "f") return `<div class="ff">On vous attend<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + bas;
-    return `<div class="fin"><div class="fin-j">${esc(qd)}</div><div class="fin-h">${hm(R.heure)}</div>
-      <div class="fin-p">${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}</div><div class="fin-m">${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}</div></div>
-      <div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`; };
+    const bas = `<div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`;
+    return `<div class="ff">On vous attend<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + bas; };
   /* le plan de « C'est réservé » : le point exact (adresse cachée : celui que le serveur donne après la réservation, sinon un quartier) */
   const carteLib = () => window.maplibregl ? Promise.resolve() : (window.__carteLib = window.__carteLib || new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.append(l); const sc = document.createElement("script"); sc.src = "vendor/maplibre-gl.js"; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }));
   function montePlan() { const c = rf.querySelector(".fin-map"); if (!c) return;
@@ -360,7 +347,7 @@
       <button class="go" data-paye>PAYER L’ACOMPTE</button>
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
-      <h2 style="margin-top:14px">${FIN === "f" && R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${fin()}
+      <h2 style="margin-top:14px">${R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${fin()}
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
