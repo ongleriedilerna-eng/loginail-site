@@ -143,7 +143,7 @@
   .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:300 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
   .rs .jr.plein.on{background:#fff;border-style:solid;border-color:var(--rs);color:#1E1C1B}
   .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:300 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
-  .rs .att u{text-decoration-color:rgba(30,28,27,.35);text-underline-offset:3px}
+  .rs .att u{text-decoration-color:rgba(30,28,27,.35);text-underline-offset:3px;white-space:nowrap}   /* 11/12 (Marie : « ça fait coupé ») : le lien sur sa ligne, jamais coupé */
   .rs .complet{background:#fff;border-radius:20px;padding:18px 18px 4px;margin-top:8px;text-align:center;font:300 14.5px/1.5 Jost;color:#5d554e}
   .rs .complet b{display:block;font:300 18px Jost;color:#1E1C1B;margin-bottom:4px}
   .rs .place{background:#fff;border-radius:20px;padding:14px 18px;margin:4px 0 6px;text-align:center;font:300 14px/1.45 Jost;color:#5d554e;box-shadow:inset 0 0 0 1.5px var(--rs)}
@@ -330,7 +330,7 @@
         <div class="jours">${P.map((x, k) => { const n = creneaux(x, R.duree).length, o = ouvertJ(x);
           return `<button class="jr ${x.date.getTime() === jourChoisi.date.getTime() ? "on" : ""}${o && !n ? " plein" : ""}" data-j="${k}" ${o ? "" : "disabled"}>${JOURS[x.j].slice(0, 3)}<b>${x.date.getDate()}</b>${o && !n ? "<small>complet</small>" : x.date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</button>`; }).join("")}</div>
         ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, pardon"}</div>` : ""}
-        ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}">${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ? <u>Prévenez-moi si une place se libère</u></button>`}`
+        ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}">${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`}`
           : ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>`
           : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
           : `<div class="rien">Pas de créneau ce jour-là.</div>`}`;
