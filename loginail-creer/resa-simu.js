@@ -116,6 +116,26 @@
   /* 07/12 (Marie : « il faut leur vrai e-mail ») : faute de frappe proposée sous l'e-mail, et l'adresse relue sur « On confirme ? » */
   .rs .rs-sugg{margin:8px 6px 0;font:400 13.5px/1.4 Jost;color:#3d3631}
   .rs .rs-sugg button{all:unset;cursor:pointer;font-weight:600;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+  /* 11/12 (Marie : « revoir la prise de rdv après Continuer ») : l'étape « On confirme ? » garde la hauteur des étapes d'avant (elle rapetissait d'un coup) */
+  .rs .rf.rf4{height:90%;display:flex;flex-direction:column}.rs .rf.rf4>.go{margin-top:auto}.rs .rf.rf4>*{flex:none}
+  .rs .c4-ou small,.rs .c4-qui small{display:block;font-weight:300;color:#6B625C;margin-top:2px}
+  .rs .c4b{text-align:center;margin-top:6px}
+  .rs .c4b .c4-j{font:300 22px/1.2 Jost}.rs .c4b .c4-h{font:200 54px/1.05 Jost;margin:2px 0 8px;letter-spacing:-.01em}
+  .rs .c4b .c4-p{font:400 15.5px/1.4 Jost}.rs .c4b .c4-m{font:300 14px/1.4 Jost;color:#6B625C}
+  .rs .c4b hr{width:44px;border:0;border-top:1.5px solid var(--rs);margin:20px auto}
+  .rs .c4b .c4-o{font:400 14.5px/1.5 Jost}.rs .c4b .c4-o small{display:block;font-weight:300;color:#6B625C}
+  /* 11/12 · version C/D : le ticket (couleur du site, l'heure en grand, encoche, petit plan) */
+  .rs .tk{margin:6px 0 0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px -16px rgba(30,28,27,.4);text-align:center;color:#1E1C1B}
+  .rs .tk-h{background:var(--rs);color:#F6F3EF;padding:12px 14px;font:500 12px Jost;letter-spacing:.26em;text-transform:uppercase}
+  .rs .tk-b{padding:16px 18px 16px}.rs .tk-j{font:300 18px Jost}.rs .tk-hh{font:200 52px/1.05 Jost;margin:2px 0 6px}
+  .rs .tk-p{font:400 15px/1.35 Jost}.rs .tk-m{font:300 13px Jost;color:#6B625C;margin-top:3px}
+  .rs .tk-cut{position:relative;height:0;border-top:1.5px dashed rgba(30,28,27,.2);margin:0 18px}
+  .rs .tk-cut::before,.rs .tk-cut::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:#F6F3EF}
+  .rs .tk-cut::before{left:-29px}.rs .tk-cut::after{right:-29px}
+  .rs .tk-map{height:128px;margin:16px 14px 0;border-radius:14px;overflow:hidden;background:#e9e5df;position:relative}
+  .rs .tk-map .maplibregl-ctrl-attrib{font-size:8.5px}
+  .rs .tk-a{padding:10px 16px 16px;font:400 13.5px/1.45 Jost}.rs .tk-a small{display:block;font-weight:300;color:#6B625C}
+  .rs .c4-an{margin:14px 4px 0;text-align:center;font:300 13px/1.5 Jost;color:#5d554e}
   .rs .rs-mail{margin:14px 4px 0;text-align:center;font:400 14px/1.5 Jost;color:#3d3631}
   .rs .rs-mail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
   .rs .rs-mail button{all:unset;cursor:pointer;margin-left:8px;font-weight:500;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
@@ -211,6 +231,26 @@
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
+  const V4 = (new URLSearchParams(location.search).get("v4") || "").toLowerCase();   /* 11/12 : maquette des 2 versions de « On confirme ? » */
+  const ticket = apres => { const cache = BR.adresseCachee || !BR.rue, A = apres && R.adr && R.adr.rue ? R.adr : null;
+    const adr = A ? `${esc(A.rue)}<small>${esc(A.cp || "")} ${esc(A.ville || "")}</small>` : cache ? `${esc(BR.ville || "")}<small>${apres ? "L’adresse exacte est dans votre e-mail de confirmation." : "L’adresse exacte vous est donnée juste après."}</small>` : `${esc(BR.rue)}<small>${esc(BR.cp || "")} ${esc(BR.ville || "")}</small>`;
+    const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
+    return `<div class="tk"><div class="tk-h">${esc(BR.nom || "")}</div><div class="tk-b"><div class="tk-j">${esc(qd)}</div><div class="tk-hh">${hm(R.heure)}</div>
+      <div class="tk-p">${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}</div><div class="tk-m">${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}</div></div>
+      <div class="tk-cut"></div><div class="tk-map"></div><div class="tk-a">${adr}</div></div>`; };
+  const carteLib = () => window.maplibregl ? Promise.resolve() : (window.__carteLib = window.__carteLib || new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.append(l); const sc = document.createElement("script"); sc.src = "vendor/maplibre-gl.js"; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }));
+  function montePlan() { const c = rf.querySelector(".tk-map"); if (!c) return;
+    let g = null; try { if (typeof D !== "undefined" && D && D.gps) g = String(D.gps).split(",").map(Number); } catch (e) {}
+    if (!g && BR.position && BR.position.latitude) g = [+BR.position.latitude, +BR.position.longitude];
+    if (!g || !isFinite(g[0])) { c.remove(); return; }
+    const zone = !!(BR.adresseCachee || (BR.position && BR.position.zone)), [la, lo] = g, coul = getComputedStyle(rs).getPropertyValue("--rs").trim() || "#1E1C1B";
+    carteLib().then(() => { if (!c.isConnected) return; const m = new maplibregl.Map({ container: c, style: "https://tiles.openfreemap.org/styles/positron", center: [lo, la], zoom: zone ? 12.4 : 14.6, interactive: false, attributionControl: { compact: true } });
+      m.on("load", () => c.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));   /* le petit « i » seulement */
+      if (zone) m.on("load", () => { const k = Math.cos(la * Math.PI / 180), pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI; pts.push([lo + 600 * Math.sin(a) / (111320 * k), la + 600 * Math.cos(a) / 111320]); }
+        m.addSource("zone", { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [pts] } } });
+        m.addLayer({ id: "zone-f", type: "fill", source: "zone", paint: { "fill-color": coul, "fill-opacity": .16 } }); m.addLayer({ id: "zone-l", type: "line", source: "zone", paint: { "line-color": coul, "line-width": 2, "line-opacity": .55 } }); });
+      else { const pt = document.createElement("div"); pt.className = "lpoint"; pt.style.setProperty("--pt", coul); new maplibregl.Marker({ element: pt }).setLngLat([lo, la]).addTo(m); } }).catch(() => c.remove());
+  }
   function dessine() {
     document.documentElement.dataset.resa = String(etape);
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
@@ -228,7 +268,7 @@
       .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+p.prix * n)}</b></div>`).join("")
       + `<div class="rs-t"><span>Total · ${duree(R.duree)}</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>` : "";
     /* venue en touchant sa prestation : il ne lui reste que 3 pas */
-    const pas = k => R.direct ? `${k - 1} / 3` : `${k} / 4`;
+    const pas = k => { const n = V4 === "d" && REEL ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
     if (etape === 1) rf.innerHTML = tete + `<div class="kick">1 / 4</div><h2>Votre prestation</h2>` +
       (preplus != null && BR.prestations[preplus] ? `<p class="avec">Avec « ${esc(BR.prestations[preplus].nom)} » : choisissez d’abord votre prestation.</p>` : "") +
       BR.prestations.map((p, i) => aBase() && estPlus(p) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`).join("");
@@ -284,9 +324,34 @@
       <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(R.tel || "")}"><input class="champ" id="re" type="email" placeholder="E-mail (pour la confirmation)" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
-      <button class="go" id="rgo" disabled>CONTINUER</button>`;
+      <button class="go" id="rgo" disabled>${V4 === "d" && REEL ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${V4 === "d" && REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
-    if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
+    rf.classList.toggle("rf4", etape === 4 && !!V4);
+    if (etape === 4 && V4 && (REEL || !R.acompte)) {
+      const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {});
+      const annul = `<p class="c4-an">Annulation gratuite jusqu’à ${esc(String(g.annulation))}${/\d/.test(g.frais || "") ? `. Après : ${esc(String(g.frais))} de frais` : ""}.</p>`;
+      const cache = BR.adresseCachee || !BR.rue;
+      const adr = cache ? `${esc(BR.ville || "")}<small>L’adresse exacte vous est donnée juste après.</small>` : `${esc(BR.rue)}<small>${esc(BR.cp || "")} ${esc(BR.ville || "")}</small>`;
+      const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
+      const photo = R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : "";
+      const bouton = REEL ? `<button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>` : `<button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
+      if (V4 === "c") rf.innerHTML = tete + `<div class="kick" style="margin-top:50px">${pas(4)}</div><h2>On confirme ?</h2>${ticket(false)}${photo}${avant}${annul}${mailLigne()}${bouton}`;
+      else if (V4 === "a") rf.innerHTML = tete + `<div class="kick" style="margin-top:50px">${pas(4)}</div><h2>On confirme ?</h2>
+        <div class="recap">${detail() || `<div><span>Prestation</span><b>${esc(R.nom)}</b></div>`}
+        <div><span>Quand</span><b>${esc(qd)}<br>à ${hm(R.heure)} · ${duree(R.duree)}</b></div>
+        ${detail() ? "" : `<div><span>Prix</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>`}
+        ${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}
+        <div class="c4-ou"><span>Où</span><b>${esc(BR.nom)}<br>${adr}</b></div>
+        <div class="c4-qui"><span>À votre nom</span><b>${esc((R.prenom + " " + (R.nomC || "")).trim())}<small>${esc(R.tel || "")}</small></b></div></div>
+        ${photo}${avant}${annul}${mailLigne()}${bouton}`;
+      else rf.innerHTML = tete + `<div class="kick" style="margin-top:50px">${pas(4)}</div><h2>On confirme ?</h2>
+        <div class="c4b"><div class="c4-j">${esc(qd)}</div><div class="c4-h">${hm(R.heure)}</div>
+        <div class="c4-p">${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}</div>
+        <div class="c4-m">${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}</div>
+        <hr><div class="c4-o">${esc(BR.nom)}<br>${adr}</div></div>
+        ${photo}${avant}${annul}${mailLigne()}${bouton}`;
+    }
+    else if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
@@ -298,12 +363,16 @@
       <input class="champ" placeholder="Numéro de carte" autocomplete="off"><div class="deux"><input class="champ" placeholder="MM / AA" autocomplete="off"><input class="champ" placeholder="CVC" autocomplete="off"></div>
       <button class="go" data-paye>PAYER L’ACOMPTE</button>
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
-    if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
+    if (etape === 5 && REEL && (V4 === "c" || V4 === "d")) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
+      <h2 style="margin-top:14px">C’est réservé !</h2>${ticket(true)}
+      <p class="petit pmail">${R.photo ? (R.photoOk ? "Votre photo est partie avec. " : "Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous. ") : ""}${R.email ? `Confirmation envoyée à <b>${esc(R.email)}</b>, avec le lien pour annuler si besoin.` : "Le salon a bien reçu votre réservation."}</p>`;
+    else if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">C’est réservé !</h2>
       <div class="recap"><div><span>Prestation</span><b>${esc(R.nom)}</b></div><div><span>Quand</span><b>${R.jourTxt} à ${hm(R.heure)}</b></div><div><span>Où</span>${ouHtml()}</div>${REEL ? "" : `<div><span>Acompte payé</span><b>${euros(R.acompte)}</b></div>`}</div>
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     rf.scrollTop = 0;
+    montePlan();
   }
   /* 11/12 (sql/54) : adresse cachée → la rue vient du serveur après la réservation ; sinon la ville et où la trouver */
   const ouHtml = () => R.adr && R.adr.rue ? `<b>${esc(BR.nom)}<br>${esc(R.adr.rue)}, ${esc(R.adr.cp || "")} ${esc(R.adr.ville || "")}</b>`
@@ -400,11 +469,11 @@
     if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null;
       const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
     if (t.dataset.t) { R.heure = +t.dataset.t; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; return dessine(); }
-    if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; etape = 4; return dessine(); }
+    if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; if (!(V4 === "d" && REEL)) { etape = 4; return dessine(); } }
     if (t.hasAttribute("data-paye")) { t.textContent = t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
       setTimeout(() => { etape = 5; try { localStorage.setItem("loginail-resa", JSON.stringify({ ...R, salon: BR.nom, rue: BR.rue, cp: BR.cp, ville: BR.ville, placeId: BR.placeId }));
         const L = lis("loginail-resas") || []; L.push({ id: Date.now(), date: R.jour, heure: R.heure, duree: R.duree, prenom: R.prenom, nom: R.nomC, tel: R.tel, email: R.email, okAnniv: !!R.okAnniv, presta: R.nom, prix: R.prix, acompte: R.acompte, vu: false }); localStorage.setItem("loginail-resas", JSON.stringify(L)); } catch (e) {} dessine(); }, 900); return; }
-    if (t.hasAttribute("data-reel")) { t.disabled = true; t.textContent = "UN INSTANT…"; const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
+    if (t.hasAttribute("data-reel") || (t.id === "rgo" && V4 === "d" && REEL)) { t.disabled = true; t.textContent = "UN INSTANT…"; const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
