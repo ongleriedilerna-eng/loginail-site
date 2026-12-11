@@ -2346,7 +2346,15 @@ else{
       const PRES_U={gothique:"Moi, c’est Salomé ! Je suis prothésiste ongulaire, et j’ai un faible pour le noir, l’argent et les ongles longs qui ne passent pas inaperçus. Dans mon salon, on prend le temps : une bougie, un thé, et on imagine ensemble l’ongle qui vous ressemble. Vous repartez avec des mains qui racontent quelque chose."};
       if(pp&&PRES_U[pp]&&!BR.exempleFictif)BR.presentation=PRES_U[pp];BR.quiPhoto=pp?"../loginail-site/univers-photos/"+pp+"/portrait.webp":(BR.quiPhoto||"../loginail-site/marie-illustration-rond.jpg");BR.adresseCachee=true;
     BR.acces=BR.acces||{garer:"Parking gratuit sur place.",etage:"Rez-de-chaussée, porte de droite. (exemple)",sonner:"Sonnez à « Dilerna ». (exemple)"}}}
-  if(BR.adresseCachee){DPLEIN.rue="Sur rendez-vous";DPLEIN.cp=BR.ville||"";DPLEIN.cache=true}
+  if(new URLSearchParams(location.search).has("essai-zone"))BR.adresseCachee=true;   /* 11/12 : pour montrer le rond sans toucher aux réglages d'une pro */
+  if(BR.adresseCachee){DPLEIN.rue="Sur rendez-vous";DPLEIN.cp=BR.ville||"";DPLEIN.cache=true;
+    /* 11/12 (Marie : « pas pile le point, un rond, faut faire gaffe aux gens qui la connaissent pas ») : la pro reçoit chez elle,
+       on montre un QUARTIER : le centre du rond est décalé de 250 à 450 m (toujours le même pour un salon), le rond fait 800 m,
+       donc la maison est dedans mais jamais au milieu. Si le serveur a déjà flouté (position.zone), on ne refait rien. */
+    const P0=BR.position;
+    if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
+      const an=(h%360)*Math.PI/180,m=250+(h>>>9)%200,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
+      DPLEIN.gps=`${r3(la+m*Math.cos(an)/111320)},${r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}`}}
   if(!DPLEIN.avis.length)DPLEIN.nb=0;
   D=DPLEIN;
 }
@@ -3220,9 +3228,12 @@ function nouvellesParties(ecran){
   if(vis&&liste.length)nouvelle(vis,"Avant votre rendez-vous",`<ul class="avant">${liste.map((x,i)=>`<li><i>${i+1}</i><span>${x}</span></li>`).join("")}</ul>`);
   /* Horaires : adresse cachée et comment venir */
   const hor=ecran.querySelector('[data-s="horaires"]')?.closest(".sec");
-  if(hor&&D.cache){hor.querySelectorAll(".plan,.planfond,.hp-plan").forEach(x=>x.style.display="none");
-    hor.querySelectorAll("a").forEach(a=>{if(/maps|itin/i.test(a.href+a.textContent))a.style.display="none"});
-    hor.insertAdjacentHTML("beforeend",`<div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>${BR.ville||""}</b>L’adresse exacte vous est envoyée par SMS dès que votre rendez-vous est confirmé.</span></div>`)}
+  /* 11/12 : adresse cachée = on garde le plan, mais en rond (un quartier, voir D.gps), et AUCUN lien « Itinéraire » sur toute la page
+     (avant, celui de « Le salon » restait et menait pile à la maison) */
+  if(D.cache){ecran.querySelectorAll("a").forEach(a=>{if(/google\.[a-z.]+\/maps|maps\.google/i.test(a.href)||Object.values(L).some(x=>x.itin===a.textContent.trim()))a.style.display="none"});
+    if(!D.gps)hor&&hor.querySelectorAll(".plan,.planfond,.hp-plan").forEach(x=>x.style.display="none")}
+  if(hor&&D.cache){
+    hor.insertAdjacentHTML("beforeend",`<div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>${BR.ville||""}</b>Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.</span></div>`)}
   const A=BR.acces;
   if(hor&&A&&(A.garer||A.etage||A.sonner||A.repere))nouvelle(hor,"Comment venir",`<dl class="acces">${[["Se garer",A.garer],["Étage",A.etage],["Sonner",A.sonner],["Repère",A.repere]].filter(x=>x[1]).map(([k,v])=>`<div class="ac"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
 }
@@ -3475,10 +3486,17 @@ function apres(ecran){
   const chargeCarte=()=>window.__carteLib||(window.__carteLib=new Promise((ok,ko)=>{if(window.maplibregl)return ok();const l=document.createElement("link");l.rel="stylesheet";l.href="vendor/maplibre-gl.css";document.head.append(l);const sc=document.createElement("script");sc.src="vendor/maplibre-gl.js";sc.onload=ok;sc.onerror=ko;document.head.append(sc)}));
   if(D.gps){const [la,lo]=D.gps.split(",").map(Number);
     ecran.querySelectorAll(".plan").forEach(pl=>{if(pl.querySelector(".lmap"))return;pl.classList.add("vraie");const c=document.createElement("div");c.className="lmap";pl.append(c);
-      const cartePlusTard=()=>chargeCarte().then(()=>{const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:15,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+      const cartePlusTard=()=>chargeCarte().then(()=>{const zone=!!D.cache;
+      const m=new maplibregl.Map({container:c,style:"https://tiles.openfreemap.org/styles/positron",center:[lo,la],zoom:zone?12.8:15,maxZoom:zone?14:22,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
       m.touchZoomRotate.disableRotation();
-      const pt=document.createElement("div");pt.className="lpoint";pt.style.setProperty("--pt",(typeof INKJ!=="undefined"&&BR&&INKJ[BR.couleur])||"#1E1C1B");
-      new maplibregl.Marker({element:pt}).setLngLat([lo,la]).addTo(m);
+      const coul=(typeof INKJ!=="undefined"&&BR&&INKJ[BR.couleur])||"#1E1C1B";
+      /* 11/12 : adresse cachée = un rond de 800 m (un quartier), pas de point ; on ne peut pas zoomer jusqu'aux maisons */
+      if(zone)m.on("load",()=>{const R=800,k=Math.cos(la*Math.PI/180),pts=[];for(let i=0;i<=64;i++){const a=i/64*2*Math.PI;pts.push([lo+R*Math.sin(a)/(111320*k),la+R*Math.cos(a)/111320])}
+        m.addSource("zone",{type:"geojson",data:{type:"Feature",geometry:{type:"Polygon",coordinates:[pts]}}});
+        m.addLayer({id:"zone-f",type:"fill",source:"zone",paint:{"fill-color":coul,"fill-opacity":.16}});
+        m.addLayer({id:"zone-l",type:"line",source:"zone",paint:{"line-color":coul,"line-width":2,"line-opacity":.55}})});
+      else{const pt=document.createElement("div");pt.className="lpoint";pt.style.setProperty("--pt",coul);
+      new maplibregl.Marker({element:pt}).setLngLat([lo,la]).addTo(m)}
       new ResizeObserver(()=>m.resize()).observe(c)}).catch(e=>{console.warn(e);pl.classList.remove("vraie");c.remove()});
       if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();cartePlusTard()}},{rootMargin:"500px"});io.observe(pl)}else cartePlusTard()})}
   // Instagram (site n°1) : un carrousel de 9 petites photos qui défilent, à la place de la grille
