@@ -2055,6 +2055,22 @@ Object.assign(L.es,{lireSuite:"Seguir leyendo",bio:"Aquí, tu presentación en p
 Object.assign(L.de,{lireSuite:"Weiterlesen",bio:"Hier deine Vorstellung in wenigen Worten.",aremplir:"auszufüllen",remP:"Beispielpreise und -dauern.",exInsta:"Beispiel: Hier erscheinen deine 6 neuesten Instagram-Beiträge.",langav:""});
 Object.assign(L.es,{choisis:"Toca un servicio para ver su precio y reservarlo",ouvertJ:"Abierto hasta las",fermeA:"Cerrado hoy",ouvre:"abre",ouvreAuj:"Abre hoy a las",hh:n=>`${n}:00`,glisse:"Desliza para ver más",dispo:"Próxima cita libre",prendre:"Pedir cita",etape5c:"Aquí, la reserva se abrirá directamente en esta hora (etapa 5)",auj2:"hoy",demain:"mañana",suite:"Toca la foto para ver la siguiente",voirTout:"Ver todas las fotos",voirMoins:"Ver menos",duree:"Duración",prixT:"Precio",retour:"Volver",agrandir:"Toca una foto para ampliarla",menuT:"Menú",fermer:"Cerrar",touche2:"Toca un servicio para ver los detalles",choisis2:"Elige tu servicio y reserva abajo"});
 Object.assign(L.de,{choisis:"Tippe auf eine Leistung für Preis und Buchung",ouvertJ:"Geöffnet bis",fermeA:"Heute geschlossen",ouvre:"öffnet",ouvreAuj:"Öffnet heute um",hh:n=>`${n}:00`,glisse:"Wischen für mehr",dispo:"Nächster freier Termin",prendre:"Termin vereinbaren",etape5c:"Hier öffnet sich die Buchung direkt mit diesem Termin (Schritt 5)",auj2:"heute",demain:"morgen",suite:"Tippe auf das Foto für das nächste",voirTout:"Alle Fotos ansehen",voirMoins:"Weniger anzeigen",duree:"Dauer",prixT:"Preis",retour:"Zurück",agrandir:"Tippe auf ein Foto, um es zu vergrößern",menuT:"Menü",fermer:"Schließen",touche2:"Tippe auf eine Leistung für Details",choisis2:"Wähle deine Leistung und buche unten"});
+/* 12/12 SÉCURITÉ (docs/SECURITE-1212.md) : ce qui vient du serveur (nom du salon, adresse, avis importés de Google…) est
+   collé dans la page comme du HTML. Pour qu'un texte ne devienne JAMAIS du code : < > " ' ` deviennent des signes qui leur
+   ressemblent (‹ › ” ’ ʼ), « &x » devient « ＆x », et un lien qui n'est ni https:, ni http:, ni une photo (data:image) est vidé.
+   Dans une adresse web (https://…), ces signes sont seulement encodés (%3C…), pour que les photos marchent toujours. */
+window.logiPropre=(()=>{const R={"<":"‹",">":"›",'"':"”","'":"’","`":"ʼ"},U={"<":"%3C",">":"%3E",'"':"%22","'":"%27","`":"%60"," ":"%20"};
+  const net=v=>{if(typeof v==="string"){const t=v.trim();
+      if(/^https?:\/\//i.test(t))return t.replace(/[<>"'` ]/g,c=>U[c]);
+      if(/^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(t))return t;
+      if(/^(javascript|vbscript|data|file):/i.test(v.replace(/[\0-\x20\x7f]/g,"")))return "";   /* « java⏎script: » : le navigateur recolle */
+      return v.replace(/[<>"'`]/g,c=>R[c]).replace(/&(?=[#a-z])/gi,"＆")}
+    if(Array.isArray(v))return v.map(net);
+    if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=net(v[k]);return o}
+    return v};
+  return net})();
+/* la réservation renvoie au serveur le nom EXACT de la prestation vue (sql/31) : on garde les vrais noms à part (resa-simu.js, vue) */
+window.logiNomsBruts=l=>{window.LOGI_NOMS_BRUTS=(Array.isArray(l)?l:[]).map(p=>p&&typeof p==="object"?p.nom:undefined)};
 /* ===== ses vraies infos : le brouillon laissé par la création (index.html) ===== */
 const EXEMPLE=new URLSearchParams(location.search).get("exemple");
 const BR=(()=>{try{
@@ -2063,7 +2079,7 @@ const BR=(()=>{try{
   if(SLUG){const x=new XMLHttpRequest();x.open("POST","https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/lire_site",false);
     x.setRequestHeader("apikey","sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq");x.setRequestHeader("Content-Type","application/json");
     x.send(JSON.stringify({s:SLUG}));let b=null;try{b=JSON.parse(x.responseText)}catch(e){}
-    if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;return b}
+    if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;logiNomsBruts(b.prestations);return logiPropre(b)}
     document.title="Site introuvable";}
   if(EXEMPLE){const x=new XMLHttpRequest();x.open("GET","exemple-"+EXEMPLE.replace(/[^a-z0-9-]/g,"")+".json",false);x.send();
     const b=JSON.parse(x.responseText),q=new URLSearchParams(location.search);
@@ -3518,7 +3534,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=confirmer1112c"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=1911"></script><script src="resa-simu.js?v=secu1212"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=2011b"><script src="ecrin-vivant.js?v=2011b"></script>
 <script src="carte-cadeau-site.js?v=cc0912"></script>
