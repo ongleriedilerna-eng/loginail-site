@@ -11,9 +11,9 @@
     avant: ["Petit mot", "Avant votre <em>rendez&#8209;vous</em>"], savoir: ["Pratique", "Bon à <em>savoir</em>"], horaires: ["Quand venir", "Mes <em>horaires</em>"],
     acces: ["Accès", "Comment <em>venir</em>"], insta: ["Suivez-moi", "Sur <em>Instagram</em>"], faq: ["Vous vous demandez", null], offres: ["Les offres", null] };
   /* chaque rubrique est reconnue par ce qu'elle contient (pas par son titre : le site existe en 5 langues) */
-  const QUOI = [["presta", ".tir,.onglets,.liste,.pk,.pc,.rowf,.pcard,.seg"], ["real", ".car,.unepar,.rmos,.cen,.flc,.vth"], ["avis", ".al,.ava,.al-tete"],
+  const QUOI = [["presta", ".tir,.onglets,.liste,.pk,.pc,.rowf,.pcard,.seg,.dz-p"], ["real", ".car,.unepar,.rmos,.cen,.flc,.vth,.dz-r"], ["avis", ".al,.ava,.al-tete"],
     ["moi", ".mots,.moi-q,.cit,.tape,.surphoto,.sign"], ["salon", ".cadre,.cadre2,.sal-tx,.sal-dg,.sal-rd,.salc2"], ["visite", "ol.visite"], ["avant", "ul.avant"],
-    ["savoir", ".puce,.tuiles,.ronds,.tags,.flot"], ["horaires", ".infos,.hp,.planfond"], ["acces", "dl.acces"], ["insta", ".insta,.igprof,.ig-top,.ig3,.ig4"], ["faq", ".bul"], ["offres", ".tickets"]];
+    ["savoir", ".puce,.tuiles,.ronds,.tags,.flot"], ["horaires", ".infos,.hp,.planfond,.dz-i"], ["acces", "dl.acces"], ["insta", ".insta,.igprof,.ig-top,.ig3,.ig4"], ["faq", ".bul"], ["offres", ".tickets"]];
 
   function habille(ecran) {
     if (!ecran) return; const DF = ecran.querySelector(".defile"); if (!DF) return;
@@ -57,7 +57,8 @@
     ecran.querySelectorAll(".e-savoir .puce").forEach(p => { if (p.querySelector(".e-sy")) return; const t = p.textContent.toLowerCase();
       const s = /parking|park/.test(t) ? "P" : /paiement|espèce|carte|pay|cash/.test(t) ? "€" : /toilette|toilet|wc/.test(t) ? "WC" : /fauteuil|accessible|wheelchair/.test(t) ? "FAUT" : /acompte|annul|retard|deposit|cancel/.test(t) ? "!" : "✦";
       const i = document.createElement("i"); i.className = "e-sy";
-      if (s === "FAUT") i.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="4" r="1.6" fill="currentColor"/><path d="M11 7v6h6l2 5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7 7"/></svg>'; else i.textContent = s;
+      /* 12/12 (D266) : plus d'étoile ✦ (symbole concurrent) : une coche */
+      if (s === "✦") i.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; else if (s === "FAUT") i.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="4" r="1.6" fill="currentColor"/><path d="M11 7v6h6l2 5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7 7"/></svg>'; else i.textContent = s;
       if (/^(pas |non |no )/.test(t.trim())) p.classList.add("e-non");
       const nodes = [...p.childNodes].filter(n => n.nodeType === 3), brut = nodes.map(n => n.textContent).join("").trim(), m = brut.match(/^([^:]+):\s*(.+)$/);
       const tit = m ? m[1].trim() : brut, det = m ? m[2].trim() : ""; nodes.forEach(n => n.remove());

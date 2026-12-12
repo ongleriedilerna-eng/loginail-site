@@ -55,7 +55,7 @@
 .ecran.ecrin .e-avant li{border:0!important;padding:10px 0!important}
 .ecran.ecrin .e-avant li+li{border-top:1px dashed rgba(40,22,20,.14)!important}
 .ecran.ecrin .e-avant li i{background:none!important;color:var(--e-acc)!important;font-style:normal!important;font-size:0!important;width:auto!important;border:0!important;box-shadow:none!important}
-.ecran.ecrin .e-avant li i:after{content:"✦";font-size:14px}
+.ecran.ecrin .e-avant li i:after{content:"✓";font-size:14px}
 .ecran.ecrin .e-savoir{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
 .ecran.ecrin .e-savoir>.e-titre,.ecran.ecrin .e-savoir>:not(.puce){grid-column:1/-1}
 .ecran.ecrin .e-savoir .puce{margin:0!important;padding:14px 14px 16px!important;border:0!important;border-radius:18px;background:var(--e-carte)!important;box-shadow:var(--e-ombre);font-size:13.5px!important;line-height:1.35!important}
