@@ -207,6 +207,12 @@
      (le serveur accepte jusqu'à 366 jours, sql/45). moisV = le mois montré (0 = ce mois-ci). */
   const NMOIS = 11;
   let moisV = 0;
+  /* 12/12 (Marie : « tous les mois marqués ouvert ou fermé ; elle ferme janvier jusqu'à ce qu'elle décide de l'ouvrir ») :
+     appli › Mon site › Mes réservations › Mes mois ouverts → BR.moisFermes = ["2027-01", …]. Un mois fermé : aucun jour proposé,
+     une phrase à la place ; le serveur refuse aussi (sql/60, « mois ferme »). Relu au serveur à chaque ouverture (lire_site). */
+  const cleMois = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  const moisFerme = d => Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d));
+  const debutMoisV = m => { const a = new Date(); return new Date(a.getFullYear(), a.getMonth() + m, 1); };
   const auj0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const moisDe = date => { const a = new Date(); return (date.getFullYear() - a.getFullYear()) * 12 + date.getMonth() - a.getMonth(); };
   /* les jours du mois montré (à partir d'aujourd'hui pour ce mois-ci), avec ses horaires */
@@ -214,14 +220,14 @@
     for (const x = new Date(d); x < fin; x.setDate(x.getDate() + 1)) { const y = new Date(x), j = (y.getDay() + 6) % 7; t.push({ date: y, j, h: BR.horaires?.[j] || null }); } return t; };
   const nomMoisV = m => { const a = new Date(), d = new Date(a.getFullYear(), a.getMonth() + m, 1), n = d.toLocaleDateString("fr-FR", { month: "long" });
     return n.charAt(0).toUpperCase() + n.slice(1) + (d.getFullYear() !== a.getFullYear() ? " " + d.getFullYear() : ""); };
-  const creneaux = (jour, dur) => { if (!jour.h) return [];
+  const creneaux = (jour, dur) => { if (!jour.h || moisFerme(jour.date)) return [];
     const debut = minutes(jour.h.d), fin = minutes(jour.h.f), pd = jour.h.pd && minutes(jour.h.pd), pf = jour.h.pf && minutes(jour.h.pf);
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = pris(jour.date);
     const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (pd && t < pf && t + dur > pd) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
-  const ouvertJ = x => { if (!x.h) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
+  const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
   /* 11/12 : on réserve dès « Vos coordonnées » (vrai site, ou exemple sans acompte à payer) */
   const direct = () => REEL || !R.acompte;
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
@@ -307,6 +313,11 @@
       if (!jourChoisi) { let m = 0, J = null; for (; m <= NMOIS && !J; m++) J = prochains(m).find(x => creneaux(x, R.duree).length);
         if (J) { moisV = m - 1; jourChoisi = J; } else { moisV = 0; const P0 = prochains(0); jourChoisi = P0.find(ouvertJ) || P0[0]; } }
       else if (moisDe(jourChoisi.date) !== moisV) { const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; }
+      if (moisFerme(debutMoisV(moisV))) { let k = moisV + 1; while (k <= NMOIS && moisFerme(debutMoisV(k))) k++;
+        rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>
+        <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
+        <div class="complet mferme"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ne sont pas encore ouvertes</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
+        rf._mo = moisV; rf._P = []; return; }
       const P = prochains(), sl = rf._mo === moisV ? (rf.querySelector(".jours") || {}).scrollLeft || 0 : 0;
       const ici = place && !place.tout && cle(jourChoisi.date) === place.cle;
       const c = creneaux(jourChoisi, R.duree).filter(t => !ici || (t >= place.d && t + R.duree <= place.f));
@@ -365,6 +376,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; } catch (e) {} }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
       (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
@@ -391,7 +403,7 @@
     if (i >= 0 && estPlus(BR.prestations[i]) && aBase()) { R = {}; preplus = i; jourChoisi = null; etape = 1; }   /* un petit plus touché : d'abord la prestation */
     else if (i >= 0) { choisir(BR.prestations[i], i); R.direct = true; jourChoisi = null; apresPresta(); }
     else if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; }   /* « Réserver » tout court : elle n'a rien choisi */
-    await chargeOcc();
+    await Promise.all([chargeOcc(), relisMois()]);
     /* 19/11 : lien de l'e-mail → sa prestation est déjà choisie, on ouvre sur « Le jour et l'heure » */
     if (prestaVoulue) { const i = BR.prestations.findIndex(p => String(p.nom).trim() === prestaVoulue.trim()); prestaVoulue = "";
       if (i >= 0) { const p = BR.prestations[i]; choisir(p, i); jourChoisi = null; etape = 2; } }
@@ -441,6 +453,7 @@
       return; }
     if (t.dataset.p) { const p = BR.prestations[+t.dataset.p]; choisir(p, +t.dataset.p); jourChoisi = null; apresPresta(); return dessine(); }
     if (t.dataset.j) { jourChoisi = rf._P[+t.dataset.j]; return dessine(); }
+    if (t.dataset.moVa) { moisV = +t.dataset.moVa; const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
     if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null;
       const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
     if (t.dataset.t) { R.heure = +t.dataset.t; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; return dessine(); }
@@ -459,6 +472,8 @@
           if (m === "prestation_changee") return prestaChangee();
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pause") return pauseMidi();
+          if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
+            moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; etape = 2; return dessine(); }
           if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "CONFIRMER MA RÉSERVATION"; }); return; }
     if (t.id === "rsms") { location.href = "sms-simu.html"; }
   });
