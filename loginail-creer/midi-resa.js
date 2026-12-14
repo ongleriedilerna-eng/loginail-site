@@ -24,8 +24,10 @@ window.LOGI_MIDI = (() => {
   const serre = n => `${Math.floor(n / 60)}h${String(n % 60).padStart(2, "0")}`;
 
   /* la pause de ce jour, si elle tombe dans ses heures d'ouverture */
-  function pause(h) {
+  function pause(h, jour) {
     if (!h) return null;
+    /* 14/12 (pause souple, sql/62) : la pause de CE jour, placée par resa-simu.js (creneaux) : elle peut bouger d'1 h */
+    if (jour && Array.isArray(jour.pause)) { const d = minutes(h.d), f = minutes(h.f), a = jour.pause[0], b = jour.pause[1]; return d !== null && f !== null && a < b && a < f && b > d ? { a, b } : null; }
     const a = minutes(h.pd), b = minutes(h.pf), d = minutes(h.d), f = minutes(h.f);
     return a !== null && b !== null && d !== null && f !== null && a < b && a < f && b > d ? { a, b } : null;
   }
@@ -70,7 +72,7 @@ window.LOGI_MIDI = (() => {
   /* après chaque dessin de « Le jour et l'heure ». ici = elle vient pour une place libérée : on la laisse dessus */
   function pose(rf, o) {
     if (o.ici) return;
-    const P = pause(o.jour && o.jour.h); if (!P) return;
+    const P = pause(o.jour && o.jour.h, o.jour); if (!P) return;
     const n = new Date();
     if (o.jour.date.toDateString() === n.toDateString() && n.getHours() * 60 + n.getMinutes() + 60 >= P.b) return;   /* la pause d'aujourd'hui est finie */
     const C = contacts(o.BR); if (!C.tel && !C.insta) return;
@@ -84,7 +86,7 @@ window.LOGI_MIDI = (() => {
 
   /* le serveur a refusé (pause mise pendant que la page était ouverte) : rien n'est enregistré, on l'explique */
   function refus(rf, o) {
-    const P = pause(o.jour && o.jour.h), h2 = rf.querySelector("h2"); if (!h2) return;
+    const P = pause(o.jour && o.jour.h, o.jour), h2 = rf.querySelector("h2"); if (!h2) return;
     const titre = !o.aJour || !P ? "Ce créneau n’est plus ouvert en ligne."
       : o.heure >= P.a && o.heure < P.b ? `Le salon fait une pause à ${serre(o.heure)}.` : `Le salon fait une pause de ${heure(P.a)} à ${heure(P.b)}.`;
     h2.insertAdjacentHTML("afterend", `<div class="md-non" role="alert"><b>${esc(titre)}</b>Rien n’a été réservé. ${o.aJour ? "Choisissez une autre heure." : "Rechargez la page pour voir les heures à jour."}</div>`);

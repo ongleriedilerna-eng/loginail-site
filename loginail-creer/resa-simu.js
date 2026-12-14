@@ -239,11 +239,24 @@
     for (const x = new Date(d); x < fin; x.setDate(x.getDate() + 1)) { const y = new Date(x), j = (y.getDay() + 6) % 7; t.push({ date: y, j, h: BR.horaires?.[j] || null }); } return t; };
   const nomMoisV = m => { const a = new Date(), d = new Date(a.getFullYear(), a.getMonth() + m, 1), n = d.toLocaleDateString("fr-FR", { month: "long" });
     return n.charAt(0).toUpperCase() + n.slice(1) + (d.getFullYear() !== a.getFullYear() ? " " + d.getFullYear() : ""); };
+  /* 14/12 PAUSE DU MIDI SOUPLE (Marie, sql/62) — LA MÊME RÈGLE dans l'appli (pause-souple.js), ici et sur le serveur :
+     la pause garde sa durée (pf − pd) mais peut bouger d'1 h avant ou après (dans les heures d'ouverture), toutes les 30 min ;
+     posée à la main par la pro ce jour-là (BR.pauses["AAAA-MM-JJ"] = minutes) → elle ne bouge plus.
+     Sinon elle se met, parmi les places libres, là où elle laisse le plus d'heures pour cette prestation (à égalité : la plus proche
+     de son heure habituelle, puis la plus tard). Le serveur accepte toute heure qui laisse encore une place libre pour la pause. */
+  const pauseDuJour = (h, k, P, liste) => { if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
+    const pd = minutes(h.pd), pf = minutes(h.pf); if (!(pf > pd)) return null;
+    const z = pf - pd, o = (BR.pauses || {})[k]; if (/^\d{1,4}$/.test(String(o ?? ""))) return [+o, +o + z];
+    const ouv = h.d ? minutes(h.d) : 0, fer = h.f ? minutes(h.f) : 1440, w0 = Math.max(ouv, pd - 60), w1 = Math.min(fer, pf + 60); if (w1 - w0 < z) return [pd, pf];
+    const mi = (pd + pf) / 2; let m = null, bs = -1, bd = 1e9;
+    for (let s = w0; s + z <= w1; s += 30) { if (P.some(x => s < x[1] && s + z > x[0])) continue; const n = liste([s, s + z]).length, d = Math.abs(s + z / 2 - mi); if (n > bs || (n === bs && d <= bd)) { m = s; bs = n; bd = d; } }
+    return m == null ? [w0, w1] : [m, m + z]; };   /* plus aucune place libre pour la pause : le serveur refuse toute la plage, on ne la propose pas */
   const creneaux = (jour, dur) => { if (!jour.h || moisFerme(jour.date)) return [];
-    const debut = minutes(jour.h.d), fin = minutes(jour.h.f), pd = jour.h.pd && minutes(jour.h.pd), pf = jour.h.pf && minutes(jour.h.pf);
+    const debut = minutes(jour.h.d), fin = minutes(jour.h.f);
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = pris(jour.date);
-    const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (pd && t < pf && t + dur > pd) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
+    const liste = w => { const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (w && t < w[1] && t + dur > w[0]) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
+    const w = pauseDuJour(jour.h, cle(jour.date), P, liste); jour.pause = w; return liste(w); };
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
@@ -395,7 +408,9 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; } catch (e) {} }
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : [];
+      /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
+      BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
       (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
@@ -411,7 +426,8 @@
   async function pauseMidi() {
     let aJour = false;
     try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && Array.isArray(b.horaires)) { BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; jourChoisi.h = b.horaires[jourChoisi.j] || null; aJour = true; } } catch (e) {}
-    await chargeOcc();
+    await Promise.all([chargeOcc(), relisMois()]);   /* 14/12 : avec la pause posée par la pro (sql/62) */
+    if (aJour) jourChoisi.h = BR.horaires[jourChoisi.j] || null;
     etape = 2; att = 0; dessine();
     window.LOGI_MIDI?.refus(rf, { jour: jourChoisi, heure: R.heure, aJour });
   }
