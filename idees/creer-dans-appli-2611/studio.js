@@ -336,10 +336,10 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .eT9.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E}
 .eT9.pop{animation:sPopT .35s cubic-bezier(.3,1.6,.4,1)}
 /* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
-.bGr .bT{height:58px;gap:0;font-size:11px;line-height:1.1}
-.bGr .bT .bjI{transform:scale(.6);margin:-11px 0 -10px}
-.sGr.bGr{gap:7px;padding-top:6px!important}
-.sPage[data-k="bijoux"] .eSw{height:34px;margin:0 12px 2px;font-size:13.5px}
+.bGr .bT{height:52px;gap:0;font-size:10.5px;line-height:1.1}
+.bGr .bT .bjI{transform:scale(.54);margin:-13px 0 -12px}
+.sGr.bGr{gap:6px;padding-top:5px!important}
+.sPage[data-k="bijoux"] .eSw{height:32px;margin:0 12px 1px;font-size:13.5px}
 .sPage[data-k="bijoux"] .eSw i{transform:scale(.85)}   /* 14/12 : 9 effets visibles (3 rangées) dans le tiroir de l'appli */
 .bGr .bT.loin{filter:none;opacity:1}   /* 28/11 (Marie : « pas flouté et rien ») */
 .bGr.vu .bT.loin{filter:none;opacity:1}
