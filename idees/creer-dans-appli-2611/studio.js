@@ -380,6 +380,25 @@ html.sOuv #sPan[data-o="ecriture"] .sFlot>.eRond,html.sOuv #sPan[data-o="bijoux"
 .sFlot .eSw i::after{width:18px;height:18px}
 .sFlot .eSw.on i::after{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.sFlot>*{animation:none!important}}
+html.sOuv #sPan[data-o="ecriture"] .sFlot>.ePal{display:flex!important;pointer-events:auto;animation:sFlotIn .22s cubic-bezier(.2,.9,.3,1.2);transform-origin:right center}
+.sFlot .ePal{height:44px;padding:0 8px;gap:8px;align-items:center;border-radius:22px;background:#fff;box-shadow:0 6px 18px -6px rgba(43,29,32,.35),0 0 0 1px rgba(30,28,27,.06)}
+.ePal .ePc{position:relative;flex:none;width:28px;height:28px;border:0;padding:0;border-radius:50%;background:var(--c,#fff);box-shadow:inset 0 0 0 1px rgba(30,28,27,.12);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,box-shadow .2s ease-out}
+.ePal .ePc::before{content:"";position:absolute;inset:-8px -4px}
+.ePal .ePc:active{transform:scale(.86)}
+.ePal .ePc.on{box-shadow:inset 0 0 0 1px rgba(30,28,27,.12),0 0 0 2px #fff,0 0 0 3.5px var(--c,#1e1c1b)}
+.ePal .ePc.on::after{content:"";position:absolute;left:10px;top:7px;width:5px;height:10px;border:solid var(--k,#fff);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.ePal .eAuto{display:grid;place-items:center;background:#F6F1EE}
+.ePal .eAuto span{font:600 12.5px/1 Jost,sans-serif;color:var(--a,#2B1D20);letter-spacing:-.02em}
+.ePal .eAuto.on{box-shadow:inset 0 0 0 1px rgba(30,28,27,.12),0 0 0 2px #fff,0 0 0 3.5px #2B1D20}
+.ePal .eAuto.on::after{display:none}
+.ePal .eRond::before{display:none}
+.ePal .eRond{flex:none;width:28px;height:28px;margin:0;box-shadow:none;background:conic-gradient(#FF5E7E,#FFB04D,#F5E14B,#6FD38A,#5BC0EB,#7A7FF0,#C46BE8,#FF5E7E);transition:transform .12s ease-out,box-shadow .2s ease-out}
+.ePal .eRond:active{transform:scale(.86)}
+.ePal .eRond i{inset:4px;background:#fff}
+.ePal .eRond.on i{background:var(--c)}
+.ePal .eRond.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1e1c1b}
+.ePal .ePc+.eRond{margin-left:4px}
+@media (prefers-reduced-motion:reduce){.ePal .ePc,.ePal .eRond{transition:none}}
 @media (prefers-reduced-motion:reduce){#sPan,.sVue,#sFini{transition:none!important;animation:none!important}}`;
 
   function pose(D) {
@@ -531,7 +550,7 @@ html.sOuv #sPan[data-o="ecriture"] .sFlot>.eRond,html.sOuv #sPan[data-o="bijoux"
     const construitPages = () => { corps.innerHTML = `<div class="sPages">${ORDRE.map(k => `<div class="sPage" data-k="${k}"></div>`).join("")}</div><div class="sPts">${ORDRE.map(() => "<i></i>").join("")}</div>`;
       pages = corps.querySelector(".sPages");
       ORDRE.forEach(k => { try { VUES[k](pages.querySelector(`.sPage[data-k="${k}"]`)); } catch (e) { console.warn(e); } });
-      { const fl = pan.querySelector(".sFlot"); fl.innerHTML = ""; const rd = pages.querySelector(".eRond"), sw = pages.querySelector(".eSw");   /* 14/12 soir : hors du panneau */
+      { const fl = pan.querySelector(".sFlot"); fl.innerHTML = ""; const rd = pages.querySelector(".ePal") || pages.querySelector(".eRond"), sw = pages.querySelector(".eSw");   /* 14/12 soir : hors du panneau */
         if (rd) { const w = rd.parentElement; fl.appendChild(rd); if (w && w.classList.contains("eCoul")) w.remove(); } if (sw) fl.appendChild(sw); }
       /* le pouce glisse : on arrive sur le panneau qui s'arrête au milieu */
       pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { if (!R.classList.contains("sOuv")) return;   /* 29/11 : panneau refermé → ce défilement ne rouvre rien (la caméra revenait) */ const i = Math.round(pages.scrollLeft / pages.clientWidth); if (vers >= 0 && i !== vers) return; vers = -1; if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
@@ -766,9 +785,35 @@ html.sOuv #sPan[data-o="ecriture"] .sFlot>.eRond,html.sOuv #sPan[data-o="bijoux"
         /* 14/12 (Marie : « un cercle petit de couleur chromatique tout simplement qui modifie toutes les couleurs d'une écriture, en haut à droite, hors carré ») :
            un petit rond arc-en-ciel au-dessus des écritures ; le toucher ouvre la palette de couleurs de l'iPhone ; la couleur va sur son nom (site) et sur toutes les écritures proposées */
         c.innerHTML = `<div class="sVue"><div class="eCoul"><label class="eRond" aria-label="Couleur de l'écriture"><i></i><input type="color" value="${(P.libre && P.libre.nm) || "#2B1D20"}"></label></div><div class="sGr g9 eG">${L.map(tuileE).join("")}</div></div>`;
-        const g = c.querySelector(".eG"), rond = c.querySelector(".eRond"), inC = rond.querySelector("input");
-        const teint = () => { const h = P.libre && P.libre.nm; rond.classList.toggle("on", !!h); rond.style.setProperty("--c", h || "transparent");
+        /* 14/12 nuit · ESSAI « VERSION APPLE » (?rond=apple, à comparer) : comme les couleurs de l'iPhone (Rappels, Annotations) :
+           les couleurs qui vont avec SON fond d'abord (un toucher = posé), « Aa » = l'écriture d'origine, et le rond arc-en-ciel au bout pour les autres ;
+           le choix = un contour + une coche (vidéos 12/12) */
+        const RONDA = (() => { const t = /[?&]rond=apple/; try { if (t.test(window.parent.location.search)) return true; } catch (e) {} return t.test(location.search); })();
+        if (RONDA) { const v = c.querySelector(".eCoul"), r0 = v.querySelector(".eRond"), pal = D.createElement("div"); pal.className = "ePal"; pal.setAttribute("aria-label", "Couleur de l'écriture"); v.appendChild(pal); pal.appendChild(r0); }
+        const g = c.querySelector(".eG"), rond = c.querySelector(".eRond"), inC = rond.querySelector("input"), pal = c.querySelector(".ePal");
+        const hexDe = x => { const m = String(x || "").match(/#([0-9a-f]{6})\b/i); if (m) return "#" + m[1].toLowerCase(); if (!x) return "";
+          const s = D.createElement("i"); s.style.color = x; D.body.appendChild(s); const n = (D.defaultView.getComputedStyle(s).color.match(/\d+/g) || []); s.remove();
+          return n.length >= 3 ? "#" + n.slice(0, 3).map(k => (+k).toString(16).padStart(2, "0")).join("") : ""; };
+        const versHsl = h => { const [r, gg, b] = [1, 3, 5].map(k => parseInt(h.substr(k, 2), 16) / 255), mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, d = mx - mn;
+          let t = 0; if (d) t = mx === r ? ((gg - b) / d + 6) % 6 : mx === gg ? (b - r) / d + 2 : (r - gg) / d + 4; return [t * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+        const palette = () => { let a = ""; try { a = hexDe(P.W.accDuFond && P.W.accDuFond()); } catch (e) {}
+          if (!a) try { a = hexDe(P.W.eval("(typeof INKJ!=='undefined'&&typeof BR!=='undefined'&&BR&&INKJ[BR.couleur])||''")); } catch (e) {}
+          if (!a) a = "#9a5d6b"; const [t, s] = versHsl(a);
+          return [...new Set([a, hexDe(`hsl(${Math.round(t)},${Math.round(Math.max(s, .35) * 100)}%,26%)`), "#1e1c1b", "#b8924a"])]; };   /* sa couleur, la même en profond, noir, doré */
+        let palCle = "";
+        const remplit = () => { if (!pal) return; const L2 = palette(), cle = L2.join(); if (cle === palCle) return; palCle = cle;
+          pal.querySelectorAll(".ePc").forEach(b => b.remove());
+          const fait = (cc, lab) => { const b = D.createElement("button"); b.type = "button"; b.className = "ePc" + (cc ? "" : " eAuto"); b.dataset.c = cc; b.setAttribute("aria-label", lab);
+            if (cc) { b.style.setProperty("--c", cc); const [, , l] = versHsl(cc); b.style.setProperty("--k", l > .62 ? "#1e1c1b" : "#fff"); } else b.innerHTML = "<span>Aa</span>"; pal.insertBefore(b, rond); };
+          fait("", "Écriture d'origine"); L2.forEach(cc => fait(cc, "Couleur " + cc)); teint(); };
+        const teint = () => { const h = P.libre && P.libre.nm; rond.style.setProperty("--c", h || "transparent");
+          if (pal) { const hx = (h || "").toLowerCase(); let pris = false;
+            if (!h) try { const n = P.D.querySelector(".ecran h1, .ecran .hf-nom"), cc = n && P.W.getComputedStyle(n).color; if (cc && !/rgba\(0, 0, 0, 0\)/.test(cc)) pal.style.setProperty("--a", cc); } catch (e) {}   /* « Aa » = la couleur d'origine de son nom */ pal.querySelectorAll(".ePc").forEach(b => { const on = b.dataset.c === hx; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (on) pris = true; });
+            rond.classList.toggle("on", !!h && !pris); }
+          else rond.classList.toggle("on", !!h);
           g.querySelectorAll(".eT9 b").forEach(b => { if (h) b.style.setProperty("color", h); else b.style.removeProperty("color"); }); };
+        if (pal) { pal.addEventListener("click", e => { const b = e.target.closest(".ePc"); if (!b) return; ferme0(); if (b.dataset.c) { P.couleurLibre("nm", b.dataset.c); inC.value = b.dataset.c; } else P.effaceLibre("nm"); teint(); pop(); });
+          remplit(); setInterval(() => { if (pal.isConnected && pal.offsetParent) remplit(); }, 900); }   /* le fond change → ses couleurs suivent */
         inC.addEventListener("input", () => { ferme0(); P.couleurLibre("nm", inC.value); teint(); });
         inC.addEventListener("change", () => { pop(); });
         teint();
