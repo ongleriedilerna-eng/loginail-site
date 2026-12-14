@@ -228,6 +228,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .kC.on::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#C83C6E}
 .kC.fav::before{content:"♥";position:absolute;left:3px;top:0;font-size:10px;color:#C83C6E;z-index:1}
 .kVide{text-align:center;color:#8A817A;font-size:12.5px;line-height:1.4;padding:26px 10px;margin:0}
+.kTout{display:block;margin:8px auto 4px;height:34px;padding:0 16px;border:0;border-radius:99px;background:#F5EFEA;color:#B5475E;font:500 13px Jost,sans-serif;-webkit-tap-highlight-color:transparent}   /* 14/12 */
+.kTout[hidden]{display:none}
+.kTout:active{transform:scale(.96)}
 .kBar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;overflow:hidden;touch-action:none;border-top:1px solid rgba(30,28,27,.07)}
 .k-haut .kBar{border-top:0;border-bottom:1px solid rgba(30,28,27,.07);margin-bottom:2px}
 .kBar button{flex:0 1 32px;min-width:0;height:32px;border:0;border-radius:10px;background:none;display:grid;place-items:center;color:#8A817A;-webkit-tap-highlight-color:transparent;transition:background .15s}
@@ -252,6 +255,11 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .kCherche .kBar,.kCoulM .kBar{display:none}
 .kCoul button{flex:none;height:34px;padding:0 13px;border:0;border-radius:99px;background:var(--t);font:400 13px Jost,sans-serif;color:#2B1D20;-webkit-tap-highlight-color:transparent}
 .kCoul button.on{box-shadow:inset 0 0 0 1.5px #1E1C1B;font-weight:500}
+/* 14/12 : la ligne « Populaires · Couleurs · Thèmes » en haut des fonds (même trait que la barre des charms) */
+.fTri{flex:none;height:40px;display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid rgba(30,28,27,.07);margin-bottom:2px}
+.fTri button{flex:1 1 0;min-width:0;height:32px;border:0;border-radius:10px;background:none;font:500 13px Jost,sans-serif;color:#8A817A;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.fTri button.on{background:#EFE6E1;color:#2B1D20}
+.fTri button:active{transform:scale(.96)}
 .fFil{position:absolute;z-index:6;right:12px;bottom:14px;width:46px;height:46px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 8px 22px -10px rgba(60,30,40,.45),inset 0 1px 0 rgba(255,255,255,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.4,1)}
 .fFil:active{transform:scale(.9)}
 .fFil i{display:block;height:2px;border-radius:2px;background:#2B1D20;width:18px}
@@ -321,8 +329,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .eT9.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E}
 .eT9.pop{animation:sPopT .35s cubic-bezier(.3,1.6,.4,1)}
 /* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
-.bGr .bT{height:80px;gap:3px}
-.bGr .bT .bjI{transform:scale(.86);margin:-4px 0 -5px}
+.bGr .bT{height:68px;gap:1px;font-size:11px}
+.bGr .bT .bjI{transform:scale(.72);margin:-8px 0 -8px}
+.sGr.bGr{gap:8px}   /* 14/12 : 9 effets visibles (3 rangées) dans le tiroir de l'appli */
 .bGr .bT.loin{filter:none;opacity:1}   /* 28/11 (Marie : « pas flouté et rien ») */
 .bGr.vu .bT.loin{filter:none;opacity:1}
 .bT{position:relative;height:100px;border:0;border-radius:16px;background:linear-gradient(160deg,#FFF7FA,#F4ECF8 55%,#FDF1EA);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;line-height:1.15;text-align:center;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -389,7 +398,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const deco = () => { try { const SW = P.D && P.D.defaultView; return (SW && SW.LGN_DECOR) || null; } catch (e) { return null; } };
     const bijPose = () => { const L = deco(); if (!L) return; const e = L.etat(), FP = window.FORMES_PHOTO;
       /* ses étoiles (dans ses charms) : l'interrupteur dit toujours la vérité, même quand elles sont reposées après l'ouverture */
-      try { const et = P.nbEtoiles() > 0; if (et !== bijOn.has("etoiles")) { et ? bijOn.add("etoiles") : bijOn.delete("etoiles"); } const sw = D.querySelector("#sPan .eSw"); if (sw && sw.classList.contains("on") !== et) sw.classList.toggle("on", et); } catch (x) {}
+      try { const et = P.nbEtoiles() > 0; if (et !== bijOn.has("etoiles")) { et ? bijOn.add("etoiles") : bijOn.delete("etoiles"); } const sw = D.querySelector('#sPan .bT[data-k="etoiles"]'); if (sw && sw.classList.contains("on") !== et) sw.classList.toggle("on", et); }   /* 14/12 : la case des étoiles (plus d'interrupteur) */ catch (x) {}
       if (FP && FP.clip && formeOn && e.forme !== formeOn) L.forme(formeOn, FP.clip(formeOn));
       const veut = [...bijOn].filter(k => k !== "etoiles"); if (veut.slice().sort().join() !== e.effets.slice().sort().join()) L.effets(veut); else L.pose(); };
     setInterval(bijPose, 600);
@@ -639,7 +648,9 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
       /* FOND (28/11 soir, Marie : « les fonds, pareil [que les effets], qu'il y en ait 9, c'est beaucoup plus visible direct ») :
          une grille de 3 × 3 bien visible, le haut de la rangée suivante dépasse ; on glisse vers le bas ; plus de catégories d'abord */
       fond: c => { onglet("fond"); const t = vraieCat("Tous"); if (t) t.click();
-        c.innerHTML = `<div class="sVue"><div class="sGr g9 fG"></div></div>`; const g = c.querySelector(".fG");
+        /* 14/12 (Marie : « faut trier les fonds en haut ») : le tri n'est plus caché derrière les 3 petits traits en bas à droite ; une ligne en haut, comme les charms :
+           Populaires (l'ordre de départ : les vedettes d'abord) · Couleurs · Thèmes ; un toucher = tous les fonds se rangent (le classement d'avant ne change pas) */
+        c.innerHTML = `<div class="sVue"><div class="fTri">${[["", "Populaires"], ["coul", "Couleurs"], ["theme", "Thèmes"]].map(([v, n]) => `<button type="button" data-v="${v}"${v ? "" : ' class="on"'}>${n}</button>`).join("")}</div><div class="sGr g9 fG"></div></div>`; const g = c.querySelector(".fG");
         const marque = () => g.querySelectorAll(".fT").forEach(b => b.classList.toggle("on", b.dataset.f === fondNow()));
         setTimeout(() => { const L = $$("#lFond .vg[data-f]").filter(v => W.getComputedStyle(v).display !== "none");   /* 28/11 soir (Marie : « on voit tous les fonds ? ») : TOUS (484), plus de limite à 300 */
           g.innerHTML = L.map(v => `<button type="button" class="fT" data-f="${v.dataset.f.replace(/"/g, "&quot;")}" aria-label="${v.dataset.f.replace(/"/g, "&quot;")}"><i class="vi">${v.innerHTML}</i></button>`).join(""); marque(); }, 220);
@@ -698,22 +709,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           brille: /disco|paillette|strass|chrom|holo|nacre|sequin|satin|miroir|glazed|étincelle|néon|perle|verre|soie|laqué|lumière|reflet|cuir/i,
           fete: /valentin|fête|octobre rose|noël|confetti|xoxo|amour|nœud|ruban/i };
         const aStyle = (b, st) => { const n = b.dataset.f; if (st === "bouge") { const t = b.querySelector(".tuile"); return !!(t && estDessin(t)); } return MOTS[st].test(n); };
-        let fC = "", fS = "";
-        const fb = D.createElement("button"); fb.type = "button"; fb.className = "fFil"; fb.setAttribute("aria-label", "Trier les fonds");
-        fb.innerHTML = `<i></i><i></i><i></i><b></b>`; c.querySelector(".sVue").appendChild(fb);
-        const fp = D.createElement("div"); fp.className = "fPop"; c.querySelector(".sVue").appendChild(fp);
-        /* 29/11 soir (Marie : « le tri, il faut que ce soit plus simple : ça ouvre COULEURS, THÈMES, POPULAIRES, on clique sur l'un des trois ») */
-        const VED = (W.VEDETTES_FONDS || []).slice(), VEDi = new Map(VED.map((n, i) => [n, i]));
-        let fP = false;
-        const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
-        /* 29/11 soir (Marie : « quand je clique sur couleur, ça me les trie automatiquement, en un clic, mais pas que ça se remette dessus ») :
-           un toucher sur Couleurs, Thèmes ou Populaires = TOUS les fonds se rangent dans cet ordre, la petite fenêtre se ferme ; retoucher = ordre normal */
         let rangeF = "";
-        fp.innerHTML = `<div class="fpV fpMenu">
-            <button type="button" class="fpM" data-v="coul"><b>Couleurs</b><small>Du rose au noir</small>${CHEV}</button>
-            <button type="button" class="fpM" data-v="theme"><b>Thèmes</b><small>Fleurs, animaux, gourmands…</small>${CHEV}</button>
-            <button type="button" class="fpM" data-v="pop"><b>Populaires</b><small>Les plus choisis d'abord</small>${CHEV}</button></div>`;
-        fp.dataset.v = "menu";
+        const VED = (W.VEDETTES_FONDS || []).slice(), VEDi = new Map(VED.map((n, i) => [n, i]));
         const ORDC = COULEURS.map(([k]) => k), ORDS = STYLES.map(([k]) => k);
         const teinte = n => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(TEINTE[n] || ""); if (!m) return 0; const [r, gg, bb] = [m[1], m[2], m[3]].map(x => parseInt(x, 16)); return (r + gg + bb) / 765; };
         const cle = b => { const n = b.dataset.f;
@@ -721,11 +718,10 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           if (rangeF === "theme") { const i = ORDS.findIndex(st => aStyle(b, st)); return (i < 0 ? 99 : i) * 1000; }
           if (rangeF === "pop") return VEDi.has(n) ? VEDi.get(n) : 5000;
           return ""; };
+        const tri = c.querySelector(".fTri");
         const range = () => { tous().forEach(b => { b.classList.remove("fHors"); b.style.order = rangeF ? cle(b) : ""; });
-          fp.querySelectorAll(".fpM").forEach(x => x.classList.toggle("on", x.dataset.v === rangeF)); fb.classList.toggle("actif", !!rangeF); g.scrollTop = 0; };
-        const popFerme = () => { fp.classList.remove("on"); fb.classList.remove("ouvert"); };
-        fb.onclick = () => { const o = !fp.classList.contains("on"); fp.classList.toggle("on", o); fb.classList.toggle("ouvert", o); };
-        fp.onclick = e => { const x = e.target.closest(".fpM"); if (!x) return; rangeF = rangeF === x.dataset.v ? "" : x.dataset.v; range(); popFerme(); };
+          tri.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === rangeF)); g.scrollTop = 0; };
+        tri.onclick = e => { const x = e.target.closest("button"); if (!x || x.dataset.v === rangeF) return; rangeF = x.dataset.v; range(); };
         g.addEventListener("click", e => { const b = e.target.closest(".fT"); if (!b) return;
           ferme0(); metFond(b.dataset.f); popT(b); setTimeout(marque, 150); }); },
 
@@ -797,10 +793,16 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         const RANG = window.CH_RANGEMENT || {};
         const secFam = f => { const G = RANG[f.nom]; if (!G) return sec(f.i, f.nom, f.L); const ok = new Set(f.L);
           return `<section class="kSec" data-f="${f.i}"><b>${f.nom}</b>${G.map(([g, L]) => { const L2 = L.filter(n => ok.has(n)); return L2.length ? `<i class="kSous">${g}</i><div class="kG">${L2.map(cell).join("")}</div>` : ""; }).join("")}</section>`; };
-        const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = favSec() + FAM.map(secFam).join(""); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
+        const dessine = () => { kv.classList.remove("kCherche", "kCoulM"); def.innerHTML = `<button type="button" class="kTout" hidden>Enlever tous mes charms</button>` + favSec() + FAM.map(secFam).join(""); majTout(); def.scrollTop = 0; barre(); def.querySelectorAll(".kSec").forEach(suis); majBar(); };
         const essai = (n = 0) => { const r = lit(); if (!r) { if (n < 20) setTimeout(() => essai(n + 1), 200); return; } r.then(F => { FAM = F; dessine(); }); };
         def.innerHTML = `<p class="kVide">…</p>`; const attend = () => { if (!def.isConnected) return; if (ouvert === "charms" || W.__clavierCh || W.localStorage.getItem(CLE_K)) essai(); else setTimeout(attend, 250); }; attend();
-        clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected || ouvert !== "charms") return; const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
+        /* 14/12 (Marie : « il faut un truc pour enlever tous les charms ») : en haut de la liste, seulement quand elle a au moins un charm sur son site ;
+           ils s'en vont l'un après l'autre (on voit le geste) ; « ‹ » / « × » les remettent, comme pour tout le reste */
+        const majTout = () => { const b = def.querySelector(".kTout"); if (b) b.hidden = !(P.poses() || []).length; };
+        def.addEventListener("click", e => { const b = e.target.closest(".kTout"); if (!b) return; e.stopImmediatePropagation();
+          const L = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")]; L.forEach((x, i) => setTimeout(() => { try { P.enleve(x); } catch (z) {} }, Math.min(i * 45, 600)));
+          def.querySelectorAll(".kC.on").forEach(x => x.classList.remove("on")); b.hidden = true; pop(); });
+        clearInterval(W.__kIv); W.__kIv = setInterval(() => { if (!def.isConnected || ouvert !== "charms") return; majTout(); const set = new Set(P.poses() || []); def.querySelectorAll(".kC.on").forEach(x => { if (!set.has(x.dataset.n)) x.classList.remove("on"); }); }, 700);
         /* l'icône de la famille qu'on regarde s'allume */
         const majBar = () => { if (kv.classList.contains("kCherche") || kv.classList.contains("kCoulM")) return; const y = def.scrollTop + 24; let on = ""; def.querySelectorAll(".kSec").forEach(s2 => { if (s2.offsetTop <= y) on = s2.dataset.f; });
           if (!on) { const s1 = def.querySelector(".kSec"); on = s1 ? s1.dataset.f : ""; } bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === on)); };
@@ -860,12 +862,12 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           if (!avant && !on && r === false) { bulleK((P.MAX || 21) + " charms maximum : enlèves-en un d'abord", 2400); return; }
           def.querySelectorAll(`.kC[data-n="${n}"]`).forEach(x => x.classList.toggle("on", on));
           t.animate([{ transform: "scale(.7)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); pop();
-          if (on && (P.poses() || []).length === 1) bulleK("Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner", 2600); }); },
+          majTout(); if (on && (P.poses() || []).length === 1) bulleK("Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner", 2600); }); },
 
       /* BIJOUX : les 6, une touche = posé / enlevé */
-      bijoux: c => { c.innerHTML = `<div class="sVue"><button type="button" class="eSw${bijOn.has("etoiles") ? " on" : ""}"><span>Étoiles qui brillent</span><i></i></button><div class="sGr bGr">${BIJ.filter(([k]) => k !== "etoiles").map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+      bijoux: c => { /* 14/12 (Marie : « que 9 apparaissent au lieu de 6 ») : « Étoiles qui brillent » n'est plus un interrupteur au-dessus, c'est une case comme les autres ; cases moins hautes → 3 rangées bien visibles */
+        c.innerHTML = `<div class="sVue"><div class="sGr bGr">${BIJ.map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
         const gB = c.querySelector(".bGr"); gB.querySelectorAll(".bT").forEach((b, i) => b.classList.toggle("loin", i >= 6));
-        c.querySelector(".eSw").addEventListener("click", e => { const sw = e.currentTarget, on = !bijOn.has("etoiles"); bijMet("etoiles", on); sw.classList.toggle("on", on); pop(); });
         gB.addEventListener("scroll", () => gB.classList.toggle("vu", gB.scrollTop > 8), { passive: true });   /* elle glisse : les flous deviennent nets */
         c.querySelector(".bGr").addEventListener("click", e => { const bj = e.target.closest(".bT"); if (!bj) return; ferme0(); const on = !bijOn.has(bj.dataset.k); bijMet(bj.dataset.k, on); bj.classList.toggle("on", on); popT(bj); pop(); }); },
 
