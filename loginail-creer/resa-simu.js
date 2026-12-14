@@ -55,54 +55,56 @@
 
   const css = document.createElement("style");
   css.textContent = `
+  /* 14/12 (Marie : « c'est pas l'écriture Loginail ») : écriture de Loginail (D202) dans toute la réservation : titres en General Sans 700, texte en Jost normal (avant : Jost très fin) */
+  @font-face{font-family:LogiTitre;font-style:normal;font-weight:700;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
   .rs{position:absolute;left:11px;right:11px;top:11px;bottom:11px;border-radius:53px;overflow:hidden;z-index:95;pointer-events:none;font-family:Jost,sans-serif;color:#1E1C1B}
   html.public .rs,html:not(.iph) .rs{inset:0;border-radius:0}
   .rs .rv{position:absolute;inset:0;background:rgba(20,18,17,.42);opacity:0;transition:opacity .4s}
   .rs .rf{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;scrollbar-width:none;background:#F6F3EF;border-radius:30px 30px 0 0;padding:12px 22px 28px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
   .rs.on{pointer-events:auto}.rs.on .rv{opacity:1}.rs.on .rf{transform:none}
   .rs .poi{width:40px;height:5px;border-radius:3px;background:rgba(30,28,27,.2);margin:0 auto 10px}
-  .rs .x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(30,28,27,.06);font:300 22px/1 Jost;cursor:pointer;color:#1E1C1B}
-  .rs .ret{position:absolute;top:14px;left:16px;height:36px;border:0;background:none;font:300 14px Jost;cursor:pointer;color:#6B625C}
+  .rs .x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(30,28,27,.06);font:400 22px/1 Jost;cursor:pointer;color:#1E1C1B}
+  .rs .ret{position:absolute;top:14px;left:16px;height:36px;border:0;background:none;font:400 14px Jost;cursor:pointer;color:#6B625C}
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
-  .rs h2{margin:6px 0 14px;font:200 28px/1.15 Jost;text-align:center}
-  .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:300 15.5px Jost;color:#1E1C1B}
-  .rs .pr small{display:block;font:300 12.5px Jost;color:#6B625C;margin-top:3px}
+  .rs h2{margin:6px 0 14px;letter-spacing:-.01em;font:700 25px/1.15 LogiTitre,Jost;text-align:center}
+  .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:400 15.5px Jost;color:#1E1C1B}
+  .rs .pr small{display:block;font:400 12.5px Jost;color:#6B625C;margin-top:3px}
   .rs .pr b{font-weight:400;white-space:nowrap}
   .rs .jours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;margin:0 -22px;padding-left:22px;padding-right:22px}
-  .rs .jr{flex:none;width:58px;border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:16px;padding:9px 0;text-align:center;cursor:pointer;font:300 12px Jost;color:#1E1C1B}
-  .rs .jr b{display:block;font:300 21px Jost;margin:2px 0}
+  .rs .jr{flex:none;width:58px;border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:16px;padding:9px 0;text-align:center;cursor:pointer;font:400 12px Jost;color:#1E1C1B}
+  .rs .jr b{display:block;font:400 21px Jost;margin:2px 0}
   .rs .mo{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 4px}
-  .rs .mo b{font:400 17px Jost;color:#1E1C1B;letter-spacing:.02em;text-align:center}
-  .rs .mo button{width:44px;height:44px;border:0;background:none;border-radius:50%;font:300 26px/1 Jost;color:#1E1C1B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .12s}
+  .rs .mo b{font:700 16px LogiTitre,Jost;color:#1E1C1B;letter-spacing:.02em;text-align:center}
+  .rs .mo button{width:44px;height:44px;border:0;background:none;border-radius:50%;font:400 26px/1 Jost;color:#1E1C1B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .12s}
   .rs .mo button:active{transform:scale(.9)}
   .rs .mo button:disabled{opacity:.2;cursor:default}
   .rs .jr:disabled{opacity:.35;cursor:default;background:none}
   .rs .jr.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-  .rs .h button{border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:999px;padding:11px 0;font:300 14px Jost;cursor:pointer;color:#1E1C1B}
+  .rs .h button{border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:999px;padding:11px 0;font:400 14px Jost;cursor:pointer;color:#1E1C1B}
   .rs .h button:hover{border-color:var(--rs)}
-  .rs .rien{font:300 14px Jost;color:#6B625C;text-align:center;padding:18px 0}
+  .rs .rien{font:400 14px Jost;color:#6B625C;text-align:center;padding:18px 0}
   .rs .pr.prd-r{display:block}
   .rs .prd-r .prd-n{display:block;font-weight:400;overflow-wrap:anywhere}
   .rs .prd-r>b{display:block;margin-top:3px;white-space:normal}
-  .rs .prd-r .prd-m{font-weight:300}
+  .rs .prd-r .prd-m{font-weight:400}
   .rs .prd-r .prd-x{color:#5d554e;opacity:1}
   /* 22/11 (Marie, D80) : à la place de « Simulation », le rendez-vous qu'elle est en train de prendre */
   .rs .rdv{margin:50px 0 0;padding:12px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rs);text-align:center;color:#1E1C1B;overflow-wrap:anywhere}
   .rs .rdv em{display:block;margin-bottom:5px;font:normal 400 10.5px Jost;letter-spacing:.2em;color:var(--rs)}
-  .rs .rdv b{display:block;font:500 16.5px/1.3 Jost}
+  .rs .rdv b{display:block;font:700 16px/1.3 LogiTitre,Jost}
   .rs .rdv span{display:block;margin-top:3px;font:400 13px/1.35 Jost;color:#5d554e}
   .rs .rdv .rdv-q{font-size:14.5px;color:#1E1C1B}
   .rs .rdv+.kick{margin-top:14px}
   .rs .petit.prix-note{margin:0 4px 4px;font-weight:400;color:#5d554e}
   .rs .recap+.petit.prix-note{margin-top:10px}
-  .rs .champ{width:100%;margin-top:10px;border:1px solid rgba(30,28,27,.25);border-radius:999px;padding:14px 18px;background:#fff;font:300 16px Jost;color:#1E1C1B;outline:none}
+  .rs .champ{width:100%;margin-top:10px;border:1px solid rgba(30,28,27,.25);border-radius:999px;padding:14px 18px;background:#fff;font:400 16px Jost;color:#1E1C1B;outline:none}
   .rs .deux{display:flex;gap:10px}
   /* 14/12 (idées des vidéos, Marie : « Oui, la réservation ») : le nom AU-DESSUS du champ ; bouton jamais grisé : il dit ce qui manque */
   .rs .deux>div{flex:1;min-width:0}
   .rs .rs-lab{display:block;margin:12px 8px -4px;font:400 13px/1.3 Jost;color:#5d554e}
-  .rs .rs-lab small{font-size:12px;font-weight:300;color:#8a8076}
+  .rs .rs-lab small{font-size:12px;font-weight:400;color:#8a8076}
   .rs .champ.faux{border-color:#B4474F;box-shadow:0 0 0 1px #B4474F}
   .rs label.faux input{border-color:#B4474F;box-shadow:0 0 0 1px #B4474F}
   .rs .rs-err{margin:8px 8px 0;font:400 13.5px/1.4 Jost;color:#A03A44}
@@ -110,19 +112,19 @@
   .rs .tremble{animation:rsTremble .32s ease-out}
   @media (prefers-reduced-motion:reduce){.rs .tremble{animation:none}}
   .rs .recap{background:#FBF9F6;border-radius:20px;padding:6px 18px;margin-top:4px}
-  .rs .recap div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;font:300 14.5px Jost}.rs .recap div+div{border-top:1px solid rgba(30,28,27,.1)}
+  .rs .recap div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;font:400 14.5px Jost}.rs .recap div+div{border-top:1px solid rgba(30,28,27,.1)}
   .rs .recap b{font-weight:400;text-align:right}
-  .rs label{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font:300 13.5px/1.5 Jost;color:#5d554e;cursor:pointer}
+  .rs label{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font:400 13.5px/1.5 Jost;color:#5d554e;cursor:pointer}
   .rs label input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:1.4px solid #1E1C1B;border-radius:7px;margin:0;display:grid;place-items:center;cursor:pointer}
   .rs label input:checked{background:#1E1C1B}
   .rs label input:checked::after{content:"";width:9px;height:5px;border-left:1.6px solid #F6F3EF;border-bottom:1.6px solid #F6F3EF;transform:rotate(-45deg) translate(1px,-1px)}
   .rs .go{width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--rs);color:#F6F3EF;font:500 13px Jost;letter-spacing:.18em;cursor:pointer}
   .rs .go:disabled{opacity:.35;cursor:default}
   .rs .apay{width:100%;margin-top:16px;border:0;border-radius:999px;padding:15px;background:#000;color:#fff;font:500 19px -apple-system,system-ui,sans-serif;cursor:pointer}
-  .rs .ou{display:flex;align-items:center;gap:12px;margin:14px 0 0;font:300 12.5px Jost;color:#8a8076}.rs .ou::before,.rs .ou::after{content:"";flex:1;height:1px;background:rgba(30,28,27,.15)}
+  .rs .ou{display:flex;align-items:center;gap:12px;margin:14px 0 0;font:400 12.5px Jost;color:#8a8076}.rs .ou::before,.rs .ou::after{content:"";flex:1;height:1px;background:rgba(30,28,27,.15)}
   .rs .chg{margin:0 0 6px;padding:14px 16px;border-radius:18px;background:#F6E4E2;color:#7E2F2F;text-align:center;font:400 14px/1.45 Jost;overflow-wrap:anywhere}
   .rs .chg b{display:block;margin-bottom:3px;font:500 15.5px/1.35 Jost}
-  .rs .petit{margin:12px 4px 0;text-align:center;font:300 12.5px/1.5 Jost;color:#8a8076}
+  .rs .petit{margin:12px 4px 0;text-align:center;font:400 12.5px/1.5 Jost;color:#8a8076}
   /* 07/12 (Marie : « il faut leur vrai e-mail ») : faute de frappe proposée sous l'e-mail, et l'adresse relue sur « On confirme ? » */
   .rs .rs-sugg{margin:8px 6px 0;font:400 13.5px/1.4 Jost;color:#3d3631}
   .rs .rs-sugg button{all:unset;cursor:pointer;font-weight:600;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
@@ -131,33 +133,39 @@
   .rs .fin-map{height:150px;margin:18px 0 0;border-radius:18px;overflow:hidden;background:#e9e5df;position:relative}
   .rs .fin-map .maplibregl-ctrl-attrib{font-size:8.5px}
   /* 11/12 (Marie : « Je garde F ») : « C’est réservé, Léa ! On vous attend <date> pour votre … » */
-  .rs .ff{text-align:center;margin-top:4px;font:300 17px/1.5 Jost;color:#1E1C1B;padding:0 6px}
-  .rs .ff b{display:block;font:400 24px/1.3 Jost;color:var(--rs);margin:4px 0}.rs .ff small{display:block;font:300 13.5px Jost;color:#6B625C;margin-top:4px}
+  .rs .ff{text-align:center;margin-top:4px;font:400 17px/1.5 Jost;color:#1E1C1B;padding:0 6px}
+  .rs .ff b{display:block;font:700 22px/1.3 LogiTitre,Jost;color:var(--rs);margin:4px 0}.rs .ff small{display:block;font:400 13.5px Jost;color:#6B625C;margin-top:4px}
   .rs .fin-map{touch-action:none}.rs .fin-map .lpoint{cursor:pointer;transition:transform .15s ease-out}.rs .fin-map .lpoint:active{transform:scale(.88)}
   .rs .fin-go{display:inline-block;margin-top:8px;padding:7px 16px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--rs);color:var(--rs);font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
   .rs .fin-go:active{transform:scale(.96)}
-  .rs .fin-a{text-align:center;margin-top:10px;font:400 14px/1.45 Jost}.rs .fin-a b{display:block;font-weight:500}.rs .fin-a small{display:block;font-weight:300;color:#6B625C}
+  .rs .fin-a{text-align:center;margin-top:10px;font:400 14px/1.45 Jost}.rs .fin-a b{display:block;font-weight:500}.rs .fin-a small{display:block;font-weight:400;color:#6B625C}
+  /* 14/12 (Marie : « les filles vont screen leurs rdv », « pour pas avoir de ah je savais pas ») : le règlement du salon juste sous le rendez-vous, dans la même capture d'écran */
+  .rs .fin-r{margin:14px 2px 0;padding:12px 16px 8px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.12);text-align:left}
+  .rs .fin-r h3{margin:0 0 4px;font:700 15px/1.3 LogiTitre,Jost;color:#1E1C1B}
+  .rs .fin-r p{display:flex;gap:10px;align-items:flex-start;margin:0;padding:5px 0;font:400 14px/1.35 Jost;color:#1E1C1B;border-top:1px solid rgba(30,28,27,.07)}
+  .rs .fin-r p:first-of-type{border-top:0}
+  .rs .fin-r i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 10px Jost;font-style:normal;color:var(--rs);box-shadow:inset 0 0 0 1.3px var(--rs);margin-top:-1px}
   .rs .rs-mail{margin:14px 4px 0;text-align:center;font:400 14px/1.5 Jost;color:#3d3631}
   .rs .rs-mail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
   .rs .rs-mail button{all:unset;cursor:pointer;margin-left:8px;font-weight:500;color:#1f1a17;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
   /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
   .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
   .rs .petit.pmail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
-  .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:300 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
+  .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:400 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
   .rs .jr.plein.on{background:#fff;border-style:solid;border-color:var(--rs);color:#1E1C1B}
-  .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:300 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
+  .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:400 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
   .rs .att u{text-decoration-color:rgba(30,28,27,.35);text-underline-offset:3px;white-space:nowrap}   /* 11/12 (Marie : « ça fait coupé ») : le lien sur sa ligne, jamais coupé */
-  .rs .complet{background:#fff;border-radius:20px;padding:18px 18px 4px;margin-top:8px;text-align:center;font:300 14.5px/1.5 Jost;color:#5d554e}
-  .rs .complet b{display:block;font:300 18px Jost;color:#1E1C1B;margin-bottom:4px}
-  .rs .place{background:#fff;border-radius:20px;padding:14px 18px;margin:4px 0 6px;text-align:center;font:300 14px/1.45 Jost;color:#5d554e;box-shadow:inset 0 0 0 1.5px var(--rs)}
+  .rs .complet{background:#fff;border-radius:20px;padding:18px 18px 4px;margin-top:8px;text-align:center;font:400 14.5px/1.5 Jost;color:#5d554e}
+  .rs .complet b{display:block;font:700 17px LogiTitre,Jost;color:#1E1C1B;margin-bottom:4px}
+  .rs .place{background:#fff;border-radius:20px;padding:14px 18px;margin:4px 0 6px;text-align:center;font:400 14px/1.45 Jost;color:#5d554e;box-shadow:inset 0 0 0 1.5px var(--rs)}
   .rs .place small{display:block;font:400 10.5px Jost;letter-spacing:.22em;color:var(--rs);margin-bottom:4px}
-  .rs .place b{display:block;font:300 20px/1.25 Jost;color:#1E1C1B;margin-bottom:2px}
+  .rs .place b{display:block;font:700 18px/1.25 LogiTitre,Jost;color:#1E1C1B;margin-bottom:2px}
   .rs .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-  .rs .ac-c{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:84px;box-sizing:border-box;margin:0;padding:12px;border:1px solid rgba(30,28,27,.12);border-radius:18px;background:#fff;color:#1E1C1B;font:300 14.5px Jost;text-align:left;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  .rs .ac-c{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:84px;box-sizing:border-box;margin:0;padding:12px;border:1px solid rgba(30,28,27,.12);border-radius:18px;background:#fff;color:#1E1C1B;font:400 14.5px Jost;text-align:left;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   .rs .ac-c:active{transform:scale(.96)}
   .rs .ac-c{justify-content:flex-end}   /* 07/12 (Marie) : les emoji des petits plus restent dans l'appli de la pro, jamais sur le site des clientes */
   .rs .ac-c b{display:block;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
-  .rs .ac-c small{display:block;margin-top:3px;font:300 12.5px Jost;color:#6B625C}
+  .rs .ac-c small{display:block;margin-top:3px;font:400 12.5px Jost;color:#6B625C}
   .rs .ac-c.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .ac-c.on small{color:rgba(246,243,239,.8)}
   /* 14/12 (idées des vidéos, Marie : « Oui, les options ») : une option choisie = la couleur ET une coche (pas seulement une couleur) ;
@@ -177,10 +185,10 @@
   .rs .ac.tout .ac-c.autre{display:flex;animation:rs-ap .25s ease both}
   @keyframes rs-ap{from{opacity:0;transform:scale(.92)}}
   .rs .ac.tout+.att{display:none}
-  .rs .avec{margin:-6px 0 10px;text-align:center;font:300 13.5px/1.45 Jost;color:#5d554e;overflow-wrap:anywhere}
+  .rs .avec{margin:-6px 0 10px;text-align:center;font:400 13.5px/1.45 Jost;color:#5d554e;overflow-wrap:anywhere}
   .rs .ac-bas{position:sticky;bottom:-28px;z-index:2;margin:16px -22px -28px;padding:12px 22px 28px;background:#F6F3EF;box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
   .rs .ac-bas .go{margin-top:0}
-  .rs .ac-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font:300 13.5px/1.35 Jost;color:#5d554e}
+  .rs .ac-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font:400 13.5px/1.35 Jost;color:#5d554e}
   .rs .ac-tot span{min-width:0;overflow-wrap:anywhere}
   .rs .ac-tot b{flex:none;display:inline-block;font:500 17px Jost;color:#1E1C1B;transition:transform .2s}
   .rs .ac-tot b.saute{transform:scale(1.15)}
@@ -264,7 +272,22 @@
     const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
     const pm = `${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}`, mx = `${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}`;
     const bas = `<div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`;
-    return `<div class="ff">On vous attend<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + bas; };
+    return `<div class="ff">On vous attend<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + reglement() + bas; };
+  /* 14/12 : le règlement de la pro sous le rendez-vous. Tout vient de ce qu'elle a déjà rempli dans l'appli (Mon site › Bon à savoir,
+     Acompte, retard, annulation) : rien de plus à écrire. Le « Non » compte aussi (« Pas d'animaux ») : c'est lui qui évite le « je savais pas ». */
+  const HOR = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    OK = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const reglement = () => { const A = BR.apropos || {}, PA = A.paiement || {}, l = [], G = Object.assign({ retard: "10 min", annulation: "48 h avant", frais: "" }, BR.regles || {}), nb = "\u00a0";
+    const pa = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte bancaire", PA.acceptsNfc && "sans contact", PA.acceptsCash && "espèces", PA.acceptsChecks && "chèque"].filter(Boolean);
+    if (PA.acceptsCashOnly || (pa.length === 1 && pa[0] === "espèces")) l.push(["€", "Paiement en espèces uniquement"]); else if (pa.length) l.push(["€", "Paiement : " + pa.join(", ")]);
+    const m = (String(G.retard).match(/\d+/) || ["10"])[0], h = (String(G.annulation).match(/\d+/) || ["48"])[0], fr = /\d/.test(G.frais || "") ? String(G.frais).replace(/\s*€/, nb + "€") : "";
+    l.push([HOR, +m ? `${m}${nb}min de retard maximum` : "Aucun retard accepté"]);
+    l.push([HOR, `Annulation gratuite jusqu’à ${h}${nb}h avant` + (fr ? ` (sinon ${fr})` : "")]);
+    if (A.animaux === false) l.push(["×", "Pas d’animaux"]);
+    if (A.enfants === false) l.push(["×", "Pas d’enfants"]);
+    if (A.toilettes === false) l.push(["×", "Pas de toilettes sur place"]);
+    (Array.isArray(BR.savoirPlus) ? BR.savoirPlus : []).forEach(x => { x = String(x || "").replace(/\s+/g, " ").trim(); if (x) l.push([/^(pas |pas d|aucun|interdit|non |ne pas|merci de ne|sans )/i.test(x) ? "×" : OK, x]); });
+    return `<div class="fin-r"><h3>Le règlement du salon</h3>${l.map(x => `<p><i aria-hidden="true">${x[0].startsWith("<svg") ? x[0] : esc(x[0])}</i><span>${esc(x[1])}</span></p>`).join("")}</div>`; };
   /* le plan de « C'est réservé » : le point exact (adresse cachée : celui que le serveur donne après la réservation, sinon un quartier) */
   const carteLib = () => window.maplibregl ? Promise.resolve() : (window.__carteLib = window.__carteLib || new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.append(l); const sc = document.createElement("script"); sc.src = "vendor/maplibre-gl.js"; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }));
   function montePlan() { const c = rf.querySelector(".fin-map"); if (!c) return;
@@ -546,12 +569,12 @@
     .rs .rph i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--rs) 12%,#fff);color:var(--rs)}
     .rs .rph span{display:flex;flex-direction:column;gap:2px;min-width:0}
     .rs .rph b{font:500 15px/1.25 Jost,sans-serif;color:#1e1c1b}
-    .rs .rph small{font:300 12.5px/1.35 Jost,sans-serif;color:#6f665e}
+    .rs .rph small{font:400 12.5px/1.35 Jost,sans-serif;color:#6f665e}
     .rs .rph.on{border-style:solid;border-color:color-mix(in srgb,var(--rs) 40%,transparent);cursor:default}
     .rs .rph.on img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}
     .rs .rph.on span{flex:1}
     .rs .rph-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#f1ece7;color:#5d554e;font-size:18px;line-height:1;cursor:pointer}
-    .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:300 13.5px/1.35 Jost,sans-serif;color:#3d3631}
+    .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:400 13.5px/1.35 Jost,sans-serif;color:#3d3631}
     .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }
   rf.addEventListener("change", () => rf.dispatchEvent(new Event("input")));
 })();
