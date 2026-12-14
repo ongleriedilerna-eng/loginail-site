@@ -366,6 +366,20 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 #sBulle{position:fixed;z-index:39;left:50%;bottom:calc(98px + var(--sab,0px) + 12px);transform:translateX(-50%);background:rgba(43,29,32,.92);color:#fff;font:400 13.5px Jost,sans-serif;padding:9px 15px;border-radius:99px;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(0,0,0,.6);transition:opacity .35s,transform .35s;pointer-events:none}
 #sBulle.part{opacity:0;transform:translate(-50%,8px)}
 #sBulle::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg)}
+/* 14/12 soir (Marie : « le rond pour les couleurs, je veux qu'il soit hors carré […] pareil pour étoiles qui brillent […] les deux boutons un peu similaires ») :
+   les deux sortent du panneau blanc, posés au-dessus à droite, sur le fond ; même habit : blanc, 44 px de haut, même ombre */
+.sFlot{position:absolute;right:12px;bottom:calc(100% + 12px);display:flex;gap:8px;pointer-events:none}
+.sFlot>*{display:none!important}
+html.sOuv #sPan[data-o="ecriture"] .sFlot>.eRond,html.sOuv #sPan[data-o="bijoux"] .sFlot>.eSw{display:flex!important;pointer-events:auto;animation:sFlotIn .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sFlotIn{from{opacity:0;transform:scale(.8)}}
+.sFlot .eRond{width:44px;height:44px;margin:0;border-radius:50%;background:#fff;box-shadow:0 6px 18px -6px rgba(43,29,32,.35),0 0 0 1px rgba(30,28,27,.06);align-items:center;justify-content:center}
+.sFlot .eRond::before{content:"";width:26px;height:26px;border-radius:50%;background:conic-gradient(#FF5E7E,#FFB04D,#F5E14B,#6FD38A,#5BC0EB,#7A7FF0,#C46BE8,#FF5E7E)}
+.sFlot .eRond i{inset:15px}
+.sFlot .eSw{height:44px;margin:0;padding:0 7px 0 14px;gap:8px;border-radius:22px;background:#fff;box-shadow:0 6px 18px -6px rgba(43,29,32,.35),0 0 0 1px rgba(30,28,27,.06);font:500 13.5px Jost,sans-serif;align-items:center}
+.sFlot .eSw i{transform:none;width:40px;height:24px}
+.sFlot .eSw i::after{width:18px;height:18px}
+.sFlot .eSw.on i::after{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){.sFlot>*{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#sPan,.sVue,#sFini{transition:none!important;animation:none!important}}`;
 
   function pose(D) {
@@ -479,7 +493,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const bar = D.createElement("div"); bar.id = "sBar";
     bar.innerHTML = BOUTONS.map(([k, n]) => `<button type="button" class="sB" data-k="${k}"><span class="rd"></span>${n}</button>`).join(""); D.body.appendChild(bar);
     const pan = D.createElement("div"); pan.id = "sPan";
-    pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><button type="button" class="sPrev" aria-label="Avant">‹</button><b></b><button type="button" class="sNext" aria-label="Après">›</button><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div>`; D.body.appendChild(pan);
+    pan.innerHTML = `<div class="sH"><button type="button" class="sX" aria-label="Annuler">✕</button><button type="button" class="sPrev" aria-label="Avant">‹</button><b></b><button type="button" class="sNext" aria-label="Après">›</button><button type="button" class="sOk" aria-label="C'est bon">✓</button></div><div class="sCorps"></div><div class="sFlot"></div>`; D.body.appendChild(pan);
     const bulle = D.createElement("div"); bulle.id = "sBulle"; bulle.textContent = "Touche ce que tu veux changer"; D.body.appendChild(bulle);
     const ferme0 = () => bulle.classList.add("part"); setTimeout(ferme0, 5000);
     /* les boutons montrent ce qu'elle a déjà (comme Bitmoji) */
@@ -508,7 +522,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const ORDRE = ["entete", "ecriture", "bijoux", "fond", "charms"];
     let pages = null, attenteP = 0;
     const prev = pan.querySelector(".sPrev"), next = pan.querySelector(".sNext");
-    const arrive = (k, force) => { if (!force && ouvert === k) return; if (k !== "look") dernierPan = k; if (k !== "charms" && W.__kSort) W.__kSort(); ouvert = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
+    const arrive = (k, force) => { if (!force && ouvert === k) return; if (k !== "look") dernierPan = k; if (k !== "charms" && W.__kSort) W.__kSort(); ouvert = k; pan.dataset.o = k; R.classList.toggle("sCh", k === "charms"); titre.innerHTML = `${TITRES[k][0]}<small>${TITRES[k][1]}</small>`;
       const i = ORDRE.indexOf(k); prev.disabled = i <= 0; next.textContent = "›"; next.style.visibility = i === ORDRE.length - 1 ? "hidden" : "";   /* 29/11 (Marie : « je veux pas de valider ») : plus de ✓ */
       corps.querySelectorAll(".sPts i").forEach((x, j) => x.classList.toggle("on", j === i));
       if (k === "fond" || k === "charms") onglet(k);
@@ -517,6 +531,8 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const construitPages = () => { corps.innerHTML = `<div class="sPages">${ORDRE.map(k => `<div class="sPage" data-k="${k}"></div>`).join("")}</div><div class="sPts">${ORDRE.map(() => "<i></i>").join("")}</div>`;
       pages = corps.querySelector(".sPages");
       ORDRE.forEach(k => { try { VUES[k](pages.querySelector(`.sPage[data-k="${k}"]`)); } catch (e) { console.warn(e); } });
+      { const fl = pan.querySelector(".sFlot"); fl.innerHTML = ""; const rd = pages.querySelector(".eRond"), sw = pages.querySelector(".eSw");   /* 14/12 soir : hors du panneau */
+        if (rd) { const w = rd.parentElement; fl.appendChild(rd); if (w && w.classList.contains("eCoul")) w.remove(); } if (sw) fl.appendChild(sw); }
       /* le pouce glisse : on arrive sur le panneau qui s'arrête au milieu */
       pages.addEventListener("scroll", () => { clearTimeout(attenteP); attenteP = setTimeout(() => { if (!R.classList.contains("sOuv")) return;   /* 29/11 : panneau refermé → ce défilement ne rouvre rien (la caméra revenait) */ const i = Math.round(pages.scrollLeft / pages.clientWidth); if (vers >= 0 && i !== vers) return; vers = -1; if (ORDRE[i]) arrive(ORDRE[i]); }, 110); }, { passive: true }); };
     /* 29/11 (Marie : « 0 bug ») : touchées vite, les flèches suivent (on retient le panneau visé, le titre change tout de suite) */
