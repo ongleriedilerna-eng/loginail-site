@@ -785,11 +785,10 @@ html.sOuv #sPan[data-o="ecriture"] .sFlot>.ePal{display:flex!important;pointer-e
         /* 14/12 (Marie : « un cercle petit de couleur chromatique tout simplement qui modifie toutes les couleurs d'une écriture, en haut à droite, hors carré ») :
            un petit rond arc-en-ciel au-dessus des écritures ; le toucher ouvre la palette de couleurs de l'iPhone ; la couleur va sur son nom (site) et sur toutes les écritures proposées */
         c.innerHTML = `<div class="sVue"><div class="eCoul"><label class="eRond" aria-label="Couleur de l'écriture"><i></i><input type="color" value="${(P.libre && P.libre.nm) || "#2B1D20"}"></label></div><div class="sGr g9 eG">${L.map(tuileE).join("")}</div></div>`;
-        /* 14/12 nuit · ESSAI « VERSION APPLE » (?rond=apple, à comparer) : comme les couleurs de l'iPhone (Rappels, Annotations) :
+        /* 14/12 nuit · « VERSION APPLE » (Marie : « Oui, la version Apple ») : comme les couleurs de l'iPhone (Rappels, Annotations) :
            les couleurs qui vont avec SON fond d'abord (un toucher = posé), « Aa » = l'écriture d'origine, et le rond arc-en-ciel au bout pour les autres ;
            le choix = un contour + une coche (vidéos 12/12) */
-        const RONDA = (() => { const t = /[?&]rond=apple/; try { if (t.test(window.parent.location.search)) return true; } catch (e) {} return t.test(location.search); })();
-        if (RONDA) { const v = c.querySelector(".eCoul"), r0 = v.querySelector(".eRond"), pal = D.createElement("div"); pal.className = "ePal"; pal.setAttribute("aria-label", "Couleur de l'écriture"); v.appendChild(pal); pal.appendChild(r0); }
+        { const v = c.querySelector(".eCoul"), r0 = v.querySelector(".eRond"), pal = D.createElement("div"); pal.className = "ePal"; pal.setAttribute("aria-label", "Couleur de l'écriture"); v.appendChild(pal); pal.appendChild(r0); }
         const g = c.querySelector(".eG"), rond = c.querySelector(".eRond"), inC = rond.querySelector("input"), pal = c.querySelector(".ePal");
         const hexDe = x => { const m = String(x || "").match(/#([0-9a-f]{6})\b/i); if (m) return "#" + m[1].toLowerCase(); if (!x) return "";
           const s = D.createElement("i"); s.style.color = x; D.body.appendChild(s); const n = (D.defaultView.getComputedStyle(s).color.match(/\d+/g) || []); s.remove();
