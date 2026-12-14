@@ -99,6 +99,16 @@
   .rs .recap+.petit.prix-note{margin-top:10px}
   .rs .champ{width:100%;margin-top:10px;border:1px solid rgba(30,28,27,.25);border-radius:999px;padding:14px 18px;background:#fff;font:300 16px Jost;color:#1E1C1B;outline:none}
   .rs .deux{display:flex;gap:10px}
+  /* 14/12 (idées des vidéos, Marie : « Oui, la réservation ») : le nom AU-DESSUS du champ ; bouton jamais grisé : il dit ce qui manque */
+  .rs .deux>div{flex:1;min-width:0}
+  .rs .rs-lab{display:block;margin:12px 8px -4px;font:400 13px/1.3 Jost;color:#5d554e}
+  .rs .rs-lab small{font-size:12px;font-weight:300;color:#8a8076}
+  .rs .champ.faux{border-color:#B4474F;box-shadow:0 0 0 1px #B4474F}
+  .rs label.faux input{border-color:#B4474F;box-shadow:0 0 0 1px #B4474F}
+  .rs .rs-err{margin:8px 8px 0;font:400 13.5px/1.4 Jost;color:#A03A44}
+  @keyframes rsTremble{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+  .rs .tremble{animation:rsTremble .32s ease-out}
+  @media (prefers-reduced-motion:reduce){.rs .tremble{animation:none}}
   .rs .recap{background:#FBF9F6;border-radius:20px;padding:6px 18px;margin-top:4px}
   .rs .recap div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;font:300 14.5px Jost}.rs .recap div+div{border-top:1px solid rgba(30,28,27,.1)}
   .rs .recap b{font-weight:400;text-align:right}
@@ -300,9 +310,9 @@
         <h2 style="margin-top:14px">C’est noté !</h2><p class="petit" style="font-size:14px;color:#5d554e">Si une place se libère ${esc(jt)}, vous recevez un e-mail tout de suite.<br>La première qui réserve a la place.</p>
         <button class="go" data-att-fin>J’AI COMPRIS</button>`
       : tete.replace(/<button class="ret" data-ret>/, '<button class="ret" data-att-ret>') + carte(jt) + `<div class="kick">LISTE D’ATTENTE</div><h2>Prévenez-moi</h2>
-        <div class="deux"><input class="champ" id="ap" placeholder="Prénom" autocomplete="given-name"><input class="champ" id="at" type="tel" placeholder="Téléphone" autocomplete="tel"></div>
-        <input class="champ" id="ae" type="email" placeholder="E-mail" autocomplete="email">
-        <button class="go" id="ago" disabled>ME PRÉVENIR</button>
+        <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="ap" aria-label="Prénom" autocomplete="given-name"></div><div><span class="rs-lab">Téléphone</span><input class="champ" id="at" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel"></div></div>
+        <span class="rs-lab">E-mail</span><input class="champ" id="ae" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+        <button class="go" id="ago">ME PRÉVENIR</button>
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
       rf.scrollTop = 0; return; }
     if (etape === 2) {
@@ -339,11 +349,11 @@
       rf._mo = moisV;
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
-      <div class="deux"><input class="champ" id="rp" placeholder="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"><input class="champ" id="rn" placeholder="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div>
-      <input class="champ" id="rt" type="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(R.tel || "")}"><input class="champ" id="re" type="email" placeholder="E-mail (pour la confirmation)" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
+      <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
+      <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
-      <button class="go" id="rgo" disabled>${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
+      <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
     if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
@@ -477,10 +487,30 @@
           if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "CONFIRMER MA RÉSERVATION"; }); return; }
     if (t.id === "rsms") { location.href = "sms-simu.html"; }
   });
-  rf.addEventListener("input", () => { const a = rf.querySelector("#ago");
-    if (a) a.disabled = !(rf.querySelector("#ap").value.trim() && rf.querySelector("#at").value.replace(/\D/g, "").length >= 10 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rf.querySelector("#ae").value.trim()));
-    const g = rf.querySelector("#rgo"); if (!g) return;
-    g.disabled = !(rf.querySelector("#rp").value.trim() && rf.querySelector("#rt").value.trim().replace(/\D/g, "").length >= 10 && mailOk(rf.querySelector("#re").value.trim()) && rf.querySelector("#rc").checked);
+  /* 14/12 (idées des vidéos) : le bouton n'est plus grisé. Toucher avec un oubli = le champ en rouge, un petit tremblement,
+     et une phrase qui dit quoi faire ; la phrase change pendant qu'elle corrige et disparaît quand c'est bon. */
+  const msgTel = v => { const n = v.replace(/\D/g, "").length; return !v.trim() ? "Écrivez votre numéro de téléphone." : n < 10 ? "Il manque des chiffres : le numéro en a 10 (exemple : 06 12 34 56 78)." : ""; };
+  const msgMail = v => !v ? "Écrivez votre e-mail." : /\s/.test(v) ? "Enlevez l’espace dans l’e-mail." : !v.includes("@") ? "Il manque le @ (exemple : lea@gmail.com)."
+    : (v.match(/@/g) || []).length > 1 ? "Il y a deux @ : gardez-en un seul." : /^@/.test(v) ? "Il manque le début, avant le @." : /@$/.test(v) ? "Il manque la fin, après le @ (exemple : gmail.com)."
+    : !mailOk(v) ? "Il manque la fin, par exemple .fr ou .com." : "";
+  const manque = seul => { const q = s => rf.querySelector(s), pr = v => v.trim() ? "" : "Écrivez votre prénom.";
+    const L = q("#rgo") ? [[q("#rp"), pr], [q("#rt"), msgTel], [q("#re"), v => msgMail(v.trim())], [q("#rc"), () => q("#rc").checked ? "" : "Cochez la case pour accepter les conditions du salon."]]
+      : q("#ago") ? [[q("#ap"), pr], [q("#at"), msgTel], [q("#ae"), v => msgMail(v.trim())]] : [];
+    for (const [el, f] of L) if (el && (!seul || el === seul)) { const m = f(el.value || ""); if (m) return { el, m }; } return null; };
+  const montreManque = (pb, fort) => {
+    rf.querySelectorAll(".rs-err").forEach(x => x.remove()); rf.querySelectorAll(".faux").forEach(x => x.classList.remove("faux")); rf.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+    if (!pb) return; const coche = pb.el.type === "checkbox", cible = coche ? pb.el.closest("label") : pb.el;
+    cible.classList.add("faux"); pb.el.setAttribute("aria-invalid", "true");
+    const p = document.createElement("p"); p.className = "rs-err"; p.setAttribute("role", "alert"); p.textContent = pb.m; (pb.el.closest(".deux") || cible).after(p);
+    if (!fort) return; const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!doux) { cible.classList.remove("tremble"); void cible.offsetWidth; cible.classList.add("tremble"); }
+    if (!coche) try { pb.el.focus({ preventScroll: true }); } catch (e) {}
+    cible.scrollIntoView({ block: "center", behavior: doux ? "auto" : "smooth" }); };
+  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago"); if (!b || b.disabled) return;
+    const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  /* pendant qu'elle corrige : seulement le champ en rouge (la phrase change, puis s'en va quand c'est bon) ; le champ suivant attend le prochain toucher */
+  rf.addEventListener("input", () => { const f = rf.querySelector("[aria-invalid]"); if (f && rf.querySelector(".rs-err")) { const pb = manque(f); if (!pb) montreManque(null); else if (pb.m !== rf.querySelector(".rs-err").textContent) montreManque(pb, false); }
+    if (!rf.querySelector("#rgo")) return;
     clearTimeout(rf._sg); rf._sg = setTimeout(majSugg, 700); });
   rf.addEventListener("focusout", e => { if (e.target.id === "re") majSugg(); });
   /* 10/12 (D260) : la photo-modèle part juste après la réservation ; le serveur la rattache au rendez-vous qui vient d'être créé
