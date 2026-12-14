@@ -323,15 +323,24 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
 .sGr.eG{grid-auto-rows:auto!important}
 .eG .eT9{height:80px}
 .eG .eFam{grid-column:1/-1;display:block;font:500 10.5px Jost,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#8A817A;padding:6px 2px 0}
+/* 14/12 : le petit rond arc-en-ciel de l'écriture (en haut à droite, hors des carrés) */
+.eCoul{flex:none;display:flex;justify-content:flex-end;padding:0 16px;height:30px;align-items:center}
+.eRond{position:relative;width:28px;height:28px;border-radius:50%;background:conic-gradient(#FF5E7E,#FFB04D,#F5E14B,#6FD38A,#5BC0EB,#7A7FF0,#C46BE8,#FF5E7E);box-shadow:0 2px 8px -2px rgba(43,29,32,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.eRond:active{transform:scale(.9)}
+.eRond i{position:absolute;inset:6px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px rgba(30,28,27,.08)}
+.eRond.on i{background:var(--c)}
+.eRond input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
 .eT9{position:relative;height:80px;border:0;border-radius:14px;background:linear-gradient(160deg,#FFF9F6,#F7EEF1);box-shadow:inset 0 0 0 1px rgba(30,28,27,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 5px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .eT9 b{font-weight:400;font-size:21px;line-height:1.1;color:#2B1D20;white-space:nowrap}
 .eT9 span{font:400 9.5px Jost,sans-serif;color:#8A817A}
 .eT9.on{background:#fff;box-shadow:0 0 0 2.5px #C83C6E}
 .eT9.pop{animation:sPopT .35s cubic-bezier(.3,1.6,.4,1)}
 /* 28/11 nuit (Marie : « tu m'en fais 6, et il y en a 3 coupés à moitié et floutés ») : 2 rangées bien visibles, la 3e coupée en deux et floue = « il y en a d'autres » */
-.bGr .bT{height:68px;gap:1px;font-size:11px}
-.bGr .bT .bjI{transform:scale(.72);margin:-8px 0 -8px}
-.sGr.bGr{gap:8px}   /* 14/12 : 9 effets visibles (3 rangées) dans le tiroir de l'appli */
+.bGr .bT{height:58px;gap:0;font-size:11px;line-height:1.1}
+.bGr .bT .bjI{transform:scale(.6);margin:-11px 0 -10px}
+.sGr.bGr{gap:7px;padding-top:6px!important}
+.sPage[data-k="bijoux"] .eSw{height:34px;margin:0 12px 2px;font-size:13.5px}
+.sPage[data-k="bijoux"] .eSw i{transform:scale(.85)}   /* 14/12 : 9 effets visibles (3 rangées) dans le tiroir de l'appli */
 .bGr .bT.loin{filter:none;opacity:1}   /* 28/11 (Marie : « pas flouté et rien ») */
 .bGr.vu .bT.loin{filter:none;opacity:1}
 .bT{position:relative;height:100px;border:0;border-radius:16px;background:linear-gradient(160deg,#FFF7FA,#F4ECF8 55%,#FDF1EA);box-shadow:inset 0 0 0 1px rgba(30,28,27,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:400 11.5px Jost,sans-serif;color:#4F4643;line-height:1.15;text-align:center;padding:0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -398,7 +407,7 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
     const deco = () => { try { const SW = P.D && P.D.defaultView; return (SW && SW.LGN_DECOR) || null; } catch (e) { return null; } };
     const bijPose = () => { const L = deco(); if (!L) return; const e = L.etat(), FP = window.FORMES_PHOTO;
       /* ses étoiles (dans ses charms) : l'interrupteur dit toujours la vérité, même quand elles sont reposées après l'ouverture */
-      try { const et = P.nbEtoiles() > 0; if (et !== bijOn.has("etoiles")) { et ? bijOn.add("etoiles") : bijOn.delete("etoiles"); } const sw = D.querySelector('#sPan .bT[data-k="etoiles"]'); if (sw && sw.classList.contains("on") !== et) sw.classList.toggle("on", et); }   /* 14/12 : la case des étoiles (plus d'interrupteur) */ catch (x) {}
+      try { const et = P.nbEtoiles() > 0; if (et !== bijOn.has("etoiles")) { et ? bijOn.add("etoiles") : bijOn.delete("etoiles"); } const sw = D.querySelector("#sPan .eSw"); if (sw && sw.classList.contains("on") !== et) sw.classList.toggle("on", et); } catch (x) {}
       if (FP && FP.clip && formeOn && e.forme !== formeOn) L.forme(formeOn, FP.clip(formeOn));
       const veut = [...bijOn].filter(k => k !== "etoiles"); if (veut.slice().sort().join() !== e.effets.slice().sort().join()) L.effets(veut); else L.pose(); };
     setInterval(bijPose, 600);
@@ -738,8 +747,15 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
         /* 30/11 (Marie : « c'est moi qui vais les ranger, je veux pas que ce soit trié ») : plus de familles ; l'ordre = celui qu'elle a fait dans ranger-ecritures.html */
         if (!/[?&]studio/.test(W.location.search)) try { const o = JSON.parse(W.localStorage.getItem("lgnOrdreEcritures") || "null"); if (o && o.length) L.sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }); } catch (e) {}
         { const pl = polNow(); const i = L.indexOf(pl); if (i > 0 && !(window.ECRITURES_27 || []).includes(pl)) { L.splice(i, 1); L.unshift(pl); } }
-        c.innerHTML = `<div class="sVue"><div class="sGr g9 eG">${L.map(tuileE).join("")}</div></div>`;
-        const g = c.querySelector(".eG");
+        /* 14/12 (Marie : « un cercle petit de couleur chromatique tout simplement qui modifie toutes les couleurs d'une écriture, en haut à droite, hors carré ») :
+           un petit rond arc-en-ciel au-dessus des écritures ; le toucher ouvre la palette de couleurs de l'iPhone ; la couleur va sur son nom (site) et sur toutes les écritures proposées */
+        c.innerHTML = `<div class="sVue"><div class="eCoul"><label class="eRond" aria-label="Couleur de l'écriture"><i></i><input type="color" value="${(P.libre && P.libre.nm) || "#2B1D20"}"></label></div><div class="sGr g9 eG">${L.map(tuileE).join("")}</div></div>`;
+        const g = c.querySelector(".eG"), rond = c.querySelector(".eRond"), inC = rond.querySelector("input");
+        const teint = () => { const h = P.libre && P.libre.nm; rond.classList.toggle("on", !!h); rond.style.setProperty("--c", h || "transparent");
+          g.querySelectorAll(".eT9 b").forEach(b => { if (h) b.style.setProperty("color", h); else b.style.removeProperty("color"); }); };
+        inC.addEventListener("input", () => { ferme0(); P.couleurLibre("nm", inC.value); teint(); });
+        inC.addEventListener("change", () => { pop(); });
+        teint();
         const ajuste = () => g.querySelectorAll(".eT9 b").forEach(n => { let f = 21; n.style.fontSize = f + "px"; while (n.scrollWidth > n.parentElement.clientWidth - 10 && f > 9) { f -= 1; n.style.fontSize = f + "px"; } });
         ajuste(); [300, 1200].forEach(t => setTimeout(ajuste, t)); try { D.fonts && D.fonts.ready.then(ajuste); } catch (e) {}
         g.addEventListener("click", e => { const b = e.target.closest(".eT9"); if (!b) return; ferme0(); metPol(b.dataset.k); g.querySelectorAll(".eT9").forEach(x => x.classList.toggle("on", x === b)); popT(b); }); },
@@ -865,9 +881,11 @@ html.sRech #sPan{bottom:var(--kb,0px)!important;transition:bottom .25s ease,heig
           majTout(); if (on && (P.poses() || []).length === 1) bulleK("Touche ton charm, puis tire le rond ↻ pour l'agrandir et le tourner", 2600); }); },
 
       /* BIJOUX : les 6, une touche = posé / enlevé */
-      bijoux: c => { /* 14/12 (Marie : « que 9 apparaissent au lieu de 6 ») : « Étoiles qui brillent » n'est plus un interrupteur au-dessus, c'est une case comme les autres ; cases moins hautes → 3 rangées bien visibles */
-        c.innerHTML = `<div class="sVue"><div class="sGr bGr">${BIJ.map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
+      bijoux: c => { /* 14/12 (Marie : « que 9 apparaissent au lieu de 6 », puis « Étoiles qui brillent faut en on et off au-dessus plutôt ») :
+          l'interrupteur des étoiles reste au-dessus, plus fin ; les cases moins hautes → 9 effets bien visibles en dessous */
+        c.innerHTML = `<div class="sVue"><button type="button" class="eSw${bijOn.has("etoiles") ? " on" : ""}"><span>Étoiles qui brillent</span><i></i></button><div class="sGr bGr">${BIJ.filter(([k]) => k !== "etoiles").map(([k, ic, n]) => `<button type="button" class="bT${bijOn.has(k) ? " on" : ""}" data-k="${k}">${(EB && EB.ic(k, ic)) || `<span style="font-size:30px">${ic}</span>`}${n}<i class="ok">✓</i></button>`).join("")}</div></div>`;
         const gB = c.querySelector(".bGr"); gB.querySelectorAll(".bT").forEach((b, i) => b.classList.toggle("loin", i >= 6));
+        c.querySelector(".eSw").addEventListener("click", e => { const sw = e.currentTarget, on = !bijOn.has("etoiles"); bijMet("etoiles", on); sw.classList.toggle("on", on); pop(); });
         gB.addEventListener("scroll", () => gB.classList.toggle("vu", gB.scrollTop > 8), { passive: true });   /* elle glisse : les flous deviennent nets */
         c.querySelector(".bGr").addEventListener("click", e => { const bj = e.target.closest(".bT"); if (!bj) return; ferme0(); const on = !bijOn.has(bj.dataset.k); bijMet(bj.dataset.k, on); bj.classList.toggle("on", on); popT(bj); pop(); }); },
 
