@@ -162,7 +162,7 @@
   .rs .ac-c.on small{color:rgba(246,243,239,.8)}
   /* 14/12 (idées des vidéos, Marie : « Oui, les options ») : une option choisie = la couleur ET une coche (pas seulement une couleur) ;
      la coche arrive avec un petit ressort et se dessine, en bas à droite à côté du prix (en haut à droite : le + / − des options « par ongle ») */
-  .rs .ac-ok{position:absolute;right:10px;bottom:10px;width:24px;height:24px;border-radius:50%;background:#F6F3EF;color:var(--rs);display:grid;place-items:center;opacity:0;transform:scale(.4);pointer-events:none}
+  .rs .ac-ok{position:absolute;right:10px;bottom:11px;width:20px;height:20px;border-radius:50%;background:#F6F3EF;color:var(--rs);display:grid;place-items:center;opacity:0;transform:scale(.4);pointer-events:none}
   .rs .ac-ok path{stroke-dasharray:20;stroke-dashoffset:20}
   .rs .ac-c.on .ac-ok{opacity:1;transform:none;transition:opacity .12s;animation:rsOk .45s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1) both}
   .rs .ac-c.on .ac-ok path{animation:rsCoche .3s cubic-bezier(.3,0,.2,1) .12s forwards}
@@ -309,7 +309,7 @@
     if (etape === 1.5) { const I = BR.prestations.map((p, i) => i).filter(i => estPlus(BR.prestations[i])), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
         <div class="ac${ouvert ? " tout" : ""}">${I.map((i, k) => { const p = BR.prestations[i];
-          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><i class="ac-ok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
+          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
         ${I.length > 4 ? `<button class="att" data-acv><u>Voir les ${I.length - 4} autre${I.length > 5 ? "s" : ""}</u></button>` : ""}
         ${I.some(i => parOngle(BR.prestations[i])) ? `<p class="petit">« / ongle » : touchez, puis + ou − pour le nombre d’ongles.</p>` : ""}
         <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>CONTINUER</button></div>`;
