@@ -219,6 +219,15 @@
     const h = p && p !== v.toLowerCase() ? `Vous vouliez dire <button data-sugg="${esc(p)}">${esc(p)}</button> ?` : v && !mailOk(v) && document.activeElement !== c ? "Cette adresse e-mail n’est pas complète." : "";
     if (z.innerHTML !== h) z.innerHTML = h; z.hidden = !h; }
   let R = {}, etape = 1, jourChoisi = null, att = 0, preplus = null;   /* att : 0 = non, 1 = formulaire liste d'attente, 2 = « C'est noté » */
+  /* 15/12 (Marie, sql/64) : « Qui peut réserver en ligne ? » → « Seulement mes clientes » (BR.resaClientes, relu à chaque ouverture).
+     Avant tout, « Votre numéro » : numéro dans la Clientèle de la pro → elle réserve comme d'habitude (numéro déjà rempli) ;
+     sinon « Vous êtes nouvelle ? » : prénom + numéro → une DEMANDE arrive dans l'appli de la pro (rien n'est réservé).
+     ident : 0 = rien, 1 = « Votre numéro », 2 = « Vous êtes nouvelle ? », 3 = « C'est envoyé ». numOk = le numéro accepté (gardé le temps de la visite). */
+  let ident = 0, numOk = "";
+  const NUMK = "loginail-num-" + (window.LOGI_SLUG || "");
+  try { numOk = sessionStorage.getItem(NUMK) || ""; } catch (e) {}
+  const clientesSeul = () => REEL && BR.resaClientes === true;
+  const garde = n => { numOk = n; try { if (n) sessionStorage.setItem(NUMK, n); else sessionStorage.removeItem(NUMK); } catch (e) {} };
   let jourVoulu = (location.search.match(/[?&]resa=(\d{4}-\d{2}-\d{2})/) || [])[1] || "";
   /* 19/11 (Marie) : depuis l'e-mail « Une place s'est libérée », on arrive DIRECTEMENT sur le jour et la place libérée,
      prestation déjà choisie (&p=nom), seulement les heures de la place (&de=540&a=1020, minutes) + « Voir tous les horaires » */
@@ -322,6 +331,7 @@
   }
   function dessine() {
     document.documentElement.dataset.resa = String(etape);
+    if (ident) return dessineIdent();
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
     /* son rendez-vous reste en haut : la prestation, puis le jour, puis l'heure */
     const quand = q => q ? `<span class="rdv-q">${esc(q.charAt(0).toUpperCase() + q.slice(1))}</span>` : "";
@@ -359,6 +369,7 @@
         <span class="rs-lab">E-mail</span><input class="champ" id="ae" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
         <button class="go" id="ago">ME PRÉVENIR</button>
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
+      if (att !== 2 && numOk) { const c = rf.querySelector("#at"); if (c) { c.value = numOk; c.readOnly = true; } }
       rf.scrollTop = 0; return; }
     if (etape === 2) {
       /* 18/11 : « &resa=2026-11-24 » (lien de l'e-mail de la liste d'attente) → ce jour-là directement (et son mois) */
@@ -399,7 +410,8 @@
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
-    if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
+    if (etape === 3) { if (numOk) { const c = rf.querySelector("#rt"); if (c) { c.value = numOk; c.readOnly = true; } }   /* numéro déjà vérifié : on ne le change plus ici */
+      majSugg(); rf.dispatchEvent(new Event("input")); }
     if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
@@ -431,7 +443,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : [];
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.resaClientes = b.resaClientes === true;
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
@@ -465,6 +477,7 @@
     /* 19/11 : lien de l'e-mail → sa prestation est déjà choisie, on ouvre sur « Le jour et l'heure » */
     if (prestaVoulue) { const i = BR.prestations.findIndex(p => String(p.nom).trim() === prestaVoulue.trim()); prestaVoulue = "";
       if (i >= 0) { const p = BR.prestations[i]; choisir(p, i); jourChoisi = null; etape = 2; } }
+    ident = clientesSeul() && !numOk ? 1 : 0;
     dessine(); rs.classList.add("on"); }
   /* la place de la ligne touchée ; le nom fait foi si la liste a été relue entre-temps */
   function indexDe(ligne) {
@@ -506,6 +519,7 @@
       rpc("attendre", { s: window.LOGI_SLUG, p_jour: cle(jourChoisi.date), p_presta: R.i, p_prenom: p, p_tel: tl, p_email: em, p_choisie: vue(R.i) })
         .then(() => { att = 2; dessine(); })
         .catch(e => { const m = String(e.message || ""); if (m === "prestation_changee") return prestaChangee();
+          if (m === "reservee_clientes") { garde(""); att = 0; ident = 1; return dessine(); }
           t.disabled = false; t.textContent = "ME PRÉVENIR";
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : /^(trop|plein)$/.test(m) ? "La liste d’attente est pleine pour l’instant. Appelez le salon." : "Ça n’a pas marché. Réessayez, ou appelez le salon."; });
       return; }
@@ -530,6 +544,7 @@
           if (m === "prestation_changee") return prestaChangee();
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pause") return pauseMidi();
+          if (m === "reservee_clientes") { garde(""); ident = 1; return dessine(); }   /* le salon vient de passer en « Seulement mes clientes » */
           if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
             moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; etape = 2; return dessine(); }
           if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "CONFIRMER MA RÉSERVATION"; }); return; }
@@ -543,7 +558,8 @@
     : !mailOk(v) ? "Il manque la fin, par exemple .fr ou .com." : "";
   const manque = seul => { const q = s => rf.querySelector(s), pr = v => v.trim() ? "" : "Écrivez votre prénom.";
     const L = q("#rgo") ? [[q("#rp"), pr], [q("#rt"), msgTel], [q("#re"), v => msgMail(v.trim())], [q("#rc"), () => q("#rc").checked ? "" : "Cochez la case pour accepter les conditions du salon."]]
-      : q("#ago") ? [[q("#ap"), pr], [q("#at"), msgTel], [q("#ae"), v => msgMail(v.trim())]] : [];
+      : q("#ago") ? [[q("#ap"), pr], [q("#at"), msgTel], [q("#ae"), v => msgMail(v.trim())]]
+      : q("#idgo") ? [[q("#inum"), msgTel]] : q("#iddem") ? [[q("#ipre"), pr], [q("#inum"), msgTel]] : [];
     for (const [el, f] of L) if (el && (!seul || el === seul)) { const m = f(el.value || ""); if (m) return { el, m }; } return null; };
   const montreManque = (pb, fort) => {
     rf.querySelectorAll(".rs-err").forEach(x => x.remove()); rf.querySelectorAll(".faux").forEach(x => x.classList.remove("faux")); rf.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
@@ -554,7 +570,7 @@
     if (!doux) { cible.classList.remove("tremble"); void cible.offsetWidth; cible.classList.add("tremble"); }
     if (!coche) try { pb.el.focus({ preventScroll: true }); } catch (e) {}
     cible.scrollIntoView({ block: "center", behavior: doux ? "auto" : "smooth" }); };
-  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago"); if (!b || b.disabled) return;
+  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago,#idgo,#iddem"); if (!b || b.disabled) return;
     const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
   /* pendant qu'elle corrige : seulement le champ en rouge (la phrase change, puis s'en va quand c'est bon) ; le champ suivant attend le prochain toucher */
   rf.addEventListener("input", () => { const f = rf.querySelector("[aria-invalid]"); if (f && rf.querySelector(".rs-err")) { const pb = manque(f); if (!pb) montreManque(null); else if (pb.m !== rf.querySelector(".rs-err").textContent) montreManque(pb, false); }
@@ -593,4 +609,44 @@
     .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:400 13.5px/1.35 Jost,sans-serif;color:#3d3631}
     .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }
   rf.addEventListener("change", () => rf.dispatchEvent(new Event("input")));
+
+  /* ---------- 15/12 (sql/64) : « Seulement mes clientes » : les 3 écrans d'avant la réservation ---------- */
+  function dessineIdent() {
+    const x = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>`, salon = esc(BR.nom || "Le salon");
+    const champNum = `<span class="rs-lab">Téléphone</span><input class="champ" id="inum" type="tel" inputmode="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}">`;
+    if (ident === 1) rf.innerHTML = x + `<div class="kick id-k">AVANT DE COMMENCER</div><h2>Votre numéro</h2>
+      <p class="petit id-p">Les réservations en ligne sont réservées aux clientes du salon.</p>${champNum}
+      <button class="go" id="idgo">CONTINUER</button><p class="petit ierr" style="color:#A04A4A"></p>`;
+    else if (ident === 2) rf.innerHTML = x + `<button class="ret" data-id-ret>‹ Retour</button><div class="kick id-k">PREMIER RENDEZ-VOUS</div><h2>Vous êtes nouvelle ?</h2>
+      <p class="petit id-p">${salon} prend les nouvelles clientes sur demande. Laissez votre prénom : la réponse arrive par message sur votre téléphone.</p>
+      <span class="rs-lab">Prénom</span><input class="champ" id="ipre" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}">${champNum}
+      <button class="go" id="iddem">DEMANDER UN RENDEZ-VOUS</button><p class="petit ierr" style="color:#A04A4A"></p>`;
+    else rf.innerHTML = x + `<div class="ok"></div><h2 style="margin-top:14px">C’est envoyé, ${esc(R.prenom || "")}</h2>
+      <p class="petit" style="font-size:14px;color:#5d554e">${salon} vous répond par message.</p><button class="go" data-id-fin>J’AI COMPRIS</button>`;
+    rf.scrollTop = 0;
+  }
+  rf.addEventListener("click", ev => {
+    const t = ev.target.closest && ev.target.closest("button"); if (!t || !ident || t.disabled) return;
+    const z = rf.querySelector(".ierr"), num = () => ((rf.querySelector("#inum") || {}).value || "").trim(), dit = m => { if (z) z.textContent = m; };
+    if (t.hasAttribute("data-id-ret")) { R.tel = num(); R.prenom = ((rf.querySelector("#ipre") || {}).value || "").trim(); ident = 1; return dessine(); }
+    if (t.hasAttribute("data-id-fin")) { ident = 0; R = {}; etape = 1; jourChoisi = null; return ferme(); }
+    if (t.id === "idgo") { const n = num(), lab = t.textContent; R.tel = n; t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
+      rpc("numero_connu", { s: window.LOGI_SLUG, p_tel: n })
+        .then(r => { if (r === "trop") throw new Error("trop"); if (r === "inconnu") { ident = 2; return dessine(); } garde(n); ident = 0; dessine(); })
+        .catch(e => { const m = String(e.message || "");
+          if (m === "trop" || m === "coordonnees") { t.disabled = false; t.textContent = lab;
+            return dit(m === "trop" ? "Trop d’essais en peu de temps. Réessayez dans un moment, ou appelez le salon." : "Vérifiez votre numéro : il a 10 chiffres (exemple : 06 12 34 56 78)."); }
+          ident = 0; dessine(); });   /* serveur pas encore à jour, ou réseau : on continue ; le serveur revérifie à la fin (reservee_clientes) */
+      return; }
+    if (t.id === "iddem") { const p = ((rf.querySelector("#ipre") || {}).value || "").trim(), n = num(), lab = t.textContent; R.prenom = p; R.tel = n;
+      t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
+      rpc("demander_rdv", { s: window.LOGI_SLUG, p_prenom: p, p_tel: n })
+        .then(r => { if (r === "trop") throw new Error("trop"); if (r === "connue") { garde(n); ident = 0; return dessine(); } ident = 3; dessine(); })
+        .catch(e => { const m = String(e.message || ""); t.disabled = false; t.textContent = lab;
+          dit(m === "trop" ? "Le salon a reçu beaucoup de demandes aujourd’hui. Réessayez demain, ou appelez-le." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : "Ça n’a pas marché. Réessayez, ou appelez le salon."); });
+      return; }
+  });
+  { const st = document.createElement("style"); st.textContent = `.rs .id-p{font-size:14.5px;line-height:1.45;color:#5d554e;margin:2px 4px 8px;text-align:center}
+    .rs input.champ[readonly]{background:#f1ece7;color:#5d554e}
+    .rs .kick.id-k{margin-top:46px}   /* sous ‹ Retour et ×, comme la carte « Votre prestation » des autres étapes (sinon le titre recouvre les boutons) */`; document.head.appendChild(st); }
 })();
