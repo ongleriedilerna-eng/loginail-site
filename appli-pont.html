@@ -42,7 +42,7 @@ addEventListener("message", m => {
     /* 15/12 (D293, Marie : « code le, c'est bon, et mets en ligne ») : « Personnaliser mon look » = le NOUVEL écran (son site en grand, on glisse pour
        changer de style, on touche une partie) : loginail-creer/glisse.html. &vu=1 = l'appli dit qu'elle a déjà vu la visite de la 1re fois (par compte).
        Le studio d'avant reste pour les étapes précises (&onglet=) et en secours (p=studio, ou si son site ne vient pas : glisse.html y renvoie tout seul). */
-    if (!etape && p0 !== "studio") { location.replace("loginail-creer/glisse.html?v=gl1512n&vrai=1&appli=1" + (new URLSearchParams(location.search).get("vu") === "1" ? "&vu=1" : "") + "&src=" + src); return; }
+    if (!etape && p0 !== "studio") { location.replace("loginail-creer/glisse.html?v=trois1512b&vrai=1&appli=1" + (/^\d{1,3}$/.test(new URLSearchParams(location.search).get("sa") || "") ? "&sa=" + new URLSearchParams(location.search).get("sa") : "") + (new URLSearchParams(location.search).get("vu") === "1" ? "&vu=1" : "") + "&src=" + src); return; }
     location.replace("loginail-creer/personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + src);
   } else location.replace(PAGES[ou] || PAGES.perso);
 });

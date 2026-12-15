@@ -207,11 +207,13 @@
     (window.VEDETTES_FONDS || []).forEach(ajoute); LOOKS.forEach(L => ajoute(L.f)); F.forEach(f => l.length < 90 && ajoute(f[0]));
     return (listeFonds = l.map(n => [n, ix[n]]));
   }
-  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau" };
+  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
+    carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram" };
   const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
-    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "La couleur de ta carte" };
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "La couleur de ta carte",
+    carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
-  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262 };
+  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
   /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
@@ -273,6 +275,10 @@
     polaroids: '<b style="left:20%;width:54%;top:18%;height:58%;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;rotate:8deg"></b><b style="left:24%;width:54%;top:22%;height:58%;border-radius:3px;background:#B7C6DE;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 2px 6px rgba(28,43,75,.25);rotate:-5deg"></b>',
     stories: '<b style="left:14%;right:14%;top:8%;height:84%;border-radius:8px"></b><b style="left:20%;width:18%;top:13%;height:2px;background:#fff"></b><b style="left:41%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b><b style="left:62%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b>' };
   const NOMS_DESIGNS = { presta: [["photos", "Avec photos"], ["cases", "Les cases"], ["lignes", "Les lignes"]], real: [["carrousel", "Le carrousel"], ["polaroids", "Les polaroïds"], ["stories", "Les stories"]] };
+  /* 15/12 nuit (Marie : « on peut le faire pour tout […] on lui en proposera 3 à chaque fois ») : 6 parties de plus, 3 looks chacune (le 1er = son site d'aujourd'hui) */
+  const TROIS = {"carte": [["carte", "La carte"], ["sans", "Sans fond"], ["cadre", "Le cadre"]], "avis": [["defile", "Le défilé"], ["liste", "La liste"], ["une", "Un seul avis"]], "visite": [["cartes", "Les cases"], ["frise", "Côte à côte"], ["nus", "Sans cases"]], "horaires": [["bulles", "Les bulles"], ["defile", "Le défilé"], ["lignes", "Les lignes"]], "acces": [["cartes", "Les bandes"], ["carres", "Les carrés"], ["sans", "Sans fond"]], "insta": [["defile", "Le défilé"], ["grille", "La grille"], ["une", "Une grande"]]};
+  Object.assign(NOMS_DESIGNS, TROIS);
+  Object.assign(DESSINS, {"carte:carte": "<b style=\"left:10%;right:10%;top:22%;height:56%;border-radius:9px\"></b><b style=\"left:28%;right:28%;top:58%;height:12%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "carte:sans": "<b style=\"left:22%;right:22%;top:30%;height:6%;border-radius:3px\"></b><b style=\"left:30%;right:30%;top:42%;height:5%;border-radius:3px;opacity:.6\"></b><b style=\"left:28%;right:28%;top:58%;height:12%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "carte:cadre": "<b style=\"left:10%;right:10%;top:22%;height:56%;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:14%;right:14%;top:26%;height:48%;border-radius:2px;background:none;box-shadow:0 0 0 1px #B7C6DE inset\"></b><b style=\"left:28%;right:28%;top:56%;height:10%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "avis:defile": "<b style=\"left:10%;width:58%;top:22%;height:56%;border-radius:8px\"></b><b style=\"left:74%;width:40%;top:22%;height:56%;border-radius:8px;opacity:.55\"></b>", "avis:liste": "<b style=\"left:10%;right:10%;top:10%;height:24%;border-radius:6px\"></b><b style=\"left:10%;right:10%;top:38%;height:24%;border-radius:6px\"></b><b style=\"left:10%;right:10%;top:66%;height:24%;border-radius:6px\"></b>", "avis:une": "<b style=\"left:10%;right:10%;top:16%;height:68%;border-radius:9px\"></b><b style=\"left:22%;right:22%;top:40%;height:4%;border-radius:2px;background:#fff\"></b><b style=\"left:28%;right:28%;top:50%;height:4%;border-radius:2px;background:#fff\"></b>", "visite:cartes": "<b style=\"left:10%;right:10%;top:12%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:17%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:10%;right:10%;top:39%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:44%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:10%;right:10%;top:66%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:71%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b>", "visite:frise": "<b style=\"left:8%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:37%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:44%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:66%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:73%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b>", "visite:nus": "<b style=\"left:10%;width:10%;top:15%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:20%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:10%;top:45%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:50%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:10%;top:75%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:80%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:36%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:66%;height:1.5px\"></b>", "horaires:bulles": "<b style=\"left:10%;right:10%;top:10%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:38%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:66%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "horaires:defile": "<b style=\"left:10%;width:62%;top:20%;height:60%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:78%;width:40%;top:20%;height:60%;border-radius:8px;opacity:.6;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "horaires:lignes": "<b style=\"left:10%;right:10%;top:20%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:47%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:74%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:35%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:62%;height:1.5px\"></b>", "acces:cartes": "<b style=\"left:10%;right:10%;top:14%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:40%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:66%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "acces:carres": "<b style=\"left:10%;width:38%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"right:10%;width:38%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:54%;height:32%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "acces:sans": "<b style=\"left:10%;width:30%;top:20%;height:4%;border-radius:2px;opacity:.6\"></b><b style=\"left:10%;right:20%;top:28%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:30%;top:50%;height:4%;border-radius:2px;opacity:.6\"></b><b style=\"left:10%;right:20%;top:58%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:41%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:71%;height:1.5px\"></b>", "insta:defile": "<b style=\"left:-6%;width:34%;top:30%;height:40%;border-radius:6px\"></b><b style=\"left:33%;width:34%;top:30%;height:40%;border-radius:6px\"></b><b style=\"left:72%;width:34%;top:30%;height:40%;border-radius:6px\"></b>", "insta:grille": "<b style=\"left:11%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:38%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:65%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:11%;width:24%;top:52%;height:22%;border-radius:3px\"></b><b style=\"left:38%;width:24%;top:52%;height:22%;border-radius:3px\"></b><b style=\"left:65%;width:24%;top:52%;height:22%;border-radius:3px\"></b>", "insta:une": "<b style=\"left:16%;right:16%;top:10%;height:80%;border-radius:10px\"></b>"});
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
@@ -302,8 +308,8 @@
         const l = [["hsans", "Sans cadre"], ["wfeuille", "En grand"]].concat(FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : []);
         h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
         fPlus = '<button class="btn-clair" id="autrePhoto">Changer de photo</button>'; }
-      else if (part === "real" || part === "presta") { r.classList.add("trois"); const d0 = C.design(part);
-        h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[k]}</span>`], nom)).join("");
+      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
+        h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
         if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       else if (part === "charms") { r.classList.add("grille"); charmsListe = C.charmsTout(); charmsVus = 0; aideCharms(C); }
       else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
@@ -396,7 +402,7 @@
   }
   $("rangee").addEventListener("click", e => {
     const b = e.target.closest(".choix"); if (!b) return;
-    const v = b.dataset.v, C = API(cur); if (!C) return;
+    const v = b.dataset.v, C = API(cur); if (!C) return; change = true;
     if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
@@ -407,7 +413,7 @@
       C.effet(v, on); ailleurs(X => X.effet(v, on)); }
     else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
       C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
-    else if (edition === "real" || edition === "presta") { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
+    else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
       C.metDesign(part, v).then(() => { viser(true); ailleurs(X => X.metDesign(part, v).catch(() => {})); });
       bulle("C'est changé sur ton site"); }
     else if (edition === "charms") {
@@ -422,7 +428,7 @@
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
-    const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return;
+    const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return; change = true;
     const C = API(cur); if (!C) return;
     /* 15/12 soir : ses réalisations, sa photo d'À propos, la photo du salon (son site se redessine, ses charms restent) */
     if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
@@ -453,8 +459,33 @@
     window.__enregistre = br;
     if (APPLI && br) { envoye = true; setTimeout(() => envoie({ loginail: "enregistre", br }), 650); }
   }
+  /* 15/12 nuit (Marie : « le retour […] ça met trop de temps » ; « proposer si oui ou non on veut sauvegarder, parce que ça se trouve je voulais pas ») :
+     rien changé = on ferme tout de suite ; sinon « Garder tes changements ? » en bas ; puis on ferme TOUT DE SUITE (plus de bulle ni d'attente).
+     « Ne pas garder » renvoie à l'appli son brouillon de départ (+ rien:1) : l'appli d'avant (TestFlight) ferme aussi, sans rien perdre. */
+  let change = false, depart = null;
+  try { depart = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+  const aChange = () => change || idx !== 0;
+  const sortir = () => { envoye = true; if (APPLI) envoie({ loginail: "enregistre", br: depart || {}, rien: 1 }); };
+  function garder() {
+    const C = API(cur); if (!C) return sortir();
+    const r = C.enregistre(); if (r !== true) { bulle(r === "plein" ? "Plus de place sur ce téléphone" : "Réessaie dans un instant"); return; }
+    let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+    window.__enregistre = br; envoye = true; if (APPLI && br) envoie({ loginail: "enregistre", br });
+  }
+  let animQu = null, qu = 0;
+  function question(on) {
+    $("voile").classList.toggle("on", on);
+    const el = $("question"); if (animQu) animQu.stop();
+    if (moinsAnim) { qu = on ? 1 : 0; el.style.transform = on ? "none" : "translateY(130%)"; return; }
+    animQu = Ressort({ de: qu, vers: on ? 1 : 0, reponse: 0.32, amort: on ? 0.86 : 1, prec: 0.002,
+      maj: x => { qu = x; el.style.transform = "translateY(" + ((1 - x) * 130) + "%)"; }, fin: () => { animQu = null; } });
+  }
   $("fini").addEventListener("click", () => enregistrer("C'est enregistré"));
-  $("retour").addEventListener("click", () => enregistrer("Tes changements sont gardés"));
+  $("retour").addEventListener("click", () => { if (envoye) return; if (!prete || !aChange()) return sortir(); question(true); });
+  $("qGarder").addEventListener("click", () => { question(false); garder(); });
+  $("qJeter").addEventListener("click", () => { question(false); sortir(); });
+  $("qReste").addEventListener("click", () => question(false));
+  $("voile").addEventListener("click", () => question(false));
 
   /* ---------- les écritures et les vignettes de fond du site, recopiées une fois ici ---------- */
   function copieStyles(C) {

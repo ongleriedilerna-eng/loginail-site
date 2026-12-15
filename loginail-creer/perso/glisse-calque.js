@@ -35,6 +35,7 @@
   /* ---- ce qu'on voit d'elle dans le site : la partie touchée est entourée, les parties « clignent » pour l'aide ---- */
   const CSS = `html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}
 .pzPoign{display:none!important}
+.lm-btn{visibility:hidden!important}
 /* 15/12 nuit (Marie : « un rond bizarre qui apparaît dans À propos ») : le bouton menu rond du site flottait en haut à droite, sous la coche */
 .lm-btn{display:none!important}
 .glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
@@ -60,10 +61,12 @@ h1.glClin{border-radius:14px}
     if (part === "cadeau") return [D.querySelector(".ccs-carte")].filter(vu);
     if (part === "real") return [sec("e-real")].filter(vu);
     if (part === "presta") return [sec("e-presta")].filter(vu);
+    /* 15/12 nuit (Marie : « on peut le faire pour tout ») : 3 looks aussi pour ces parties (designs-site.js, TROIS) */
+    if (["avis", "visite", "horaires", "acces", "insta"].includes(part)) return [sec("e-" + part)].filter(vu);
     if (part === "moi") { const s = sec("e-moi"); return [(s && s.querySelector(".moi-q img")) || s].filter(vu); }
     if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
     return []; };
-  const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta"];
+  const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta", "carte", "avis", "visite", "horaires", "acces", "insta"];
   /* 15/12 nuit (Marie : « quand je clique sur Première visite, faut pas que ça me demande de changer le fond ; le fond, que quand je touche
      le fond, à gauche, à droite, en haut ») : « fond » seulement là où on voit vraiment le fond (les bords, le haut, entre deux parties) ;
      toucher une partie qui n'a pas de choix (Première visite, Le salon, un titre, un texte…) = rien (null) */
@@ -74,7 +77,7 @@ h1.glClin{border-radius:14px}
     if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
       return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
     return false; };
-  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : 8;
+  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
     if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
     return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
@@ -184,7 +187,9 @@ h1.glClin{border-radius:14px}
   const redessine = () => { try { const b = P.D.querySelector("[data-pf]"); if (b && b._maj) b._maj(1); } catch (e) {} };
 
   /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
-  C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; return part === "presta" ? c.p : c.r; };
+  C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
+    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; return T[part] ? (T[part].includes(d[part]) ? d[part] : T[part][0]) : ""; };
+  const TROIS_SEC = { carte: ".hent .he-txt,.he-txt", avis: ".defile > .sec.e-avis", visite: ".defile > .sec.e-visite", horaires: ".defile > .sec.e-horaires", acces: ".defile > .sec.e-acces", insta: ".defile > .sec.e-insta" };
   /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
      le site se redessine, et la partie reste EXACTEMENT où elle était à l'écran (même image, puis recalée pendant que les photos arrivent) */
   const resteSur = (cls, fn) => { const b = boite(), s0 = P.D.querySelector(".defile > .sec." + cls);
@@ -195,7 +200,10 @@ h1.glClin{border-radius:14px}
     /* recalée à CHAQUE image pendant 1,4 s (le site finit de se dessiner, les photos arrivent) : elle ne saute jamais, même un instant */
     cale(); const t0 = performance.now(), boucle = () => { cale(); if (performance.now() - t0 < 1400) requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
     [60, 160, 350, 700, 1100].forEach(t => setTimeout(cale, t)); };
-  C.metDesign = (part, v) => garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
+  C.metDesign = (part, v) => TROIS_SEC[part] ? Promise.resolve().then(() => {   /* ces looks-là : un attribut + des règles, rien à refabriquer (pas d'attente) */
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ [part]: v })})})()`);
+    try { P.W.LGN_DESIGNS.trois(); } catch (e) {} })
+    : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
 
   /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
