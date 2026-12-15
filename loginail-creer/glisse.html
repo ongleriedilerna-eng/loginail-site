@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#EEF6FD">
+<title>Personnaliser mon site · Loginail</title>
+<!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
+     Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
+     élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
+     nom du style au milieu, coche ronde bleu nuit « J'ai fini ». La 1re fois : la visite foncée en 6 étapes.
+     Maquette qui fait foi : maquettes/perso-glisse-1412/a.html (dépôt Loginail). Réglé avec apple-design + gestures.
+     Remplace, depuis l'appli, le studio d'avant (personnaliser.html?studio, qui reste là, inchangé). -->
+<style>
+@font-face{font-family:'General Sans';src:url(../loginail-site/polices/GeneralSans-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Jost';src:url(polices/Jost-400-latin.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Jost';src:url(polices/Jost-500-latin.woff2) format('woff2');font-weight:500;font-display:swap}
+:root{--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#EEF6FD}
+body{font-family:Jost,system-ui,sans-serif;color:#1C2B4B;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+#ecran{position:fixed;inset:0;overflow:hidden;background:#EEF6FD}
+
+/* son site : 3 calques (le style d'avant, celui qu'on voit, celui d'après) ; le doigt découpe le suivant par-dessus */
+#scene{position:absolute;inset:0;transform-origin:50% 0;overflow:hidden;touch-action:none;will-change:transform;z-index:1;background:#F6F3EF}
+.calque{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#F6F3EF}
+#vitre{position:absolute;inset:0;z-index:8}
+#bord{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.95);box-shadow:0 0 22px 6px rgba(255,255,255,.55);z-index:9;opacity:0;pointer-events:none}
+#attente{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#EEF6FD;color:#5B6785;font-size:15px;transition:opacity .35s;pointer-events:none}
+#attente.parti{opacity:0}
+
+/* boutons en verre de l'appli */
+.verre{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 4px 16px rgba(28,43,75,.14)}
+.rond{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s;position:relative}
+.rond::before{content:"";position:absolute;inset:-4px}
+.rond:active{transform:scale(.92)}
+.valider{background:#1C2B4B;box-shadow:0 4px 16px rgba(28,43,75,.3)}
+.rond svg{width:20px;height:20px}
+#haut{position:absolute;left:0;right:0;top:calc(var(--sa) + 8px);height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:20;pointer-events:none}
+#haut>*{pointer-events:auto}
+/* le nom du style : vraiment au milieu de l'écran (position absolue, pas « space-between ») */
+#milieu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:44px;max-width:calc(100% - 128px);padding:0 16px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none}
+#nomLook{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:14.5px;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#points{display:flex;gap:4px}
+#points i{width:5px;height:5px;border-radius:3px;background:rgba(28,43,75,.25);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
+#points i.on{width:14px;background:#1C2B4B}
+#aide{position:absolute;left:50%;top:calc(var(--sa) + 60px);transform:translateX(-50%);z-index:21;padding:11px 18px;border-radius:20px;font-size:15px;font-weight:500;
+  white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s}
+
+/* la fenêtre du bas */
+.feuille{position:absolute;left:0;right:0;bottom:0;z-index:30;border-radius:30px 30px 0 0;padding-bottom:var(--sb);height:calc(296px + var(--sb));
+  background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:0 -1px 0 rgba(255,255,255,.8) inset,0 -10px 40px rgba(28,43,75,.16);transform:translateY(110%);will-change:transform;touch-action:none}
+.poignee{width:38px;height:5px;border-radius:3px;background:rgba(28,43,75,.2);margin:8px auto 0}
+.f-tete{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 2px 22px;touch-action:none}
+.f-titre{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.f-aide{font-size:13.5px;color:#5B6785;padding:0 22px;margin-top:2px;min-height:18px}
+.ferme{width:32px;height:32px;border-radius:50%;background:#EEF6FD;display:flex;align-items:center;justify-content:center;transition:transform .12s;position:relative}
+.ferme::before{content:"";position:absolute;inset:-6px}
+.ferme:active{transform:scale(.9)}
+.ferme svg{width:14px;height:14px}
+.rangee{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:14px 20px 12px;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}
+.rangee::-webkit-scrollbar{display:none}
+.rangee.deux{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,66px);grid-auto-columns:66px}
+.choix{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start;transition:transform .14s cubic-bezier(.2,.8,.2,1)}
+.choix:active{transform:scale(.93)}
+.vis{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(28,43,75,.1);overflow:hidden;transition:box-shadow .2s}
+.choix.sel .vis{box-shadow:0 0 0 2.5px #1C2B4B}
+.lib{font-size:12px;color:#5B6785;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.choix.sel .lib{color:#1C2B4B;font-weight:500}
+.coche{position:absolute;top:-5px;right:-5px;width:21px;height:21px;border-radius:50%;background:#1C2B4B;display:flex;align-items:center;justify-content:center;
+  transform:scale(0);transition:transform .28s cubic-bezier(.3,1.5,.5,1);box-shadow:0 0 0 2px #fff;z-index:2}
+.coche svg{width:11px;height:11px}
+.choix.sel .coche{transform:scale(1)}
+.v-ecr{width:78px;height:78px;font-size:31px;color:#1C2B4B;white-space:nowrap}
+.v-fond{width:64px;height:112px;background:#EEF6FD}
+.v-fond .f100{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important}
+.v-fond .f100 .tuile{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important}
+.v-fond *,.v-fond *::before,.v-fond *::after{animation-play-state:paused!important}
+.v-coul{width:56px;height:56px;border-radius:50%}
+.v-forme{width:66px;height:100px;background:#EEF6FD}
+.v-charm{width:66px;height:66px}
+.v-charm img{width:48px;height:48px;object-fit:contain}
+.rangee.deux .choix{gap:0}
+.f-plus{padding:0 0 4px}
+.btn-clair{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 20px 0;height:46px;border-radius:23px;background:#fff;font-weight:500;font-size:15px;
+  box-shadow:0 1px 3px rgba(28,43,75,.1);transition:transform .12s;width:calc(100% - 40px)}
+.btn-clair:active{transform:scale(.97)}
+.mini{position:absolute;inset:8px 9px;border-radius:9px;background:#fff;overflow:hidden}
+.mini b{position:absolute;background:#B7C6DE}
+.mini i{position:absolute;left:12%;right:12%;bottom:9%;height:20%;border-radius:5px;background:#DCE6F3}
+
+/* petit message « c'est fait » */
+.bulle{position:absolute;left:50%;top:44%;z-index:60;display:flex;align-items:center;gap:10px;padding:14px 20px 14px 14px;border-radius:22px;
+  background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(28,43,75,.22);
+  font-weight:500;font-size:16px;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap}
+.bulle .ok{width:30px;height:30px;border-radius:50%;background:#1C2B4B;display:flex;align-items:center;justify-content:center}
+.bulle .ok svg{width:15px;height:15px}
+
+/* la visite de la 1re fois : tout foncé sauf la partie expliquée (comme la visite de l'appli, D176) */
+#visite{position:absolute;inset:0;z-index:70;opacity:0;transition:opacity .35s;cursor:pointer;touch-action:none}
+#visite.on{opacity:1}
+.v-trou{position:absolute;border-radius:24px;box-shadow:0 0 0 1400px rgba(24,20,20,.76);pointer-events:none;transition:left .45s cubic-bezier(.3,.8,.2,1),top .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1),height .45s cubic-bezier(.3,.8,.2,1),border-radius .45s}
+.v-cache{position:absolute;background:rgba(24,20,20,.76);opacity:0;transition:opacity .35s;pointer-events:none}
+.v-bulle{position:absolute;left:24px;right:24px;isolation:isolate;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
+.v-bulle::before,.v-bas::before{content:'';position:absolute;inset:-30px -20px;z-index:-1;background:radial-gradient(closest-side,rgba(20,16,16,.78),rgba(20,16,16,.5) 60%,rgba(20,16,16,0));pointer-events:none}
+.v-bas{isolation:isolate}
+.v-bulle h2{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:23px;line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.v-bulle p{font-size:15.5px;line-height:1.4;margin:6px 0 0;opacity:.92;text-wrap:balance}
+.v-bulle.entre h2,.v-bulle.entre p{animation:ventre .4s cubic-bezier(.2,.8,.2,1) both}.v-bulle.entre p{animation-delay:.06s}
+@keyframes ventre{from{opacity:0;transform:translateY(10px)}}
+.v-doigt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.38);border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none}
+.v-bas{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 18px);text-align:center;color:rgba(255,255,255,.78);font-size:14px;pointer-events:none}
+.v-passer{position:absolute;top:calc(var(--sa) + 10px);right:14px;height:40px;padding:0 18px;border-radius:20px;color:#fff;font-size:15px;font-weight:500;background:#2B2626;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+@media (max-height:640px){.v-bulle h2{font-size:19px}.v-bulle p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.v-bulle.entre h2,.v-bulle.entre p{animation:none}.v-trou{transition:none}}
+@media (prefers-reduced-transparency:reduce){.verre,.feuille,.bulle{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body ontouchstart="">
+<div id="ecran">
+  <div id="scene">
+    <iframe class="calque" id="c0" title="Ton site" tabindex="-1"></iframe>
+    <iframe class="calque" id="c1" title="Ton site, un autre style" tabindex="-1"></iframe>
+    <iframe class="calque" id="c2" title="Ton site, un autre style" tabindex="-1"></iframe>
+    <div id="vitre"></div>
+    <div id="bord"></div>
+    <div id="attente">Ton site arrive…</div>
+  </div>
+  <div id="haut">
+    <button class="rond verre" id="retour" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="milieu" class="verre"><div id="nomLook">Ton style</div><div id="points"></div></div>
+    <button class="rond valider" id="fini" aria-label="J'ai fini"><svg viewBox="0 0 20 20"><path d="M4.6 10.4 8.3 14l7.1-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="aide" class="verre">Glisse pour changer de style</div>
+
+  <div class="feuille" id="feuille" role="dialog" aria-labelledby="fTitre">
+    <div class="poignee"></div>
+    <div class="f-tete" id="fTete"><div class="f-titre"><span id="fTitre">Ton écriture</span></div>
+      <button class="ferme" id="fFerme" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="f-aide" id="fAide"></div>
+    <div class="rangee" id="rangee"></div>
+    <div class="f-plus" id="fPlus"></div>
+  </div>
+  <input type="file" id="fichier" accept="image/*" hidden>
+  <div class="bulle" id="bulle"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.6 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="bulleTxt">C'est enregistré</span></div>
+</div>
+<script src="perso/looks-marie.js?v=1911b"></script>
+<script src="perso/vedettes-fonds.js?v=1911d"></script>
+<script src="perso/glisse-studio.js?v=gl1512b"></script>
+</body>
+</html>

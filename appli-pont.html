@@ -23,7 +23,7 @@ const PAGES = { style: "coups-de-coeur.html?vrai&appli", perso: "maquette-perso.
 /* 26/11 (Marie) : « Personnaliser mon site » dans l'appli = 4 lignes ; En-tête, Fond et Écriture ouvrent Personnaliser directement sur leur onglet (?onglet=, que loginail-creer/personnaliser.html lit déjà) ; Charms = la pose des charms */
 const ETAPES = { entete: "entete", fond: "fond", ecriture: "ecriture", effets: "effets", charms: "charms" };   /* 30/11 (D135) : le studio a aussi Effets et Charms : Charms s'ouvre dans le studio (plus le présentoir) */
 const p0 = new URLSearchParams(location.search).get("p") || "perso", etape = ETAPES[p0] || "";
-const ou = (etape ? "perso" : p0).replace(/^style$/, "perso");   /* 14/11 : plus de cartes à glisser */
+const ou = (etape ? "perso" : p0).replace(/^(style|studio)$/, "perso");   /* 14/11 : plus de cartes à glisser */
 addEventListener("message", m => {
   if (!OK.includes(m.origin) || !m.data || m.data.loginail !== "brouillon" || !m.data.br || recu) return;
   recu = true;
@@ -38,7 +38,12 @@ addEventListener("message", m => {
        et « J'ai fini mon site » ne renvoyait rien à l'appli. ?ouverture=0 = Personnaliser s'ouvre directement sur SON site. */
     /* 30/11 (D135, Marie : « le brancher pour de vrai ») : &studio = Personnaliser s'ouvre en STUDIO (5 boutons, un panneau à la fois), sur le bon panneau (&onglet=) */
     /* 02/12 (Marie : « ça part pas assez vite ») : tout droit sur Personnaliser (avant : détour par maquette-perso.html, 227 Ko pour rien, qui y renvoyait) */
-    location.replace("loginail-creer/personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f));
+    const src = encodeURIComponent("loginail-creer/pret.html?v=1511m&nouveau&essai&" + q.toString() + f);
+    /* 15/12 (D293, Marie : « code le, c'est bon, et mets en ligne ») : « Personnaliser mon look » = le NOUVEL écran (son site en grand, on glisse pour
+       changer de style, on touche une partie) : loginail-creer/glisse.html. &vu=1 = l'appli dit qu'elle a déjà vu la visite de la 1re fois (par compte).
+       Le studio d'avant reste pour les étapes précises (&onglet=) et en secours (p=studio, ou si son site ne vient pas : glisse.html y renvoie tout seul). */
+    if (!etape && p0 !== "studio") { location.replace("loginail-creer/glisse.html?v=gl1512b&vrai=1&appli=1" + (new URLSearchParams(location.search).get("vu") === "1" ? "&vu=1" : "") + "&src=" + src); return; }
+    location.replace("loginail-creer/personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + src);
   } else location.replace(PAGES[ou] || PAGES.perso);
 });
 /* on dit à l'appli qu'on est prêt à recevoir son site */

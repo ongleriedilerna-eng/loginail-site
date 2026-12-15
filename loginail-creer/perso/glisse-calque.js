@@ -1,0 +1,151 @@
+/* 15/12 · D293 (Marie : « code le, c'est bon, et mets en ligne ») — UN calque du nouvel écran Personnaliser (loginail-creer/glisse.html).
+   Son VRAI site (pret.html avec son brouillon) piloté par le pilote du studio (perso-pilote.js, inchangé) : glisse.html en pose trois
+   (le style qu'elle voit, celui d'avant, celui d'après) et leur parle par window.CALQUE.
+   · Au départ : SON site tel qu'elle l'a laissé (même reprise que perso-vrai.js : en-tête, écriture, fond, couleurs, couleurs exactes, charms).
+   · Un style (un look de Marie, ou ses propres retouches) se pose SANS toucher à sa photo ni à son en-tête (« sa photo et sa forme restent »).
+   · Rien n'est enregistré ici tout seul (pas d'enregistrement automatique comme perso-vrai.js) : seul « J'ai fini » / Retour de glisse.html
+     enregistre, et seulement depuis le calque qu'elle voit (les deux autres essaient d'autres styles dans le même navigateur). */
+(function () {
+  const P = window.Pilote; if (!P) return;
+  const evalW = code => { try { return P.W.eval(code); } catch (e) { return undefined; } };
+  const boite = () => P.D && (P.D.querySelector(".defile") || P.D.scrollingElement);
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  const C = window.CALQUE = { pret: null, etat: null };
+
+  /* ---- reprise de SON site (copie de perso-vrai.js, sans l'enregistrement automatique) ---- */
+  function remetCharms(L) { const b = boite(); if (!b) return; P.D.querySelectorAll(".lgn-st").forEach(x => x.remove());
+    const k = b.clientWidth / (L[0].w || b.clientWidth || 390);
+    L.forEach((c, i) => { const eto = c.n === "__etoile", s = c.s * k, el = P.D.createElement(eto ? "div" : "img");
+      el.className = "lgn-sticker" + (eto ? " lgn-etoile" : ""); el.dataset.n = c.n;
+      if (eto) { el.dataset.g = "r" + i; el.innerHTML = `<i style="animation-delay:${(-(i * .37) % 1.6).toFixed(2)}s">✦</i>`; } else { el.src = "../loginail-site/charms/" + String(c.n).replace(/[^a-z0-9-]/gi, "") + ".webp"; el.draggable = false; }
+      el._s = s; el._r = c.r || 0; el._f = c.f === -1 ? -1 : 1;
+      el.style.cssText = `position:absolute;z-index:9000;left:${c.x / 100 * b.clientWidth - s / 2}px;top:${c.y * k - s / 2}px;width:${s}px;height:${s}px;rotate:${el._r}deg;${el._f === -1 ? "scale:-1 1;" : ""}touch-action:none;cursor:grab;user-select:none;${eto ? "" : "filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));"}`;
+      b.appendChild(el); }); }
+  let charmsAttente = null;
+  P.reprend = () => {
+    const br = evalW(`typeof BR!=="undefined"&&BR?JSON.parse(JSON.stringify({entete:BR.entete,police:BR.police,fond:BR.fond,couleur:BR.couleur,vif:BR.vif,nomc:BR.nomc,blocs:BR.blocs,libre:BR.libre,stickers:BR.stickers})):null`);
+    if (!br || !br.entete) return false;
+    Object.assign(P.etat, { entete: br.entete, police: br.police || P.etat.police, fond: br.fond || "", couleur: br.couleur || P.etat.couleur, vif: br.vif || "", nomc: br.nomc || "noir", blocs: br.blocs || "verre" });
+    P.entete(br.entete, true);
+    if (br.police) setTimeout(() => { const b = P.D.querySelector(`#pzPol [data-p="${br.police}"]`); if (b) b.click(); }, 200);
+    if (br.libre) Object.keys(P.libre).forEach(q => { if (br.libre[q]) P.couleurLibre(q, br.libre[q]); });
+    if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers; setTimeout(() => { try { remetCharms(br.stickers); } catch (e) {} finally { charmsAttente = null; } }, 900); }
+    return true; };
+
+  /* ---- ce qu'on voit d'elle dans le site : la partie touchée est entourée, les parties « clignent » pour l'aide ---- */
+  const CSS = `html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}
+.pzPoign{display:none!important}
+.glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
+h1.glVise{border-radius:14px}
+.lgn-sticker.glVise{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22))!important}
+@keyframes glClin{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(28,43,75,0)}35%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 11px rgba(28,43,75,.22)}}
+@keyframes glClinC{0%,100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}35%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,.95))}}
+.glClin{animation:glClin .9s cubic-bezier(.2,.8,.2,1)!important}
+h1.glClin{border-radius:14px}
+.lgn-sticker.glClin{animation:glClinC .9s cubic-bezier(.2,.8,.2,1)!important}
+@media (prefers-reduced-motion:reduce){.glClin,.lgn-sticker.glClin{animation-duration:1.4s!important}}`;
+
+  const vu = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < (P.W.innerHeight || 9999); };
+  /* les parties de son site, dans l'ordre où on les cherche sous le doigt (le plus petit d'abord) */
+  C.elems = part => { const D = P.D; if (!D) return [];
+    if (part === "charms") return [...D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
+    if (part === "ecriture") return [D.querySelector(".hent .he-txt h1") || D.querySelector(".he-txt h1") || D.querySelector("h1")].filter(vu);
+    if (part === "couleur") return [D.querySelector(".hent .he-btn") || D.querySelector(".he-btn")].filter(vu);
+    if (part === "photo") { const ph = D.querySelector(".hent .he-ph") || D.querySelector(".he-ph"); const cad = ph && ph.closest(".wx-cad"); return [cad || ph].filter(vu); }
+    if (part === "carte") return [D.querySelector(".hent .he-txt") || D.querySelector(".he-txt")].filter(vu);
+    return []; };
+  const ORDRE = ["charms", "ecriture", "couleur", "photo"];
+  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : 8;
+    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; } return "fond"; };
+  /* le rectangle d'une partie (pour la visite foncée), dans le calque */
+  C.rect = part => { const el = C.elems(part)[0]; if (!el) return null; const r = el.getBoundingClientRect(), H = P.W.innerHeight, W = P.W.innerWidth;
+    const top = Math.max(0, r.top), bottom = Math.min(H, r.bottom), left = Math.max(0, r.left), right = Math.min(W, r.right);
+    return { left, top, width: right - left, height: bottom - top, rayon: P.W.getComputedStyle(el).borderRadius }; };
+  C.vise = part => { const D = P.D; if (!D) return; D.querySelectorAll(".glVise").forEach(x => x.classList.remove("glVise"));
+    if (part && part !== "fond") C.elems(part).forEach(x => x.classList.add("glVise")); };
+  C.clin = part => C.elems(part).forEach(el => { el.classList.remove("glClin"); void el.offsetWidth; el.classList.add("glClin"); setTimeout(() => el.classList.remove("glClin"), 950); });
+
+  /* ---- un style = un look (même format que looks-marie.js : f p co v nc bl lb c pos et) ---- */
+  C.capture = () => { const box = boite(), W = box.clientWidth || 390, H = box.clientHeight || 780, r1 = v => Math.round(v * 10) / 10, pos = {}, et = [];
+    P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)").forEach(im => pos[im.dataset.n] = [r1(parseFloat(im.style.left) / W * 100), r1(parseFloat(im.style.top) / H * 100), Math.round(im._s || 74), Math.round(im._r || 0), im._f === -1 ? -1 : 1]);
+    P.D.querySelectorAll(".lgn-etoile").forEach(x => et.push([r1(parseFloat(x.style.left) / W * 100), r1(parseFloat(x.style.top) / H * 100), Math.round(x._s || 20)]));
+    return { f: P.etat.fond || "", p: P.etat.police, co: P.etat.couleur, v: P.etat.vif, nc: P.etat.nomc, bl: P.etat.blocs, lb: Object.assign({}, P.libre), c: P.poses(), pos, et }; };
+  let jeton = 0;
+  /* poser un style tout entier (en arrière-plan : vite, sans rideau ni charms un par un) */
+  C.applique = async L => { const j = ++jeton, vieux = () => j !== jeton;
+    C.pretStyle = false;
+    P.poses().forEach(n => P.charm(n)); while (P.nbEtoiles()) P.enleveEtoiles();
+    P.fond(L.f || ""); await pause(260); if (vieux()) return false;
+    if (L.co) { P.etat.vif = L.v || P.etat.vif; P.couleur(L.co, true); if (L.v) P.vif(L.v); } else if (!L.f || !P.assortir()) { P.couleur("noir", true); P.vif("noirb"); }
+    if (L.nc) P.nomc(L.nc); if (L.bl) P.blocs(L.bl);
+    P.effaceLibre(); if (L.lb) Object.entries(L.lb).forEach(([q, v]) => { if (v) P.couleurLibre(q, v); });
+    if (L.p) P.police(L.p);
+    await pause(60); if (vieux()) return false;
+    const ok = P.charmsTous(), box = boite();
+    for (const c of (L.c || []).filter(x => ok.includes(x)).slice(0, P.MAX)) { if (vieux()) return false; P.charm(c);
+      const im = P.D.querySelector(`.lgn-sticker[data-n="${c}"]`), xy = L.pos && L.pos[c];
+      if (im) { im.style.animation = "none"; if (xy) { im.style.left = box.clientWidth * xy[0] / 100 + "px"; im.style.top = box.clientHeight * xy[1] / 100 + "px";
+        if (xy[2]) { im._s = xy[2]; im._r = xy[3] || 0; im._f = xy[4] || 1; im.style.width = im.style.height = im._s + "px"; im.style.rotate = im._r + "deg"; im.style.scale = im._f === -1 ? "-1 1" : ""; } } } }
+    const et = L.et || []; for (let i = 0; i < et.length; i += 3) P.etoiles();
+    [...P.D.querySelectorAll(".lgn-etoile")].forEach((x, i) => { const s = et[i]; if (!s) return x.remove(); x.style.left = box.clientWidth * s[0] / 100 + "px"; x.style.top = box.clientHeight * s[1] / 100 + "px"; x._s = s[2]; x.style.width = x.style.height = s[2] + "px"; });
+    try { box.scrollTop = 0; } catch (e) {}
+    await pause(420); if (vieux()) return false;
+    try { P.ajusteBouton && P.ajusteBouton(999); } catch (e) {}
+    C.pretStyle = true; return true; };
+
+  /* ---- les choix d'une partie ---- */
+  C.ECRITURES = ["manuscrite", "chic", "pinup", "bonbon", "seventies", "y2k", "gothique", "calligraphie", "feminine", "feutre"];   /* D127, dans cet ordre */
+  C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
+    const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
+    return l.map(k => [k, noms[k], P.famille(k)]); };
+  C.police = k => { P.police(k); };
+  C.fonds = () => P.fonds();
+  C.vignetteFond = i => { try { return P.vignetteFond(i); } catch (e) { return ""; } };
+  C.fond = n => { P.fond(n, true); };   /* les couleurs suivent le fond (D124) */
+  /* « Ta couleur » : les couleurs du bouton qui vont avec son fond (sa couleur dominante, son accent et les couleurs de son dessin) */
+  const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
+  const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
+  C.couleurs = () => { const vifs = P.vifs().filter(v => v[0] !== "blancb" && v[1]); if (!vifs.length) return [];
+    const f = P.fonds().find(x => x[0] === P.etat.fond), cibles = [];
+    if (f) { const dom = (window.TEINTES_FONDS || {})[f[0]]; [dom, f[4], ...((f[1] || "").match(/#[0-9a-f]{6}/gi) || []).slice(0, 8)].forEach(c => c && cibles.push(c)); }
+    const l = []; const ajoute = k => { if (k && !l.includes(k) && vifs.some(v => v[0] === k)) l.push(k); };
+    ajoute(P.etat.vif);
+    cibles.forEach(c => { const v = vifs.reduce((m, x) => dist(x[1], c) < dist(m[1], c) ? x : m); ajoute(v[0]); });
+    ["noirb", "bordeauxb", "framboiseb", "chocob", "marineb", "sapinb"].forEach(k => l.length < 6 && ajoute(k));
+    return l.slice(0, 7).map(k => [k, (vifs.find(v => v[0] === k) || [k, "#1E1C1B"])[1]]); };
+  C.couleur = k => { P.vif(k); };
+  C.charmsChoix = () => { const tous = P.charmsTous(), l = []; const ajoute = n => { if (tous.includes(n) && !l.includes(n)) l.push(n); };
+    P.poses().forEach(ajoute); (window.LOOKS_MARIE || parent.LOOKS_MARIE || []).forEach(L => (L.c || []).forEach(ajoute)); (P.POP || []).forEach(ajoute);
+    return l.slice(0, 80); };
+  C.poses = () => P.poses();
+  C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
+  C.MAX = P.MAX;
+  C.entete = () => P.etat.entete;
+  C.forme = k => { if (P.etat.entete === k) return; P.entete(k); };
+  C.photos = async fichiers => { try { return await P.litPhotos(fichiers); } catch (e) { return 0; } };
+  C.nom = () => P.nomSalon();
+  C.D = () => P.D; C.W = () => P.W;
+
+  /* ---- enregistrer (même méthode que perso-vrai.js : la boîte [data-pf] du site + __pzEtat, puis son brouillon) ---- */
+  function stickers() { const b = boite(); if (!b) return []; const w = b.clientWidth || 390;
+    return [...P.D.querySelectorAll(".lgn-sticker")].filter(x => x.dataset.n).map(x => { const s = x._s || x.offsetWidth || 74;
+      const o = { n: x.dataset.n, x: +((parseFloat(x.style.left) + s / 2) / w * 100).toFixed(2), y: Math.round(parseFloat(x.style.top) + s / 2), s: Math.round(s), r: Math.round(x._r || 0), w };
+      if (x._f === -1) o.f = -1; return o; }); }
+  C.enregistre = () => { if (!P.W) return false;
+    const plus = { entete: P.etat.entete, nomc: P.etat.nomc || "noir", blocs: P.etat.blocs || "verre", vif: P.etat.vif || "", libre: Object.assign({}, P.libre), stickers: charmsAttente || stickers(), charms: [] };
+    try { const dc = P.W.LGN_DECOR && P.W.LGN_DECOR.etat(); if (dc) Object.assign(plus, { forme: dc.forme, formeD: dc.formeD, effets: dc.effets, cadrage: dc.cadrage || null }); } catch (e) {}
+    return evalW(`(()=>{if(typeof BR==="undefined"||!BR)return false;const box=document.querySelector("[data-pf]");
+      if(box)Object.assign(BR,{style:box._st>3?1:box._st,epure:box._st===4,coffin:box._st===5,arrondi:box._st===6,couleur:box._c,mode:box._m});
+      Object.assign(BR,window.__pzEtat?__pzEtat():{},${JSON.stringify(plus)});
+      try{localStorage.setItem("loginail-brouillon",JSON.stringify(BR));return true}catch(e){return "plein"}})()`); };
+
+  /* ---- départ ---- */
+  const fr = document.getElementById("site");
+  C.pret = P.branche(fr).then(async () => {
+    try { const st = P.D.createElement("style"); st.textContent = CSS; P.D.head.appendChild(st); } catch (e) {}
+    try { P.modeCliente(true); } catch (e) {}
+    await pause(charmsAttente ? 1150 : 350);
+    try { const b = boite(); if (b) b.scrollTop = 0; } catch (e) {}
+    C.pretStyle = true;
+    return C; });
+})();
