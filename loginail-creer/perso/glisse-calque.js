@@ -35,6 +35,8 @@
   /* ---- ce qu'on voit d'elle dans le site : la partie touchée est entourée, les parties « clignent » pour l'aide ---- */
   const CSS = `html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}
 .pzPoign{display:none!important}
+/* 15/12 nuit (Marie : « un rond bizarre qui apparaît dans À propos ») : le bouton menu rond du site flottait en haut à droite, sous la coche */
+.lm-btn{display:none!important}
 .glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
 h1.glVise{border-radius:14px}
 .lgn-sticker.glVise{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22))!important}
@@ -62,8 +64,19 @@ h1.glClin{border-radius:14px}
     if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
     return []; };
   const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta"];
+  /* 15/12 nuit (Marie : « quand je clique sur Première visite, faut pas que ça me demande de changer le fond ; le fond, que quand je touche
+     le fond, à gauche, à droite, en haut ») : « fond » seulement là où on voit vraiment le fond (les bords, le haut, entre deux parties) ;
+     toucher une partie qui n'a pas de choix (Première visite, Le salon, un titre, un texte…) = rien (null) */
+  const surLeFond = (x, y) => { const D = P.D, W = P.W; if (!D) return false;
+    const el = D.elementFromPoint(x, y); if (!el) return true;
+    if (el === D.documentElement || el === D.body || el.matches(".defile, .ecran, .tel, .col, .rangee")) return true;
+    /* l'emballage transparent d'une partie (le haut du site) : on est entre ses morceaux, donc sur le fond */
+    if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
+      return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
+    return false; };
   C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : 8;
-    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; } return "fond"; };
+    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
+    return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
   C.rect = part => { const el = C.elems(part)[0]; if (!el) return null; const r = el.getBoundingClientRect(), H = P.W.innerHeight, W = P.W.innerWidth;
     const top = Math.max(0, r.top), bottom = Math.min(H, r.bottom), left = Math.max(0, r.left), right = Math.min(W, r.right);
@@ -156,10 +169,13 @@ h1.glClin{border-radius:14px}
 
   /* ---- la forme de sa photo : Sans cadre, En grand, puis les formes du studio d'avant (formes-photo.js : sa photo découpée) ---- */
   C.formeOn = () => { const L = deco(); let f = ""; try { f = L ? L.etat().forme : ""; } catch (e) {} return P.etat.entete === "cadre" ? (f || "c1") : P.etat.entete; };   /* « cadre » sans forme = le Carré (n° 1), comme le studio d'avant */
-  C.formePhoto = (k, d) => { const L = deco();
-    if (d) { if (P.etat.entete !== "cadre") P.entete("cadre"); if (L) setTimeout(() => L.forme(k, d), P.etat.entete === "cadre" ? 0 : 60); return; }
+  /* 15/12 nuit (Marie : « ça met grave du temps à se charger ») : une forme découpée sur la même en-tête = juste la découpe, tout de suite ;
+     changer d'en-tête (Sans cadre, En grand) redessine le site sous une copie figée qu'on lève dès que c'est stable (0,15 s au lieu de 0,42 s au moins) */
+  const changeEntete = (k, vite) => { if (vite) { P.rideau(150, 900); P.entete(k, true); } else P.entete(k); };
+  C.formePhoto = (k, d, vite) => { const L = deco();
+    if (d) { const deja = P.etat.entete === "cadre"; if (!deja) changeEntete("cadre", vite); if (L) { if (deja) L.forme(k, d); else setTimeout(() => L.forme(k, d), 60); } return; }
     if (L) try { L.forme("", ""); } catch (e) {}
-    if (P.etat.entete !== k) P.entete(k); };
+    if (P.etat.entete !== k) changeEntete(k, vite); };
   C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
 
   /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
@@ -169,8 +185,18 @@ h1.glClin{border-radius:14px}
 
   /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
   C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; return part === "presta" ? c.p : c.r; };
-  C.metDesign = (part, v) => garde(() => { evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); })
-    .then(() => { try { const s = P.D.querySelector(".defile > .sec." + (part === "presta" ? "e-presta" : "e-real")); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {} });
+  /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
+     le site se redessine, et la partie reste EXACTEMENT où elle était à l'écran (même image, puis recalée pendant que les photos arrivent) */
+  const resteSur = (cls, fn) => { const b = boite(), s0 = P.D.querySelector(".defile > .sec." + cls);
+    const y0 = s0 ? s0.getBoundingClientRect().top : null, cale = () => { try { const s = P.D.querySelector(".defile > .sec." + cls), bx = boite(); if (!s || !bx || y0 == null) return;
+      bx.style.scrollBehavior = "auto"; const dy = s.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) bx.scrollTop += dy; } catch (e) {} };
+    fn(); try { P.calme(); } catch (e) {}
+    if (y0 == null) { setTimeout(() => { try { const s = P.D.querySelector(".defile > .sec." + cls); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {} }, 400); return; }   /* la partie n'existait pas encore : on y va */
+    /* recalée à CHAQUE image pendant 1,4 s (le site finit de se dessiner, les photos arrivent) : elle ne saute jamais, même un instant */
+    cale(); const t0 = performance.now(), boucle = () => { cale(); if (performance.now() - t0 < 1400) requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+    [60, 160, 350, 700, 1100].forEach(t => setTimeout(cale, t)); };
+  C.metDesign = (part, v) => garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
 
   /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
   const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
@@ -182,9 +208,8 @@ h1.glClin{border-radius:14px}
     if (quoi === "real") evalW(`(()=>{const L=${j};BR.photos=BR.photos||[];BR.photos.unshift(...L.map(u=>({url:u,auteurs:[]})));BR.principale=(BR.principale||0)+L.length;if(BR.salon!=null)BR.salon+=L.length})()`);
     else if (quoi === "moi") evalW(`BR.quiPhoto=${j}[0]`);
     else if (quoi === "salon") evalW(`(()=>{const u=${j}[0];BR.photos=BR.photos||[];if(BR.salon!=null&&BR.photos[BR.salon])BR.photos[BR.salon]={url:u,auteurs:[]};else{BR.photos.push({url:u,auteurs:[]});BR.salon=BR.photos.length-1}})()`);
-    await garde(() => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); });
-    await pause(400);
-    try { const s = P.D.querySelector(".defile > .sec." + ({ real: "e-real", moi: "e-moi", salon: "e-salon" })[quoi]); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {}
+    const cls = ({ real: "e-real", moi: "e-moi", salon: "e-salon" })[quoi];
+    await garde(() => resteSur(cls, () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
     return L.length; };
 
   /* ---- la couleur de la carte cadeau (BR.cadeauCouleur, carte + boutons, texte clair ou foncé) ---- */

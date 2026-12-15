@@ -261,7 +261,12 @@
      posée à la main par la pro ce jour-là (BR.pauses["AAAA-MM-JJ"] = minutes) → elle ne bouge plus.
      Sinon elle se met, parmi les places libres, là où elle laisse le plus d'heures pour cette prestation (à égalité : la plus proche
      de son heure habituelle, puis la plus tard). Le serveur accepte toute heure qui laisse encore une place libre pour la pause. */
-  const pauseDuJour = (h, k, P, liste) => { if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
+  /* 15/12 nuit (Marie : « enlever ma pause ou modifier ma pause », « 30 minutes, 1 heure, 1 h 30, 2 heures ») : la pause d'UN jour posée dans l'appli
+     (pause-souple.js, sql/65) : BR.pauses["AAAA-MM-JJ"] = "735+60" (début + durée, même un jour sans « Je ferme le midi ») ou "non" (pas de pause ce jour-là) ;
+     "735" (début, durée habituelle) reste lu plus bas comme avant. */
+  const pauseDuJour = (h, k, P, liste) => { const o0 = String((BR.pauses || {})[k] ?? ""); if (o0 === "non") return null;
+    const m0 = /^(\d{1,4})\+(\d{1,4})$/.exec(o0); if (m0 && +m0[2] > 0) return [+m0[1], +m0[1] + +m0[2]];
+    if (!/^\d{1,2}:\d\d/.test(h.pd || "") || !/^\d{1,2}:\d\d/.test(h.pf || "")) return null;   /* pas de pause ce jour-là */
     const pd = minutes(h.pd), pf = minutes(h.pf); if (!(pf > pd)) return null;
     const z = pf - pd, o = (BR.pauses || {})[k]; if (/^\d{1,4}$/.test(String(o ?? ""))) return [+o, +o + z];
     const ouv = h.d ? minutes(h.d) : 0, fer = h.f ? minutes(h.f) : 1440, w0 = Math.max(ouv, pd - 60), w1 = Math.min(fer, pf + 60); if (w1 - w0 < z) return [pd, pf];
