@@ -121,6 +121,9 @@ h1.glClin{border-radius:14px}
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
   C.entete = () => P.etat.entete;
+  /* descendre dans le site (petit téléphone : le bouton est plus bas) */
+  C.haut = y => { const b = boite(); if (!b) return 0; if (y != null) { b.style.scrollBehavior = "auto"; b.scrollTop = Math.max(0, Math.min(y, b.scrollHeight - b.clientHeight)); } return b.scrollTop; };
+  C.hautMax = () => { const b = boite(); return b ? Math.max(0, b.scrollHeight - b.clientHeight) : 0; };
   C.forme = k => { if (P.etat.entete === k) return; P.entete(k); };
   C.photos = async fichiers => { try { return await P.litPhotos(fichiers); } catch (e) { return 0; } };
   C.nom = () => P.nomSalon();

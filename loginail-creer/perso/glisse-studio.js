@@ -124,6 +124,17 @@
       fin: () => { anim = null; if (cible) basculer(cible < 0 ? 1 : -1); } });
   }
 
+  /* ---------- descendre dans le site (avec l'élan du doigt) ---------- */
+  let animV = null;
+  function defiler(vy) {
+    const C = API(cur); if (!C || moinsAnim || Math.abs(vy) < 60) return;
+    const de = C.haut(), vers = Math.max(0, Math.min(C.hautMax(), de - projeter(vy)));
+    if (Math.abs(vers - de) < 1) return;
+    animV = Ressort({ de, vers, v: -vy, reponse: 0.6, amort: 1, prec: 0.5, maj: y => C.haut(y), fin: () => { animV = null; } });
+  }
+  /* au moment de glisser, les styles voisins se mettent à la même hauteur que le sien */
+  function alignerVoisins() { const C = API(cur); if (!C) return; const y = C.haut(); [prev, next].forEach(c => { const V = API(c); if (V) try { V.haut(y); } catch (e) {} }); }
+
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
   function partieSous(x, y) { const C = API(cur); if (!C) return "fond"; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return "fond"; } }
@@ -139,6 +150,7 @@
     try { scene.setPointerCapture(e.pointerId); } catch (_) {}
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: null, d0: d, suivi: Suivi() };
     g.suivi.ajoute(e.clientX, e.clientY);
+    if (animV) { animV.stop(); animV = null; }   /* le défilement s'arrête sous le doigt */
     if (anim) { anim.stop(); anim = null; g.d0 = d; g.mode = "h"; }   /* attrapé en plein vol */
   });
   scene.addEventListener("pointermove", e => {
@@ -146,10 +158,11 @@
     g.suivi.ajoute(e.clientX, e.clientY);
     let dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
     if (!g.mode) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; }
-      else if (Math.abs(dy) > 10) g.mode = "v";
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
+      else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0; }
     }
     if (g.mode === "h") { d = g.d0 + dx; rendreD(); }
+    else if (g.mode === "v") { const C = API(cur); if (C) C.haut(g.s0 - (e.clientY - g.y0)); }
   });
   function fin(e, annule) {
     if (!g || e.pointerId !== g.id) return;
@@ -164,6 +177,7 @@
     }
     if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { ouvrir(partieSous(e.clientX, e.clientY)); return; }
     if (gg.mode === "h") lacher(annule ? 0 : gg.suivi.vitesse()[0], gg.d0);
+    else if (gg.mode === "v") { if (!annule) defiler(gg.suivi.vitesse()[1]); }
     else if (d !== 0) lacher(0, gg.d0);
   }
   scene.addEventListener("pointerup", e => fin(e, false));
@@ -434,7 +448,7 @@
   }
 
   /* ---------- départ ---------- */
-  window.__etat = () => ({ d, anim: !!anim, g: g ? g.mode : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
+  window.__etat = () => ({ d, anim: !!anim || !!animV, g: g ? g.mode : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
   window.__glisse = { styles, API, get cur() { return cur; }, get next() { return next; }, get prev() { return prev; } };
   $("points").innerHTML = styles.map(() => "<i></i>").join("");
   envoie({ loginail: "croix", vue: false });   /* l'appli cache son propre « ‹ » : le nôtre est en haut à gauche */
