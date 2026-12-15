@@ -125,6 +125,13 @@
   .rs label input:checked::after{content:"";width:9px;height:5px;border-left:1.6px solid #F6F3EF;border-bottom:1.6px solid #F6F3EF;transform:rotate(-45deg) translate(1px,-1px)}
   .rs .go{width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--rs);color:#F6F3EF;font:500 13px Jost;letter-spacing:.18em;cursor:pointer}
   .rs .go:disabled{opacity:.35;cursor:default}
+  .rs .pp-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;border:0;border-radius:999px;padding:15px;background:#FFC439;color:#111;font:500 16px Jost;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
+  .rs .pp-go:active{transform:scale(.97)}
+  .rs .pp-mot{font:italic 700 17px/1 Verdana,Arial,sans-serif;color:#003087}.rs .pp-mot em{font-style:italic;color:#009CDE}
+  .rs .pp-etape{margin:14px 0 4px;padding:16px;border-radius:18px;background:#FAF7F2;text-align:left}
+  .rs .pp-etape b{display:block;font:500 16px/1.3 Jost;color:#1e1c1b}
+  .rs .pp-etape p{margin:6px 0 0;font:400 13.5px/1.45 Jost;color:#5d554e}
+  @media (prefers-reduced-motion:reduce){.rs .pp-go{transition:none}}
   .rs .apay{width:100%;margin-top:16px;border:0;border-radius:999px;padding:15px;background:#000;color:#fff;font:500 19px -apple-system,system-ui,sans-serif;cursor:pointer}
   .rs .ou{display:flex;align-items:center;gap:12px;margin:14px 0 0;font:400 12.5px Jost;color:#8a8076}.rs .ou::before,.rs .ou::after{content:"";flex:1;height:1px;background:rgba(30,28,27,.15)}
   .rs .chg{margin:0 0 6px;padding:14px 16px;border-radius:18px;background:#F6E4E2;color:#7E2F2F;text-align:center;font:400 14px/1.45 Jost;overflow-wrap:anywhere}
@@ -274,6 +281,13 @@
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
   /* 11/12 : on réserve dès « Vos coordonnées » (vrai site, ou exemple sans acompte à payer) */
+  /* 15/12 (D297) : la pro prend l'acompte par SON lien PayPal.me : la cliente paie après avoir réservé, la pro confirme dans l'appli.
+     Rien n'est marqué « payé » ici : le site ne peut pas le savoir. */
+  const paypal = () => { const g = BR.regles || {}; return g.acompte !== false && g.paiement === "paypal" && /^[A-Za-z0-9]{1,20}$/.test(g.paypal || "") && +R.acompte > 0 && !aPayer() ? g.paypal : ""; };
+  const lienPaypal = () => `https://paypal.me/${paypal()}/${String(Math.round(+R.acompte * 100) / 100)}EUR`;
+  const LOGO_PP = `<i class="pp-mot">Pay<em>Pal</em></i>`;
+  const blocPaypal = () => `<div class="pp-etape"><b>Dernière étape : l’acompte de ${euros(R.acompte)}</b><p>Il est déduit du prix le jour du rendez-vous. Le salon confirme votre rendez-vous dès qu’il l’a reçu.</p>
+    <a class="pp-go" href="${lienPaypal()}" target="_blank" rel="noopener">Payer ${euros(R.acompte)} avec ${LOGO_PP}</a></div>`;
   const direct = () => (REEL && !aPayer()) || !R.acompte;   /* 22/11 (D97) : avec la carte, l'acompte se paie à l'étape 4 */
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
   const versGps = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue, PA = A && A.position;
@@ -402,6 +416,7 @@
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
       <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
+      ${paypal() ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Après la réservation, l’acompte de <b>${euros(R.acompte)}</b> se paie par PayPal.</p>` : ""}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { majSugg(); rf.dispatchEvent(new Event("input")); }
@@ -418,6 +433,10 @@
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
     else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
+    else if (etape === 4 && paypal()) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
+      <div class="recap">${detail()}<div><span>Acompte à payer</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
+      <button class="pp-go" data-paye>Payer ${euros(R.acompte)} avec ${LOGO_PP}</button>
+      <p class="petit">Simulation : aucun argent n’est pris. Sur le vrai site, la cliente paie sur votre page PayPal après avoir réservé.</p>`;
     else if (etape === 4) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>Acompte à payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
       <button class="apay" data-paye><svg viewBox="0 0 17 20" style="width:17px;height:20px;vertical-align:-3px;margin-right:3px"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.4zM11.5 2.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Pay</button><div class="ou"><span>ou par carte</span></div>
@@ -425,7 +444,7 @@
       <button class="go" data-paye>PAYER L’ACOMPTE</button>
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
-      <h2 style="margin-top:14px">${R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${fin()}
+      <h2 style="margin-top:14px">${REEL && paypal() ? "Votre place est réservée" : R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${REEL && paypal() ? blocPaypal() : ""}${fin()}
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     const g = rf.querySelector("#rgo");
