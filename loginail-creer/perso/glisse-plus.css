@@ -21,8 +21,10 @@
 .interr.on i::after{transform:translateX(20px)}
 
 /* les pages de 8 */
-.rangee.pg{display:flex;gap:0;padding:12px 0 6px;scroll-snap-type:x mandatory;scroll-padding-inline:0}
-.rangee.pg .page{flex:none;width:100%;padding:0 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start;scroll-snap-align:start;scroll-snap-stop:always}
+/* 15/12 nuit : les pages sont posées côte à côte et glissées par le doigt (glisse-studio.js), plus par le défilement du navigateur */
+.rangee.pg{display:block;padding:12px 0 6px;overflow:hidden;scroll-snap-type:none;touch-action:none}
+.rangee.pg .pistes{display:flex;width:100%;will-change:transform}
+.rangee.pg .page{flex:none;width:100%;padding:0 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
 .rangee.pg .choix{min-width:0}
 .rangee.pg .lib{max-width:100%}
 /* noms longs (« Bulles de savon », « Demi-arche… ») : sur 2 lignes plutôt que coupés */

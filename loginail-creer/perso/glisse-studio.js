@@ -19,7 +19,7 @@
     let x = o.de, v = o.v || 0, raf = 0, avant = 0, fini = false; const cible = o.vers, prec = o.prec || 0.5;
     const h = { stop() { cancelAnimationFrame(raf); fini = true; }, get fini() { return fini; } };
     function pas(t) {
-      const dt = Math.min(0.064, (t - avant) / 1000); avant = t;
+      const dt = Math.min(0.25, (t - avant) / 1000); avant = t;   /* 15/12 nuit : une image en retard = le ressort rattrape (avant : bloqué à 64 ms, il ralentissait quand l'iPhone était occupé) */
       const n = Math.max(1, Math.ceil(dt / 0.004)), p = dt / n;
       for (let i = 0; i < n; i++) { const a = -k * (x - cible) - c * v; v += a * p; x += v * p; }
       if (Math.abs(x - cible) < prec && Math.abs(v) < prec * 6) { x = cible; v = 0; o.maj(x); fini = true; if (o.fin) o.fin(); return; }
@@ -82,14 +82,14 @@
   function rendreD() {
     const W = largeur(); let bx = null;
     cur.style.transform = prev.style.transform = next.style.transform = "";
+    /* 15/12 nuit (Marie : « faut pas que le site il bouge à droite et à gauche ») : son site ne glisse JAMAIS de côté ;
+       au premier ou au dernier style, plus d'élastique : rien ne bouge (d est bloqué à 0 dans le geste, voir borne()) */
     if (d < 0) {
       prev.style.clipPath = CACHE;
-      if (idx < N - 1) { bx = Math.max(0, W + d); next.style.clipPath = "inset(0 0 0 " + bx + "px)"; }
-      else { next.style.clipPath = CACHE; cur.style.transform = "translateX(" + elastique(d, W) + "px)"; }
+      if (idx < N - 1) { bx = Math.max(0, W + d); next.style.clipPath = "inset(0 0 0 " + bx + "px)"; } else next.style.clipPath = CACHE;
     } else if (d > 0) {
       next.style.clipPath = CACHE;
-      if (idx > 0) { bx = Math.min(W, d); prev.style.clipPath = "inset(0 " + (W - bx) + "px 0 0)"; }
-      else { prev.style.clipPath = CACHE; cur.style.transform = "translateX(" + elastique(d, W) + "px)"; }
+      if (idx > 0) { bx = Math.min(W, d); prev.style.clipPath = "inset(0 " + (W - bx) + "px 0 0)"; } else prev.style.clipPath = CACHE;
     } else { prev.style.clipPath = CACHE; next.style.clipPath = CACHE; }
     if (bx === null || bx <= 0 || bx >= W) bord.style.opacity = 0; else { bord.style.opacity = 1; bord.style.left = bx + "px"; }
     /* le nom et les points passent au style suivant dès la moitié */
@@ -114,9 +114,13 @@
     /* on prépare le voisin juste après l'image, pour ne jamais ralentir le geste */
     requestAnimationFrame(() => { if (sens > 0) preparer(next, idx + 1); else preparer(prev, idx - 1); });
   }
+  /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
+  const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
+  const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
   function lacher(v, d0) {
+    if (!d && !anim) return;
     const W = largeur(); let cible = 0; const proj = d + projeter(v);
-    if (proj < -W / 2 && idx < N - 1) cible = -W; else if (proj > W / 2 && idx > 0) cible = W;
+    if (proj < -W / 2 && d < 0) cible = -W; else if (proj > W / 2 && d > 0) cible = W;
     /* attrapé en route vers un style : on ne saute jamais par-dessus celui du milieu */
     if ((d0 < 0 && cible > 0) || (d0 > 0 && cible < 0)) cible = 0;
     if (moinsAnim) { if (cible) basculer(cible < 0 ? 1 : -1); else { d = 0; rendreD(); } return; }
@@ -138,7 +142,7 @@
 
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
-  function partieSous(x, y) { const C = API(cur); if (!C) return "fond"; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return "fond"; } }
+  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return null; } }
 
   scene.addEventListener("pointerdown", e => {
     if (g || !prete) return;
@@ -159,7 +163,7 @@
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
       else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0; }
     }
-    if (g.mode === "h") { d = g.d0 + dx; rendreD(); }
+    if (g.mode === "h") { d = borne(g.d0 + dx); rendreD(); }
     else if (g.mode === "v") { const C = API(cur); if (C) C.haut(g.s0 - (e.clientY - g.y0)); }
   });
   function fin(e, annule) {
@@ -170,10 +174,10 @@
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
       if (annule || dist > 12) return;
       const p = partieSous(e.clientX, e.clientY);
-      if (p === edition) fermer(0); else ouvrir(p);
+      if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
     }
-    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { ouvrir(partieSous(e.clientX, e.clientY)); return; }
+    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { const p = partieSous(e.clientX, e.clientY); if (p) ouvrir(p); return; }
     if (gg.mode === "h") lacher(annule ? 0 : gg.suivi.vitesse()[0], gg.d0);
     else if (gg.mode === "v") { if (!annule) defiler(gg.suivi.vitesse()[1]); }
     else if (d !== 0) lacher(0, gg.d0);
@@ -210,11 +214,49 @@
   const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
-  const enPages = (items, n) => { let h = ""; for (let i = 0; i < items.length; i += n) h += `<div class="page">${items.slice(i, i + n).join("")}</div>`; return h; };
-  function points() { const r = $("rangee"), pd = $("pdots"), nb = r.classList.contains("pg") ? r.children.length : 0;
+  /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
+     plus « à la main » du navigateur (sur l'iPhone, elles s'arrêtaient entre deux pages). Elles suivent le doigt 1 pour 1 ; au lâcher, UNE page
+     de plus ou de moins au maximum, d'un ressort, toujours posée pile (jamais deux moitiés de pages) ; aux bouts, un petit élastique. */
+  const enPages = (items, n) => { let h = ""; for (let i = 0; i < items.length; i += n) h += `<div class="page">${items.slice(i, i + n).join("")}</div>`; return `<div class="pistes">${h}</div>`; };
+  let pk = 0, px = 0, animP = null, gp = null, glisseP = 0;
+  const pages = () => $("rangee").querySelectorAll(".page").length;
+  const largP = () => $("rangee").clientWidth || 1;
+  function poseP(x) { px = x; const p = $("rangee").querySelector(".pistes"); if (p) p.style.transform = "translate3d(" + x + "px,0,0)"; }
+  function allerP(k, v) { const n = pages(); k = Math.max(0, Math.min(n - 1, k)); pk = k; majPoints();
+    if (animP) { animP.stop(); animP = null; } const vers = -k * largP();
+    if (moinsAnim || v === null) { poseP(vers); return; }
+    animP = Ressort({ de: px, vers, v: v || 0, reponse: 0.34, amort: 1, prec: 0.4, maj: poseP, fin: () => { animP = null; } }); }
+  function points() { const pd = $("pdots"), nb = $("rangee").classList.contains("pg") ? pages() : 0;
     pd.innerHTML = nb > 1 ? Array.from({ length: nb }, () => "<i></i>").join("") : ""; majPoints(); }
-  function majPoints() { const r = $("rangee"), k = Math.round(r.scrollLeft / (r.clientWidth || 1)); [...$("pdots").children].forEach((x, i) => x.classList.toggle("on", i === k)); }
-  $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("pg")) majPoints(); else if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
+  function majPoints() { [...$("pdots").children].forEach((x, i) => x.classList.toggle("on", i === pk)); }
+  $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
+  $("rangee").addEventListener("pointerdown", e => {
+    if (!$("rangee").classList.contains("pg") || gp) return;
+    gp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: px, mode: null, suivi: Suivi(), el: e.currentTarget };
+    gp.suivi.ajoute(e.clientX, e.clientY);
+    if (animP) { animP.stop(); animP = null; gp.p0 = px; gp.mode = "h"; try { gp.el.setPointerCapture(e.pointerId); } catch (_) {} }   /* rattrapée en plein vol */
+  });
+  $("rangee").addEventListener("pointermove", e => {
+    if (!gp || e.pointerId !== gp.id) return; gp.suivi.ajoute(e.clientX, e.clientY);
+    const dx = e.clientX - gp.x0, dy = e.clientY - gp.y0;
+    if (!gp.mode) { if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) { gp.mode = "h"; gp.x0 += dx > 0 ? 7 : -7; try { gp.el.setPointerCapture(e.pointerId); } catch (_) {} }
+      else if (Math.abs(dy) > 10) { gp = null; return; } }
+    if (gp.mode !== "h") return;
+    const W = largP(), mini = -(pages() - 1) * W; let x = gp.p0 + (e.clientX - gp.x0);
+    if (x > 0) x = elastique(x, W); else if (x < mini) x = mini + elastique(x - mini, W);
+    poseP(x);
+  });
+  const finP = (e, annule) => {
+    if (!gp || e.pointerId !== gp.id) return; const g0 = gp; gp = null; if (g0.mode !== "h") return;
+    glisseP = performance.now();   /* ce n'était pas un toucher : la case sous le doigt ne se choisit pas */
+    /* la page change dès qu'on la pousse un peu (un cinquième de la largeur) ou d'un petit coup rapide ; jamais plus d'une page */
+    const W = largP(), v = annule ? 0 : g0.suivi.vitesse()[0], depart = Math.round(-g0.p0 / W), bouge = px + depart * W;
+    let sens = 0; if (Math.abs(v) > 250) sens = v < 0 ? 1 : -1; else if (Math.abs(bouge) > W * 0.2) sens = bouge < 0 ? 1 : -1;
+    allerP(depart + sens, v);
+  };
+  $("rangee").addEventListener("pointerup", e => finP(e, false));
+  $("rangee").addEventListener("pointercancel", e => finP(e, true));
+  $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   let ongletPhoto = "forme", charmsListe = [], charmsVus = 0;
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
   /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
@@ -275,10 +317,11 @@
     if (part === "fond" && fPlus) feuille.style.height = "calc(350px + var(--sb))";
     r.scrollLeft = 0; r.scrollTop = 0;
     if (part === "charms") encoreCharms();
-    points();
-    /* on arrive sur la page de ce qui est choisi */
+    /* on arrive sur la page de ce qui est choisi (posée d'un coup, sans glisser) */
     const s = r.querySelector(".sel");
-    if (s && r.classList.contains("pg")) { const pg = s.closest(".page"); r.scrollLeft = [...r.children].indexOf(pg) * r.clientWidth; majPoints(); }
+    pk = 0; px = 0; if (animP) { animP.stop(); animP = null; }
+    points();
+    if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
     else if (s && part === "fond") montrer(r, s);
   }
   $("fSeg").addEventListener("click", e => {
@@ -340,6 +383,10 @@
   $("fTete").addEventListener("pointerup", finF);
   $("fTete").addEventListener("pointercancel", finF);
 
+  /* les deux autres calques reçoivent le même changement plus tard, un par un, quand son doigt ne bouge pas */
+  function ailleurs(fn, delai = 900) {
+    cal.filter(c => c !== cur && c._charge).forEach((c, i) => setTimeout(() => auCalme(() => { const X = API(c); if (X) try { fn(X); } catch (e) {} }), delai + i * 700));
+  }
   /* un choix = le site change tout de suite ; ce style garde ses retouches */
   let tCapture = 0;
   function retouche() {
@@ -353,13 +400,15 @@
     if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
-    else if (edition === "cadeau") { marquer(v); cal.forEach(c => { const X = API(c); if (X) try { X.cadeau(v); } catch (x) {} }); }
+    /* 15/12 nuit (Marie : « quand on clique sur arche, en grand, carré… ça met grave du temps ») : le choix se pose d'abord sur SON site,
+       tout seul ; les deux styles d'à côté le reçoivent après, quand plus rien ne bouge (avant : les trois en même temps = trois fois plus long) */
+    else if (edition === "cadeau") { marquer(v); C.cadeau(v); ailleurs(X => X.cadeau(v)); }
     else if (edition === "photo" && ongletPhoto === "effets") { const on = !b.classList.contains("sel"); b.classList.toggle("sel", on);
-      cal.forEach(c => { const X = API(c); if (X) try { X.effet(v, on); } catch (x) {} }); }
-    else if (edition === "photo") { marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
-      cal.forEach(c => { const X = API(c); if (X) try { X.formePhoto(v, d); } catch (x) {} }); }
+      C.effet(v, on); ailleurs(X => X.effet(v, on)); }
+    else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
+      C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
     else if (edition === "real" || edition === "presta") { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
-      C.metDesign(part, v).then(() => { viser(true); cal.forEach((c, i) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X) X.metDesign(part, v).catch(() => {}); }, 400 + i * 500); }); });
+      C.metDesign(part, v).then(() => { viser(true); ailleurs(X => X.metDesign(part, v).catch(() => {})); });
       bulle("C'est changé sur ton site"); }
     else if (edition === "charms") {
       const avant = C.poses().length; C.charm(v); const po = C.poses();
@@ -426,6 +475,10 @@
   const secours = setTimeout(() => { if (!prete) location.replace(URL_ANCIEN); }, 25000);   /* son site ne vient pas : le studio d'avant */
   /* Son site est lourd (le vrai pret.html) : pendant qu'un calque se charge, l'écran peut saccader. On charge donc SON site et le style d'après
      derrière l'attente (l'appli garde son animation d'ouverture jusqu'à « studio-pret »), puis le 3e calque. */
+  /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu ») : SON site se montre dès qu'il est prêt ;
+     le style d'après ne se prépare qu'ensuite, quand son doigt ne bouge pas (sinon le geste saccaderait), puis le 3e calque. */
+  window.__temps = { debut: performance.now() };
+  const auCalme = fn => { const t = () => { if (g || gp || gf || anim || animV || animQ || animP) setTimeout(t, 300); else fn(); }; t(); };
   const pretPour = (c, i) => new Promise(ok => { const t0 = Date.now(), t = () => { if (c._pour === i || Date.now() - t0 > 7000) ok(); else setTimeout(t, 80); }; t(); });
   charge(cur).then(C => {
     clearTimeout(secours);
@@ -433,14 +486,13 @@
     cur._i = cur._pour = 0;
     copieStyles(C);
     majNom(0, false);
-    preparer(next, 1);
-    return pretPour(next, 1);
-  }).then(() => {
-    prete = true;
+    prete = true; window.__temps.site = performance.now();
     $("attente").classList.add("parti");
     envoie({ loginail: "studio-pret" });
-    /* le 3e calque (il servira au style d'après le suivant) */
-    setTimeout(() => { charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; }); }, 400);
+    setTimeout(() => auCalme(() => { preparer(next, 1); pretPour(next, 1).then(() => {
+      window.__temps.voisin = performance.now();
+      /* le 3e calque (il servira au style d'après le suivant) */
+      setTimeout(() => auCalme(() => charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })), 400); }); }), 700);
   });
-  addEventListener("resize", () => { rendreD(); rendreQ(); });
+  addEventListener("resize", () => { rendreD(); rendreQ(); if ($("rangee").classList.contains("pg")) allerP(pk, null); });
 })();
