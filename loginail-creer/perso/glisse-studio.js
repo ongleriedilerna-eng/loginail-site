@@ -203,29 +203,88 @@
     (window.VEDETTES_FONDS || []).forEach(ajoute); LOOKS.forEach(L => ajoute(L.f)); F.forEach(f => l.length < 90 && ajoute(f[0]));
     return (listeFonds = l.map(n => [n, ix[n]]));
   }
-  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms" };
-  const AIDES = { ecriture: "", fond: "Les couleurs suivent ton fond", couleur: "Elles vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever" };
+  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau" };
+  const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "La couleur de ta carte" };
+  /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
+  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
+  /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
+  const enPages = (items, n) => { let h = ""; for (let i = 0; i < items.length; i += n) h += `<div class="page">${items.slice(i, i + n).join("")}</div>`; return h; };
+  function points() { const r = $("rangee"), pd = $("pdots"), nb = r.classList.contains("pg") ? r.children.length : 0;
+    pd.innerHTML = nb > 1 ? Array.from({ length: nb }, () => "<i></i>").join("") : ""; majPoints(); }
+  function majPoints() { const r = $("rangee"), k = Math.round(r.scrollLeft / (r.clientWidth || 1)); [...$("pdots").children].forEach((x, i) => x.classList.toggle("on", i === k)); }
+  $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("pg")) majPoints(); else if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
+  let ongletPhoto = "forme", charmsListe = [], charmsVus = 0;
+  const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
+  /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
+  function vignetteForme(k, PH) { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES;
+    if (k === "hsans") return `<span class="ph-mini" style="background-image:url('${esc(PH)}');-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)"></span>`;
+    if (k === "wfeuille") return `<span class="ph-mini" style="background-image:url('${esc(PH)}');bottom:30%"></span><i class="ph-carte"></i>`;
+    const e = CE && CE.liste[+String(k).slice(1) - 1]; if (!e) return ""; const id = "gf" + k;
+    return `<svg viewBox="5 8 50 60" width="42" height="50"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${esc(PH)}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; }
+  const DESSINS = {
+    photos: '<b style="left:10%;right:10%;top:12%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:40%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:68%;height:22%;border-radius:5px"></b>',
+    cases: '<b style="left:10%;width:37%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="right:10%;width:37%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="left:10%;width:37%;top:54%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="right:10%;width:37%;top:54%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b>',
+    lignes: '<b style="left:10%;right:10%;top:12%;height:76%;border-radius:7px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="left:18%;right:18%;top:26%;height:3px"></b><b style="left:18%;right:18%;top:44%;height:3px"></b><b style="left:18%;right:18%;top:62%;height:3px"></b><b style="left:18%;right:18%;top:80%;height:3px;opacity:0"></b>',
+    carrousel: '<b style="left:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b><b style="left:24%;width:52%;top:16%;height:68%;border-radius:7px"></b><b style="right:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b>',
+    polaroids: '<b style="left:20%;width:54%;top:18%;height:58%;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;rotate:8deg"></b><b style="left:24%;width:54%;top:22%;height:58%;border-radius:3px;background:#B7C6DE;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 2px 6px rgba(28,43,75,.25);rotate:-5deg"></b>',
+    stories: '<b style="left:14%;right:14%;top:8%;height:84%;border-radius:8px"></b><b style="left:20%;width:18%;top:13%;height:2px;background:#fff"></b><b style="left:41%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b><b style="left:62%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b>' };
+  const NOMS_DESIGNS = { presta: [["photos", "Avec photos"], ["cases", "Les cases"], ["lignes", "Les lignes"]], real: [["carrousel", "Le carrousel"], ["polaroids", "Les polaroïds"], ["stories", "Les stories"]] };
+  function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
+    if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
+    const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
+    r.insertAdjacentHTML("beforeend", l.map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join("")); }
+  const aideCharms = C => { const n = C.poses().length; $("fAide").textContent = n ? `${n} posé${n > 1 ? "s" : ""} sur ${C.MAX} · touche pour en ajouter ou en enlever` : `Jusqu'à ${C.MAX} charms · touche pour en ajouter`; };
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
-    r.className = "rangee" + (part === "charms" ? " deux" : "");
-    let h = "";
+    feuille.style.height = `calc(${HAUTEURS[part] || 296}px + var(--sb))`;
+    feuille.dataset.part = part;
+    r.className = "rangee";
+    $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
+    if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    let h = "", fPlus = "";
     try {
-      if (part === "ecriture") { const P = C.D(), cur0 = (C.capture() || {}).p; h = C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)).join(""); }
+      if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
+        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
+      else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
+        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
+      else if (part === "cadeau") { r.classList.add("pg"); const h0 = String(C.cadeauOn()).toLowerCase();
+        h = enPages(C.vingt().map(([k, bg, hx]) => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+      else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
+        const on = C.effetsOn(), et = C.etoilesOn();
+        $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
+        h = enPages(C.EFFETS.map(([k, ic, nom]) => choix(on.includes(k), k, ["v-eff", effetVis(k, ic)], nom)), 8); }
+      else if (part === "photo") { r.classList.add("pg"); const f0 = C.formeOn(), PH = C.photoUne(), FP = window.FORMES_PHOTO;
+        const l = [["hsans", "Sans cadre"], ["wfeuille", "En grand"]].concat(FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : []);
+        h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
+        fPlus = '<button class="btn-clair" id="autrePhoto">Changer de photo</button>'; }
+      else if (part === "real" || part === "presta") { r.classList.add("trois"); const d0 = C.design(part);
+        h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[k]}</span>`], nom)).join("");
+        if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
+      else if (part === "charms") { r.classList.add("grille"); charmsListe = C.charmsTout(); charmsVus = 0; aideCharms(C); }
       else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
         if (i0 >= 0) l.unshift([f0, i0]);   /* le sien en premier */
-        h = l.map(([n, i]) => choix(n === f0, n, ["v-fond", C.vignetteFond(i)])).join(""); }
-      else if (part === "couleur") { const v0 = C.capture().v; h = C.couleurs().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])).join(""); }
-      else if (part === "photo") { const e0 = C.entete(); const l = FORMES.slice(); if (!l.some(f => f[0] === e0)) l.unshift([e0, "La tienne", '<b style="left:14%;right:14%;top:10%;height:46%;border-radius:8px"></b><i></i>']);
-        h = l.map(f => choix(f[0] === e0, f[0], ["v-forme", `<span class="mini">${f[2]}</span>`], f[1])).join(""); }
-      else if (part === "charms") { const po = C.poses(); h = C.charmsChoix().map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join(""); }
+        h = l.map(([n, i]) => choix(n === f0, n, ["v-fond", C.vignetteFond(i)])).join("");
+        /* 15/12 soir : son site sans aucun charm = rien à toucher pour les charms → le chemin est ici */
+        if (!C.poses().length) fPlus = '<button class="btn-clair" id="versCharms">Ajouter des charms</button>'; }
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
-    $("fPlus").innerHTML = part === "photo" ? '<button class="btn-clair" id="autrePhoto">Changer de photo</button>' : "";
-    r.scrollLeft = 0;
-    const s = r.querySelector(".sel"); if (s && part !== "charms") montrer(r, s);
+    $("fPlus").innerHTML = fPlus;
+    if (part === "fond" && fPlus) feuille.style.height = "calc(350px + var(--sb))";
+    r.scrollLeft = 0; r.scrollTop = 0;
+    if (part === "charms") encoreCharms();
+    points();
+    /* on arrive sur la page de ce qui est choisi */
+    const s = r.querySelector(".sel");
+    if (s && r.classList.contains("pg")) { const pg = s.closest(".page"); r.scrollLeft = [...r.children].indexOf(pg) * r.clientWidth; majPoints(); }
+    else if (s && part === "fond") montrer(r, s);
   }
+  $("fSeg").addEventListener("click", e => {
+    const o = e.target.closest(".seg button"); if (o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
+    const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
+  });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
   function viser(on) { cal.forEach(c => { const C = API(c); if (C) try { C.vise(on && c === cur ? edition : null); } catch (e) {} }); }
@@ -251,7 +310,11 @@
     animQ = Ressort({ de: q, vers, v: v || 0, reponse: 0.4, amort: 1, prec: 0.001,
       maj: x => { q = x; rendreQ(); }, fin: () => { animQ = null; if (!vers) { edition = null; viser(false); } } });
   }
-  function ouvrir(part) { edition = part; remplir(part); viser(true); allerQ(1); }
+  let quoiPhoto = "";
+  function ouvrir(part) {
+    /* 15/12 soir (Marie) : sa photo d'« À propos » ou la photo du salon = ses photos de l'iPhone, tout de suite */
+    if (part === "moi" || part === "salon") { quoiPhoto = part; const f = $("fichier"); f.multiple = false; f.click(); return; }
+    edition = part; remplir(part); viser(true); allerQ(1); if (q) rendreQ(); }
   function fermer(v) { allerQ(0, v); }
   $("fFerme").addEventListener("click", () => fermer(0));
   ecran.addEventListener("pointerdown", e => { if (edition && e.target === ecran) fermer(0); });
@@ -290,18 +353,34 @@
     if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
-    else if (edition === "photo") { marquer(v); cal.forEach(c => { const X = API(c); if (X) try { X.forme(v); } catch (x) {} }); }
+    else if (edition === "cadeau") { marquer(v); cal.forEach(c => { const X = API(c); if (X) try { X.cadeau(v); } catch (x) {} }); }
+    else if (edition === "photo" && ongletPhoto === "effets") { const on = !b.classList.contains("sel"); b.classList.toggle("sel", on);
+      cal.forEach(c => { const X = API(c); if (X) try { X.effet(v, on); } catch (x) {} }); }
+    else if (edition === "photo") { marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
+      cal.forEach(c => { const X = API(c); if (X) try { X.formePhoto(v, d); } catch (x) {} }); }
+    else if (edition === "real" || edition === "presta") { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
+      C.metDesign(part, v).then(() => { viser(true); cal.forEach((c, i) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X) X.metDesign(part, v).catch(() => {}); }, 400 + i * 500); }); });
+      bulle("C'est changé sur ton site"); }
     else if (edition === "charms") {
       const avant = C.poses().length; C.charm(v); const po = C.poses();
       if (po.length === avant && !po.includes(v) && avant >= C.MAX) bulle("Tu as déjà " + C.MAX + " charms");
-      marquer(po); retouche();
+      marquer(po); aideCharms(C); retouche();
     }
     setTimeout(() => viser(true), 60); setTimeout(() => viser(true), 700);
   });
-  $("fPlus").addEventListener("click", e => { if (e.target.closest("#autrePhoto")) $("fichier").click(); });
+  $("fPlus").addEventListener("click", e => {
+    if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
+    if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
+    if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
     const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return;
     const C = API(cur); if (!C) return;
+    /* 15/12 soir : ses réalisations, sa photo d'À propos, la photo du salon (son site se redessine, ses charms restent) */
+    if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
+      const n = await C.ajoute(quoi, f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
+      bulle(quoi === "real" ? (n > 1 ? n + " photos ajoutées" : "Photo ajoutée") : quoi === "moi" ? "Ta photo est changée" : "La photo du salon est changée");
+      cal.forEach((c, i) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X) X.ajoute(quoi, f).catch(() => {}); }, 600 + i * 600); });
+      setTimeout(() => viser(true), 300); return; }
     const n = await C.photos(f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
     cal.forEach(c => { if (c !== cur) { const X = API(c); if (X) X.photos(f).catch(() => {}); } });
     setTimeout(() => viser(true), 700);

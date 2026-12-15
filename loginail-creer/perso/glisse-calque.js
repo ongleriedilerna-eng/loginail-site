@@ -53,8 +53,15 @@ h1.glClin{border-radius:14px}
     if (part === "couleur") return [D.querySelector(".hent .he-btn") || D.querySelector(".he-btn")].filter(vu);
     if (part === "photo") { const ph = D.querySelector(".hent .he-ph") || D.querySelector(".he-ph"); const cad = ph && ph.closest(".wx-cad"); return [cad || ph].filter(vu); }
     if (part === "carte") return [D.querySelector(".hent .he-txt") || D.querySelector(".he-txt")].filter(vu);
+    /* 15/12 soir (Marie) : les autres parties de son site qu'on touche pour les changer */
+    const sec = c => D.querySelector(".defile > .sec." + c);
+    if (part === "cadeau") return [D.querySelector(".ccs-carte")].filter(vu);
+    if (part === "real") return [sec("e-real")].filter(vu);
+    if (part === "presta") return [sec("e-presta")].filter(vu);
+    if (part === "moi") { const s = sec("e-moi"); return [(s && s.querySelector(".moi-q img")) || s].filter(vu); }
+    if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
     return []; };
-  const ORDRE = ["charms", "ecriture", "couleur", "photo"];
+  const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta"];
   C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : 8;
     if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; } return "fond"; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
@@ -95,6 +102,8 @@ h1.glClin{border-radius:14px}
 
   /* ---- les choix d'une partie ---- */
   C.ECRITURES = ["manuscrite", "chic", "pinup", "bonbon", "seventies", "y2k", "gothique", "calligraphie", "feminine", "feutre"];   /* D127, dans cet ordre */
+  /* 15/12 soir (Marie : « il faut qu'on puisse voir huit écritures, 4 en haut, 4 en bas, et on swipe ») : après les 10 de D127, les 27 choisies par Marie le 28/11 (ecritures-27.html) */
+  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe"].filter(k => !C.ECRITURES.includes(k)));
   C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
     const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
     return l.map(k => [k, noms[k], P.famille(k)]); };
@@ -117,6 +126,8 @@ h1.glClin{border-radius:14px}
   C.charmsChoix = () => { const tous = P.charmsTous(), l = []; const ajoute = n => { if (tous.includes(n) && !l.includes(n)) l.push(n); };
     P.poses().forEach(ajoute); (window.LOOKS_MARIE || parent.LOOKS_MARIE || []).forEach(L => (L.c || []).forEach(ajoute)); (P.POP || []).forEach(ajoute);
     return l.slice(0, 80); };
+  /* 15/12 soir (Marie : « je veux que ça ouvre tous les charms ») : les siens et ceux des looks d'abord, puis TOUS les autres */
+  C.charmsTout = () => { const l = C.charmsChoix(), s = new Set(l); P.charmsTous().forEach(n => { if (!s.has(n)) { s.add(n); l.push(n); } }); return l; };
   C.poses = () => P.poses();
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
@@ -128,6 +139,62 @@ h1.glClin{border-radius:14px}
   C.photos = async fichiers => { try { return await P.litPhotos(fichiers); } catch (e) { return 0; } };
   C.nom = () => P.nomSalon();
   C.D = () => P.D; C.W = () => P.W;
+
+  /* ======== 15/12 soir (Marie : « les effets ne sont plus là… remets-les », « remets le truc qu'on avait avant » pour la photo,
+     « quand elle clique sur Mes réalisations, que ça change les photos », cartes cadeaux, prestations) ======== */
+  /* ---- les effets posés sur sa photo (decor-site.js, comme le studio d'avant) + les étoiles qui brillent ---- */
+  const deco = () => { try { return P.W && P.W.LGN_DECOR; } catch (e) { return null; } };
+  C.EFFETS = [["xsavon", "🫧", "Bulles de savon"], ["zbulles", "🫧", "Bulles de charms"], ["xscint", "✨", "Scintillement"], ["zdisco", "🪩", "Boule disco"],
+    ["xperles", "📿", "Rideau de perles"], ["xbracelet", "🔗", "Bracelet"], ["xsusp", "🎐", "Charms suspendus"], ["zpluie", "🍒", "Pluie de charms"],
+    ["xcollier", "🤍", "Collier de perles"], ["xguirlande", "💡", "Guirlande"], ["xchrome", "💖", "Cœurs chromés"], ["xbokeh", "💫", "Lumières floues"],
+    ["xbonbons", "🍬", "Bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms en bulles"],
+    ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"], ["coeurparticules", "💖", "Cœur d'étincelles"]];
+  C.effetsOn = () => { const L = deco(); try { return L ? L.etat().effets.slice() : []; } catch (e) { return []; } };
+  C.effet = (k, on) => { const L = deco(); if (!L) return; const e = new Set(C.effetsOn()); if (on) e.add(k); else e.delete(k); L.effets([...e]); };
+  C.etoilesOn = () => { try { return P.nbEtoiles() > 0; } catch (e) { return false; } };
+  C.etoiles = on => { try { while (P.nbEtoiles()) P.enleveEtoiles(); if (on) { P.etoiles(); P.etoiles(); } } catch (e) {} };
+
+  /* ---- la forme de sa photo : Sans cadre, En grand, puis les formes du studio d'avant (formes-photo.js : sa photo découpée) ---- */
+  C.formeOn = () => { const L = deco(); let f = ""; try { f = L ? L.etat().forme : ""; } catch (e) {} return P.etat.entete === "cadre" ? (f || "c1") : P.etat.entete; };   /* « cadre » sans forme = le Carré (n° 1), comme le studio d'avant */
+  C.formePhoto = (k, d) => { const L = deco();
+    if (d) { if (P.etat.entete !== "cadre") P.entete("cadre"); if (L) setTimeout(() => L.forme(k, d), P.etat.entete === "cadre" ? 0 : 60); return; }
+    if (L) try { L.forme("", ""); } catch (e) {}
+    if (P.etat.entete !== k) P.entete(k); };
+  C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
+
+  /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
+  const garde = async fn => { const L = stickers(); fn(); await pause(700);
+    if (L.length && !P.D.querySelector(".lgn-sticker")) { try { remetCharms(L); } catch (e) {} } };
+  const redessine = () => { try { const b = P.D.querySelector("[data-pf]"); if (b && b._maj) b._maj(1); } catch (e) {} };
+
+  /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
+  C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; return part === "presta" ? c.p : c.r; };
+  C.metDesign = (part, v) => garde(() => { evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); })
+    .then(() => { try { const s = P.D.querySelector(".defile > .sec." + (part === "presta" ? "e-presta" : "e-real")); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {} });
+
+  /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
+  const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
+    im.onload = () => { const m = 1200, k = Math.min(1, m / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL("image/jpeg", .82)); }; im.src = r.result; }; r.readAsDataURL(fi); });
+  C.ajoute = async (quoi, fichiers) => {
+    const L = (await Promise.all([...fichiers].slice(0, quoi === "real" ? 12 : 1).map(enImage))).filter(Boolean); if (!L.length) return 0;
+    const j = JSON.stringify(L);
+    if (quoi === "real") evalW(`(()=>{const L=${j};BR.photos=BR.photos||[];BR.photos.unshift(...L.map(u=>({url:u,auteurs:[]})));BR.principale=(BR.principale||0)+L.length;if(BR.salon!=null)BR.salon+=L.length})()`);
+    else if (quoi === "moi") evalW(`BR.quiPhoto=${j}[0]`);
+    else if (quoi === "salon") evalW(`(()=>{const u=${j}[0];BR.photos=BR.photos||[];if(BR.salon!=null&&BR.photos[BR.salon])BR.photos[BR.salon]={url:u,auteurs:[]};else{BR.photos.push({url:u,auteurs:[]});BR.salon=BR.photos.length-1}})()`);
+    await garde(() => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); });
+    await pause(400);
+    try { const s = P.D.querySelector(".defile > .sec." + ({ real: "e-real", moi: "e-moi", salon: "e-salon" })[quoi]); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {}
+    return L.length; };
+
+  /* ---- la couleur de la carte cadeau (BR.cadeauCouleur, carte + boutons, texte clair ou foncé) ---- */
+  C.cadeauOn = () => evalW("BR.cadeauCouleur||''") || "";
+  C.cadeau = h => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.peintCarte(h); };
+
+  /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
+  const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };
+  C.vingt = () => { const l = C.couleurs().map(x => x[0]); P.vifs().forEach(v => { if (v[0] !== "blancb" && v[1] && !l.includes(v[0]) && l.length < 20) l.push(v[0]); });
+    return l.slice(0, 20).map(k => { const v = P.vifs().find(x => x[0] === k); return [k, v ? v[1] : "#1E1C1B", hex(v ? v[1] : "#1E1C1B")]; }); };
 
   /* ---- enregistrer (même méthode que perso-vrai.js : la boîte [data-pf] du site + __pzEtat, puis son brouillon) ---- */
   function stickers() { const b = boite(); if (!b) return []; const w = b.clientWidth || 390;
