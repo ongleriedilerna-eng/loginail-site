@@ -1,10 +1,10 @@
 /* 12/12 (Produit, D264 · D265 · D266 · D271) : le site des salons, des parties AU CHOIX DE LA PRO.
    Réglage rangé avec le site (sites.donnees, la même boîte que le reste) :
-     BR.designs = { presta: "photos" | "cases" | "lignes", real: "carrousel" | "polaroids" | "stories" }
+     BR.designs = { presta: "photos" | "cases" | "lignes", real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
    Rien de choisi (les sites d'avant) = « photos » et « carrousel » = le site d'aujourd'hui, inchangé.
-   Pour essayer sans rien enregistrer : ?dp=cases|lignes  ?dr=polaroids|stories (pages d'essai seulement).
+   Pour essayer sans rien enregistrer : ?dp=cases|lignes  ?dr=mur|stories (pages d'essai seulement).
    · « Mes prestations » : Les cases (D264 B : familles en cases, la fenêtre monte du bas) ou Les lignes (D264 C : un panneau blanc, une ligne par famille).
-   · « Mes réalisations » : Les polaroïds (D265) ou Les stories (D271).
+   · « Mes réalisations » : Le mur qui défile (16/12, à la place des polaroïds : Marie « pas trop fan ») ou Les stories (D271).
    · « Infos pratiques » (D266, pour TOUS les sites, un seul design) : « Mes horaires » + « Bon à savoir » + « Avant votre rendez-vous »
      deviennent UNE partie, 3 bulles blanches (Horaires, Bon à savoir, Avant votre rendez-vous), à la place de « Mes horaires ».
    · La photo en grand (D265, TOUS les sites) : croix ronde blanche de 44 px, le rond du menu se cache.
@@ -15,10 +15,11 @@
   if (typeof monte !== "function" || typeof D === "undefined") return;
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const q = new URLSearchParams(location.search);
-  const PRESTA = ["photos", "cases", "lignes"], REAL = ["carrousel", "polaroids", "stories"];
+  const PRESTA = ["photos", "cases", "lignes"], REAL = ["carrousel", "mur", "stories"];
   const choix = () => { const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {};
     const p = PRESTA.includes(q.get("dp")) ? q.get("dp") : PRESTA.includes(d.presta) ? d.presta : "photos";
-    const r = REAL.includes(q.get("dr")) ? q.get("dr") : REAL.includes(d.real) ? d.real : "carrousel";
+    const vr = x => x === "polaroids" ? "mur" : x;
+    const r = REAL.includes(vr(q.get("dr"))) ? vr(q.get("dr")) : REAL.includes(vr(d.real)) ? vr(d.real) : "carrousel";
     return { p, r }; };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const COCHE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -102,18 +103,20 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-fc .dz-soin{padding:9px 0;border-top:0}
 .ecran .dz-fam:not(.ouv) .dz-fc .dz-soin{visibility:hidden;transition:visibility 0s .38s}
 
-/* ===== Mes réalisations · Les polaroïds (D265) ===== */
-.ecran .dz-pol{display:grid;justify-items:center;padding:8px 0 14px}
-.ecran .dz-pc{grid-area:1 / 1;width:64%;max-width:220px;margin:0;padding:10px 10px 38px;border:0;border-radius:6px;background:#fff;box-sizing:border-box;
-  box-shadow:0 14px 30px -14px rgba(40,10,20,.45);cursor:pointer;-webkit-tap-highlight-color:transparent;
-  transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s;z-index:1;transform:rotate(2deg);opacity:0;pointer-events:none}
-.ecran .dz-pc img{display:block;width:100%;aspect-ratio:22 / 25;height:auto;object-fit:cover;border-radius:2px;pointer-events:none}
-.ecran .dz-pc[data-r="0"]{z-index:4;transform:rotate(-3deg);opacity:1;pointer-events:auto}
-.ecran .dz-pc[data-r="1"]{z-index:3;transform:translateX(19%) rotate(7deg);opacity:1}
-.ecran .dz-pc[data-r="2"]{z-index:2;transform:translateX(-20%) rotate(-10deg);opacity:1}
-.ecran .dz-pc.dz-sort{transform:translateX(73%) rotate(16deg)!important;opacity:0!important}
-.ecran .dz-pc[data-r="0"]:active{transform:rotate(-3deg) scale(.97)}
-.ecran .dz-astuce{margin:6px 0 0;text-align:center;font:400 13.5px/1.4 Jost,system-ui,sans-serif;opacity:.8}
+/* ===== Mes réalisations · Le mur qui défile (16/12, Marie : « j'aime bien le mur qui défile ») =====
+   2 rangées de photos qui glissent doucement, en sens contraire ; toucher une photo = la photo en grand. */
+.ecran .dz-mur{display:flex;flex-direction:column;gap:8px;margin:4px -20px 0;padding:2px 0;overflow:hidden}
+.ecran .dz-mur>div{display:flex;gap:8px;width:max-content;animation:dzMur 40s linear infinite}
+.ecran .dz-mur>div:nth-child(2){animation-direction:reverse;animation-duration:48s}
+.ecran .dz-mur.dz-pause>div,.ecran:has(.grand.on) .dz-mur>div{animation-play-state:paused}
+.ecran .dz-mur button{flex:none;width:132px;height:170px;margin:0;padding:0;border:0;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.06);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+.ecran .dz-mur button:active{transform:scale(.96)}
+.ecran .dz-mur img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@keyframes dzMur{to{transform:translateX(-50%)}}
+.ecran .dz-astuce{margin:10px 0 0;text-align:center;font:400 13.5px/1.4 Jost,system-ui,sans-serif;opacity:.8}
+@media (min-width:900px){.ecran .dz-mur button{width:180px;height:230px}}
+@media (prefers-reduced-motion:reduce){.ecran .dz-mur>div{animation:none}.ecran .dz-mur{overflow-x:auto;scrollbar-width:none}}
 
 /* ===== Mes réalisations · Les stories (D271) ===== */
 .ecran .dz-st{position:relative;height:460px;border-radius:22px;overflow:hidden;background:#1E1C1B;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -147,6 +150,25 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-h span:first-child{flex:none;color:#7A6D70;white-space:nowrap}
 .ecran .dz-i .dz-h span:last-child{min-width:0;text-align:right}
 .ecran .dz-i .dz-h.auj span{color:#2A2325;font-weight:700}
+.ecran .dz-i .dz-h.auj span{color:#2A2325;font-weight:700}
+/* 16/12 (Marie : « il faut revoir les horaires ») : La semaine (Les bulles, Le défilé) et Le tableau (Les lignes) */
+.ecran .dz-i .dz-sem{margin-top:12px}
+.ecran .dz-i .dz-jrs{display:flex;justify-content:space-between;gap:4px}
+.ecran .dz-i .dz-jrs button{flex:1 1 0;min-width:0;max-width:40px;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:color-mix(in srgb,var(--dz-a) 14%,#fff);color:var(--dz-a);font:600 14px/1 Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  transition:background-color .2s,color .2s,transform .12s ease-out}
+.ecran .dz-i .dz-jrs button:active{transform:scale(.92)}
+.ecran .dz-i .dz-jrs button.x{background:transparent;color:#B9AEB1;text-decoration:line-through}
+.ecran .dz-i .dz-jrs button.auj{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--dz-a)}
+.ecran .dz-i .dz-jrs button.on{background:var(--dz-a);color:#fff;text-decoration:none}
+.ecran .dz-i .dz-jh{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border-radius:16px;background:color-mix(in srgb,var(--dz-a) 8%,#fff);font:500 15px/1.35 Jost,system-ui,sans-serif}
+.ecran .dz-i .dz-jh span:first-child{flex:none;color:#7A6D70}
+.ecran .dz-i .dz-jh span:last-child{min-width:0;text-align:right}
+.ecran .dz-i .dz-tab{display:none;margin-top:8px}
+.ecran .dz-i .dz-tab .dz-h{padding:9px 12px;margin:0 -12px;border-radius:12px}
+.ecran .dz-i .dz-tab .dz-h.x span:last-child{color:#B9AEB1}
+.ecran .dz-i .dz-tab .dz-h.auj{background:var(--dz-a)}
+.ecran .dz-i .dz-tab .dz-h.auj span{color:#fff;font-weight:600}
 .ecran .dz-i .dz-adr{margin:8px 0 0;font:400 14px/1.45 Jost,system-ui,sans-serif;color:#7A6D70}
 .ecran .dz-i .dz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .ecran .dz-i .dz-btns.un{grid-template-columns:1fr}
@@ -249,22 +271,22 @@ html.iph .ecran .grand>.x{top:52px!important}
     [...sec.children].forEach(c => { if (c !== titre) c.remove(); });
     const src = im => esc(im.currentSrc || im.getAttribute("src") || "");
     /* la vue en grand du site (pret.html : ecran._ouvreG), avec les photos de ce design pour glisser de l'une à l'autre */
-    const grand = k => { const mes = [...sec.querySelectorAll(".dz-r img")];
+    const grand = k => { const mes = sec._dzImgs || [...sec.querySelectorAll(".dz-r img")];
       if (typeof ecran._ouvreG === "function") return ecran._ouvreG(k, mes);
       const im = ph[k]; if (im && typeof im.onclick === "function") im.onclick(); };
     const enGrand = () => !!ecran.querySelector(".grand.on");
-    if (v === "polaroids") {
-      sec.insertAdjacentHTML("beforeend", `<div class="dz-r dz-pol">${ph.map((im, k) => `<button type="button" class="dz-pc" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img src="${src(im)}" alt="" loading="lazy"></button>`).join("")}</div>`
+    if (v === "mur") {
+      /* chaque rangée = assez de photos pour couvrir l'écran (même sur ordinateur), écrite 2 fois pour boucler sans saut */
+      const n = ph.length, tour = Math.max(n, Math.ceil(12 / n) * n), dec = Math.floor(n / 2);
+      const rang = d0 => { const l = []; for (let j = 0; j < tour; j++) l.push((j + d0) % n); return l.concat(l); };
+      const bt = k => `<button type="button" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img src="${src(ph[k])}" alt="" loading="lazy"></button>`;
+      sec.insertAdjacentHTML("beforeend", `<div class="dz-r dz-mur"><div>${rang(0).map(bt).join("")}</div><div>${rang(dec).map(bt).join("")}</div></div>`
         + (t.toucher ? `<p class="dz-astuce">${esc(t.toucher)}</p>` : ""));
-      const c = [...sec.querySelectorAll(".dz-pc")], n = c.length; let haut = 0, vu = true;
-      const place = () => c.forEach((x, j) => { const r = (j - haut + n) % n; x.dataset.r = r; x.tabIndex = r ? -1 : 0; });
-      place();
-      c.forEach((x, j) => x.addEventListener("click", () => { if (+x.dataset.r === 0) grand(j); }));
-      if (n > 1 && !calme) { visible(DF, sec, v => { vu = v; });
-        ecran._int = ecran._int || [];
-        ecran._int.push(setInterval(() => { if (!vu || enGrand() || document.hidden || !sec.isConnected) return;
-          const x = c[haut]; x.classList.add("dz-sort");
-          setTimeout(() => { haut = (haut + 1) % n; place(); x.classList.remove("dz-sort"); }, 450); }, 3200)); }
+      const mur = sec.querySelector(".dz-mur");
+      sec._dzImgs = ph.map((x, k) => mur.querySelector(`button[data-k="${k}"] img`));
+      mur.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) grand(+b.dataset.k); });
+      /* hors de l'écran : le mur s'arrête (batterie) */
+      visible(DF, mur, v => mur.classList.toggle("dz-pause", !v));
     } else if (v === "stories") {
       sec.insertAdjacentHTML("beforeend", `<div class="dz-r dz-st">${ph.map((im, k) => `<img src="${src(im)}" alt="" ${k ? 'loading="lazy"' : ""}>`).join("")}`
         + `<div class="dz-ombre"></div><div class="dz-traits">${ph.map(() => "<i><b></b></i>").join("")}</div>`
@@ -301,10 +323,16 @@ html.iph .ecran .grand>.x{top:52px!important}
     const ensuite = pl.find(p => hn < p[0]); if (ensuite) return { ok: 0, b: `${m.ouvre} ${hh(ensuite[0])}`, s: `${m.auj} · ${t.h ? t.h(...h) : ""}` };
     return { ok: 0, b: m.fPour, s: proch ? `${m.reouv} ${proch}` : "" };
   };
-  const jours = (t, m) => { const H = D.horaires || [], j = typeof auj === "number" ? auj : 0, g = [];
-    H.forEach((h, i) => { const k = h ? (t.h ? t.h(...h) : "") : (t.ferme || "Fermé"), l = g[g.length - 1]; if (l && l.k === k) { l.f = i; l.n++; l.auj = l.auj || i === j; } else g.push({ k, d: i, f: i, n: 1, auj: i === j }); });
-    const bas = s => m.bas ? s.toLowerCase() : s;
-    return g.map(x => ({ j: x.n === 1 ? t.jours[x.d] : x.n === 2 ? `${t.jours[x.d]}, ${bas(t.jours[x.f])}` : `${t.jours[x.d]} – ${bas(t.jours[x.f])}`, h: x.k, auj: x.auj })); };
+  /* La semaine (7 ronds, on touche un jour) + Le tableau (7 lignes, aujourd'hui en couleur) ; le CSS montre l'un ou l'autre selon le style */
+  const semaine = t => { const H = D.horaires || [], j = typeof auj === "number" ? auj : (new Date().getDay() + 6) % 7, fe = t.ferme || "Fermé";
+    const hs = i => H[i] ? (t.h ? t.h(...H[i]) : "") : fe, jr = t.jours || [];
+    return `<div class="dz-sem"><div class="dz-jrs">${jr.map((x, i) => `<button type="button" class="${H[i] ? "" : "x"}${i === j ? " auj on" : ""}" data-j="${i}" aria-label="${esc(x)}" aria-pressed="${i === j}">${esc(String(x).charAt(0).toUpperCase())}</button>`).join("")}</div>`
+      + `<div class="dz-jh" aria-live="polite"><span>${esc(jr[j] || "")}</span><span>${esc(hs(j))}</span></div></div>`
+      + `<div class="dz-tab">${jr.map((x, i) => `<div class="dz-h${H[i] ? "" : " x"}${i === j ? " auj" : ""}"><span>${esc(x)}</span><span>${esc(hs(i))}</span></div>`).join("")}</div>`; };
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-jrs button[data-j]"); if (!b) return;
+    const sem = b.closest(".dz-sem"), i = +b.dataset.j, ec = b.closest(".ecran"), t = txt(ec), H = D.horaires || [];
+    sem.querySelectorAll(".dz-jrs button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    const sp = sem.querySelectorAll(".dz-jh span"); sp[0].textContent = (t.jours || [])[i] || ""; sp[1].textContent = H[i] ? (t.h ? t.h(...H[i]) : "") : (t.ferme || "Fermé"); });
   const symbole = s => { const x = s.toLowerCase();
     return /parking|park|stationnement/.test(x) ? "P" : /paiement|espèce|carte|pay|cash|chèque/.test(x) ? "€" : /toilette|toilet|wc/.test(x) ? "WC" : /fauteuil|accessible|wheelchair/.test(x) ? FAUT : COCHE; };
   const court = s => { const mm = String(s).match(/^([^:]+):\s*(.+)$/); const r = mm ? mm[2].trim() : String(s).trim(); return r.charAt(0).toUpperCase() + r.slice(1); };
@@ -315,13 +343,13 @@ html.iph .ecran .grand>.x{top:52px!important}
     const avs = secDe(DF, "ul.avant");
     const t = txt(ecran), m = M[lang(ecran)];
     /* Horaires */
-    const e = etat(t, m), J = jours(t, m), tel = String(D.tel || "").replace(/[^\d+]/g, "");
+    const e = etat(t, m), tel = String(D.tel || "").replace(/[^\d+]/g, "");
     const btns = [!D.cache && D.gps && typeof itin === "string" ? `<a href="${esc(itin)}" target="_blank" rel="noopener">${esc(t.itin || "Itinéraire")}</a>` : "",
       tel ? `<a class="plein" href="tel:${esc(tel)}">${esc(t.appeler || "Appeler")}</a>` : ""].filter(Boolean);
     const salonVu = [...DF.querySelectorAll(":scope>.sec")].some(s => s.querySelector(".cadre,.cadre2,.sal-tx,.sal-dg,.sal-rd,.salc2"));
     const adr = D.cache ? `<p class="dz-adr">${esc(m.cache)}</p>` : (!salonVu && D.rue ? `<p class="dz-adr">${esc(D.rue)}, ${esc(D.cp || "")}</p>` : "");
     const b1 = `<div class="dz-carte"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
-      + J.map(x => `<div class="dz-h${x.auj ? " auj" : ""}"><span>${esc(x.j)}</span><span>${esc(x.h)}</span></div>`).join("") + adr
+      + semaine(t) + adr
       + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
     /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
     let l = []; try { l = typeof savoirListe === "function" ? savoirListe(t) : []; } catch (x) { l = []; }
@@ -378,6 +406,8 @@ html[data-d3-visite="nus"]:not(#d3) ol.visite li b{background:transparent!import
 html[data-d3-horaires="defile"]:not(#d3) .dz-i{flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;gap:12px!important;margin:0 -20px!important;padding:0 20px 6px!important;scrollbar-width:none!important;align-items:flex-start!important}
 html[data-d3-horaires="defile"]:not(#d3) .dz-i::-webkit-scrollbar{display:none}
 html[data-d3-horaires="defile"]:not(#d3) .dz-carte{flex:0 0 min(84%,420px)!important;scroll-snap-align:center!important}
+html[data-d3-horaires="lignes"]:not(#d3) .dz-sem{display:none!important}
+html[data-d3-horaires="lignes"]:not(#d3) .dz-tab{display:block!important}
 html[data-d3-horaires="lignes"]:not(#d3) .dz-i{gap:0!important}
 html[data-d3-horaires="lignes"]:not(#d3) .dz-carte{background:transparent!important;box-shadow:none!important;margin:0!important;border-radius:0!important;padding:18px 2px!important;border-bottom:1px solid rgba(0,0,0,.14)!important}
 html[data-d3-horaires="lignes"]:not(#d3) .dz-carte:last-child{border-bottom:0!important}

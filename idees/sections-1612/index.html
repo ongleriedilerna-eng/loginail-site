@@ -30,27 +30,26 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=6"></script>
+<script src="props.js?v=9"></script>
 <script>
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=nacre&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
 const PAGES = {
   presta: { nom: "Mes prestations", tels: [
-    { t: "Avec photos", s: "aujourd'hui · touche une famille", sec: "e-presta" },
-    { t: "Les cases", s: "touche une case : la liste monte", sec: "e-presta", d: "dp=cases", reco: 1 },
-    { t: "Les lignes", s: "touche une ligne : elle s'ouvre", sec: "e-presta", d: "dp=lignes" } ] },
+    { t: "Le menu", s: "tout se voit, comme une carte", sec: "e-presta", p: "presta:menu" },
+    { t: "Les onglets", s: "touche Ongles / Options", sec: "e-presta", p: "presta:onglets", reco: 1 } ] },
   real: { nom: "Mes réalisations", tels: [
-    { t: "La mosaïque", s: "à la place des polaroïds", sec: "e-real", p: "real:mosaique", reco: 1 },
-    { t: "Le mur qui défile", s: "à la place des polaroïds", sec: "e-real", p: "real:mur" } ] },
+    { t: "Le mur qui défile", s: "gardé · je le code", sec: "e-real", p: "real:mur" } ] },
   avis: { nom: "Avis", tels: [
-    { t: "Les messages", s: "à la place de « La liste »", sec: "e-avis", p: "avis:messages", reco: 1 },
-    { t: "La grande note", s: "à la place de « Un seul avis »", sec: "e-avis", p: "avis:note" } ] },
+    { t: "Le ruban", s: "les avis défilent sans s'arrêter", sec: "e-avis", p: "avis:ruban", reco: 1 },
+    { t: "La pile", s: "un avis s'envole, le suivant arrive", sec: "e-avis", p: "avis:pile" } ] },
   horaires: { nom: "Horaires", tels: [
-    { t: "La semaine", s: "pour les 3 styles", sec: "e-horaires", p: "horaires:semaine", reco: 1 },
-    { t: "Le tableau", s: "pour les 3 styles", sec: "e-horaires", p: "horaires:tableau" } ] },
+    { t: "La semaine", s: "gardée · Les bulles et Le défilé", sec: "e-horaires", p: "horaires:semaine" },
+    { t: "Le tableau", s: "gardé · Les lignes", sec: "e-horaires", p: "horaires:tableau" } ] },
   insta: { nom: "Instagram", tels: [
-    { t: "Le collage", s: "à la place de « Une grande »", sec: "e-insta", p: "insta:collage", reco: 1 },
-    { t: "Le profil", s: "à la place de « Une grande »", sec: "e-insta", p: "insta:profil" } ] } };
+    { t: "Le collage", s: "corrigé : il ne ressort plus", sec: "e-insta", p: "insta:collage" },
+    { t: "Le profil", s: "en mieux : à la une, le rond qui tourne", sec: "e-insta", p: "insta:profil2" },
+    { t: "Le post", s: "les photos changent, un cœur apparaît", sec: "e-insta", p: "insta:post", reco: 1 } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
 function taille(n) { const H = innerHeight - ong.offsetHeight - 70, Wd = (innerWidth - 20 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
