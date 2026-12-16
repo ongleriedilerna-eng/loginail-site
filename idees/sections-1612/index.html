@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choix des parties du site · 16/12</title>
+<!-- 16/12 soir (Marie, Personnaliser mon look) : « Mes prestations : montre à droite ce que ça fait quand je clique » ;
+     « les polaroïds, je suis pas fan » ; « avis : la liste j'aime pas, un seul avis non plus » ; « revoir les horaires (bulles, défilé, lignes) » ;
+     « Instagram, Une grande ne va pas ». Les téléphones = le VRAI site d'exemple (pret.html), les nouveautés posées dedans (props.js). -->
+<style>
+@font-face{font-family:'General Sans';src:url(../../loginail-site/polices/GeneralSans-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Jost';src:url(../../loginail-creer/polices/Jost-400-latin.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Jost';src:url(../../loginail-creer/polices/Jost-500-latin.woff2) format('woff2');font-weight:500}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,sans-serif;color:#1C2B4B;overflow:hidden}
+#onglets{display:flex;justify-content:center;gap:6px;padding:10px 8px 4px;flex-wrap:wrap}
+#onglets button{border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#1C2B4B;font:500 14px Jost,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(28,43,75,.12)}
+#onglets button.on{background:#1C2B4B;color:#fff}
+#scene{display:flex;justify-content:center;align-items:flex-start;gap:18px;padding:8px 10px 0}
+.tel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tel b{font:700 15px 'General Sans',Jost,sans-serif}
+.tel small{font-size:12.5px;color:#5B6785;margin-top:-4px}
+.cadre{position:relative;border-radius:34px;overflow:hidden;background:#000;padding:7px;box-shadow:0 10px 30px rgba(28,43,75,.22)}
+.cadre .vue{position:relative;overflow:hidden;border-radius:28px;background:#F6F3EF}
+.cadre iframe{position:absolute;left:0;top:0;width:393px;height:800px;border:0;transform-origin:0 0}
+.reco{background:#1C2B4B;color:#fff;font-size:11px;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-left:6px;vertical-align:2px;font-family:Jost,sans-serif;font-weight:500}
+</style>
+</head>
+<body>
+<div id="onglets"></div>
+<div id="scene"></div>
+<script src="props.js?v=6"></script>
+<script>
+const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=nacre&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise";
+/* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
+const PAGES = {
+  presta: { nom: "Mes prestations", tels: [
+    { t: "Avec photos", s: "aujourd'hui · touche une famille", sec: "e-presta" },
+    { t: "Les cases", s: "touche une case : la liste monte", sec: "e-presta", d: "dp=cases", reco: 1 },
+    { t: "Les lignes", s: "touche une ligne : elle s'ouvre", sec: "e-presta", d: "dp=lignes" } ] },
+  real: { nom: "Mes réalisations", tels: [
+    { t: "La mosaïque", s: "à la place des polaroïds", sec: "e-real", p: "real:mosaique", reco: 1 },
+    { t: "Le mur qui défile", s: "à la place des polaroïds", sec: "e-real", p: "real:mur" } ] },
+  avis: { nom: "Avis", tels: [
+    { t: "Les messages", s: "à la place de « La liste »", sec: "e-avis", p: "avis:messages", reco: 1 },
+    { t: "La grande note", s: "à la place de « Un seul avis »", sec: "e-avis", p: "avis:note" } ] },
+  horaires: { nom: "Horaires", tels: [
+    { t: "La semaine", s: "pour les 3 styles", sec: "e-horaires", p: "horaires:semaine", reco: 1 },
+    { t: "Le tableau", s: "pour les 3 styles", sec: "e-horaires", p: "horaires:tableau" } ] },
+  insta: { nom: "Instagram", tels: [
+    { t: "Le collage", s: "à la place de « Une grande »", sec: "e-insta", p: "insta:collage", reco: 1 },
+    { t: "Le profil", s: "à la place de « Une grande »", sec: "e-insta", p: "insta:profil" } ] } };
+const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
+ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
+function taille(n) { const H = innerHeight - ong.offsetHeight - 70, Wd = (innerWidth - 20 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
+function montre(k) {
+  [...ong.children].forEach(b => b.classList.toggle("on", b.dataset.k === k)); history.replaceState(null, "", "#" + k);
+  const P = PAGES[k], s = taille(P.tels.length);
+  scene.innerHTML = P.tels.map((t, i) => `<div class="tel"><b>${t.t}${t.reco ? '<span class="reco">mon choix</span>' : ""}</b><small>${t.s}</small><div class="cadre"><div class="vue" style="width:${393 * s}px;height:${800 * s}px"><iframe data-i="${i}" style="transform:scale(${s})" src="${SITE}${t.d ? "&" + t.d : ""}"></iframe></div></div></div>`).join("");
+  scene.querySelectorAll("iframe").forEach(fr => fr.addEventListener("load", () => prepare(fr, P.tels[+fr.dataset.i])));
+}
+function prepare(fr, t) {
+  const w = fr.contentWindow; let n = 0;
+  const essai = () => { n++; let ok = false;
+    try { const d = w.document, s = d.querySelector(".defile > .sec." + t.sec), b = d.querySelector(".defile");
+      if (s && b) { if (t.p && window.PROPS) window.PROPS.pose(w, t.p); b.style.scrollBehavior = "auto"; b.scrollTop += s.getBoundingClientRect().top - 40; ok = n > 6; } } catch (e) { console.warn(e); }
+    if (!ok && n < 20) setTimeout(essai, 350); };
+  setTimeout(essai, 900);
+}
+ong.addEventListener("click", e => { const b = e.target.closest("button"); if (b) montre(b.dataset.k); });
+addEventListener("resize", () => montre(location.hash.slice(1) || "presta"));
+montre(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "presta");
+</script>
+</body>
+</html>

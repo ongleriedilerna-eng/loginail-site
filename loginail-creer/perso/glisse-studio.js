@@ -208,12 +208,13 @@
     return (listeFonds = l.map(n => [n, ix[n]]));
   }
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
-    carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram" };
+    carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
+    moi: "À propos", salon: "Ton salon" };
   const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
-    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "La couleur de ta carte",
-    carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent" };
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les couleurs de ton site",
+    carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent", moi: "Quelques mots sur toi", salon: "La photo de ton salon" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
-  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256 };
+  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 362, salon: 330 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
   /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
@@ -298,19 +299,29 @@
         h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
         h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
-      else if (part === "cadeau") { r.classList.add("pg"); const h0 = String(C.cadeauOn()).toLowerCase();
-        h = enPages(C.vingt().map(([k, bg, hx]) => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+      else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
+        if (!l.length) l = C.vingt().map(x => x[2]);   /* site d'avant (sans la palette) : les 20 couleurs d'avant */
+        const h0 = String(C.cadeauOn()).toLowerCase() || l[0]; if (h0 && !l.includes(h0)) l.unshift(h0);
+        h = enPages(l.slice(0, 16).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
       else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
         const on = C.effetsOn(), et = C.etoilesOn();
         $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
         h = enPages(C.EFFETS.map(([k, ic, nom]) => choix(on.includes(k), k, ["v-eff", effetVis(k, ic)], nom)), 8); }
       else if (part === "photo") { r.classList.add("pg"); const f0 = C.formeOn(), PH = C.photoUne(), FP = window.FORMES_PHOTO;
-        const l = [["hsans", "Sans cadre"], ["wfeuille", "En grand"]].concat(FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : []);
+        /* 16/12 soir (Marie : « en grand, ça bug, ça se met sur le côté […] En grand et sans cadre, tu peux les enlever ») : seulement les formes découpées */
+        const l = FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : [];
         h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
         fPlus = '<button class="btn-clair" id="autrePhoto">Changer de photo</button>'; }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
         if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
+      /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
+      else if (part === "moi") { r.classList.add("texte"); const ph = C.photoMoi ? C.photoMoi() : "";
+        h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`;
+        fPlus = `<button class="btn-clair" id="photoMoi">${ph ? `<img class="ph-rond" src="${esc(ph)}" alt="">` : ""}Changer ta photo</button>`; }
+      else if (part === "salon") { r.classList.add("texte"); const ph = C.photoSalon ? C.photoSalon() : "";
+        h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
+        fPlus = `<button class="btn-clair" id="photoSalon">Modifier la photo</button>`; }
       else if (part === "charms") { r.classList.add("grille"); charmsListe = C.charmsTout(); charmsVus = 0; aideCharms(C); }
       else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
         if (i0 >= 0) l.unshift([f0, i0]);   /* le sien en premier */
@@ -337,33 +348,53 @@
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
   function viser(on) { cal.forEach(c => { const C = API(c); if (C) try { C.vise(on && c === cur ? edition : null); } catch (e) {} }); }
+  /* 16/12 soir : la place se mesure UNE fois au départ de l'animation (avant : à chaque image = le téléphone recalculait toute la page) */
+  let geoQ = null;
   function geoEdition() {
+    if (geoQ) return geoQ;
     const H = ecran.clientHeight, fh = feuille.offsetHeight;
     const haut = (parseFloat(getComputedStyle($("haut")).top) || 8) + 2;
     const s = Math.min(0.8, (H - fh - haut - 12) / H);
     return { s, ty: haut, fh };
   }
+  const ombre = $("ombre");
   function rendreQ() {
-    const geo = geoEdition(), s = 1 - (1 - geo.s) * q;
-    scene.style.transform = q ? "translateY(" + (geo.ty * q) + "px) scale(" + s + ")" : "";
-    scene.style.borderRadius = (q ? 34 * q / s : 0) + "px";
-    scene.style.boxShadow = q ? "0 20px 50px rgba(28,43,75," + (0.25 * q) + ")" : "";
-    feuille.style.transform = "translateY(" + ((1 - Math.min(1, q)) * (geo.fh + 30) - Math.max(0, q - 1) * 30) + "px)";
+    const geo = geoEdition(), s = 1 - (1 - geo.s) * q, tr = q ? "translate3d(0," + (geo.ty * q) + "px,0) scale(" + s + ")" : "";
+    /* 16/12 soir : seuls transform et opacité changent à chaque image (le téléphone les fait sans rien redessiner) */
+    ecran.classList.toggle("edite", q > 0.001);
+    cal.forEach(c => c.classList.toggle("vu", c === cur));
+    scene.style.transform = tr; ombre.style.transform = tr; ombre.style.opacity = Math.min(1, q);
+    feuille.style.transform = "translate3d(0," + ((1 - Math.min(1, q)) * (geo.fh + 30) - Math.max(0, q - 1) * 30 + (geo.dec || 0)) + "px,0)";
     $("haut").style.opacity = Math.max(0, 1 - q * 1.6);
     $("haut").style.pointerEvents = q > 0.5 ? "none" : "";
   }
   let qVers = 0;
   function allerQ(vers, v) {
-    if (animQ) animQ.stop(); qVers = vers;
-    if (moinsAnim) { q = vers; rendreQ(); if (!vers) { edition = null; viser(false); } return; }
-    animQ = Ressort({ de: q, vers, v: v || 0, reponse: 0.4, amort: 1, prec: 0.001,
-      maj: x => { q = x; rendreQ(); }, fin: () => { animQ = null; if (!vers) { edition = null; viser(false); } } });
+    if (animQ) animQ.stop(); if (animH) { animH.stop(); animH = null; } qVers = vers; geoQ = null; geoQ = geoEdition();
+    const pause = on => { const C = API(cur); if (C && C.pause) C.pause(on); };
+    const fini = () => { geoQ = null; pause(false); if (!vers) { edition = null; viser(false); } else viser(true); };
+    pause(true);
+    if (moinsAnim) { q = vers; rendreQ(); fini(); return; }
+    /* 16/12 soir : la partie touchée s'entoure quand la fenêtre est arrivée (avant : pendant, ça redessinait son site à chaque image) */
+    animQ = Ressort({ de: q, vers, v: v || 0, reponse: 0.36, amort: 1, prec: 0.002,
+      maj: x => { q = x; rendreQ(); }, fin: () => { animQ = null; fini(); } });
   }
   let quoiPhoto = "";
   function ouvrir(part) {
-    /* 15/12 soir (Marie) : sa photo d'« À propos » ou la photo du salon = ses photos de l'iPhone, tout de suite */
-    if (part === "moi" || part === "salon") { quoiPhoto = part; const f = $("fichier"); f.multiple = false; f.click(); return; }
-    edition = part; remplir(part); viser(true); allerQ(1); if (q) rendreQ(); }
+    /* 16/12 soir (Marie : « ça me met une bulle bizarre, Photothèque, Prendre une photo ») : À propos et Le salon ouvrent leur fenêtre en bas,
+       comme les autres parties ; les photos de l'iPhone seulement quand elle touche « Changer ta photo » / « Modifier la photo » */
+    const deja = !!edition && qVers === 1 && !animQ;
+    if (!deja) { edition = part; remplir(part); viser(false); allerQ(1); return; }
+    /* 16/12 soir : d'une partie à l'autre, la fenêtre prend sa nouvelle hauteur en glissant (avant : elle sautait d'un coup, le site aussi) */
+    if (animH) { animH.stop(); animH = null; }
+    geoQ = null; const g0 = geoEdition(), h0 = feuille.style.height; edition = part; remplir(part); viser(false); geoQ = null; const g1 = geoEdition(), h1 = feuille.style.height;
+    if (moinsAnim || Math.abs(g1.fh - g0.fh) < 2) { geoQ = null; rendreQ(); viser(true); return; }
+    /* plus petite : elle garde sa hauteur le temps de descendre (jamais de trou en bas) ; plus grande : elle monte */
+    const baisse = g1.fh < g0.fh; if (baisse) feuille.style.height = h0;
+    animH = Ressort({ de: 0, vers: 1, reponse: 0.34, amort: 1, prec: 0.002,
+      maj: t => { geoQ = { s: g0.s + (g1.s - g0.s) * t, ty: g1.ty, fh: g1.fh, dec: baisse ? (g0.fh - g1.fh) * t : (g1.fh - g0.fh) * (1 - t) }; rendreQ(); },
+      fin: () => { animH = null; if (baisse) feuille.style.height = h1; geoQ = null; rendreQ(); viser(true); } }); }
+  let animH = null;
   function fermer(v) { allerQ(0, v); }
   $("fFerme").addEventListener("click", () => fermer(0));
   ecran.addEventListener("pointerdown", e => { if (edition && e.target === ecran) fermer(0); });
@@ -372,7 +403,7 @@
   let gf = null;
   $("fTete").addEventListener("pointerdown", function (e) {
     if (e.target.closest(".ferme")) return;
-    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi() }; if (animQ) { animQ.stop(); animQ = null; }
+    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi() }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
     try { this.setPointerCapture(e.pointerId); } catch (_) {}
   });
   $("fTete").addEventListener("pointermove", e => {
@@ -423,9 +454,15 @@
     }
     setTimeout(() => viser(true), 60); setTimeout(() => viser(true), 700);
   });
+  /* son texte change sur son site pendant qu'elle écrit */
+  let tTexte = 0;
+  $("rangee").addEventListener("input", e => { if (e.target.id !== "texteMoi") return; change = true; const v = e.target.value;
+    clearTimeout(tTexte); tTexte = setTimeout(() => { const C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); }, 180); });
   $("fPlus").addEventListener("click", e => {
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
+    if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
+    if (e.target.closest("#photoSalon")) { quoiPhoto = "salon"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
     const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return; change = true;
@@ -434,6 +471,7 @@
     if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
       const n = await C.ajoute(quoi, f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
       bulle(quoi === "real" ? (n > 1 ? n + " photos ajoutées" : "Photo ajoutée") : quoi === "moi" ? "Ta photo est changée" : "La photo du salon est changée");
+      if (edition === quoi) setTimeout(() => { if (edition === quoi) remplir(quoi); }, 750);   /* la fenêtre montre la nouvelle photo */
       cal.forEach((c, i) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X) X.ajoute(quoi, f).catch(() => {}); }, 600 + i * 600); });
       setTimeout(() => viser(true), 300); return; }
     const n = await C.photos(f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }

@@ -50,7 +50,9 @@ h1.glVise{border-radius:14px}
 .glClin{animation:glClin .9s cubic-bezier(.2,.8,.2,1)!important}
 h1.glClin{border-radius:14px}
 .lgn-sticker.glClin{animation:glClinC .9s cubic-bezier(.2,.8,.2,1)!important}
-@media (prefers-reduced-motion:reduce){.glClin,.lgn-sticker.glClin{animation-duration:1.4s!important}}`;
+@media (prefers-reduced-motion:reduce){.glClin,.lgn-sticker.glClin{animation-duration:1.4s!important}}
+/* 16/12 soir : pendant que la fenêtre du bas monte ou descend, ce qui bouge dans son site attend (le téléphone n'a que le site à rapetisser) */
+html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state:paused!important}`;
 
   const vu = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < (P.W.innerHeight || 9999); };
   /* les parties de son site, dans l'ordre où on les cherche sous le doigt (le plus petit d'abord) */
@@ -67,8 +69,10 @@ h1.glClin{border-radius:14px}
     if (part === "presta") return [sec("e-presta")].filter(vu);
     /* 15/12 nuit (Marie : « on peut le faire pour tout ») : 3 looks aussi pour ces parties (designs-site.js, TROIS) */
     if (["avis", "visite", "horaires", "acces", "insta"].includes(part)) return [sec("e-" + part)].filter(vu);
-    if (part === "moi") { const s = sec("e-moi"); return [(s && s.querySelector(".moi-q img")) || s].filter(vu); }
-    if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
+    /* 16/12 soir (Marie : « quand je clique sur À propos, je devrais pouvoir écrire le texte » ; « dans le salon, juste modifier la photo ») :
+       toute la partie se touche, et ouvre sa fenêtre en bas (plus les photos de l'iPhone d'un coup) */
+    if (part === "moi") return [sec("e-moi")].filter(vu);
+    if (part === "salon") return [sec("e-salon")].filter(vu);
     return []; };
   const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta", "carte", "avis", "visite", "horaires", "acces", "insta"];
   /* 15/12 nuit (Marie : « quand je clique sur Première visite, faut pas que ça me demande de changer le fond ; le fond, que quand je touche
@@ -81,7 +85,7 @@ h1.glClin{border-radius:14px}
     if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
       return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
     return false; };
-  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
+  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta", "moi", "salon"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
     if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
     return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
@@ -90,6 +94,7 @@ h1.glClin{border-radius:14px}
     return { left, top, width: right - left, height: bottom - top, rayon: P.W.getComputedStyle(el).borderRadius }; };
   C.vise = part => { const D = P.D; if (!D) return; D.querySelectorAll(".glVise").forEach(x => x.classList.remove("glVise"));
     if (part && part !== "fond") C.elems(part).forEach(x => x.classList.add("glVise")); };
+  C.pause = on => { try { P.D.documentElement.classList.toggle("glPause", !!on); } catch (e) {} };
   C.clin = part => C.elems(part).forEach(el => { el.classList.remove("glClin"); void el.offsetWidth; el.classList.add("glClin"); setTimeout(() => el.classList.remove("glClin"), 950); });
 
   /* ---- un style = un look (même format que looks-marie.js : f p co v nc bl lb c pos et) ---- */
@@ -183,6 +188,8 @@ h1.glClin{border-radius:14px}
     if (d) { const deja = P.etat.entete === "cadre"; if (!deja) changeEntete("cadre", vite); if (L) { if (deja) L.forme(k, d); else setTimeout(() => L.forme(k, d), 60); } return; }
     if (L) try { L.forme("", ""); } catch (e) {}
     if (P.etat.entete !== k) changeEntete(k, vite); };
+  C.photoSalon = () => { try { const im = P.D.querySelector(".defile > .sec.e-salon img"); return im ? (im.currentSrc || im.src || "").replace(/#salon$/, "") : ""; } catch (e) { return ""; } };
+  C.photoMoi = () => evalW("BR.quiPhoto||''") || "";
   C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
 
   /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
@@ -224,9 +231,26 @@ h1.glClin{border-radius:14px}
     await garde(() => resteSur(cls, () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
     return L.length; };
 
+  /* ---- 16/12 soir : son texte « À propos » (BR.presentation, le même que « À propos de moi » dans l'appli), changé sous ses yeux ---- */
+  C.texteMoi = () => evalW("BR.presentation||''") || "";
+  C.metTexte = txt => { const tx = String(txt || "").replace(/\s+/g, " ").trim();
+    evalW(`BR.presentation=${JSON.stringify(String(txt || "").trim())}`);
+    /* la même coupe que le site (pret.html) : ce qui tient en 220 signes, phrase par phrase ; le reste dans « Lire la suite » */
+    let c = tx; if (tx.length > 220) { c = ""; for (const ph of tx.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [tx]) { if (c && (c + ph).length > 220) break; c += ph; } c = c.trim(); }
+    const suite = tx.slice(c.length).trim(), vide = "Ici, votre présentation en quelques mots.";
+    try { const L = P.W.L; ["fr", "en", "it", "es", "de"].forEach(l => { if (L && L[l]) { L[l].bio = c || vide; L[l].bioSuite = suite; } }); } catch (e) {}
+    const s = P.D && P.D.querySelector(".defile > .sec.e-moi"); if (!s) return;
+    const tape = s.querySelector(".tape");
+    if (tape) { tape.dataset.txt = c || vide; const sp = tape.querySelector("span"); if (sp) sp.textContent = c || vide; }
+    else { const p = [...s.querySelectorAll("p")].find(x => !x.closest(".moi-q,.suite-bio,details")); if (p) p.textContent = c || vide; }
+    let d = s.querySelector(".suite-bio");
+    if (d) { const p = d.querySelector("p"); if (p) p.textContent = suite; d.style.display = suite ? "" : "none"; } };
+
   /* ---- la couleur de la carte cadeau (BR.cadeauCouleur, carte + boutons, texte clair ou foncé) ---- */
   C.cadeauOn = () => evalW("BR.cadeauCouleur||''") || "";
   C.cadeau = h => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.peintCarte(h); };
+  /* 16/12 soir (Marie : « par rapport à toutes les couleurs qu'il y a dans le salon ») : les couleurs de SON site (carte-cadeau-site.js), la 1re = celle de la carte sans choix */
+  C.cadeauCouleurs = () => { try { return (P.W.LGN_CADEAU && P.W.LGN_CADEAU.palette()) || []; } catch (e) { return []; } };
 
   /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
   const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };

@@ -51,8 +51,24 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* la fenêtre du bas */
 .feuille{position:absolute;left:0;right:0;bottom:0;z-index:30;border-radius:30px 30px 0 0;padding-bottom:var(--sb);height:calc(296px + var(--sb));
-  background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
-  box-shadow:0 -1px 0 rgba(255,255,255,.8) inset,0 -10px 40px rgba(28,43,75,.16);transform:translateY(110%);will-change:transform;touch-action:none}
+  background:#fff;
+  box-shadow:0 -10px 40px rgba(28,43,75,.16);transform:translateY(110%);will-change:transform;touch-action:none}
+/* 16/12 soir (Marie : « quand je clique sur un endroit à modifier, c'est pas assez fluide ») : pendant que la fenêtre monte, le téléphone ne
+   redessine plus rien : fenêtre blanche (plus de verre flou qui se recalculait à chaque image), coins arrondis posés une fois, ombre à part
+   (seule son opacité bouge), les deux styles d'à côté cachés, les boutons du haut sans verre. Seuls le site (rapetissé) et la fenêtre bougent. */
+#ombre{position:absolute;inset:0;transform-origin:50% 0;border-radius:40px;box-shadow:0 26px 60px rgba(28,43,75,.28);opacity:0;will-change:transform,opacity;pointer-events:none;z-index:0}
+#ecran.edite #scene{border-radius:40px}
+#ecran.edite .calque:not(.vu){visibility:hidden!important}
+#ecran.edite .verre{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.95)}
+/* 16/12 soir : À propos (son texte) et Le salon (sa photo) */
+.rangee.texte{display:block;overflow:visible;touch-action:auto;padding:12px 20px 12px}
+#texteMoi{display:block;width:100%;height:150px;resize:none;border:0;border-radius:18px;padding:14px 16px;background:#F4F8FD;box-shadow:inset 0 0 0 1px #DCE6F3;
+  font:400 16px/1.45 Jost,system-ui,sans-serif;color:#1C2B4B;-webkit-user-select:text;user-select:text;touch-action:pan-y;outline:none;transition:box-shadow .15s}
+#texteMoi:focus{box-shadow:inset 0 0 0 2px #1C2B4B}
+#texteMoi::placeholder{color:#8C98B3}
+.ph-salon{height:170px;border-radius:20px;background:#F4F8FD center/cover no-repeat;box-shadow:0 1px 3px rgba(28,43,75,.12)}
+.ph-salon.vide{display:flex;align-items:center;justify-content:center;color:#5B6785;font-size:15px}
+.btn-clair .ph-rond{width:28px;height:28px;border-radius:50%;object-fit:cover;margin-left:-6px}
 .poignee{width:38px;height:5px;border-radius:3px;background:rgba(28,43,75,.2);margin:8px auto 0}
 .f-tete{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 2px 22px;touch-action:none}
 .f-titre{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
@@ -122,6 +138,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script>/* 15/12 nuit (Marie : « beaucoup trop bas ») : l'appli donne la hauteur de l'heure et de la batterie (&sa=) et nous laisse tout l'écran ; le haut remonte juste dessous */
 (function(){var s=new URLSearchParams(location.search).get("sa");if(/^\d{1,3}$/.test(s||"")){document.documentElement.style.setProperty("--sa",s+"px");document.documentElement.classList.add("sa")}})()</script>
 <div id="ecran">
+  <div id="ombre"></div>
   <div id="scene">
     <iframe class="calque" id="c0" title="Ton site" tabindex="-1"></iframe>
     <iframe class="calque" id="c1" title="Ton site, un autre style" tabindex="-1"></iframe>
@@ -161,6 +178,6 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script src="../idees/creer-dans-appli-2611/formes-photo.js?v=3011c"></script>
 <script src="../idees/creer-dans-appli-2611/emoji-bijoux.js?v=2811c"></script>
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
-<script src="perso/glisse-studio.js?v=trois1512b"></script>
+<script src="perso/glisse-studio.js?v=sections1612"></script>
 </body>
 </html>
