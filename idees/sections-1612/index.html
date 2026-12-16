@@ -37,25 +37,24 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=16"></script>
+<script src="props.js?v=18"></script>
 <script>
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=non&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise&public&appli=2";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
 /* g : "c" = déjà choisi par Marie, "p" = proposition */
 const PAGES = {
-  presta: { nom: "Mes prestations", vide: "Rien de choisi pour l’instant", tels: [
-    { g: "p", t: "Les boutons", s: "un bouton par soin", sec: "e-presta", p: "presta:boutons", c: "rose", reco: 1 },
-    { g: "p", t: "Les étiquettes", s: "elles se balancent en arrivant", sec: "e-presta", p: "presta:etiquettes", c: "rose" },
-    { g: "p", t: "Le menu en couleur", s: "le prix dans une pastille", sec: "e-presta", p: "presta:couleur", c: "rose" } ] },
+  presta: { nom: "Mes prestations", tels: [
+    { g: "c", t: "Le menu en couleur", s: "choisi, codé", sec: "e-presta", d: "dp=couleur", c: "rose" },
+    { g: "p", t: "La durée en barre", s: "on voit le temps de chaque soin", sec: "e-presta", p: "presta:duree", c: "rose", reco: 1 },
+    { g: "p", t: "Le menu foncé", s: "chic, la couleur du salon en foncé", sec: "e-presta", p: "presta:sombre", c: "rose" } ] },
   infos: { nom: "Infos pratiques", tels: [
     { g: "c", t: "Les bulles", s: "avec la semaine", sec: "e-horaires", d: "", c: "rose" },
-    { g: "p", t: "Les blocs de couleur", s: "pour Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "infos:couleur", c: "rose", reco: 1 },
-    { g: "p", t: "Les blocs à cases", s: "pour Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "infos:cases", c: "rose" } ] },
+    { g: "c", t: "Le défilé", s: "avec la semaine", sec: "e-horaires", d: "d3=horaires:defile", c: "rose" },
+    { g: "c", t: "Les blocs", s: "à la place des lignes, codé", sec: "e-horaires", d: "d3=horaires:blocs", c: "rose" } ] },
   avis: { nom: "Avis", tels: [
     { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-avis", d: "" },
     { g: "c", t: "La pile", s: "fais glisser la carte", sec: "e-avis", d: "d3=avis:pile" },
-    { g: "p", t: "Les visages", s: "touche un rond", sec: "e-avis", p: "avis:visages", reco: 1 },
-    { g: "p", t: "L’éventail", s: "touche une carte", sec: "e-avis", p: "avis:eventail" } ] },
+    { g: "c", t: "L’éventail", s: "touche ou glisse une carte", sec: "e-avis", d: "d3=avis:eventail" } ] },
   real: { nom: "Réalisations", tels: [
     { g: "c", t: "Le carrousel", s: "le site d’aujourd’hui", sec: "e-real", d: "" },
     { g: "c", t: "Le mur qui défile", s: "touche une photo", sec: "e-real", d: "dr=mur" },
@@ -63,8 +62,8 @@ const PAGES = {
   insta: { nom: "Instagram", tels: [
     { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-insta", d: "", np: 1 },
     { g: "c", t: "La grille", s: "6 photos", sec: "e-insta", d: "d3=insta:grille", np: 1 },
-    { g: "p", t: "Les ronds à la une", s: "touche un rond", sec: "e-insta", p: "insta:une", np: 1, reco: 1 },
-    { g: "p", t: "Le collage", s: "corrigé", sec: "e-insta", p: "insta:collage2", np: 1 } ] } };
+    { g: "p", t: "Le téléphone", s: "son Instagram défile dans un téléphone", sec: "e-insta", p: "insta:telephone", np: 1, reco: 1 },
+    { g: "p", t: "Le profil", s: "comme en haut de son Instagram", sec: "e-insta", p: "insta:profil3", np: 1 } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
 function taille(n) { const H = innerHeight - ong.offsetHeight - 92, Wd = (innerWidth - 60 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }

@@ -1,9 +1,9 @@
 /* 12/12 (Produit, D264 · D265 · D266 · D271) : le site des salons, des parties AU CHOIX DE LA PRO.
    Réglage rangé avec le site (sites.donnees, la même boîte que le reste) :
-     BR.designs = { presta: "photos" | "cases" | "lignes", real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
+     BR.designs = { presta: "photos" | "couleur" | "lignes",  (un ancien « cases » enregistré = « couleur ») real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
    Rien de choisi (les sites d'avant) = « photos » et « carrousel » = le site d'aujourd'hui, inchangé.
-   Pour essayer sans rien enregistrer : ?dp=cases|lignes  ?dr=mur|stories (pages d'essai seulement).
-   · « Mes prestations » : Les cases (D264 B : familles en cases, la fenêtre monte du bas) ou Les lignes (D264 C : un panneau blanc, une ligne par famille).
+   Pour essayer sans rien enregistrer : ?dp=couleur|lignes  ?dr=mur|stories (pages d'essai seulement).
+   · « Mes prestations » : Le menu en couleur (17/12, à la place des cases : un bloc couleur par famille, les options citées dessous) ou Les lignes (D264 C : un panneau blanc, une ligne par famille).
    · « Mes réalisations » : Le mur qui défile (16/12, à la place des polaroïds : Marie « pas trop fan ») ou Les stories (D271).
    · « Infos pratiques » (D266, pour TOUS les sites, un seul design) : « Mes horaires » + « Bon à savoir » + « Avant votre rendez-vous »
      deviennent UNE partie, 3 bulles blanches (Horaires, Bon à savoir, Avant votre rendez-vous), à la place de « Mes horaires ».
@@ -15,31 +15,34 @@
   if (typeof monte !== "function" || typeof D === "undefined") return;
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const q = new URLSearchParams(location.search);
-  const PRESTA = ["photos", "cases", "lignes"], REAL = ["carrousel", "mur", "stories"];
+  const PRESTA = ["photos", "couleur", "lignes"], REAL = ["carrousel", "mur", "stories"];
   const choix = () => { const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {};
-    const p = PRESTA.includes(q.get("dp")) ? q.get("dp") : PRESTA.includes(d.presta) ? d.presta : "photos";
+    const vp = x => x === "cases" ? "couleur" : x;
+    const p = PRESTA.includes(vp(q.get("dp"))) ? vp(q.get("dp")) : PRESTA.includes(vp(d.presta)) ? vp(d.presta) : "photos";
     const vr = x => x === "polaroids" ? "mur" : x;
     const r = REAL.includes(vr(q.get("dr"))) ? vr(q.get("dr")) : REAL.includes(vr(d.real)) ? vr(d.real) : "carrousel";
     return { p, r }; };
+  /* le site force la couleur du texte de ses parties foncées (règles plus fortes que les nôtres) : on la pose sur l'élément même */
+  const encre = (el, sel, c) => el.querySelectorAll(sel).forEach(e => { e.style.setProperty("color", c, "important"); e.style.setProperty("-webkit-text-fill-color", c, "important"); });
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const COCHE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const FAUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="4" r="1.6" fill="currentColor"/><path d="M11 7v6h6l2 5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7 7"/></svg>';
 
   /* les mots, dans les 5 langues du site */
   const M = {
-    fr: { des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
+    fr: { opt: "En réservant, on vous proposera aussi :", des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
       fAuj: "Fermé aujourd’hui", ouv: "Ouvert", jusq: "Jusqu’à", ouvre: "Ouvre à", auj: "Aujourd’hui", fPour: "Fermé pour aujourd’hui", reouv: "Réouverture", dem: "demain", a: "à", bas: 1,
       cache: "Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.", fermer: "Fermer", photo: "Photo" },
-    en: { des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
+    en: { opt: "When booking, you can also add:", des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
       fAuj: "Closed today", ouv: "Open", jusq: "Until", ouvre: "Opens at", auj: "Today", fPour: "Closed for today", reouv: "Reopens", dem: "tomorrow", a: "at", bas: 0,
       cache: "The salon is in this area. You get the exact address as soon as you book.", fermer: "Close", photo: "Photo" },
-    it: { des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
+    it: { opt: "Prenotando, potrai aggiungere anche:", des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
       fAuj: "Chiuso oggi", ouv: "Aperto", jusq: "Fino alle", ouvre: "Apre alle", auj: "Oggi", fPour: "Chiuso per oggi", reouv: "Riapre", dem: "domani", a: "alle", bas: 1,
       cache: "Il salone è in questa zona. L’indirizzo esatto ti viene dato appena prenoti.", fermer: "Chiudi", photo: "Foto" },
-    es: { des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
+    es: { opt: "Al reservar, también podrás añadir:", des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
       fAuj: "Cerrado hoy", ouv: "Abierto", jusq: "Hasta las", ouvre: "Abre a las", auj: "Hoy", fPour: "Cerrado por hoy", reouv: "Reabre", dem: "mañana", a: "a las", bas: 1,
       cache: "El salón está en esta zona. Te damos la dirección exacta al reservar.", fermer: "Cerrar", photo: "Foto" },
-    de: { des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
+    de: { opt: "Bei der Buchung kannst du auch hinzufügen:", des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
       fAuj: "Heute geschlossen", ouv: "Geöffnet", jusq: "Bis", ouvre: "Öffnet um", auj: "Heute", fPour: "Für heute geschlossen", reouv: "Wieder geöffnet", dem: "morgen", a: "um", bas: 0,
       cache: "Das Studio liegt in dieser Gegend. Die genaue Adresse bekommst du bei der Buchung.", fermer: "Schließen", photo: "Foto" }
   };
@@ -66,24 +69,23 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-soin .dz-px{flex:none;font-weight:700;color:var(--dz-a);white-space:nowrap}
 .ecran .dz-soin .dz-px.vide{font-weight:400;font-size:13.5px;color:#8A7D80}
 
-/* ===== Mes prestations · Les cases (D264 B) ===== */
-.ecran .dz-cases{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ecran .dz-case{display:block;margin:0;min-width:0;padding:16px 16px 15px;border:0;border-radius:18px;background:#fff;box-shadow:0 12px 26px -20px rgba(60,20,30,.5);
-  font:inherit;color:#2A2325;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.32,.72,0,1)}
-.ecran .dz-case:active{transform:scale(.96)}
-.ecran .dz-case:last-child:nth-child(odd){grid-column:1 / -1}
-.ecran .dz-case b{display:block;font:600 16.5px/1.25 Jost,system-ui,sans-serif;overflow-wrap:anywhere}
-.ecran .dz-case small{display:block;margin-top:3px;font:600 14px/1.3 Jost,system-ui,sans-serif;color:var(--dz-a)}
-.ecran>.dz-voile{position:absolute;inset:0;z-index:96;background:rgba(20,10,14,.38);opacity:0;pointer-events:none;transition:opacity .3s}
-.ecran>.dz-feuille{position:absolute;left:0;right:0;bottom:0;z-index:97;box-sizing:border-box;max-height:74%;overflow:auto;overscroll-behavior:contain;
-  padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);
-  transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1);visibility:hidden}
-.ecran.dz-on>.dz-voile{opacity:1;pointer-events:auto}
-.ecran.dz-on>.dz-feuille{transform:none;visibility:visible}
-.ecran>.dz-feuille.dz-tire{transition:none}
-.ecran>.dz-feuille .dz-poi{display:block;width:40px;height:5px;border-radius:3px;background:#DDD5D7;margin:0 auto 14px}
-.ecran>.dz-feuille h3{margin:0 0 6px;font:400 25px/1.15 var(--dz-t,"Playfair Display",serif);color:var(--dz-a)}
-@media (prefers-reduced-motion:reduce){.ecran>.dz-feuille{transition:opacity .2s;transform:none;opacity:0}.ecran.dz-on>.dz-feuille{opacity:1}}
+/* ===== Mes prestations · Le menu en couleur (17/12, remplace Les cases) ===== */
+.ecran .dz-mc{display:flex;flex-direction:column;gap:12px}
+.ecran .dz-mc-f{padding:18px 14px 8px;border-radius:26px}
+.ecran .dz-mc-f h5{margin:0 6px 12px;font:400 24px/1.1 var(--dz-t,"Playfair Display",serif);text-transform:none;letter-spacing:0}
+.ecran .dz-mc .dz-s{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:12px 12px 12px 16px;border:0;border-radius:16px;background:#fff;text-align:left;cursor:pointer;
+  font:inherit;color:#2A2325;box-shadow:0 6px 14px -12px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+.ecran .dz-mc .dz-s:active{transform:scale(.97)}
+.ecran .dz-mc .dz-g{flex:1;min-width:0}
+.ecran .dz-mc .dz-s b{display:block;font:600 15.5px/1.25 Jost,system-ui,sans-serif;overflow-wrap:anywhere}
+.ecran .dz-mc .dz-s small{display:block;margin-top:2px;font:400 13px/1.3 Jost,system-ui,sans-serif;color:#8A7D80}
+.ecran .dz-mc .dz-s em{flex:none;padding:7px 11px;border-radius:999px;background:var(--dz-a);color:#fff;font:700 14px/1 Jost,system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.ecran .dz-mc .dz-s .dz-vide{flex:none;margin:0}
+.ecran .dz-mc-n{margin:2px 4px 0;font:400 13.5px/1.45 Jost,system-ui,sans-serif;text-align:center}
+.ecran .dz-mc.dz-anim .dz-s{opacity:0;transform:translateY(14px)}
+.ecran .dz-mc.dz-anim.dz-vu .dz-s{opacity:1;transform:none;transition:opacity .4s ease-out calc(var(--j) * 55ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 55ms)}
+.ecran .dz-mc.dz-anim.dz-vu .dz-s:active{transform:scale(.97);transition:transform .12s ease-out}
+@media (min-width:900px){.ecran .dz-mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}.ecran .dz-mc-n{grid-column:1/-1}}
 
 /* ===== Mes prestations · Les lignes (D264 C) ===== */
 .ecran .dz-panneau{padding:4px 18px}
@@ -164,11 +166,6 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-jh{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border-radius:16px;background:color-mix(in srgb,var(--dz-a) 8%,#fff);font:500 15px/1.35 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-jh span:first-child{flex:none;color:#7A6D70}
 .ecran .dz-i .dz-jh span:last-child{min-width:0;text-align:right}
-.ecran .dz-i .dz-tab{display:none;margin-top:8px}
-.ecran .dz-i .dz-tab .dz-h{padding:9px 12px;margin:0 -12px;border-radius:12px}
-.ecran .dz-i .dz-tab .dz-h.x span:last-child{color:#B9AEB1}
-.ecran .dz-i .dz-tab .dz-h.auj{background:var(--dz-a)}
-.ecran .dz-i .dz-tab .dz-h.auj span{color:#fff;font-weight:600}
 .ecran .dz-i .dz-adr{margin:8px 0 0;font:400 14px/1.45 Jost,system-ui,sans-serif;color:#7A6D70}
 .ecran .dz-i .dz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .ecran .dz-i .dz-btns.un{grid-template-columns:1fr}
@@ -180,7 +177,7 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-sav i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:700 11px Jost,system-ui,sans-serif;font-style:normal;
   background:color-mix(in srgb,var(--dz-a) 12%,#fff);color:var(--dz-a)}
 .ecran .dz-i .dz-cond{margin:8px 0 0;font:400 14px/1.5 Jost,system-ui,sans-serif;color:#7A6D70}
-.ecran .dz-i .dz-sav+.dz-cond{margin-top:10px}
+.ecran .dz-i .dz-savs+.dz-cond{margin-top:10px}
 .ecran .dz-i .dz-av{display:flex;gap:11px;padding:5px 0;font:500 15px/1.45 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-av b{display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--dz-a);color:#fff;font:700 12.5px Jost,system-ui,sans-serif}
 `;
@@ -194,6 +191,12 @@ html.iph .ecran .grand>.x{top:52px!important}
       const c = [...ecran.querySelectorAll("[data-res]")].map(e => getComputedStyle(e).backgroundColor).concat([cs.getPropertyValue("--btn").trim()]).find(plein);
       a = c || "#B5475E"; }
     ecran.style.setProperty("--dz-a", a);
+    /* 17/12 (Marie : « un gros bloc gris ») : les blocs doux (menu en couleur, cases des infos) ne mélangent pas une couleur foncée ou neutre au blanc
+       (= du gris) : ils prennent alors la teinte du fond du site (rose, lilas…), sinon un nude chaud */
+    try { const rgb = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (v.length > 3 && v[3] < .5) ? null : v.slice(0, 3); };
+      const sat = v => Math.max(...v) - Math.min(...v); let B = rgb(a), f = 1;
+      if (!B || sat(B) < 40) { const fd = [ecran, document.body].map(e => rgb(getComputedStyle(e).backgroundColor)).find(v => v && sat(v) >= 22); if (fd) { B = fd; f = 3.5; } else { B = [201, 170, 156]; f = 1.5; } }
+      [9, 12, 16, 20].forEach(k => { const x = Math.min(1, k * f / 100); ecran.style.setProperty("--dz-c" + k, `rgb(${B.map(c => Math.round(c * x + 255 * (1 - x))).join(",")})`); }); } catch (e) {}
     let t = cs.getPropertyValue("--e-titre").trim(); if (!t) { const h1 = ecran.querySelector("h1"); if (h1) t = getComputedStyle(h1).fontFamily; }
     if (t) ecran.style.setProperty("--dz-t", t);
   };
@@ -219,43 +222,38 @@ html.iph .ecran .grand>.x{top:52px!important}
     [...sec.children].forEach(c => { if (c !== titre && !c.matches(".tva,.manqueP")) c.remove(); });
     const nom = f => esc(t[f.cat] || "");
     let h;
-    if (D.presta.length === 1) h = `<div class="dz-p dz-carte dz-panneau seul">${D.presta[0].items.map(it => soin(it, t)).join("")}</div>`;
-    else if (v === "cases") h = `<div class="dz-p dz-cases">${D.presta.map((f, i) => { const d = des(f, m); return `<button type="button" class="dz-case" data-dzf="${i}"><b>${nom(f)}</b>${d ? `<small>${d}</small>` : ""}</button>`; }).join("")}</div>`;
+    if (v === "couleur") h = couleur(D.presta, t, m);
+    else if (D.presta.length === 1) h = `<div class="dz-p dz-carte dz-panneau seul">${D.presta[0].items.map(it => soin(it, t)).join("")}</div>`;
     else h = `<div class="dz-p dz-carte dz-panneau">${D.presta.map((f, i) => { const d = des(f, m);
         return `<div class="dz-fam"><button type="button" class="dz-fh" aria-expanded="false" data-dzl="${i}"><b>${nom(f)}</b>${d ? `<small>${d}</small>` : ""}<i aria-hidden="true"></i></button>`
           + `<div class="dz-fc"><div><div>${f.items.map(it => soin(it, t)).join("")}</div></div></div></div>`; }).join("")}</div>`;
     const avant = sec.querySelector(":scope>.tva,:scope>.manqueP");
     if (avant) avant.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
     sec.dataset.dz = v; sec.classList.add("dz-sec");
+    if (v === "couleur") { const el = sec.querySelector(":scope > .dz-mc"); if (el) {
+      encre(el, ".dz-mc-f h5,.dz-s b", "#2A2325"); encre(el, ".dz-s small", "#8A7D80"); encre(el, ".dz-s em", "#fff");
+      const no = el.querySelector(".dz-mc-n"); if (no) { encre(el, ".dz-mc-n", getComputedStyle(titre || sec).color); no.style.opacity = ".75"; }
+      if (!calme) { el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); } } }
     sec.querySelectorAll("[data-dzl]").forEach(b => b.addEventListener("click", () => { const f = b.parentElement, o = f.classList.toggle("ouv"); b.setAttribute("aria-expanded", o); }));
-    sec.querySelectorAll("[data-dzf]").forEach(b => b.addEventListener("click", () => feuille(ecran, D.presta[+b.dataset.dzf], t)));
   };
 
-  /* la fenêtre qui monte du bas (Les cases) : une ligne par soin ; toucher un soin ouvre la réservation */
-  const feuille = (ecran, fam, t) => {
-    let vo = ecran.querySelector(":scope>.dz-voile"), fe = ecran.querySelector(":scope>.dz-feuille");
-    if (!fe) {
-      vo = document.createElement("div"); vo.className = "dz-voile";
-      fe = document.createElement("div"); fe.className = "dz-feuille"; fe.setAttribute("role", "dialog"); fe.setAttribute("aria-modal", "true");
-      ecran.append(vo, fe);
-      vo.addEventListener("click", () => ferme(ecran));
-      /* glisser vers le bas pour fermer : la fenêtre suit le doigt, et part si on la lance ou si on la tire assez */
-      let y0 = null, t0 = 0, dy = 0;
-      fe.addEventListener("pointerdown", e => { if (fe.scrollTop > 0 || e.button) return; y0 = e.clientY; t0 = performance.now(); dy = 0; });
-      fe.addEventListener("pointermove", e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); if (dy > 4) { fe.classList.add("dz-tire"); fe.style.transform = `translateY(${dy}px)`; vo.style.opacity = String(Math.max(0, 1 - dy / 400)); } });
-      const fin = () => { if (y0 === null) return; const v = dy / Math.max(1, performance.now() - t0); y0 = null; fe.classList.remove("dz-tire"); fe.style.transform = ""; vo.style.opacity = "";
-        if (dy > 110 || (dy > 30 && v > .5)) ferme(ecran); };
-      fe.addEventListener("pointerup", fin); fe.addEventListener("pointercancel", fin);
-      fe.addEventListener("click", e => { if (e.target.closest("[data-dzx]")) ferme(ecran); });
-    }
-    fe.innerHTML = `<span class="dz-poi" aria-hidden="true"></span><h3>${esc(t[fam.cat] || "")}</h3><div>${fam.items.map(it => soin(it, t)).join("")}</div>`;
-    fe.setAttribute("aria-label", t[fam.cat] || ""); fe.scrollTop = 0;
-    requestAnimationFrame(() => requestAnimationFrame(() => ecran.classList.add("dz-on")));
+  /* 17/12 (Marie : « Mes prestations, on va prendre le menu en couleur ») : un bloc à la couleur du salon par famille,
+     un bouton blanc par soin (nom, durée, prix dans une pastille) ; toucher = la vraie réservation.
+     Les options (French, Nail art…) ne sont pas une famille à part (« je veux pas qu'il y ait un option et ongle comme ça ») :
+     une phrase dessous les cite, et la réservation les propose toute seule (« Une option avec ça ? »). */
+  const estOpt = it => { try { return !!(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && LOGI_PRESTA.estPlus(BR.prestations[it.i])); } catch (e) { return false; } };
+  const couleur = (P, t, m) => {
+    let fam = P.map(f => ({ cat: f.cat, items: f.items.filter(it => !estOpt(it)) })).filter(f => f.items.length);
+    let opt = [].concat(...P.map(f => f.items.filter(estOpt)));
+    if (!fam.length) { fam = P; opt = []; }
+    const teinte = [12, 20, 16];
+    const lig = (it, j) => { let at = ""; try { if (typeof ligneTouchee === "function" && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && window.LOGI_PRESTA) at = ligneTouchee(it); } catch (e) { at = ""; }
+      return `<button type="button" class="dz-s" style="--j:${j}" data-res${at}><span class="dz-g"><b>${esc(t[it.k])}</b>${it.d ? `<small>${esc(it.d)}</small>` : ""}</span>`
+        + (it.p ? `<em>${esc(it.p)}</em>` : `<small class="dz-vide">${esc(t.tarif || "")}</small>`) + `</button>`; };
+    return `<div class="dz-p dz-mc">${fam.map((f, i) => `<div class="dz-mc-f" style="background:var(--dz-c${teinte[i % 3]},color-mix(in srgb,var(--dz-a) ${teinte[i % 3]}%,#fff))">`
+      + (fam.length > 1 ? `<h5>${esc(t[f.cat] || "")}</h5>` : "") + f.items.map(lig).join("") + `</div>`).join("")}`
+      + (opt.length ? `<p class="dz-mc-n">${esc(m.opt)} ${opt.map(it => `${esc(t[it.k])}${it.p ? ` (+${esc(String(it.p).replace(/\s*€.*/, ""))} €)` : ""}`).join(", ")}.</p>` : "") + `</div>`;
   };
-  const ferme = ecran => ecran.classList.remove("dz-on");
-  /* toucher un soin dans la fenêtre : la réservation s'ouvre (resa-simu.js, qui arrête le clic) → la fenêtre se ferme juste après */
-  addEventListener("click", e => { const s = e.target.closest && e.target.closest(".dz-feuille [data-res]"); if (s) { const ec = s.closest(".ecran"); setTimeout(() => ferme(ec), 60); } }, true);
-  addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".ecran.dz-on").forEach(ferme); });
 
   /* =================== MES RÉALISATIONS =================== */
   const visible = (DF, el, f) => { if (!window.IntersectionObserver) return f(true); const io = new IntersectionObserver(es => es.forEach(x => f(x.isIntersecting)), { root: DF, threshold: .15 }); io.observe(el); };
@@ -323,12 +321,11 @@ html.iph .ecran .grand>.x{top:52px!important}
     const ensuite = pl.find(p => hn < p[0]); if (ensuite) return { ok: 0, b: `${m.ouvre} ${hh(ensuite[0])}`, s: `${m.auj} · ${t.h ? t.h(...h) : ""}` };
     return { ok: 0, b: m.fPour, s: proch ? `${m.reouv} ${proch}` : "" };
   };
-  /* La semaine (7 ronds, on touche un jour) + Le tableau (7 lignes, aujourd'hui en couleur) ; le CSS montre l'un ou l'autre selon le style */
+  /* La semaine : 7 ronds, on touche un jour (pareil dans les 3 looks ; « Le tableau » abandonné le 16/12 : « trop de choses ») */
   const semaine = t => { const H = D.horaires || [], j = typeof auj === "number" ? auj : (new Date().getDay() + 6) % 7, fe = t.ferme || "Fermé";
     const hs = i => H[i] ? (t.h ? t.h(...H[i]) : "") : fe, jr = t.jours || [];
     return `<div class="dz-sem"><div class="dz-jrs">${jr.map((x, i) => `<button type="button" class="${H[i] ? "" : "x"}${i === j ? " auj on" : ""}" data-j="${i}" aria-label="${esc(x)}" aria-pressed="${i === j}">${esc(String(x).charAt(0).toUpperCase())}</button>`).join("")}</div>`
-      + `<div class="dz-jh" aria-live="polite"><span>${esc(jr[j] || "")}</span><span>${esc(hs(j))}</span></div></div>`
-      + `<div class="dz-tab">${jr.map((x, i) => `<div class="dz-h${H[i] ? "" : " x"}${i === j ? " auj" : ""}"><span>${esc(x)}</span><span>${esc(hs(i))}</span></div>`).join("")}</div>`; };
+      + `<div class="dz-jh" aria-live="polite"><span>${esc(jr[j] || "")}</span><span>${esc(hs(j))}</span></div></div>`; };
   addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-jrs button[data-j]"); if (!b) return;
     const sem = b.closest(".dz-sem"), i = +b.dataset.j, ec = b.closest(".ecran"), t = txt(ec), H = D.horaires || [];
     sem.querySelectorAll(".dz-jrs button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
@@ -356,11 +353,11 @@ html.iph .ecran .grand>.x{top:52px!important}
     let regle = ""; try { regle = typeof regleLigne === "function" ? regleLigne(t) : ""; } catch (x) { regle = ""; }
     const lignes = l.map(x => x[0]).filter(x => x && x !== regle);
     if (Array.isArray(D.savoirPlus)) D.savoirPlus.forEach(x => { if (x && !lignes.includes(x)) lignes.push(x); });
-    const b2 = (lignes.length || regle) ? `<div class="dz-carte"><h4>${esc(m.sav)}</h4>${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}`
+    const b2 = (lignes.length || regle) ? `<div class="dz-carte"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
       + (regle ? `<p class="dz-cond">${regle.charAt(0).toUpperCase() + regle.slice(1)}.</p>` : "") + `</div>` : "";
     /* Avant votre rendez-vous : les conseils numérotés (rien si la pro l'a caché) */
     const av = (typeof BR !== "undefined" && BR && Array.isArray(BR.avantRdv)) ? BR.avantRdv : (typeof AVANT_RDV !== "undefined" ? AVANT_RDV : []);
-    const b3 = av.length ? `<div class="dz-carte"><h4>${esc(m.av)}</h4>${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div>` : "";
+    const b3 = av.length ? `<div class="dz-carte"><h4>${esc(m.av)}</h4><div class="dz-avs">${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></div>` : "";
     /* le titre : « Avant de venir » / « Infos pratiques » (on garde l'élément du titre : le menu du site s'en sert) */
     const ti = titreDe(hor);
     if (ti) { const tt = ti.querySelector(".e-tt");
@@ -386,8 +383,8 @@ html.iph .ecran .grand>.x{top:52px!important}
      3 looks pour 6 autres parties, comme Mes prestations : BR.designs.carte | avis | visite | horaires | acces | insta.
      Le 1er look = le site d'aujourd'hui (rien de choisi = inchangé). On ne refabrique rien : un attribut sur <html> + des règles CSS.
      Essai sans rien enregistrer : ?d3=avis:liste,insta:grille (pages d'essai). Maquette : tel/perso-retour-1512 (Marie : « Oui, les 3 »). */
-  const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "pile", "ruban"], visite: ["cartes", "frise", "nus"],
-    horaires: ["bulles", "defile", "lignes"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "post"] };
+  const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "pile", "eventail"], visite: ["cartes", "frise", "nus"],
+    horaires: ["bulles", "defile", "blocs"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "post"] };
   const CSS3 = `
 html[data-d3-carte="sans"]:not(#d3) .hent .he-txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-d3-carte="cadre"]:not(#d3) .hent .he-txt{background:#fff!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 6px #fff,inset 0 0 0 7px currentColor,0 14px 34px rgba(0,0,0,.10)!important}
@@ -406,11 +403,20 @@ html[data-d3-visite="nus"]:not(#d3) ol.visite li b{background:transparent!import
 html[data-d3-horaires="defile"]:not(#d3) .dz-i{flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;gap:12px!important;margin:0 -20px!important;padding:0 20px 6px!important;scrollbar-width:none!important;align-items:flex-start!important}
 html[data-d3-horaires="defile"]:not(#d3) .dz-i::-webkit-scrollbar{display:none}
 html[data-d3-horaires="defile"]:not(#d3) .dz-carte{flex:0 0 min(84%,420px)!important;scroll-snap-align:center!important}
-html[data-d3-horaires="lignes"]:not(#d3) .dz-sem{display:none!important}
-html[data-d3-horaires="lignes"]:not(#d3) .dz-tab{display:block!important}
-html[data-d3-horaires="lignes"]:not(#d3) .dz-i{gap:0!important}
-html[data-d3-horaires="lignes"]:not(#d3) .dz-carte{background:transparent!important;box-shadow:none!important;margin:0!important;border-radius:0!important;padding:18px 2px!important;border-bottom:1px solid rgba(0,0,0,.14)!important}
-html[data-d3-horaires="lignes"]:not(#d3) .dz-carte:last-child{border-bottom:0!important}
+/* 17/12 (Marie : « ça fait pas plusieurs blocs, ça fait genre un gros bloc gris » ; « Info pratique, on va prendre les blocs à cases ») :
+   « Les blocs » remplace « Les lignes » : 3 blocs blancs bien séparés ; Bon à savoir en petites cases ; Avant votre rendez-vous = des cartes numérotées qu'on fait glisser */
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i{gap:14px!important}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i.dz-bloc{padding:0!important;background:none!important}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-carte{background:#fff!important;border-radius:26px!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5)!important;padding:20px 18px 18px!important;overflow:hidden}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px;border-radius:16px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px;line-height:1.35}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav:last-child:nth-child(odd){grid-column:1/-1}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav i{background:#fff!important}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 4px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs::-webkit-scrollbar{display:none}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av{flex:0 0 72%;flex-direction:column;gap:6px;scroll-snap-align:start;padding:16px 14px;border-radius:18px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av:only-child{flex-basis:100%}
+html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av b{display:block;text-align:left;width:auto;height:auto;margin:0;border-radius:0;background:none!important;color:var(--dz-a)!important;font:400 30px/1 var(--dz-t,"Playfair Display",serif)}
 html[data-d3-acces="carres"]:not(#d3) dl.acces{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
 html[data-d3-acces="carres"]:not(#d3) dl.acces .ac{display:block!important;padding:16px!important;min-height:96px}
 html[data-d3-acces="carres"]:not(#d3) dl.acces .ac:last-child:nth-child(odd){grid-column:1/-1}
@@ -427,7 +433,7 @@ html[data-d3-insta="une"]:not(#d3) .ig-piste img:not(:first-child){display:none!
 /* 16/12 nuit (Marie) : avis « La pile » (c'est la cliente qui fait glisser) et « Le ruban » ; Instagram « Le post » avec le bouton Suivre.
    Fabriqués avec les vraies données (D.avis, D.insta, les photos du site) : pareils dans les 3 styles. */
 html[data-d3-avis="pile"]:not(#d3) .e-avis>.al,html[data-d3-avis="pile"]:not(#d3) .e-avis>.ava,
-html[data-d3-avis="ruban"]:not(#d3) .e-avis>.al,html[data-d3-avis="ruban"]:not(#d3) .e-avis>.ava{display:none!important}
+html[data-d3-avis="eventail"]:not(#d3) .e-avis>.al,html[data-d3-avis="eventail"]:not(#d3) .e-avis>.ava{display:none!important}
 html:not(#d3) .ecran .dz-av3{margin:14px 0 18px}
 html:not(#d3) .ecran .dz-av3 .dz-c{box-sizing:border-box;background:#fff!important;border-radius:24px;box-shadow:0 16px 30px -18px rgba(0,0,0,.55);font:400 15.5px/1.5 Jost,system-ui,sans-serif;text-align:left}
 html:not(#d3) .ecran .dz-av3 .dz-c,html:not(#d3) .ecran .dz-av3 .dz-c *{color:#2A2325!important}
@@ -448,11 +454,19 @@ html:not(#d3) .ecran .dz-pts{display:flex;justify-content:center;gap:2px;margin-
 html:not(#d3) .ecran .dz-pts button{width:26px;height:26px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 html:not(#d3) .ecran .dz-pts button i{display:block;width:7px;height:7px;border-radius:4px;background:currentColor;opacity:.3;transition:width .3s,opacity .3s}
 html:not(#d3) .ecran .dz-pts button.on i{width:20px;opacity:1}
-html:not(#d3) .ecran .dz-ruban{display:flex;margin-left:-20px;margin-right:-20px;overflow:hidden}
-html:not(#d3) .ecran .dz-ruban>div{display:flex;gap:10px;width:max-content;padding:0 5px;animation:dzMur 60s linear infinite}
-html:not(#d3) .ecran .dz-ruban:hover>div,html:not(#d3) .ecran .dz-ruban.dz-pause>div{animation-play-state:paused}
-html:not(#d3) .ecran .dz-ruban .dz-c{flex:none;width:230px;padding:16px 18px}
-html:not(#d3) .ecran .dz-ruban .dz-c p{-webkit-line-clamp:4}
+/* 17/12 (Marie : « on va prendre l'éventail ») : 3 cartes ouvertes en éventail ; toucher une carte de côté la fait passer devant,
+   glisser celle de devant fait tourner l'éventail (elle suit le doigt) ; les points en dessous aussi. Rien ne bouge tout seul. */
+html:not(#d3) .ecran .dz-ev{position:relative;height:230px;margin:0 -20px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html:not(#d3) .ecran .dz-ev .dz-c{position:absolute;left:50%;top:14px;bottom:14px;width:min(72%,340px);display:flex;flex-direction:column;padding:20px 18px 16px;cursor:pointer;will-change:transform;
+  -webkit-tap-highlight-color:transparent;transition:transform .55s cubic-bezier(.3,1.25,.5,1),opacity .3s}
+html:not(#d3) .ecran .dz-ev .dz-c p{-webkit-line-clamp:5}
+html:not(#d3) .ecran .dz-ev .dz-c small{margin-top:auto;padding-top:8px}
+html:not(#d3) .ecran .dz-ev .dz-c[data-p="0"]{z-index:3;transform:translateX(-50%);cursor:grab}
+html:not(#d3) .ecran .dz-ev .dz-c[data-p="d"]{z-index:2;transform:translateX(-16%) rotate(9deg) scale(.88)}
+html:not(#d3) .ecran .dz-ev .dz-c[data-p="g"]{z-index:2;transform:translateX(-84%) rotate(-9deg) scale(.88)}
+html:not(#d3) .ecran .dz-ev .dz-c[data-p="x"]{z-index:1;transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none}
+html:not(#d3) .ecran .dz-ev .dz-c.dz-tire{transition:none;cursor:grabbing}
+html:not(#d3) .ecran .dz-ev+.dz-pts{margin-top:10px}
 html[data-d3-insta="post"]:not(#d3) .e-insta>:not(.e-titre):not(.dz-post):not(.exemple){display:none!important}
 html:not(#d3) .ecran .dz-post{max-width:420px;margin:14px auto 0;border-radius:24px;overflow:hidden;background:#fff!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5);text-align:left}
 html:not(#d3) .ecran .dz-post,html:not(#d3) .ecran .dz-post *{color:#262626!important}
@@ -472,9 +486,9 @@ html:not(#d3) .ecran .dz-post .dz-pb .c2.pop{transform:scale(1.25)}
 html:not(#d3) .ecran .dz-post .dz-pb .c2.pop path{fill:#ED4956;stroke:#ED4956}
 html:not(#d3) .ecran .dz-post .dz-suivre{display:block;margin:10px 14px 14px;padding:13px;border-radius:12px;text-align:center;background:#0095F6!important;color:#fff!important;font:600 15px/1.2 Jost,system-ui,sans-serif;transition:transform .12s ease-out}
 html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-ruban>div{animation:none}html:not(#d3) .ecran .dz-ruban{overflow-x:auto}html:not(#d3) .ecran .dz-pile .dz-c{transition:opacity .2s}}`;
+@media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-pile .dz-c,html:not(#d3) .ecran .dz-ev .dz-c{transition:opacity .2s}}`;
   /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
-  const ALIAS = { avis: { liste: "ruban", une: "pile" }, insta: { une: "post" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
+  const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "post" }, horaires: { lignes: "blocs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
   const trois = () => {
     const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {}, essai = {};
     String(q.get("d3") || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (k && v) essai[k] = v; });
@@ -485,11 +499,9 @@ html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
     try { avis3(); } catch (x) { console.warn("designs avis", x); }
     try { post(); } catch (x) { console.warn("designs insta", x); }
   };
-  /* ---------- Avis : La pile (la cliente fait glisser la carte du dessus, comme une photo) et Le ruban ---------- */
+  /* ---------- Avis : La pile (la cliente fait glisser la carte du dessus, comme une photo) et L'éventail ---------- */
   const ET = "★★★★★";
   const carteAvis = (a, r) => `<div class="dz-c"${r != null ? ` data-r="${r}"` : ""}><span class="dz-et" aria-hidden="true">${ET}</span><p>« ${esc(a.t)} »</p><small>${esc(a.n || "")}</small></div>`;
-  /* le site force la couleur du texte de ses parties foncées (règles plus fortes que les nôtres) : on la pose sur l'élément même */
-  const encre = (el, sel, c) => el.querySelectorAll(sel).forEach(e => { e.style.setProperty("color", c, "important"); e.style.setProperty("-webkit-text-fill-color", c, "important"); });
   const avis3 = () => { const v = document.documentElement.getAttribute("data-d3-avis") || "defile", A = (D.avis || []).filter(a => a && a.t).slice(0, 8);
     document.querySelectorAll(".defile > .sec.e-avis").forEach(sec => { let el = sec.querySelector(":scope > .dz-av3");
       if (v === "defile" || !A.length) { if (el) el.remove(); return; }
@@ -497,13 +509,13 @@ html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
       let h;
       if (v === "pile") h = `<div class="dz-av3" data-v="pile"><div class="dz-pile">${A.map((a, j) => carteAvis(a, Math.min(3, j))).join("")}</div>`
         + (A.length > 1 ? `<div class="dz-pts">${A.map((a, j) => `<button type="button" class="${j ? "" : "on"}" data-k="${j}" aria-label="${j + 1} / ${A.length}"><i></i></button>`).join("")}</div>` : "") + `</div>`;
-      else { const l = []; while (l.length < Math.max(8, A.length)) l.push(...A);
-        h = `<div class="dz-av3 dz-ruban" data-v="ruban"><div>${l.concat(l).map((a, j) => carteAvis(a).replace('class="dz-c"', `class="dz-c"${j >= l.length || j >= A.length ? ' aria-hidden="true"' : ""}`)).join("")}</div></div>`; }
+      else { const E = A.slice(0, 6); h = `<div class="dz-av3" data-v="eventail"><div class="dz-ev">${E.map(a => carteAvis(a)).join("")}</div>`
+        + (E.length > 1 ? `<div class="dz-pts">${E.map((a, j) => `<button type="button" class="${j ? "" : "on"}" data-k="${j}" aria-label="${j + 1} / ${E.length}"><i></i></button>`).join("")}</div>` : "") + `</div>`; }
       const bt = sec.querySelector(":scope > a.bouton"); if (bt) bt.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
       el = sec.querySelector(":scope > .dz-av3");
       const tc = getComputedStyle(sec.querySelector(":scope > .e-titre") || sec).color; el.querySelectorAll(".dz-pts i").forEach(i => i.style.setProperty("background", tc, "important"));
       encre(el, ".dz-c p", "#2A2325"); encre(el, ".dz-c small", "#8A7D80"); encre(el, ".dz-c .dz-et", "#E8A93B");
-      if (v === "pile") pile(el); else visible(sec.closest(".defile"), el, x => el.classList.toggle("dz-pause", !x)); }); };
+      if (v === "pile") pile(el); else eventail(el); }); };
   const pile = el => { const Z = el.querySelector(".dz-pile"), C = [...Z.children], B = [...el.querySelectorAll(".dz-pts button")], n = C.length; let h = 0;
     /* la pile a la hauteur de l'avis le plus long (pas de grand vide sous un avis court) */
     const haut = () => { const m = Math.max(...C.map(c => [...c.children].reduce((t, e) => t + e.offsetHeight, 0))); if (m > 0) Z.style.height = Math.max(150, m + 56) + "px"; };
@@ -530,6 +542,30 @@ html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
       if (Math.abs(k.dx) > Z.clientWidth * .3 || Math.abs(k.v) > .45) suivante(Math.sign(k.v || k.dx) || 1, k.c); else k.c.style.transform = ""; };
     Z.addEventListener("pointerup", fin); Z.addEventListener("pointercancel", fin);
     Z.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") suivante(e.key === "ArrowRight" ? 1 : -1, C[h]); }); Z.tabIndex = 0; };
+  const eventail = el => { const Z = el.querySelector(".dz-ev"), C = [...Z.children], B = [...el.querySelectorAll(".dz-pts button")], n = C.length; let h = 0;
+    /* l'éventail a la hauteur de l'avis le plus long (mesuré carte par carte, texte entier, jamais coupé) */
+    const haut = () => { const m = Math.max(...C.map(c => { c.style.bottom = "auto"; const v = c.offsetHeight; c.style.bottom = ""; return v; })); if (m > 0) Z.style.height = Math.max(170, m + 28) + "px"; };
+    haut(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(haut); addEventListener("resize", haut);
+    const place = () => { C.forEach((c, j) => { const r = (j - h + n) % n; c.dataset.p = r === 0 ? "0" : r === 1 ? "d" : (r === n - 1 && n > 2) ? "g" : "x"; c.style.transform = "";
+      c.setAttribute("aria-hidden", r !== 0); }); B.forEach((b, j) => b.classList.toggle("on", j === h)); };
+    place(); if (n < 2) return;
+    const va = k => { h = (k + n) % n; place(); };
+    C.forEach((c, j) => c.addEventListener("click", () => { if (c.dataset.p === "d") va(h + 1); else if (c.dataset.p === "g") va(h - 1); }));
+    B.forEach((b, j) => b.addEventListener("click", () => va(j)));
+    /* le geste : la carte de devant suit le doigt ; lâchée loin ou lancée vite, la voisine passe devant ; glisser vers le haut ou le bas = la page défile */
+    let g = null;
+    Z.addEventListener("pointerdown", e => { const c = C[h]; if (!c.contains(e.target) || (e.pointerType === "mouse" && e.button !== 0)) return;
+      g = { c, x0: e.clientX, y0: e.clientY, dx: 0, v: 0, lx: e.clientX, lt: e.timeStamp, sens: null, id: e.pointerId }; });
+    Z.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return; const mx = e.clientX - g.x0, my = e.clientY - g.y0;
+      if (!g.sens) { if (Math.abs(mx) < 6 && Math.abs(my) < 6) return; g.sens = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (g.sens === "y") { g = null; return; } g.c.classList.add("dz-tire"); try { Z.setPointerCapture(e.pointerId); } catch (x) {} }
+      const dt = e.timeStamp - g.lt; if (dt > 0) g.v = g.v * .4 + ((e.clientX - g.lx) / dt) * .6; g.lx = e.clientX; g.lt = e.timeStamp;
+      g.dx = mx; g.c.style.transform = `translateX(calc(-50% + ${mx}px)) rotate(${mx / 20}deg)`; e.preventDefault(); });
+    const fin = e => { if (!g || (e && e.pointerId !== g.id)) return; const k = g; g = null; if (k.sens !== "x") return; k.c.classList.remove("dz-tire");
+      if (e && e.type === "pointerup" && e.timeStamp - k.lt > 80) k.v = 0;
+      if (Math.abs(k.dx) > 50 || Math.abs(k.v) > .4) va(h + ((k.v || k.dx) < 0 ? 1 : -1)); else k.c.style.transform = ""; };
+    Z.addEventListener("pointerup", fin); Z.addEventListener("pointercancel", fin);
+    Z.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") va(h + (e.key === "ArrowRight" ? 1 : -1)); }); Z.tabIndex = 0; };
   /* ---------- Instagram : Le post (ses photos changent, un cœur apparaît) + le bouton Suivre ---------- */
   const COEUR = '<svg class="dz-coeur" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.2 4.5 6 4.5c2.2 0 3.5 1.2 6 3.6 2.5-2.4 3.8-3.6 6-3.6 3.8 0 5.7 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
   const ICO = d => `<svg viewBox="0 0 24 24" width="24" height="24" style="display:block;flex:none;width:24px!important;height:24px!important" fill="none" stroke="#262626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

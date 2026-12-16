@@ -539,9 +539,62 @@ ${Y}.pz6 .suiv{background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF)!importa
     "insta:collage2": (w, sec) => { const p = photos(sec, 3), a = sec.querySelector("a[href*='instagram']"), lien = a ? a.getAttribute("href") : "";
       garde(sec, `<div class="pz6"><div class="pz-col">${p.map(u => `<img src="${esc(u)}" alt="">`).join("")}</div><a class="suiv"${lien ? ` href="${esc(lien)}" target="_blank" rel="noopener"` : ""} style="color:#fff!important">Me suivre sur Instagram</a></div>`); }
   });
+
+  /* ===== 16/12 nuit, 7e tour : 2 prestations de plus (à côté du menu en couleur) ; Instagram « donne-moi un autre truc » ===== */
+  const CSS6 = `
+${Y}.pz-du .s{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;margin:0 0 8px!important;padding:13px 12px 13px 16px!important;border:0!important;border-radius:16px!important;background:#fff!important;text-align:left!important;box-shadow:0 6px 14px -12px rgba(0,0,0,.5)!important;transition:transform .12s ease-out!important}
+${Y}.pz-du .s:active{transform:scale(.97)!important}
+${Y}.pz-du .s .g{flex:1!important;min-width:0!important}${Y}.pz-du .s b{display:block!important;font:600 15px/1.25 Jost,sans-serif!important}
+${Y}.pz-du .s .br{display:flex!important;align-items:center!important;gap:8px!important;margin-top:7px!important}
+${Y}.pz-du .s .br i{display:block!important;height:6px!important;border-radius:3px!important;background:var(--dz-a,#C8326A)!important;opacity:.55!important;transform-origin:0 50%!important}
+${Y}.pz6.vu .pz-du .s .br i,${Y}.pz6.vu.pz-du .s .br i{animation:pz7Barre .9s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes pz7Barre{from{transform:scaleX(0)}}
+${Y}.pz-du .s .br small{font:500 12px Jost,sans-serif!important;white-space:nowrap!important}
+${Y}.pz-du .s em{flex:none!important;padding:7px 11px!important;border-radius:999px!important;font:700 13.5px/1 Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz-so .f{padding:20px 16px 10px!important;border-radius:26px!important;margin-bottom:12px!important;background:color-mix(in srgb,var(--dz-a,#C8326A) 72%,#16121a)!important;box-shadow:0 18px 34px -22px rgba(0,0,0,.7)!important}
+${Y}.pz-so .f h5{margin:0 4px 8px!important;font:400 24px/1.1 var(--dz-t,serif)!important}
+${Y}.pz-so .s{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;margin:0!important;padding:14px 4px!important;border:0!important;border-top:1px solid rgba(255,255,255,.14)!important;background:none!important;text-align:left!important;transition:opacity .12s!important}
+${Y}.pz-so .s:first-of-type{border-top:0!important}${Y}.pz-so .s:active{opacity:.6!important}
+${Y}.pz-so .s .g{flex:1!important;min-width:0!important}${Y}.pz-so .s b{display:block!important;font:500 15px/1.25 Jost,sans-serif!important}
+${Y}.pz-so .s small{display:block!important;margin-top:2px!important;font:400 12.5px Jost,sans-serif!important}
+${Y}.pz-so .s em{flex:none!important;padding:7px 12px!important;border-radius:999px!important;background:#fff!important;font:700 13.5px/1 Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz-te{display:flex!important;flex-direction:column!important;align-items:center!important;margin-top:6px!important}
+${Y}.pz-te .ph{position:relative!important;display:block!important;width:206px!important;height:372px!important;border-radius:36px!important;padding:9px!important;background:#111!important;box-shadow:0 24px 40px -20px rgba(0,0,0,.7),inset 0 0 0 1.5px #333!important;transform:rotate(-4deg)!important}
+${Y}.pz-te .ec{position:relative!important;display:block!important;height:100%!important;border-radius:28px!important;overflow:hidden!important;background:#fff!important}
+${Y}.pz-te .bh{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:2!important;display:flex!important;align-items:center!important;gap:7px!important;padding:22px 10px 8px!important;background:#fff!important;font:600 11.5px Jost,sans-serif!important}
+${Y}.pz-te .bh img{width:22px!important;height:22px!important;border-radius:50%!important;object-fit:cover!important}
+${Y}.pz-te .gr{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:2px!important;padding-top:56px!important;animation:pz7Fil 22s linear infinite!important}
+${Y}.pz-te .gr img{width:100%!important;aspect-ratio:4/5!important;object-fit:cover!important;display:block!important}
+@keyframes pz7Fil{to{transform:translateY(-50%)}}
+${Y}.pz-pr3{background:#fff!important;border-radius:26px!important;padding:16px!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5)!important}
+${Y}.pz-pr3 .t{display:flex!important;align-items:center!important;gap:12px!important;margin-bottom:14px!important}
+${Y}.pz-pr3 .av{flex:none!important;width:58px!important;height:58px!important;border-radius:50%!important;padding:3px!important;background:linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)!important}
+${Y}.pz-pr3 .av img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;border:3px solid #fff!important;box-sizing:border-box!important;display:block!important}
+${Y}.pz-pr3 .t .n{flex:1!important;min-width:0!important}${Y}.pz-pr3 .t b{display:block!important;font:600 15px Jost,sans-serif!important}${Y}.pz-pr3 .t small{display:block!important;font:400 12.5px Jost,sans-serif!important}
+${Y}.pz-pr3 .sv{flex:none!important;padding:9px 16px!important;border-radius:10px!important;background:#0095F6!important;font:600 13.5px Jost,sans-serif!important;text-decoration:none!important}
+${Y}.pz-pr3 .g{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;border-radius:14px!important;overflow:hidden!important}
+${Y}.pz-pr3 .g img{width:100%!important;aspect-ratio:1!important;object-fit:cover!important;display:block!important}
+@media (prefers-reduced-motion:reduce){.pz-te .gr,.pz-du .br i{animation:none!important}}`;
+  const minutes = d => { const h = /(\d+)\s*h/.exec(d || ""), m = /(\d+)\s*min/.exec(d || ""), m2 = /h\s*(\d+)/.exec(d || ""); return (h ? +h[1] * 60 : 0) + (m ? +m[1] : m2 ? +m2[1] : 0); };
+  Object.assign(FAIT, {
+    "presta:duree": (w, sec) => { const { t, fam, opt } = base(w), mx = Math.max(30, ...[].concat(...fam.map(f => f.items.map(i => minutes(i.d))))), teintes = [12, 20, 16];
+      garde(sec, `<div class="pz6 pz-mc pz-du">${fam.map((f, i) => `<div class="f" style="background:${ombre(0, teintes[i % 3])}!important">${fam.length > 1 ? `<h5${K(NUIT)}>${esc(t[f.cat] || f.cat)}</h5>` : ""}`
+        + f.items.map((it, j) => `<button type="button" class="s" data-res${att(w, it)}><span class="g"><b${K(NUIT)}>${esc(t[it.k] || it.k)}</b><span class="br"><i style="width:${Math.round(minutes(it.d) / mx * 62) + 8}%!important;animation-delay:${j * 80}ms!important"></i><small${K(GRIS)}>${esc(it.d || "")}</small></span></span><em${st(BLANC, FOND)}>${esc(it.p || "")}</em></button>`).join("") + `</div>`).join("")}${noteOpt(t, opt)}</div>`);
+      quandVu(w, sec.querySelector(".pz6")); },
+    "presta:sombre": (w, sec) => { const { t, fam, opt } = base(w);
+      garde(sec, `<div class="pz6 pz-so">${fam.map(f => `<div class="f">${fam.length > 1 ? `<h5${K("#fff")}>${esc(t[f.cat] || f.cat)}</h5>` : ""}`
+        + f.items.map(it => `<button type="button" class="s" data-res${att(w, it)}><span class="g"><b${K("#fff")}>${esc(t[it.k] || it.k)}</b>${it.d ? `<small${K("rgba(255,255,255,.7)")}>${esc(it.d)}</small>` : ""}</span><em${K("var(--dz-a,#C8326A)")}>${esc(it.p || "")}</em></button>`).join("") + `</div>`).join("")}${noteOpt(t, opt)}</div>`); },
+    "insta:telephone": (w, sec) => { const p = photos(sec, 6), D = w.eval("D"), nom = String(D.insta || "").replace(/^@/, "") || "votre.instagram", a = sec.querySelector("a[href*='instagram']"), lien = a ? a.getAttribute("href") : "";
+      const l = p.concat(p, p, p).slice(0, 12);
+      garde(sec, `<div class="pz6 pz-te"><a class="ph"${lien ? ` href="${esc(lien)}" target="_blank" rel="noopener"` : ""}><span class="ec"><span class="bh"${K(NUIT)}><img src="${esc(p[0])}" alt="">${esc(nom)}</span><span class="gr">${l.concat(l).map(u => `<img src="${esc(u)}" alt="">`).join("")}</span></span></a>`
+        + `<a class="suiv" style="color:#fff!important;width:100%"${lien ? ` href="${esc(lien)}" target="_blank" rel="noopener"` : ""}>Me suivre sur Instagram</a></div>`); },
+    "insta:profil3": (w, sec) => { const p = photos(sec, 6), D = w.eval("D"), nom = String(D.insta || "").replace(/^@/, "") || "votre.instagram", a = sec.querySelector("a[href*='instagram']"), lien = a ? a.getAttribute("href") : "";
+      garde(sec, `<div class="pz6 pz-pr3"><div class="t"><span class="av"><img src="${esc(p[0])}" alt=""></span><span class="n"><b${K(NUIT)}>${esc(nom)}</b><small${K(GRIS)}>Prothésiste ongulaire${D.ville ? " · " + esc(D.ville) : ""}</small></span>`
+        + `<a class="sv"${lien ? ` href="${esc(lien)}" target="_blank" rel="noopener"` : ""}${K("#fff")}>Suivre</a></div><div class="g">${p.map(u => `<img src="${esc(u)}" alt="">`).join("")}</div></div>`); }
+  });
   window.PROPS = { pose(w, k) { const d = w.document; if (d.documentElement.dataset.pz === k) return; const f = FAIT[k]; if (!f) return;
     const [part] = k.split(":"), sec = d.querySelector(".defile > .sec.e-" + (part === "infos" ? "horaires" : part)); if (!sec) return;
-    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5; d.head.appendChild(st); }
+    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6; d.head.appendChild(st); }
     try { f(w, sec); d.documentElement.dataset.pz = k; } catch (e) { console.warn(k, e); }
     /* le fond de la partie (dessiné par le site à sa taille d'avant) se remet à la nouvelle taille */
     [50, 400, 1200].forEach(t => setTimeout(() => { try { w.dispatchEvent(new w.Event("resize")); } catch (e) {} }, t)); } };
