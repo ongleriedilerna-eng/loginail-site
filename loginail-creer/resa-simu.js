@@ -431,7 +431,9 @@
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
       <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
-      ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
+      ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>`
+        /* 16/12 (D316) : avec un acompte, c'est lui qui sert de frais */
+        : g.acompte !== false && +R.acompte > 0 ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))} : l’acompte vous est alors rendu. Après, ou si vous ne venez pas : <b>l’acompte est gardé</b>.</p>` : ""; })()}
       ${paypal() ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Après la réservation, l’acompte de <b>${euros(R.acompte)}</b> se paie par PayPal.</p>` : ""}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
@@ -485,7 +487,9 @@
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   /* ---------- 22/11 (D97) : l'acompte par carte ---------- */
-  function aPayer() { return CARTE && +R.acompte >= .5; }
+  /* 16/12 (règle 16 de docs/ACOMPTE.md) : jamais plus de 3 mois entre le paiement et le rendez-vous ; plus loin, l'acompte se règle comme avant (le serveur fait pareil) */
+  function dansTroisMois() { if (!jourChoisi) return true; const d = new Date(jourChoisi.date); d.setMinutes(R.heure || 0); return d - Date.now() <= 92 * 864e5; }
+  function aPayer() { return CARTE && +R.acompte >= .5 && dansTroisMois(); }
   function limiteRendu() {
     const n = parseInt(String((BR.regles || {}).annulation || "").replace(/\D/g, ""), 10), h = isNaN(n) ? 48 : n;
     const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
@@ -571,7 +575,9 @@
     if (t.hasAttribute("data-carte")) {
       const mot = t.textContent, z = rf.querySelector(".rerr"), d = new Date(jourChoisi.date); d.setMinutes(R.heure);
       t.disabled = true; t.textContent = "UN INSTANT…"; if (z) z.textContent = "";
-      argent({ action: "payer", s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true })
+      argent({ action: "payer", s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true,
+        /* 16/12 : avec ses petits plus, le serveur recalcule le total et l'acompte (reserver_avec_plus) */
+        p_plus: R.ordre && R.ordre.length ? R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) : null })
         .then(j => {
           if (!/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) throw new Error("adresse");
           gardeCarte(j.id); dehors(j.url); })
