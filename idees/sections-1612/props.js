@@ -325,9 +325,72 @@ ${Y}.pz-rp .l{display:flex!important;justify-content:space-between!important;pad
         `<div class="l"><span${K(i === j ? NOIR : "#7A6D70")}>${esc(x)}</span><span${K(H[i] ? NOIR : "#B9AEB1")}>${esc(H[i] ? (t.h ? t.h(...H[i]) : "") : "Fermé")}</span></div>`).join("")}</div></div></div>`;
       const rp = tab.querySelector(".pz-rp"); rp.querySelector(".voir").addEventListener("click", () => rp.classList.toggle("ouv")); }
   });
+
+  /* ===== 16/12 nuit, 5e tour : prestations « montre-moi d'autres trucs » (on touche → la vraie réservation s'ouvre) ; horaires de Les lignes ===== */
+  const CSS4 = `
+${Y}.pz-bu h5{margin:16px 0 10px!important;font:600 12px/1 Jost,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+${Y}.pz-bu h5:first-child{margin-top:4px!important}
+${Y}.pz-bu .ch{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+${Y}.pz-bu .ch button{display:inline-flex!important;align-items:center!important;gap:8px!important;border:0!important;padding:11px 15px!important;border-radius:999px!important;background:#fff!important;
+  box-shadow:0 6px 16px -10px rgba(0,0,0,.45),inset 0 0 0 1.5px color-mix(in srgb,var(--dz-a,#C8326A) 22%,#fff)!important;font:500 14.5px/1.2 Jost,sans-serif!important;text-align:left!important;cursor:pointer!important;
+  transition:background-color .2s,transform .12s ease-out!important}
+${Y}.pz-bu .ch button:active{transform:scale(.95)!important}
+${Y}.pz-bu .ch button em{font-style:normal!important;font-weight:700!important}
+${Y}.pz-bu .ch button.on{background:var(--dz-a,#C8326A)!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)!important}
+${Y}.pz-bu .barre{display:grid!important;grid-template-rows:0fr!important;transition:grid-template-rows .45s cubic-bezier(.32,.72,0,1)!important}
+${Y}.pz-bu .barre.vu{grid-template-rows:1fr!important}${Y}.pz-bu .barre>div{overflow:hidden!important;min-height:0!important}
+${Y}.pz-bu .barre .in2{display:flex!important;align-items:center!important;gap:12px!important;margin-top:16px!important;padding:14px 14px 14px 18px!important;border-radius:20px!important;background:#fff!important;box-shadow:0 14px 30px -18px rgba(0,0,0,.55)!important}
+${Y}.pz-bu .barre .g{flex:1!important;min-width:0!important}${Y}.pz-bu .barre b{display:block!important;font:600 15px/1.25 Jost,sans-serif!important}
+${Y}.pz-bu .barre small{display:block!important;margin-top:2px!important;font:400 13px Jost,sans-serif!important}
+${Y}.pz-bu .barre .go{flex:none!important;border:0!important;padding:13px 18px!important;border-radius:999px!important;font:600 14px/1 Jost,sans-serif!important;cursor:pointer!important}
+${Y}.pz-vi .tabs{position:relative!important;display:flex!important;gap:4px!important;padding:4px!important;margin:0 0 14px!important;border-radius:999px!important;background:#fff!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.5)!important}
+${Y}.pz-vi .tabs button{position:relative!important;z-index:1!important;flex:1!important;border:0!important;background:none!important;padding:10px 8px!important;border-radius:999px!important;font-weight:600!important;font-size:14px!important}
+${Y}.pz-vi .tabs .ind{position:absolute!important;top:4px!important;bottom:4px!important;left:4px!important;border-radius:999px!important;background:var(--dz-a,#C8326A)!important;transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)!important}
+${Y}.pz-vi .gr{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+${Y}.pz-vi .tu{position:relative!important;display:flex!important;flex-direction:column!important;min-height:128px!important;border:0!important;padding:14px 14px 12px!important;border-radius:20px!important;text-align:left!important;cursor:pointer!important;
+  box-shadow:0 10px 22px -16px rgba(0,0,0,.5)!important}
+${Y}.pz-vi .tu b{display:block!important;font:600 14.5px/1.3 Jost,sans-serif!important}
+${Y}.pz-vi .tu small{display:block!important;margin-top:4px!important;font:400 12.5px Jost,sans-serif!important}
+${Y}.pz-vi .tu .pb{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-top:auto!important;padding-top:10px!important}
+${Y}.pz-vi .tu .pb em{font:700 16px/1 Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz-vi .tu .pb i{width:30px!important;height:30px!important;border-radius:50%!important;display:grid!important;place-items:center!important;font:400 20px/1 Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz-au{padding:4px 0 2px!important}
+${Y}.pz-au small{display:block!important;font:600 12px/1 Jost,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+${Y}.pz-au b{display:block!important;margin:8px 0 6px!important;font:400 38px/1.05 var(--dz-t,serif)!important}
+${Y}.pz-au p{margin:0!important;font:500 15px/1.4 Jost,sans-serif!important}`;
+  const BLANC = "#fff", FOND = "var(--dz-a,#C8326A)";
+  const st = (c, b) => ` style="color:${c}!important${b ? `;background:${b}!important` : ""}"`;
+  const tabsDe = (sec, F, t, rend) => { const tabs = sec.querySelector(".tabs"); if (!tabs) return; const ind = tabs.querySelector(".ind"), lst = sec.querySelector(".lst"), B = [...tabs.querySelectorAll("button")];
+    const place = b => { ind.style.setProperty("width", b.offsetWidth + "px", "important"); ind.style.setProperty("transform", `translateX(${b.offsetLeft - 4}px)`, "important"); };
+    setTimeout(() => place(B[0]), 60);
+    B.forEach(b => b.addEventListener("click", () => { B.forEach(x => x.style.setProperty("color", x === b ? BLANC : NOIR, "important")); place(b); lst.innerHTML = rend(F[+b.dataset.i]); })); };
+  Object.assign(FAIT, {
+    "presta:bulles": (w, sec) => { const { t, F } = soins(w);
+      garde(sec, `<div class="pz3 pz-bu">${F.map(f => `<h5${K(GRIS)}>${esc(t[f.cat] || f.cat)}</h5><div class="ch">${f.items.map(it => `<button type="button" data-n="${esc(t[it.k] || it.k)}" data-x="${esc([it.d, it.p].filter(Boolean).join("  ·  "))}"${att(w, it).replace("data-res", "")}${K(NOIR)}><span>${esc(t[it.k] || it.k)}</span><em${K("var(--dz-a,#C8326A)")}>${esc(it.p || "")}</em></button>`).join("")}</div>`).join("")}`
+        + `<div class="barre"><div><div class="in2"><span class="g"><b${K(NOIR)}></b><small${K(GRIS)}></small></span><button type="button" class="go" data-res${st(BLANC, FOND)}>Réserver</button></div></div></div></div>`);
+      const B = [...sec.querySelectorAll(".ch button")], bar = sec.querySelector(".barre"), go = bar.querySelector(".go");
+      B.forEach(b => b.addEventListener("click", () => { const on = !b.classList.contains("on");
+        B.forEach(x => { x.classList.toggle("on", on && x === b); x.style.setProperty("color", on && x === b ? BLANC : NOIR, "important"); x.querySelector("em").style.setProperty("color", on && x === b ? BLANC : "var(--dz-a,#C8326A)", "important"); });
+        bar.classList.toggle("vu", on); if (!on) return; bar.querySelector("b").textContent = b.dataset.n; bar.querySelector("small").textContent = b.dataset.x;
+        if (b.dataset.pi != null) go.dataset.pi = b.dataset.pi; else delete go.dataset.pi; if (b.dataset.pn) go.dataset.pn = b.dataset.pn; })); },
+    "presta:vitrine": (w, sec) => { const { t, F } = soins(w), teintes = [12, 20, 16, 24];
+      const rend = f => `<div class="gr">${f.items.map((it, j) => `<button type="button" class="tu in" style="animation-delay:${j * 45}ms!important;background:${ombre(0, teintes[j % 4])}!important" data-res${att(w, it)}><b${K(NOIR)}>${esc(t[it.k] || it.k)}</b>${it.d ? `<small${K("#6E6265")}>${esc(it.d)}</small>` : ""}`
+        + `<span class="pb"><em${K(NOIR)}>${esc(it.p || "")}</em><i${st(BLANC, FOND)}>+</i></span></button>`).join("")}</div>`;
+      garde(sec, `<div class="pz3 pz-vi">${F.length > 1 ? `<div class="tabs"><i class="ind"></i>${F.map((f, i) => `<button type="button" data-i="${i}"${K(i ? NOIR : BLANC)}>${esc(t[f.cat] || f.cat)}</button>`).join("")}</div>` : ""}<div class="lst">${rend(F[0])}</div></div>`);
+      tabsDe(sec, F, t, rend); },
+    "horaires:semaine2": (w, sec) => { const tab = sec.querySelector(".dz-tab"), sem = sec.querySelector(".dz-sem"); if (tab) tab.style.setProperty("display", "none", "important"); if (sem) sem.style.setProperty("display", "block", "important"); },
+    "horaires:auj": (w, sec) => { const D = w.eval("D"), t = w.eval("L.fr"), H = D.horaires || [], j = (new Date().getDay() + 6) % 7, J = t.jours;
+      const tab = sec.querySelector(".dz-tab"), et = sec.querySelector(".dz-etat"); if (!tab) return; if (et) et.style.setProperty("display", "none", "important");
+      const g = []; H.forEach((h, i) => { const l = g[g.length - 1]; if (h && l && l.f === i - 1) l.f = i; else if (h) g.push({ d: i, f: i }); });
+      const ouv = g.map(x => x.d === x.f ? J[x.d].toLowerCase() : x.f === x.d + 1 ? `${J[x.d].toLowerCase()} et ${J[x.f].toLowerCase()}` : `du ${J[x.d].toLowerCase()} au ${J[x.f].toLowerCase()}`).join(", ");
+      let k = 1; while (k < 7 && !H[(j + k) % 7]) k++; const pj = (j + k) % 7;
+      const auj = H[j] ? (t.h ? t.h(...H[j]) : "") : "Fermé", sous = H[j] ? `Ouvert ${ouv}` : `Réouverture ${k === 1 ? "demain" : J[pj].toLowerCase()} à ${(H[pj] || [])[0]}h`;
+      tab.style.setProperty("display", "block", "important"); const sem = sec.querySelector(".dz-sem"); if (sem) sem.style.setProperty("display", "none", "important");
+      tab.innerHTML = `<div class="pz3 pz-au"><small${K(GRIS)}>Aujourd’hui</small><b${K(NOIR)}>${esc(auj)}</b><p${K("#5E5356")}>${esc(sous)}${H[j] ? "" : ` · ouvert ${esc(ouv)}`}</p></div>`; }
+  });
   window.PROPS = { pose(w, k) { const d = w.document; if (d.documentElement.dataset.pz === k) return; const f = FAIT[k]; if (!f) return;
     const [part] = k.split(":"), sec = d.querySelector(".defile > .sec.e-" + part); if (!sec) return;
-    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3; d.head.appendChild(st); }
+    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4; d.head.appendChild(st); }
     try { f(w, sec); d.documentElement.dataset.pz = k; } catch (e) { console.warn(k, e); }
     /* le fond de la partie (dessiné par le site à sa taille d'avant) se remet à la nouvelle taille */
     [50, 400, 1200].forEach(t => setTimeout(() => { try { w.dispatchEvent(new w.Event("resize")); } catch (e) {} }, t)); } };

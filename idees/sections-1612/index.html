@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ce qui est codé · 16/12</title>
+<title>Choisi et propositions · 16/12</title>
 <!-- 16/12 soir (Marie, Personnaliser mon look) : « Mes prestations : montre à droite ce que ça fait quand je clique » ;
      « les polaroïds, je suis pas fan » ; « avis : la liste j'aime pas, un seul avis non plus » ; « revoir les horaires (bulles, défilé, lignes) » ;
      « Instagram, Une grande ne va pas ». Les téléphones = le VRAI site d'exemple (pret.html), les nouveautés posées dedans (props.js). -->
@@ -24,36 +24,55 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 .cadre{position:relative;border-radius:34px;overflow:hidden;background:#000;padding:7px;box-shadow:0 10px 30px rgba(28,43,75,.22)}
 .cadre .vue{position:relative;overflow:hidden;border-radius:28px;background:#F6F3EF}
 .cadre iframe{position:absolute;left:0;top:0;width:393px;height:800px;border:0;transform-origin:0 0}
+.grp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.grp>h3{margin:0;font:700 13px 'General Sans',Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5B6785}
+.grp>div{display:flex;gap:18px;align-items:flex-start}
+.sep{width:1px;align-self:stretch;margin:28px 4px 0;background:#C8D6E8}
+.badge{font-size:11px;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-left:6px;vertical-align:2px;font-family:Jost,sans-serif;font-weight:500}
+.badge.ch{background:#1C2B4B;color:#fff}.badge.pr{background:#fff;color:#1C2B4B;box-shadow:inset 0 0 0 1.5px #1C2B4B}
+.vide{max-width:180px;text-align:center;font-size:14px;color:#5B6785;margin-top:40px}
 .reco{background:#1C2B4B;color:#fff;font-size:11px;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-left:6px;vertical-align:2px;font-family:Jost,sans-serif;font-weight:500}
 </style>
 </head>
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=12"></script>
+<script src="props.js?v=13"></script>
 <script>
-const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=nacre&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise";
+const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=non&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise&public&appli=2";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
+/* g : "c" = déjà choisi par Marie, "p" = proposition */
 const PAGES = {
-  presta: { nom: "Mes prestations", tels: [
-    { t: "Les tickets", s: "touche Ongles / Beauté, puis un soin", sec: "e-presta", p: "presta:tickets", c: "rose" },
-    { t: "Le nuancier", s: "touche un ongle, puis un soin", sec: "e-presta", p: "presta:nuancier", c: "rose", reco: 1 },
-    { t: "Les cartes à glisser", s: "glisse les cartes, touche un soin", sec: "e-presta", p: "presta:cartes", c: "rose" } ] },
+  presta: { nom: "Mes prestations", vide: "Rien de choisi pour l’instant", tels: [
+    { g: "p", t: "Les tickets", s: "touche un soin = la réservation", sec: "e-presta", p: "presta:tickets", c: "rose" },
+    { g: "p", t: "Les bulles", s: "touche un soin, puis Réserver", sec: "e-presta", p: "presta:bulles", c: "rose", reco: 1 },
+    { g: "p", t: "La vitrine", s: "touche une case = la réservation", sec: "e-presta", p: "presta:vitrine", c: "rose" } ] },
   horaires: { nom: "Horaires", tels: [
-    { t: "Les jours groupés", s: "à la place du tableau · Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:groupes", reco: 1 },
-    { t: "Replié", s: "à la place du tableau · touche « Voir »", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:replie" } ] },
-  avis: { nom: "Avis (codé)", tels: [
-    { t: "La pile", s: "codée · fais glisser la carte avec le doigt", sec: "e-avis", d: "d3=avis:pile" },
-    { t: "Le ruban", s: "codé", sec: "e-avis", d: "d3=avis:ruban" } ] },
-  real: { nom: "Réalisations (codé)", tels: [
-    { t: "Le mur qui défile", s: "codé · touche une photo", sec: "e-real", d: "dr=mur" } ] } };
+    { g: "c", t: "La semaine", s: "Les bulles et Le défilé", sec: "e-horaires", d: "" },
+    { g: "p", t: "La semaine aussi", s: "pour Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:semaine2", reco: 1 },
+    { g: "p", t: "Aujourd’hui en grand", s: "pour Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:auj" } ] },
+  avis: { nom: "Avis", tels: [
+    { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-avis", d: "" },
+    { g: "c", t: "La pile", s: "fais glisser la carte", sec: "e-avis", d: "d3=avis:pile" },
+    { g: "c", t: "Le ruban", s: "les avis défilent", sec: "e-avis", d: "d3=avis:ruban" } ] },
+  real: { nom: "Réalisations", tels: [
+    { g: "c", t: "Le carrousel", s: "le site d’aujourd’hui", sec: "e-real", d: "" },
+    { g: "c", t: "Le mur qui défile", s: "touche une photo", sec: "e-real", d: "dr=mur" },
+    { g: "c", t: "Les stories", s: "comme Instagram", sec: "e-real", d: "dr=stories" } ] },
+  insta: { nom: "Instagram", tels: [
+    { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-insta", d: "", np: 1 },
+    { g: "c", t: "La grille", s: "6 photos", sec: "e-insta", d: "d3=insta:grille", np: 1 },
+    { g: "c", t: "Le post", s: "avec le bouton Suivre", sec: "e-insta", d: "d3=insta:post", np: 1 } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
-function taille(n) { const H = innerHeight - ong.offsetHeight - 70, Wd = (innerWidth - 20 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
+function taille(n) { const H = innerHeight - ong.offsetHeight - 92, Wd = (innerWidth - 60 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
 function montre(k) {
   [...ong.children].forEach(b => b.classList.toggle("on", b.dataset.k === k)); history.replaceState(null, "", "#" + k);
-  const P = PAGES[k], s = taille(P.tels.length);
-  scene.innerHTML = P.tels.map((t, i) => `<div class="tel"><b>${t.t}${t.reco ? '<span class="reco">mon choix</span>' : ""}</b><small>${t.s}</small><div class="cadre"><div class="vue" style="width:${393 * s}px;height:${800 * s}px"><iframe data-i="${i}" style="transform:scale(${s})" src="${t.c ? SITE.replace("couleur=noir", "couleur=" + t.c) : SITE}${t.d ? "&" + t.d : ""}"></iframe></div></div></div>`).join("");
+  const P = PAGES[k], s = taille(P.tels.length + (P.vide ? .5 : 0));
+  const tel = (t, i) => `<div class="tel"><b>${t.t}${t.reco ? '<span class="badge pr">mon conseil</span>' : ""}</b><small>${t.s}</small><div class="cadre"><div class="vue" style="width:${393 * s}px;height:${800 * s}px"><iframe data-i="${i}" style="transform:scale(${s})" src="${(t.c ? SITE.replace("couleur=noir", "couleur=" + t.c) : SITE).replace(t.np ? "&public&appli=2" : "§", "")}${t.d ? "&" + t.d : ""}"></iframe></div></div></div>`;
+  const C = P.tels.map((t, i) => [t, i]).filter(([t]) => t.g === "c"), Pr = P.tels.map((t, i) => [t, i]).filter(([t]) => t.g !== "c");
+  scene.innerHTML = `<div class="grp"><h3>Choisi</h3><div>${C.length ? C.map(([t, i]) => tel(t, i)).join("") : `<p class="vide">${P.vide || ""}</p>`}</div></div>`
+    + (Pr.length ? `<span class="sep"></span><div class="grp"><h3>Mes propositions</h3><div>${Pr.map(([t, i]) => tel(t, i)).join("")}</div></div>` : "");
   scene.querySelectorAll("iframe").forEach(fr => fr.addEventListener("load", () => prepare(fr, P.tels[+fr.dataset.i])));
 }
 function prepare(fr, t) {
