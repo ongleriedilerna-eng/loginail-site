@@ -30,28 +30,30 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=9"></script>
+<script src="props.js?v=12"></script>
 <script>
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=nacre&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
 const PAGES = {
-  real: { nom: "Mes réalisations", tels: [
-    { t: "Le mur qui défile", s: "codé · touche une photo", sec: "e-real", d: "dr=mur" } ] },
-  avis: { nom: "Avis", tels: [
-    { t: "La pile", s: "codée · fais glisser la carte avec le doigt", sec: "e-avis", d: "d3=avis:pile" },
-    { t: "Le ruban", s: "codé · 3e choix, tu peux le refuser", sec: "e-avis", d: "d3=avis:ruban" } ] },
+  presta: { nom: "Mes prestations", tels: [
+    { t: "Les tickets", s: "touche Ongles / Beauté, puis un soin", sec: "e-presta", p: "presta:tickets", c: "rose" },
+    { t: "Le nuancier", s: "touche un ongle, puis un soin", sec: "e-presta", p: "presta:nuancier", c: "rose", reco: 1 },
+    { t: "Les cartes à glisser", s: "glisse les cartes, touche un soin", sec: "e-presta", p: "presta:cartes", c: "rose" } ] },
   horaires: { nom: "Horaires", tels: [
-    { t: "La semaine", s: "codée · Les bulles et Le défilé", sec: "e-horaires", d: "" },
-    { t: "Le tableau", s: "codé · Les lignes", sec: "e-horaires", d: "d3=horaires:lignes" } ] },
-  insta: { nom: "Instagram", tels: [
-    { t: "Le post", s: "codé · avec le bouton Suivre", sec: "e-insta", d: "d3=insta:post" } ] } };
+    { t: "Les jours groupés", s: "à la place du tableau · Les lignes", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:groupes", reco: 1 },
+    { t: "Replié", s: "à la place du tableau · touche « Voir »", sec: "e-horaires", d: "d3=horaires:lignes", p: "horaires:replie" } ] },
+  avis: { nom: "Avis (codé)", tels: [
+    { t: "La pile", s: "codée · fais glisser la carte avec le doigt", sec: "e-avis", d: "d3=avis:pile" },
+    { t: "Le ruban", s: "codé", sec: "e-avis", d: "d3=avis:ruban" } ] },
+  real: { nom: "Réalisations (codé)", tels: [
+    { t: "Le mur qui défile", s: "codé · touche une photo", sec: "e-real", d: "dr=mur" } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
 function taille(n) { const H = innerHeight - ong.offsetHeight - 70, Wd = (innerWidth - 20 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
 function montre(k) {
   [...ong.children].forEach(b => b.classList.toggle("on", b.dataset.k === k)); history.replaceState(null, "", "#" + k);
   const P = PAGES[k], s = taille(P.tels.length);
-  scene.innerHTML = P.tels.map((t, i) => `<div class="tel"><b>${t.t}${t.reco ? '<span class="reco">mon choix</span>' : ""}</b><small>${t.s}</small><div class="cadre"><div class="vue" style="width:${393 * s}px;height:${800 * s}px"><iframe data-i="${i}" style="transform:scale(${s})" src="${SITE}${t.d ? "&" + t.d : ""}"></iframe></div></div></div>`).join("");
+  scene.innerHTML = P.tels.map((t, i) => `<div class="tel"><b>${t.t}${t.reco ? '<span class="reco">mon choix</span>' : ""}</b><small>${t.s}</small><div class="cadre"><div class="vue" style="width:${393 * s}px;height:${800 * s}px"><iframe data-i="${i}" style="transform:scale(${s})" src="${t.c ? SITE.replace("couleur=noir", "couleur=" + t.c) : SITE}${t.d ? "&" + t.d : ""}"></iframe></div></div></div>`).join("");
   scene.querySelectorAll("iframe").forEach(fr => fr.addEventListener("load", () => prepare(fr, P.tels[+fr.dataset.i])));
 }
 function prepare(fr, t) {
@@ -63,8 +65,8 @@ function prepare(fr, t) {
   setTimeout(essai, 900);
 }
 ong.addEventListener("click", e => { const b = e.target.closest("button"); if (b) montre(b.dataset.k); });
-addEventListener("resize", () => montre(location.hash.slice(1) || "avis"));
-montre(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "avis");
+addEventListener("resize", () => montre(location.hash.slice(1) || "presta"));
+montre(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "presta");
 </script>
 </body>
 </html>

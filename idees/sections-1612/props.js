@@ -225,9 +225,109 @@ ${X}.pz-post .l{padding:0 14px 14px!important;font:500 13.5px Jost,sans-serif!im
     sec.querySelectorAll(".pz-ong .pil button.on,.pz-p2 .suivre").forEach(e => m(e, "#fff"));
     sec.querySelectorAll(".pz-post .c2").forEach(e => m(e, "#ED4956")); };
   ["presta:menu", "presta:onglets", "avis:ruban", "avis:pile", "insta:profil2", "insta:post"].forEach(k => { const f = FAIT[k]; FAIT[k] = (w, sec) => { f(w, sec); encre(sec); sec.__encre = () => encre(sec); }; });
+
+  /* ===== 16/12 nuit, 3e tour : Mes prestations « refais les 3 » (on doit pouvoir toucher un soin, « que ça ait de la gueule ») ;
+     horaires du style Les lignes : « le tableau, trop de choses » ===== */
+  const Y = "html body .ecran ";
+  const CSS3 = `
+${Y}.pz3{--pzc:var(--dz-a,#C8326A);font-family:Jost,system-ui,sans-serif!important}
+${Y}.pz3 button{font:inherit!important;-webkit-tap-highlight-color:transparent!important}
+${Y}.pz3 [data-res]{cursor:pointer!important;transition:transform .12s ease-out!important}
+${Y}.pz3 [data-res]:active{transform:scale(.97)!important}
+${Y}.pz3 .rv{display:inline-block!important;padding:7px 13px!important;border-radius:999px!important;background:var(--pzc)!important;font:600 12.5px/1 Jost,sans-serif!important;white-space:nowrap!important}
+@keyframes pz3In{from{opacity:0;transform:translateY(14px)}}
+${Y}.pz3 .in{animation:pz3In .45s cubic-bezier(.2,.8,.2,1) both!important}
+/* les tickets */
+${Y}.pz-tk .tabs{position:relative!important;display:flex!important;gap:4px!important;padding:4px!important;margin:0 0 16px!important;border-radius:999px!important;background:#fff!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.5)!important}
+${Y}.pz-tk .tabs button{position:relative!important;z-index:1!important;flex:1!important;border:0!important;background:none!important;padding:10px 8px!important;border-radius:999px!important;font-weight:600!important;font-size:14px!important;transition:color .25s!important}
+${Y}.pz-tk .tabs .ind{position:absolute!important;top:4px!important;bottom:4px!important;left:4px!important;border-radius:999px!important;background:var(--pzc)!important;transition:transform .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1)!important}
+${Y}.pz-tk .tw{filter:drop-shadow(0 7px 12px rgba(0,0,0,.13))!important;margin-bottom:10px!important}
+${Y}.pz-tk .t{display:flex!important;width:100%!important;border:0!important;padding:0!important;text-align:left!important;background:#fff!important;border-radius:16px!important;
+  -webkit-mask:radial-gradient(circle at calc(100% - 96px) 0,transparent 9px,#000 9.5px) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - 96px) 100%,transparent 9px,#000 9.5px) bottom/100% 51% no-repeat!important;
+  mask:radial-gradient(circle at calc(100% - 96px) 0,transparent 9px,#000 9.5px) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - 96px) 100%,transparent 9px,#000 9.5px) bottom/100% 51% no-repeat!important}
+${Y}.pz-tk .t .g{flex:1!important;min-width:0!important;padding:15px 16px!important}
+${Y}.pz-tk .t .g b{display:block!important;font:600 15.5px/1.3 Jost,sans-serif!important}
+${Y}.pz-tk .t .g small{display:block!important;margin-top:3px!important;font:400 13px Jost,sans-serif!important}
+${Y}.pz-tk .t .s{flex:none!important;width:96px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  border-left:2px dashed rgba(0,0,0,.13)!important;background:color-mix(in srgb,var(--pzc) 13%,#fff)!important}
+${Y}.pz-tk .t .s em{font:700 17px/1 Jost,sans-serif!important;font-style:normal!important}
+/* le nuancier */
+${Y}.pz-nu .ongles{display:flex!important;justify-content:center!important;gap:22px!important;margin:4px 0 18px!important}
+${Y}.pz-nu .ongles button{border:0!important;background:none!important;padding:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:9px!important;cursor:pointer!important}
+${Y}.pz-nu .o{position:relative!important;display:block!important;width:62px!important;height:96px!important;border-radius:50% 50% 44% 44% / 62% 62% 34% 34%!important;
+  box-shadow:inset 0 -6px 12px rgba(0,0,0,.12),0 10px 18px -10px rgba(0,0,0,.45)!important;transition:transform .45s cubic-bezier(.3,1.4,.5,1)!important}
+${Y}.pz-nu .o:after{content:""!important;position:absolute!important;left:16%!important;top:10%!important;width:22%!important;height:46%!important;border-radius:50%!important;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))!important;transform:rotate(-8deg)!important}
+${Y}.pz-nu .ongles button.on .o{transform:translateY(-10px) scale(1.1) rotate(-4deg)!important}
+${Y}.pz-nu .ongles span{font:600 14px Jost,sans-serif!important}
+${Y}.pz-nu .lst{background:#fff!important;border-radius:22px!important;padding:6px 16px!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5)!important}
+${Y}.pz-nu .s{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;border:0!important;background:none!important;padding:13px 0!important;text-align:left!important;border-top:1px solid rgba(0,0,0,.07)!important}
+${Y}.pz-nu .s:first-child{border-top:0!important}
+${Y}.pz-nu .s .g{flex:1!important;min-width:0!important}${Y}.pz-nu .s b{display:block!important;font:600 15px/1.3 Jost,sans-serif!important}
+${Y}.pz-nu .s small{display:block!important;margin-top:2px!important;font:400 13px Jost,sans-serif!important}
+/* les cartes à glisser */
+${Y}.pz-cg .rail{display:flex!important;gap:12px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;margin:0 -20px!important;padding:4px 20px 10px!important;scrollbar-width:none!important}
+${Y}.pz-cg .rail::-webkit-scrollbar{display:none!important}
+${Y}.pz-cg .c{flex:0 0 82%!important;scroll-snap-align:center!important;background:#fff!important;border-radius:26px!important;overflow:hidden!important;box-shadow:0 14px 30px -20px rgba(0,0,0,.55)!important}
+${Y}.pz-cg .c .h{padding:20px 20px 16px!important}
+${Y}.pz-cg .c .h b{display:block!important;font:400 26px/1.1 var(--dz-t,serif)!important}
+${Y}.pz-cg .c .h small{display:block!important;margin-top:6px!important;font:500 13px Jost,sans-serif!important}
+${Y}.pz-cg .c .s{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;border:0!important;background:none!important;padding:12px 20px!important;text-align:left!important;border-top:1px solid rgba(0,0,0,.07)!important}
+${Y}.pz-cg .c .s .g{flex:1!important;min-width:0!important}${Y}.pz-cg .c .s b{display:block!important;font:600 15px/1.3 Jost,sans-serif!important}
+${Y}.pz-cg .c .s small{display:block!important;font:400 12.5px Jost,sans-serif!important}
+${Y}.pz-cg .c .s .pl{flex:none!important;width:30px!important;height:30px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--pzc)!important;font:400 20px/1 Jost,sans-serif!important}
+${Y}.pz-cg .pts{display:flex!important;justify-content:center!important;gap:6px!important;margin-top:8px!important}
+${Y}.pz-cg .pts i{width:7px!important;height:7px!important;border-radius:4px!important;background:currentColor!important;opacity:.3!important;transition:width .3s,opacity .3s!important}
+${Y}.pz-cg .pts i.on{width:20px!important;opacity:1!important}
+/* horaires (style Les lignes) */
+${Y}.pz-gr .l{display:flex!important;justify-content:space-between!important;gap:10px!important;padding:11px 0!important;border-top:1px solid rgba(0,0,0,.08)!important;font:500 15px/1.35 Jost,sans-serif!important}
+${Y}.pz-gr .l:first-child{border-top:0!important}
+${Y}.pz-rp .voir{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;margin-top:10px!important;padding:13px 16px!important;border:0!important;border-radius:14px!important;
+  background:color-mix(in srgb,var(--dz-a,#C8326A) 9%,#fff)!important;font:600 14.5px Jost,sans-serif!important;cursor:pointer!important}
+${Y}.pz-rp .voir i{font-style:normal!important;transition:transform .3s!important}${Y}.pz-rp.ouv .voir i{transform:rotate(180deg)!important}
+${Y}.pz-rp .jours{display:grid!important;grid-template-rows:0fr!important;transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)!important}
+${Y}.pz-rp.ouv .jours{grid-template-rows:1fr!important}${Y}.pz-rp .jours>div{overflow:hidden!important;min-height:0!important}
+${Y}.pz-rp .l{display:flex!important;justify-content:space-between!important;padding:8px 4px!important;font:500 14.5px Jost,sans-serif!important}
+@media (prefers-reduced-motion:reduce){.pz3 .in{animation:none!important}}`;
+  const K = c => ` style="color:${c}!important"`, NOIR = "#2A2325", GRIS = "#8A7D80";
+  const soins = w => { const D = w.eval("D"), t = w.eval("L.fr"); return { D, t, F: (D.presta || []).filter(f => f.items && f.items.length) }; };
+  const att = (w, it) => { try { return typeof w.ligneTouchee === "function" ? w.ligneTouchee(it) || "" : ""; } catch (e) { return ""; } };
+  const des = f => { const px = f.items.map(i => parseFloat(String(i.p || "").replace(",", "."))).filter(n => n > 0); return px.length ? "dès " + Math.min(...px) + " €" : ""; };
+  const rv = t => `<span class="rv" style="color:#fff!important;background:var(--dz-a,#C8326A)!important">Réserver</span>`;
+  const ombre = (base, k) => `color-mix(in srgb,var(--dz-a,#C8326A) ${k}%,#fff)`;
+  Object.assign(FAIT, {
+    "presta:tickets": (w, sec) => { const { t, F } = soins(w);
+      const liste = f => f.items.map((it, j) => `<div class="tw in" style="animation-delay:${j * 50}ms!important"><button type="button" class="t" data-res${att(w, it)}><span class="g"><b${K(NOIR)}>${esc(t[it.k] || it.k)}</b>${it.d ? `<small${K(GRIS)}>${esc(it.d)}</small>` : ""}</span>`
+        + `<span class="s"><em${K("var(--dz-a,#C8326A)")}>${esc(it.p || "")}</em>${rv(t)}</span></button></div>`).join("");
+      garde(sec, `<div class="pz3 pz-tk">${F.length > 1 ? `<div class="tabs"><i class="ind"></i>${F.map((f, i) => `<button type="button" data-i="${i}"${K(i ? NOIR : "#fff")}>${esc(t[f.cat] || f.cat)}</button>`).join("")}</div>` : ""}<div class="lst">${liste(F[0])}</div></div>`);
+      const tabs = sec.querySelector(".tabs"); if (!tabs) return; const ind = tabs.querySelector(".ind"), lst = sec.querySelector(".lst"), B = [...tabs.querySelectorAll("button")];
+      const place = b => { ind.style.setProperty("width", b.offsetWidth + "px", "important"); ind.style.setProperty("transform", `translateX(${b.offsetLeft - 4}px)`, "important"); };
+      setTimeout(() => place(B[0]), 60);
+      B.forEach(b => b.addEventListener("click", () => { B.forEach(x => x.style.setProperty("color", x === b ? "#fff" : NOIR, "important")); place(b); lst.innerHTML = liste(F[+b.dataset.i]); })); },
+    "presta:nuancier": (w, sec) => { const { t, F } = soins(w), teintes = [100, 55, 78, 35, 90, 45];
+      const liste = f => f.items.map((it, j) => `<button type="button" class="s in" style="animation-delay:${j * 45}ms!important" data-res${att(w, it)}><span class="g"><b${K(NOIR)}>${esc(t[it.k] || it.k)}</b><small${K(GRIS)}>${esc([it.d, it.p].filter(Boolean).join("  ·  "))}</small></span>${rv(t)}</button>`).join("");
+      garde(sec, `<div class="pz3 pz-nu"><div class="ongles">${F.map((f, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}"><i class="o" style="background:${ombre(0, teintes[i % 6])}!important"></i><span${K("inherit")}>${esc(t[f.cat] || f.cat)}</span></button>`).join("")}</div><div class="lst">${liste(F[0])}</div></div>`);
+      const B = [...sec.querySelectorAll(".ongles button")], lst = sec.querySelector(".lst");
+      B.forEach(b => b.addEventListener("click", () => { B.forEach(x => x.classList.toggle("on", x === b)); lst.innerHTML = liste(F[+b.dataset.i]); })); },
+    "presta:cartes": (w, sec) => { const { t, F } = soins(w), teintes = [22, 34, 16, 28, 40, 12];
+      garde(sec, `<div class="pz3 pz-cg"><div class="rail">${F.map((f, i) => `<div class="c"><div class="h" style="background:${ombre(0, teintes[i % 6])}!important"><b${K(NOIR)}>${esc(t[f.cat] || f.cat)}</b><small${K("#5E5356")}>${f.items.length} soins  ·  ${des(f)}</small></div>`
+        + f.items.map(it => `<button type="button" class="s" data-res${att(w, it)}><span class="g"><b${K(NOIR)}>${esc(t[it.k] || it.k)}</b><small${K(GRIS)}>${esc([it.d, it.p].filter(Boolean).join("  ·  "))}</small></span><span class="pl" style="opacity:1!important;color:#fff!important;background:var(--dz-a,#C8326A)!important">+</span></button>`).join("") + `</div>`).join("")}</div>`
+        + (F.length > 1 ? `<div class="pts">${F.map((f, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : "") + `</div>`);
+      const rail = sec.querySelector(".rail"), P = [...sec.querySelectorAll(".pts i")], C = [...rail.children];
+      rail.addEventListener("scroll", () => { const m = rail.scrollLeft + rail.clientWidth / 2; let k = 0, d = 1e9; C.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - m); if (x < d) { d = x; k = i; } }); P.forEach((p, i) => p.classList.toggle("on", i === k)); }, { passive: true }); },
+    "horaires:groupes": (w, sec) => { const D = w.eval("D"), t = w.eval("L.fr"), H = D.horaires || [], j = (new Date().getDay() + 6) % 7, g = [];
+      H.forEach((h, i) => { const k = h ? (t.h ? t.h(...h) : "") : "Fermé", l = g[g.length - 1]; if (l && l.k === k) { l.f = i; l.n++; if (i === j) l.auj = 1; } else g.push({ k, d: i, f: i, n: 1, auj: i === j }); });
+      const nom = x => x.n === 1 ? t.jours[x.d] : x.n === 2 ? `${t.jours[x.d]}, ${t.jours[x.f].toLowerCase()}` : `${t.jours[x.d]} – ${t.jours[x.f].toLowerCase()}`;
+      const tab = sec.querySelector(".dz-tab"); if (!tab) return;
+      tab.innerHTML = `<div class="pz3 pz-gr">${g.map(x => `<div class="l"><span style="color:${x.auj ? NOIR : "#7A6D70"}!important;font-weight:${x.auj ? 700 : 500}!important">${esc(nom(x))}</span><span${K(x.k === "Fermé" ? "#B9AEB1" : NOIR)}>${esc(x.k)}</span></div>`).join("")}</div>`; },
+    "horaires:replie": (w, sec) => { const D = w.eval("D"), t = w.eval("L.fr"), H = D.horaires || [], j = (new Date().getDay() + 6) % 7;
+      const tab = sec.querySelector(".dz-tab"); if (!tab) return;
+      tab.innerHTML = `<div class="pz3 pz-rp"><button type="button" class="voir"${K(NOIR)}>Voir les horaires de la semaine <i>⌄</i></button><div class="jours"><div>${t.jours.map((x, i) =>
+        `<div class="l"><span${K(i === j ? NOIR : "#7A6D70")}>${esc(x)}</span><span${K(H[i] ? NOIR : "#B9AEB1")}>${esc(H[i] ? (t.h ? t.h(...H[i]) : "") : "Fermé")}</span></div>`).join("")}</div></div></div>`;
+      const rp = tab.querySelector(".pz-rp"); rp.querySelector(".voir").addEventListener("click", () => rp.classList.toggle("ouv")); }
+  });
   window.PROPS = { pose(w, k) { const d = w.document; if (d.documentElement.dataset.pz === k) return; const f = FAIT[k]; if (!f) return;
     const [part] = k.split(":"), sec = d.querySelector(".defile > .sec.e-" + part); if (!sec) return;
-    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2; d.head.appendChild(st); }
+    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3; d.head.appendChild(st); }
     try { f(w, sec); d.documentElement.dataset.pz = k; } catch (e) { console.warn(k, e); }
     /* le fond de la partie (dessiné par le site à sa taille d'avant) se remet à la nouvelle taille */
     [50, 400, 1200].forEach(t => setTimeout(() => { try { w.dispatchEvent(new w.Event("resize")); } catch (e) {} }, t)); } };
