@@ -386,8 +386,8 @@ html.iph .ecran .grand>.x{top:52px!important}
      3 looks pour 6 autres parties, comme Mes prestations : BR.designs.carte | avis | visite | horaires | acces | insta.
      Le 1er look = le site d'aujourd'hui (rien de choisi = inchangé). On ne refabrique rien : un attribut sur <html> + des règles CSS.
      Essai sans rien enregistrer : ?d3=avis:liste,insta:grille (pages d'essai). Maquette : tel/perso-retour-1512 (Marie : « Oui, les 3 »). */
-  const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "liste", "une"], visite: ["cartes", "frise", "nus"],
-    horaires: ["bulles", "defile", "lignes"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "une"] };
+  const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "pile", "ruban"], visite: ["cartes", "frise", "nus"],
+    horaires: ["bulles", "defile", "lignes"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "post"] };
   const CSS3 = `
 html[data-d3-carte="sans"]:not(#d3) .hent .he-txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-d3-carte="cadre"]:not(#d3) .hent .he-txt{background:#fff!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 6px #fff,inset 0 0 0 7px currentColor,0 14px 34px rgba(0,0,0,.10)!important}
@@ -423,17 +423,140 @@ html[data-d3-insta="grille"]:not(#d3) .ig-piste img{width:100%!important;height:
 html[data-d3-insta="grille"]:not(#d3) .ig-piste img:nth-child(n+7){display:none!important}
 html[data-d3-insta="une"]:not(#d3) .ig-piste{display:block!important;width:auto!important;max-width:420px;margin:0 auto;animation:none!important;transform:none!important}
 html[data-d3-insta="une"]:not(#d3) .ig-piste img{width:100%!important;height:auto!important;aspect-ratio:4/5!important;object-fit:cover!important;border-radius:24px!important;margin:0!important}
-html[data-d3-insta="une"]:not(#d3) .ig-piste img:not(:first-child){display:none!important}`;
+html[data-d3-insta="une"]:not(#d3) .ig-piste img:not(:first-child){display:none!important}
+/* 16/12 nuit (Marie) : avis « La pile » (c'est la cliente qui fait glisser) et « Le ruban » ; Instagram « Le post » avec le bouton Suivre.
+   Fabriqués avec les vraies données (D.avis, D.insta, les photos du site) : pareils dans les 3 styles. */
+html[data-d3-avis="pile"]:not(#d3) .e-avis>.al,html[data-d3-avis="pile"]:not(#d3) .e-avis>.ava,
+html[data-d3-avis="ruban"]:not(#d3) .e-avis>.al,html[data-d3-avis="ruban"]:not(#d3) .e-avis>.ava{display:none!important}
+html:not(#d3) .ecran .dz-av3{margin:14px 0 18px}
+html:not(#d3) .ecran .dz-av3 .dz-c{box-sizing:border-box;background:#fff!important;border-radius:24px;box-shadow:0 16px 30px -18px rgba(0,0,0,.55);font:400 15.5px/1.5 Jost,system-ui,sans-serif;text-align:left}
+html:not(#d3) .ecran .dz-av3 .dz-c,html:not(#d3) .ecran .dz-av3 .dz-c *{color:#2A2325!important}
+html:not(#d3) .ecran .dz-av3 .dz-c .dz-et{color:#E8A93B!important;letter-spacing:2px;font-size:13px}
+html:not(#d3) .ecran .dz-av3 .dz-c small{display:block;margin-top:8px;font:500 13px/1.3 Jost,system-ui,sans-serif;color:#8A7D80!important}
+html:not(#d3) .ecran .dz-av3 .dz-c p{margin:8px 0 0;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+html:not(#d3) .ecran .dz-pile{position:relative;height:210px;margin:0 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html:not(#d3) .ecran .dz-pile .dz-c{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 22px 18px;cursor:grab;will-change:transform;
+  transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .35s}
+html:not(#d3) .ecran .dz-pile .dz-c p{-webkit-line-clamp:5}
+html:not(#d3) .ecran .dz-pile .dz-c small{margin-top:auto;padding-top:8px}
+html:not(#d3) .ecran .dz-pile .dz-c[data-r="0"]{z-index:4}
+html:not(#d3) .ecran .dz-pile .dz-c[data-r="1"]{z-index:3;transform:translateY(10px) scale(.95) rotate(-3deg)}
+html:not(#d3) .ecran .dz-pile .dz-c[data-r="2"]{z-index:2;transform:translateY(20px) scale(.9) rotate(3deg)}
+html:not(#d3) .ecran .dz-pile .dz-c[data-r="3"]{z-index:1;transform:translateY(20px) scale(.9) rotate(3deg);opacity:0}
+html:not(#d3) .ecran .dz-pile .dz-c.dz-tire{transition:none;cursor:grabbing}
+html:not(#d3) .ecran .dz-pts{display:flex;justify-content:center;gap:2px;margin-top:26px}
+html:not(#d3) .ecran .dz-pts button{width:26px;height:26px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+html:not(#d3) .ecran .dz-pts button i{display:block;width:7px;height:7px;border-radius:4px;background:currentColor;opacity:.3;transition:width .3s,opacity .3s}
+html:not(#d3) .ecran .dz-pts button.on i{width:20px;opacity:1}
+html:not(#d3) .ecran .dz-ruban{display:flex;margin-left:-20px;margin-right:-20px;overflow:hidden}
+html:not(#d3) .ecran .dz-ruban>div{display:flex;gap:10px;width:max-content;padding:0 5px;animation:dzMur 60s linear infinite}
+html:not(#d3) .ecran .dz-ruban:hover>div,html:not(#d3) .ecran .dz-ruban.dz-pause>div{animation-play-state:paused}
+html:not(#d3) .ecran .dz-ruban .dz-c{flex:none;width:230px;padding:16px 18px}
+html:not(#d3) .ecran .dz-ruban .dz-c p{-webkit-line-clamp:4}
+html[data-d3-insta="post"]:not(#d3) .e-insta>:not(.e-titre):not(.dz-post):not(.exemple){display:none!important}
+html:not(#d3) .ecran .dz-post{max-width:420px;margin:14px auto 0;border-radius:24px;overflow:hidden;background:#fff!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5);text-align:left}
+html:not(#d3) .ecran .dz-post,html:not(#d3) .ecran .dz-post *{color:#262626!important}
+html:not(#d3) .ecran .dz-post a{text-decoration:none;-webkit-tap-highlight-color:transparent}
+html:not(#d3) .ecran .dz-post .dz-ph-h{display:flex;align-items:center;gap:10px;padding:12px 14px;font:600 14px/1.2 Jost,system-ui,sans-serif}
+html:not(#d3) .ecran .dz-post .dz-ph-h img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 4px #DD2A7B}
+html:not(#d3) .ecran .dz-post .dz-ph{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#eee}
+html:not(#d3) .ecran .dz-post .dz-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+html:not(#d3) .ecran .dz-post .dz-ph img.on{opacity:1}
+html:not(#d3) .ecran .dz-post .dz-coeur{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:2;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.3))}
+html:not(#d3) .ecran .dz-post .dz-coeur.pop{animation:dzCoeur 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dzCoeur{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.12)}40%{transform:scale(.95)}55%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
+html:not(#d3) .ecran .dz-post .dz-pb{display:flex;gap:16px;padding:12px 14px 4px}
+html:not(#d3) .ecran .dz-post .dz-pb svg{width:24px;height:24px}
+html:not(#d3) .ecran .dz-post .dz-pb .c2{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+html:not(#d3) .ecran .dz-post .dz-pb .c2.pop{transform:scale(1.25)}
+html:not(#d3) .ecran .dz-post .dz-pb .c2.pop path{fill:#ED4956;stroke:#ED4956}
+html:not(#d3) .ecran .dz-post .dz-suivre{display:block;margin:10px 14px 14px;padding:13px;border-radius:12px;text-align:center;background:#0095F6!important;color:#fff!important;font:600 15px/1.2 Jost,system-ui,sans-serif;transition:transform .12s ease-out}
+html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-ruban>div{animation:none}html:not(#d3) .ecran .dz-ruban{overflow-x:auto}html:not(#d3) .ecran .dz-pile .dz-c{transition:opacity .2s}}`;
+  /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
+  const ALIAS = { avis: { liste: "ruban", une: "pile" }, insta: { une: "post" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
   const trois = () => {
     const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {}, essai = {};
     String(q.get("d3") || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (k && v) essai[k] = v; });
     if (!document.getElementById("d3css")) { const st = document.createElement("style"); st.id = "d3css"; st.textContent = CSS3; (document.head || document.documentElement).appendChild(st); }
     const H = document.documentElement;
-    for (const p of Object.keys(TROIS)) { const v = TROIS[p].includes(essai[p]) ? essai[p] : TROIS[p].includes(d[p]) ? d[p] : TROIS[p][0], k = "data-d3-" + p;
+    for (const p of Object.keys(TROIS)) { const v = TROIS[p].includes(al(p, essai[p])) ? al(p, essai[p]) : TROIS[p].includes(al(p, d[p])) ? al(p, d[p]) : TROIS[p][0], k = "data-d3-" + p;
       if (v !== TROIS[p][0]) { if (H.getAttribute(k) !== v) H.setAttribute(k, v); } else if (H.hasAttribute(k)) H.removeAttribute(k); }
+    try { avis3(); } catch (x) { console.warn("designs avis", x); }
+    try { post(); } catch (x) { console.warn("designs insta", x); }
   };
+  /* ---------- Avis : La pile (la cliente fait glisser la carte du dessus, comme une photo) et Le ruban ---------- */
+  const ET = "★★★★★";
+  const carteAvis = (a, r) => `<div class="dz-c"${r != null ? ` data-r="${r}"` : ""}><span class="dz-et" aria-hidden="true">${ET}</span><p>« ${esc(a.t)} »</p><small>${esc(a.n || "")}</small></div>`;
+  /* le site force la couleur du texte de ses parties foncées (règles plus fortes que les nôtres) : on la pose sur l'élément même */
+  const encre = (el, sel, c) => el.querySelectorAll(sel).forEach(e => { e.style.setProperty("color", c, "important"); e.style.setProperty("-webkit-text-fill-color", c, "important"); });
+  const avis3 = () => { const v = document.documentElement.getAttribute("data-d3-avis") || "defile", A = (D.avis || []).filter(a => a && a.t).slice(0, 8);
+    document.querySelectorAll(".defile > .sec.e-avis").forEach(sec => { let el = sec.querySelector(":scope > .dz-av3");
+      if (v === "defile" || !A.length) { if (el) el.remove(); return; }
+      if (el && el.dataset.v === v) return; if (el) el.remove();
+      let h;
+      if (v === "pile") h = `<div class="dz-av3" data-v="pile"><div class="dz-pile">${A.map((a, j) => carteAvis(a, Math.min(3, j))).join("")}</div>`
+        + (A.length > 1 ? `<div class="dz-pts">${A.map((a, j) => `<button type="button" class="${j ? "" : "on"}" data-k="${j}" aria-label="${j + 1} / ${A.length}"><i></i></button>`).join("")}</div>` : "") + `</div>`;
+      else { const l = []; while (l.length < Math.max(8, A.length)) l.push(...A);
+        h = `<div class="dz-av3 dz-ruban" data-v="ruban"><div>${l.concat(l).map((a, j) => carteAvis(a).replace('class="dz-c"', `class="dz-c"${j >= l.length || j >= A.length ? ' aria-hidden="true"' : ""}`)).join("")}</div></div>`; }
+      const bt = sec.querySelector(":scope > a.bouton"); if (bt) bt.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
+      el = sec.querySelector(":scope > .dz-av3");
+      const tc = getComputedStyle(sec.querySelector(":scope > .e-titre") || sec).color; el.querySelectorAll(".dz-pts i").forEach(i => i.style.setProperty("background", tc, "important"));
+      encre(el, ".dz-c p", "#2A2325"); encre(el, ".dz-c small", "#8A7D80"); encre(el, ".dz-c .dz-et", "#E8A93B");
+      if (v === "pile") pile(el); else visible(sec.closest(".defile"), el, x => el.classList.toggle("dz-pause", !x)); }); };
+  const pile = el => { const Z = el.querySelector(".dz-pile"), C = [...Z.children], B = [...el.querySelectorAll(".dz-pts button")], n = C.length; let h = 0;
+    /* la pile a la hauteur de l'avis le plus long (pas de grand vide sous un avis court) */
+    const haut = () => { const m = Math.max(...C.map(c => [...c.children].reduce((t, e) => t + e.offsetHeight, 0))); if (m > 0) Z.style.height = Math.max(150, m + 56) + "px"; };
+    haut(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(haut);
+    const place = () => { C.forEach((c, j) => { c.dataset.r = Math.min(3, (j - h + n) % n); c.setAttribute("aria-hidden", j !== h); }); B.forEach((b, j) => b.classList.toggle("on", j === h)); };
+    place(); if (n < 2) return;
+    /* la carte partie revient derrière sans traverser la pile */
+    const range = c => { c.classList.add("dz-tire"); c.style.transform = ""; c.style.opacity = ""; void c.offsetWidth; c.classList.remove("dz-tire"); };
+    const suivante = (s, c) => { c.style.transform = `translateX(${s * Z.clientWidth * 1.4}px) rotate(${s * 24}deg)`; c.style.opacity = "0";
+      h = (h + 1) % n; C.forEach((x, j) => { if (x !== c) x.dataset.r = Math.min(3, (j - h + n) % n); }); B.forEach((b, j) => b.classList.toggle("on", j === h));
+      setTimeout(() => { c.dataset.r = Math.min(3, (C.indexOf(c) - h + n) % n); c.setAttribute("aria-hidden", "true"); C[h].setAttribute("aria-hidden", "false"); range(c); }, 380); };
+    B.forEach((b, j) => b.addEventListener("click", () => { h = j; C.forEach(c => { c.style.transform = ""; c.style.opacity = ""; }); place(); }));
+    /* le geste : la carte suit le doigt ; lâchée loin ou lancée vite, elle s'envole ; sinon elle revient en ressort. Glisser vers le haut ou le bas = la page défile. */
+    let g = null;
+    Z.addEventListener("pointerdown", e => { const c = C[h]; if (!c.contains(e.target) || (e.pointerType === "mouse" && e.button !== 0)) return;
+      g = { c, x0: e.clientX, y0: e.clientY, dx: 0, v: 0, lx: e.clientX, lt: e.timeStamp, sens: null, id: e.pointerId }; });
+    Z.addEventListener("pointermove", e => { if (!g || e.pointerId !== g.id) return; const mx = e.clientX - g.x0, my = e.clientY - g.y0;
+      if (!g.sens) { if (Math.abs(mx) < 6 && Math.abs(my) < 6) return; g.sens = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (g.sens === "y") { g = null; return; } g.c.classList.add("dz-tire"); try { Z.setPointerCapture(e.pointerId); } catch (x) {} }
+      const dt = e.timeStamp - g.lt; if (dt > 0) g.v = g.v * .4 + ((e.clientX - g.lx) / dt) * .6; g.lx = e.clientX; g.lt = e.timeStamp;
+      g.dx = mx; g.c.style.transform = `translateX(${mx}px) rotate(${mx / 16}deg)`; e.preventDefault(); });
+    const fin = e => { if (!g || (e && e.pointerId !== g.id)) return; const k = g; g = null; if (k.sens !== "x") return; k.c.classList.remove("dz-tire");
+      if (e && e.type === "pointerup" && e.timeStamp - k.lt > 80) k.v = 0;
+      if (Math.abs(k.dx) > Z.clientWidth * .3 || Math.abs(k.v) > .45) suivante(Math.sign(k.v || k.dx) || 1, k.c); else k.c.style.transform = ""; };
+    Z.addEventListener("pointerup", fin); Z.addEventListener("pointercancel", fin);
+    Z.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") suivante(e.key === "ArrowRight" ? 1 : -1, C[h]); }); Z.tabIndex = 0; };
+  /* ---------- Instagram : Le post (ses photos changent, un cœur apparaît) + le bouton Suivre ---------- */
+  const COEUR = '<svg class="dz-coeur" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.2 4.5 6 4.5c2.2 0 3.5 1.2 6 3.6 2.5-2.4 3.8-3.6 6-3.6 3.8 0 5.7 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  const ICO = d => `<svg viewBox="0 0 24 24" width="24" height="24" style="display:block;flex:none;width:24px!important;height:24px!important" fill="none" stroke="#262626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const post = () => { const v = document.documentElement.getAttribute("data-d3-insta");
+    document.querySelectorAll(".defile > .sec.e-insta").forEach(sec => { let el = sec.querySelector(":scope > .dz-post");
+      if (v !== "post" || !D.insta) { if (el) el.remove(); return; } if (el) return;
+      const ecran = sec.closest(".ecran"), DF = sec.closest(".defile"), vus = new Set();
+      const ph = [...sec.querySelectorAll("img"), ...DF.querySelectorAll("img[data-i]"), ...DF.querySelectorAll(".sec img")].map(i => i.currentSrc || i.getAttribute("src"))
+        .filter(u => u && !/charm|\.svg/i.test(u) && !vus.has(u) && vus.add(u)).slice(0, 6);
+      if (!ph.length) return;
+      const nom = String(D.insta).replace(/^@/, ""), lien = D.instaEx ? "" : "https://instagram.com/" + encodeURIComponent(nom), t = txt(ecran);
+      const A = (cls, html, lab) => lien ? `<a class="${cls}" href="${esc(lien)}" target="_blank" rel="noopener"${lab ? ` aria-label="${esc(lab)}"` : ""}>${html}</a>` : `<div class="${cls}">${html}</div>`;
+      const h = `<div class="dz-post">${A("dz-ph-h", `<img src="${esc(ph[0])}" alt="">${esc(nom)}`)}`
+        + A("dz-ph", ph.map((u, k) => `<img class="${k ? "" : "on"}" src="${esc(u)}" alt="" ${k ? 'loading="lazy"' : ""}>`).join("") + COEUR, "Instagram " + D.insta)
+        + `<div class="dz-pb"><span class="c2" style="display:block;flex:none;width:24px;height:24px">${ICO('<path d="M12 20s-7-4.3-9.3-8.6C1.2 8.3 2.9 5 6.2 5c2 0 3.2 1.1 5.8 3.5C14.6 6.1 15.8 5 17.8 5c3.3 0 5 3.3 3.5 6.4C19 15.7 12 20 12 20z"/>')}</span>`
+        + `${ICO('<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/>')}${ICO('<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/>')}</div>`
+        + A("dz-suivre", `${esc(t.suivre || "Suivre")} ${esc(D.insta)}`) + `</div>`;
+      const ti = sec.querySelector(":scope > .e-titre"); if (ti) ti.insertAdjacentHTML("afterend", h); else sec.insertAdjacentHTML("afterbegin", h);
+      el = sec.querySelector(":scope > .dz-post"); encre(el, ".dz-ph-h", "#262626"); encre(el, ".dz-suivre", "#fff");
+      if (calme) return;
+      const I = [...el.querySelectorAll(".dz-ph img")], co = el.querySelector(".dz-coeur"), c2 = el.querySelector(".c2"); let k = 0, vu = false;
+      visible(DF, el, x => { vu = x; });
+      const coeur = () => { co.classList.remove("pop"); c2.classList.remove("pop"); void co.getBoundingClientRect(); co.classList.add("pop"); c2.classList.add("pop"); setTimeout(() => c2.classList.remove("pop"), 900); };
+      const it = setInterval(() => { if (!el.isConnected) return clearInterval(it); if (!vu || document.hidden) return;
+        if (I.length > 1) { I[k].classList.remove("on"); k = (k + 1) % I.length; I[k].classList.add("on"); } setTimeout(coeur, 650); }, 3600); }); };
   const pose0 = pose;
-  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois };
+  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al };
   const lance = e => { const P = window.LGN_DESIGNS.pose; P(e); [60, 760, 1500].forEach(t => setTimeout(() => P(e), t)); };
   const avant = monte; monte = function (ecran) { const r = avant.apply(this, arguments); try { lance(ecran); } catch (err) { console.warn(err); } return r; };
   document.querySelectorAll(".ecran").forEach(e => { if (e.querySelector(".defile .sec")) lance(e); });

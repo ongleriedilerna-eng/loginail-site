@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Choix des parties du site · 16/12</title>
+<title>Ce qui est codé · 16/12</title>
 <!-- 16/12 soir (Marie, Personnaliser mon look) : « Mes prestations : montre à droite ce que ça fait quand je clique » ;
      « les polaroïds, je suis pas fan » ; « avis : la liste j'aime pas, un seul avis non plus » ; « revoir les horaires (bulles, défilé, lignes) » ;
      « Instagram, Une grande ne va pas ». Les téléphones = le VRAI site d'exemple (pret.html), les nouveautés posées dedans (props.js). -->
@@ -35,21 +35,16 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=nacre&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
 const PAGES = {
-  presta: { nom: "Mes prestations", tels: [
-    { t: "Le menu", s: "tout se voit, comme une carte", sec: "e-presta", p: "presta:menu" },
-    { t: "Les onglets", s: "touche Ongles / Options", sec: "e-presta", p: "presta:onglets", reco: 1 } ] },
   real: { nom: "Mes réalisations", tels: [
-    { t: "Le mur qui défile", s: "gardé · je le code", sec: "e-real", p: "real:mur" } ] },
+    { t: "Le mur qui défile", s: "codé · touche une photo", sec: "e-real", d: "dr=mur" } ] },
   avis: { nom: "Avis", tels: [
-    { t: "Le ruban", s: "les avis défilent sans s'arrêter", sec: "e-avis", p: "avis:ruban", reco: 1 },
-    { t: "La pile", s: "un avis s'envole, le suivant arrive", sec: "e-avis", p: "avis:pile" } ] },
+    { t: "La pile", s: "codée · fais glisser la carte avec le doigt", sec: "e-avis", d: "d3=avis:pile" },
+    { t: "Le ruban", s: "codé · 3e choix, tu peux le refuser", sec: "e-avis", d: "d3=avis:ruban" } ] },
   horaires: { nom: "Horaires", tels: [
-    { t: "La semaine", s: "gardée · Les bulles et Le défilé", sec: "e-horaires", p: "horaires:semaine" },
-    { t: "Le tableau", s: "gardé · Les lignes", sec: "e-horaires", p: "horaires:tableau" } ] },
+    { t: "La semaine", s: "codée · Les bulles et Le défilé", sec: "e-horaires", d: "" },
+    { t: "Le tableau", s: "codé · Les lignes", sec: "e-horaires", d: "d3=horaires:lignes" } ] },
   insta: { nom: "Instagram", tels: [
-    { t: "Le collage", s: "corrigé : il ne ressort plus", sec: "e-insta", p: "insta:collage" },
-    { t: "Le profil", s: "en mieux : à la une, le rond qui tourne", sec: "e-insta", p: "insta:profil2" },
-    { t: "Le post", s: "les photos changent, un cœur apparaît", sec: "e-insta", p: "insta:post", reco: 1 } ] } };
+    { t: "Le post", s: "codé · avec le bouton Suivre", sec: "e-insta", d: "d3=insta:post" } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
 function taille(n) { const H = innerHeight - ong.offsetHeight - 70, Wd = (innerWidth - 20 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }
@@ -63,13 +58,13 @@ function prepare(fr, t) {
   const w = fr.contentWindow; let n = 0;
   const essai = () => { n++; let ok = false;
     try { const d = w.document, s = d.querySelector(".defile > .sec." + t.sec), b = d.querySelector(".defile");
-      if (s && b) { if (t.p && window.PROPS) window.PROPS.pose(w, t.p); b.style.scrollBehavior = "auto"; b.scrollTop += s.getBoundingClientRect().top - 40; ok = n > 6; } } catch (e) { console.warn(e); }
+      if (s && b) { if (t.p && window.PROPS) window.PROPS.pose(w, t.p); if (!w.document.getElementById("cache-essai")) { const st = w.document.createElement("style"); st.id = "cache-essai"; st.textContent = ".pret .pc-cap,.pf-defile{display:none!important}"; w.document.head.appendChild(st); } b.style.scrollBehavior = "auto"; b.scrollTop += s.getBoundingClientRect().top - 40; ok = n > 6; } } catch (e) { console.warn(e); }
     if (!ok && n < 20) setTimeout(essai, 350); };
   setTimeout(essai, 900);
 }
 ong.addEventListener("click", e => { const b = e.target.closest("button"); if (b) montre(b.dataset.k); });
-addEventListener("resize", () => montre(location.hash.slice(1) || "presta"));
-montre(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "presta");
+addEventListener("resize", () => montre(location.hash.slice(1) || "avis"));
+montre(PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "avis");
 </script>
 </body>
 </html>

@@ -199,7 +199,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
 
   /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
   C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
-    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; return T[part] ? (T[part].includes(d[part]) ? d[part] : T[part][0]) : ""; };
+    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; const dv = P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.alias ? P.W.LGN_DESIGNS.alias(part, d[part]) : d[part]; return T[part] ? (T[part].includes(dv) ? dv : T[part][0]) : ""; };
   const TROIS_SEC = { carte: ".hent .he-txt,.he-txt", avis: ".defile > .sec.e-avis", visite: ".defile > .sec.e-visite", horaires: ".defile > .sec.e-horaires", acces: ".defile > .sec.e-acces", insta: ".defile > .sec.e-insta" };
   /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
      le site se redessine, et la partie reste EXACTEMENT où elle était à l'écran (même image, puis recalée pendant que les photos arrivent) */
