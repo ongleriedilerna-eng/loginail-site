@@ -7,6 +7,7 @@
      enregistre, et seulement depuis le calque qu'elle voit (les deux autres essaient d'autres styles dans le même navigateur). */
 (function () {
   const P = window.Pilote; if (!P) return;
+  P.VITE = true;   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : le pilote ne fait plus ses petites pauses de sécurité ici */
   const evalW = code => { try { return P.W.eval(code); } catch (e) { return undefined; } };
   const boite = () => P.D && (P.D.querySelector(".defile") || P.D.scrollingElement);
   const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -29,7 +30,10 @@
     P.entete(br.entete, true);
     if (br.police) setTimeout(() => { const b = P.D.querySelector(`#pzPol [data-p="${br.police}"]`); if (b) b.click(); }, 200);
     if (br.libre) Object.keys(P.libre).forEach(q => { if (br.libre[q]) P.couleurLibre(q, br.libre[q]); });
-    if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers; setTimeout(() => { try { remetCharms(br.stickers); } catch (e) {} finally { charmsAttente = null; } }, 900); }
+    /* 16/12 : ses charms posés dès que l'en-tête est redessinée (0,15 s, avant : 0,9 s), et reposés si le site les a enlevés en finissant de se dessiner */
+    if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers;
+      const pose = () => { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(br.stickers); } catch (e) {} };
+      setTimeout(pose, 150); setTimeout(pose, 400); setTimeout(pose, 700); setTimeout(() => { pose(); charmsAttente = null; }, 1000); }
     return true; };
 
   /* ---- ce qu'on voit d'elle dans le site : la partie touchée est entourée, les parties « clignent » pour l'aide ---- */
@@ -247,7 +251,18 @@ h1.glClin{border-radius:14px}
   C.pret = P.branche(fr).then(async () => {
     try { const st = P.D.createElement("style"); st.textContent = CSS; P.D.head.appendChild(st); } catch (e) {}
     try { P.modeCliente(true); } catch (e) {}
-    await pause(charmsAttente ? 1150 : 350);
+    /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : avant, 1,15 s d'attente fixe (0,35 s sans charms) ; maintenant on montre son site
+       dès qu'il est vraiment prêt : son écriture posée, ses charms posés, rien qui bouge encore (au plus 1,1 s, comme avant) */
+    { const t0 = performance.now(), premiere = x => String(x || "").split(",")[0].replace(/["']/g, "").trim().toLowerCase();
+      const ecritureOk = () => { try { const k = P.etat.police, h = P.D.querySelector(".ecran h1"), b = k && P.D.querySelector(`#pzPol [data-p="${k}"]`); if (!h || !b) return true;
+        return premiere(P.W.getComputedStyle(h).fontFamily) === premiere(b.style.fontFamily); } catch (e) { return true; } };
+      const charmsOk = () => !charmsAttente || !!P.D.querySelector(".lgn-sticker");
+      const calme = () => { try { return !P.D.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations !== Infinity && !(a.effect.target && a.effect.target.closest && a.effect.target.closest(".lgn-sticker"))); } catch (e) { return true; } };
+      let bon = 0;
+      while (performance.now() - t0 < 1100) { await pause(40); if (performance.now() - t0 < 180) continue;
+        if (ecritureOk() && charmsOk() && calme()) { if (++bon >= 2) break; } else bon = 0; }
+      C.attente = { ms: Math.round(performance.now() - t0), ecriture: ecritureOk(), charms: charmsOk(), calme: calme() };   /* pour les essais */
+      if (charmsAttente) { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(charmsAttente); } catch (e) {} } }
     try { const b = boite(); if (b) b.scrollTop = 0; } catch (e) {}
     C.pretStyle = true;
     return C; });

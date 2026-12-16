@@ -81,7 +81,7 @@
       if (!dejaEnt && (!W.ENTETES || W.ENTETES.length < 40)) for (const n of ["", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]) await new Promise(r => { const s = D.createElement("script"); s.src = `entetes/entetes-plus${n}.js?v=1811b`; s.onload = s.onerror = r; D.body.appendChild(s); });
       try { const tous = W.eval("ENTETES"); const nom = k => (tous.find(x => x[0] === k) || [k, k])[1];
         P.ENT = GARDEES.filter(k => tous.some(x => x[0] === k)).map(k => [k, nom(k)]); } catch (e) { console.warn(e); }
-      await attends(250); copieStyles();
+      await attends(P.VITE ? 30 : 250); copieStyles();   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : Personnaliser (glisse.html) n'attend plus 0,25 s pour rien */
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(200);

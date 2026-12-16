@@ -104,6 +104,22 @@
         p.classList.toggle("x-on", passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on")); };
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj(); }
   }
+  /* 16/12 (Marie : « l'écriture des titres est coupée » ; « quand on change l'écriture, féminine, feutre, rétro, il faut que ça change le reste ») :
+     les grands titres (Mes prestations, Mes réalisations, Avis Google…) prennent TOUJOURS l'écriture du nom, même quand on la change dans
+     Personnaliser (avant : seulement au 1er dessin du site, ils gardaient l'ancienne) ; et un titre trop large pour sa carte rapetisse
+     juste ce qu'il faut (avant : les écritures larges coupaient le mot au bord). */
+  function titres(ecran) {
+    if (!ecran || ecran.hasAttribute("data-rideau")) return;
+    const h1 = ecran.querySelector(".hent h1,h1"); if (h1) ecran.style.setProperty("--e-titre", getComputedStyle(h1).fontFamily);
+    ecran.querySelectorAll(".e-titre .e-tt").forEach(t => { t.style.removeProperty("font-size"); const w = t.clientWidth; if (!w) return;
+      const base = parseFloat(getComputedStyle(t).fontSize) || 31;
+      for (let i = 0, f = base; i < 3 && t.scrollWidth > t.clientWidth + 1; i++) { f = Math.max(17, Math.floor(f * t.clientWidth / t.scrollWidth * 10) / 10 - .2); t.style.setProperty("font-size", f + "px"); } }); }
+  const tousTitres = () => document.querySelectorAll(".ecran").forEach(e => { try { titres(e); } catch (err) {} });
+  window.ecrinTitres = tousTitres;
+  /* une écriture qui finit d'arriver change la largeur des titres : on recalcule */
+  try { document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(tousTitres)); } catch (e) {}
+  { let tr = 0; addEventListener("resize", () => { clearTimeout(tr); tr = setTimeout(tousTitres, 120); }); }
+  const habille0 = habille; habille = function (ecran) { habille0(ecran); try { titres(ecran); } catch (err) {} };
   window.ecrinVivant = habille;
   /* après chaque monte() (langue, style…) et aussi un peu plus tard (les rubriques ajoutées après coup) */
   const lance = e => { habille(e); setTimeout(() => habille(e), 700); };

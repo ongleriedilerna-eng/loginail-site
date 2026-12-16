@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .calque{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#F6F3EF}
 #vitre{position:absolute;inset:0;z-index:8}
 #bord{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.95);box-shadow:0 0 22px 6px rgba(255,255,255,.55);z-index:9;opacity:0;pointer-events:none}
-#attente{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#EEF6FD;color:#5B6785;font-size:15px;transition:opacity .35s;pointer-events:none}
+#attente{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#EEF6FD;color:#5B6785;font-size:15px;transition:opacity .22s;pointer-events:none}
 #attente.parti{opacity:0}
 
 /* boutons en verre de l'appli */
@@ -130,6 +130,9 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
     <div id="bord"></div>
     <div id="attente">Ton site arrive…</div>
   </div>
+  <script>/* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : SON site part tout de suite, sans attendre les fichiers du bas de la page.
+     Même adresse que URL_CALQUE (perso/glisse-studio.js), qui voit c0._charge et ne la recharge pas. */
+  (function(){try{var s=new URLSearchParams(location.search).get("src")||"",c=document.getElementById("c0");c._charge=true;c.src="glisse-calque.html?vrai=1&appli=1"+(s?"&src="+encodeURIComponent(s):"")}catch(e){}})()</script>
   <div id="haut">
     <button class="rond verre" id="retour" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="milieu" class="verre"><div id="nomLook">Ton style</div><div id="points"></div></div>
