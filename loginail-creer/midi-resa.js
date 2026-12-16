@@ -27,6 +27,8 @@ window.LOGI_MIDI = (() => {
   function pause(h, jour) {
     if (!h) return null;
     /* 14/12 (pause souple, sql/62) : la pause de CE jour, placée par resa-simu.js (creneaux) : elle peut bouger d'1 h */
+    /* 15/12 nuit : pause enlevée ce jour-là dans l'appli (pauses["…"] = "non") → resa-simu.js met jour.pause = null : pas de bande non plus */
+    if (jour && "pause" in jour && !Array.isArray(jour.pause)) return null;
     if (jour && Array.isArray(jour.pause)) { const d = minutes(h.d), f = minutes(h.f), a = jour.pause[0], b = jour.pause[1]; return d !== null && f !== null && a < b && a < f && b > d ? { a, b } : null; }
     const a = minutes(h.pd), b = minutes(h.pf), d = minutes(h.d), f = minutes(h.f);
     return a !== null && b !== null && d !== null && f !== null && a < b && a < f && b > d ? { a, b } : null;

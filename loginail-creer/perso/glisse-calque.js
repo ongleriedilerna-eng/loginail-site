@@ -7,6 +7,7 @@
      enregistre, et seulement depuis le calque qu'elle voit (les deux autres essaient d'autres styles dans le même navigateur). */
 (function () {
   const P = window.Pilote; if (!P) return;
+  P.VITE = true;   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : le pilote ne fait plus ses petites pauses de sécurité ici */
   const evalW = code => { try { return P.W.eval(code); } catch (e) { return undefined; } };
   const boite = () => P.D && (P.D.querySelector(".defile") || P.D.scrollingElement);
   const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -29,12 +30,18 @@
     P.entete(br.entete, true);
     if (br.police) setTimeout(() => { const b = P.D.querySelector(`#pzPol [data-p="${br.police}"]`); if (b) b.click(); }, 200);
     if (br.libre) Object.keys(P.libre).forEach(q => { if (br.libre[q]) P.couleurLibre(q, br.libre[q]); });
-    if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers; setTimeout(() => { try { remetCharms(br.stickers); } catch (e) {} finally { charmsAttente = null; } }, 900); }
+    /* 16/12 : ses charms posés dès que l'en-tête est redessinée (0,15 s, avant : 0,9 s), et reposés si le site les a enlevés en finissant de se dessiner */
+    if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers;
+      const pose = () => { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(br.stickers); } catch (e) {} };
+      setTimeout(pose, 150); setTimeout(pose, 400); setTimeout(pose, 700); setTimeout(() => { pose(); charmsAttente = null; }, 1000); }
     return true; };
 
   /* ---- ce qu'on voit d'elle dans le site : la partie touchée est entourée, les parties « clignent » pour l'aide ---- */
   const CSS = `html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}
 .pzPoign{display:none!important}
+.lm-btn{visibility:hidden!important}
+/* 15/12 nuit (Marie : « un rond bizarre qui apparaît dans À propos ») : le bouton menu rond du site flottait en haut à droite, sous la coche */
+.lm-btn{display:none!important}
 .glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
 h1.glVise{border-radius:14px}
 .lgn-sticker.glVise{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22))!important}
@@ -53,10 +60,30 @@ h1.glClin{border-radius:14px}
     if (part === "couleur") return [D.querySelector(".hent .he-btn") || D.querySelector(".he-btn")].filter(vu);
     if (part === "photo") { const ph = D.querySelector(".hent .he-ph") || D.querySelector(".he-ph"); const cad = ph && ph.closest(".wx-cad"); return [cad || ph].filter(vu); }
     if (part === "carte") return [D.querySelector(".hent .he-txt") || D.querySelector(".he-txt")].filter(vu);
+    /* 15/12 soir (Marie) : les autres parties de son site qu'on touche pour les changer */
+    const sec = c => D.querySelector(".defile > .sec." + c);
+    if (part === "cadeau") return [D.querySelector(".ccs-carte")].filter(vu);
+    if (part === "real") return [sec("e-real")].filter(vu);
+    if (part === "presta") return [sec("e-presta")].filter(vu);
+    /* 15/12 nuit (Marie : « on peut le faire pour tout ») : 3 looks aussi pour ces parties (designs-site.js, TROIS) */
+    if (["avis", "visite", "horaires", "acces", "insta"].includes(part)) return [sec("e-" + part)].filter(vu);
+    if (part === "moi") { const s = sec("e-moi"); return [(s && s.querySelector(".moi-q img")) || s].filter(vu); }
+    if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
     return []; };
-  const ORDRE = ["charms", "ecriture", "couleur", "photo"];
-  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : 8;
-    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; } return "fond"; };
+  const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta", "carte", "avis", "visite", "horaires", "acces", "insta"];
+  /* 15/12 nuit (Marie : « quand je clique sur Première visite, faut pas que ça me demande de changer le fond ; le fond, que quand je touche
+     le fond, à gauche, à droite, en haut ») : « fond » seulement là où on voit vraiment le fond (les bords, le haut, entre deux parties) ;
+     toucher une partie qui n'a pas de choix (Première visite, Le salon, un titre, un texte…) = rien (null) */
+  const surLeFond = (x, y) => { const D = P.D, W = P.W; if (!D) return false;
+    const el = D.elementFromPoint(x, y); if (!el) return true;
+    if (el === D.documentElement || el === D.body || el.matches(".defile, .ecran, .tel, .col, .rangee")) return true;
+    /* l'emballage transparent d'une partie (le haut du site) : on est entre ses morceaux, donc sur le fond */
+    if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
+      return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
+    return false; };
+  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
+    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
+    return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
   C.rect = part => { const el = C.elems(part)[0]; if (!el) return null; const r = el.getBoundingClientRect(), H = P.W.innerHeight, W = P.W.innerWidth;
     const top = Math.max(0, r.top), bottom = Math.min(H, r.bottom), left = Math.max(0, r.left), right = Math.min(W, r.right);
@@ -95,6 +122,8 @@ h1.glClin{border-radius:14px}
 
   /* ---- les choix d'une partie ---- */
   C.ECRITURES = ["manuscrite", "chic", "pinup", "bonbon", "seventies", "y2k", "gothique", "calligraphie", "feminine", "feutre"];   /* D127, dans cet ordre */
+  /* 15/12 soir (Marie : « il faut qu'on puisse voir huit écritures, 4 en haut, 4 en bas, et on swipe ») : après les 10 de D127, les 27 choisies par Marie le 28/11 (ecritures-27.html) */
+  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe"].filter(k => !C.ECRITURES.includes(k)));
   C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
     const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
     return l.map(k => [k, noms[k], P.famille(k)]); };
@@ -117,6 +146,8 @@ h1.glClin{border-radius:14px}
   C.charmsChoix = () => { const tous = P.charmsTous(), l = []; const ajoute = n => { if (tous.includes(n) && !l.includes(n)) l.push(n); };
     P.poses().forEach(ajoute); (window.LOOKS_MARIE || parent.LOOKS_MARIE || []).forEach(L => (L.c || []).forEach(ajoute)); (P.POP || []).forEach(ajoute);
     return l.slice(0, 80); };
+  /* 15/12 soir (Marie : « je veux que ça ouvre tous les charms ») : les siens et ceux des looks d'abord, puis TOUS les autres */
+  C.charmsTout = () => { const l = C.charmsChoix(), s = new Set(l); P.charmsTous().forEach(n => { if (!s.has(n)) { s.add(n); l.push(n); } }); return l; };
   C.poses = () => P.poses();
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
@@ -128,6 +159,79 @@ h1.glClin{border-radius:14px}
   C.photos = async fichiers => { try { return await P.litPhotos(fichiers); } catch (e) { return 0; } };
   C.nom = () => P.nomSalon();
   C.D = () => P.D; C.W = () => P.W;
+
+  /* ======== 15/12 soir (Marie : « les effets ne sont plus là… remets-les », « remets le truc qu'on avait avant » pour la photo,
+     « quand elle clique sur Mes réalisations, que ça change les photos », cartes cadeaux, prestations) ======== */
+  /* ---- les effets posés sur sa photo (decor-site.js, comme le studio d'avant) + les étoiles qui brillent ---- */
+  const deco = () => { try { return P.W && P.W.LGN_DECOR; } catch (e) { return null; } };
+  C.EFFETS = [["xsavon", "🫧", "Bulles de savon"], ["zbulles", "🫧", "Bulles de charms"], ["xscint", "✨", "Scintillement"], ["zdisco", "🪩", "Boule disco"],
+    ["xperles", "📿", "Rideau de perles"], ["xbracelet", "🔗", "Bracelet"], ["xsusp", "🎐", "Charms suspendus"], ["zpluie", "🍒", "Pluie de charms"],
+    ["xcollier", "🤍", "Collier de perles"], ["xguirlande", "💡", "Guirlande"], ["xchrome", "💖", "Cœurs chromés"], ["xbokeh", "💫", "Lumières floues"],
+    ["xbonbons", "🍬", "Bonbons"], ["xlustre", "🕯️", "Lustre"], ["xguirch", "🎀", "Guirlande de charms"], ["xbulch", "🔮", "Charms en bulles"],
+    ["xperlecoeur", "🤍", "Perles et charms"], ["zfeu", "🎆", "Feu d'artifice"], ["zetoiles", "🌠", "Étoiles filantes"], ["coeurparticules", "💖", "Cœur d'étincelles"]];
+  C.effetsOn = () => { const L = deco(); try { return L ? L.etat().effets.slice() : []; } catch (e) { return []; } };
+  C.effet = (k, on) => { const L = deco(); if (!L) return; const e = new Set(C.effetsOn()); if (on) e.add(k); else e.delete(k); L.effets([...e]); };
+  C.etoilesOn = () => { try { return P.nbEtoiles() > 0; } catch (e) { return false; } };
+  C.etoiles = on => { try { while (P.nbEtoiles()) P.enleveEtoiles(); if (on) { P.etoiles(); P.etoiles(); } } catch (e) {} };
+
+  /* ---- la forme de sa photo : Sans cadre, En grand, puis les formes du studio d'avant (formes-photo.js : sa photo découpée) ---- */
+  C.formeOn = () => { const L = deco(); let f = ""; try { f = L ? L.etat().forme : ""; } catch (e) {} return P.etat.entete === "cadre" ? (f || "c1") : P.etat.entete; };   /* « cadre » sans forme = le Carré (n° 1), comme le studio d'avant */
+  /* 15/12 nuit (Marie : « ça met grave du temps à se charger ») : une forme découpée sur la même en-tête = juste la découpe, tout de suite ;
+     changer d'en-tête (Sans cadre, En grand) redessine le site sous une copie figée qu'on lève dès que c'est stable (0,15 s au lieu de 0,42 s au moins) */
+  const changeEntete = (k, vite) => { if (vite) { P.rideau(150, 900); P.entete(k, true); } else P.entete(k); };
+  C.formePhoto = (k, d, vite) => { const L = deco();
+    if (d) { const deja = P.etat.entete === "cadre"; if (!deja) changeEntete("cadre", vite); if (L) { if (deja) L.forme(k, d); else setTimeout(() => L.forme(k, d), 60); } return; }
+    if (L) try { L.forme("", ""); } catch (e) {}
+    if (P.etat.entete !== k) changeEntete(k, vite); };
+  C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
+
+  /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
+  const garde = async fn => { const L = stickers(); fn(); await pause(700);
+    if (L.length && !P.D.querySelector(".lgn-sticker")) { try { remetCharms(L); } catch (e) {} } };
+  const redessine = () => { try { const b = P.D.querySelector("[data-pf]"); if (b && b._maj) b._maj(1); } catch (e) {} };
+
+  /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
+  C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
+    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; return T[part] ? (T[part].includes(d[part]) ? d[part] : T[part][0]) : ""; };
+  const TROIS_SEC = { carte: ".hent .he-txt,.he-txt", avis: ".defile > .sec.e-avis", visite: ".defile > .sec.e-visite", horaires: ".defile > .sec.e-horaires", acces: ".defile > .sec.e-acces", insta: ".defile > .sec.e-insta" };
+  /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
+     le site se redessine, et la partie reste EXACTEMENT où elle était à l'écran (même image, puis recalée pendant que les photos arrivent) */
+  const resteSur = (cls, fn) => { const b = boite(), s0 = P.D.querySelector(".defile > .sec." + cls);
+    const y0 = s0 ? s0.getBoundingClientRect().top : null, cale = () => { try { const s = P.D.querySelector(".defile > .sec." + cls), bx = boite(); if (!s || !bx || y0 == null) return;
+      bx.style.scrollBehavior = "auto"; const dy = s.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) bx.scrollTop += dy; } catch (e) {} };
+    fn(); try { P.calme(); } catch (e) {}
+    if (y0 == null) { setTimeout(() => { try { const s = P.D.querySelector(".defile > .sec." + cls); if (s) s.scrollIntoView({ block: "center" }); } catch (e) {} }, 400); return; }   /* la partie n'existait pas encore : on y va */
+    /* recalée à CHAQUE image pendant 1,4 s (le site finit de se dessiner, les photos arrivent) : elle ne saute jamais, même un instant */
+    cale(); const t0 = performance.now(), boucle = () => { cale(); if (performance.now() - t0 < 1400) requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+    [60, 160, 350, 700, 1100].forEach(t => setTimeout(cale, t)); };
+  C.metDesign = (part, v) => TROIS_SEC[part] ? Promise.resolve().then(() => {   /* ces looks-là : un attribut + des règles, rien à refabriquer (pas d'attente) */
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ [part]: v })})})()`);
+    try { P.W.LGN_DESIGNS.trois(); } catch (e) {} })
+    : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
+
+  /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
+  const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
+    im.onload = () => { const m = 1200, k = Math.min(1, m / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL("image/jpeg", .82)); }; im.src = r.result; }; r.readAsDataURL(fi); });
+  C.ajoute = async (quoi, fichiers) => {
+    const L = (await Promise.all([...fichiers].slice(0, quoi === "real" ? 12 : 1).map(enImage))).filter(Boolean); if (!L.length) return 0;
+    const j = JSON.stringify(L);
+    if (quoi === "real") evalW(`(()=>{const L=${j};BR.photos=BR.photos||[];BR.photos.unshift(...L.map(u=>({url:u,auteurs:[]})));BR.principale=(BR.principale||0)+L.length;if(BR.salon!=null)BR.salon+=L.length})()`);
+    else if (quoi === "moi") evalW(`BR.quiPhoto=${j}[0]`);
+    else if (quoi === "salon") evalW(`(()=>{const u=${j}[0];BR.photos=BR.photos||[];if(BR.salon!=null&&BR.photos[BR.salon])BR.photos[BR.salon]={url:u,auteurs:[]};else{BR.photos.push({url:u,auteurs:[]});BR.salon=BR.photos.length-1}})()`);
+    const cls = ({ real: "e-real", moi: "e-moi", salon: "e-salon" })[quoi];
+    await garde(() => resteSur(cls, () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
+    return L.length; };
+
+  /* ---- la couleur de la carte cadeau (BR.cadeauCouleur, carte + boutons, texte clair ou foncé) ---- */
+  C.cadeauOn = () => evalW("BR.cadeauCouleur||''") || "";
+  C.cadeau = h => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.peintCarte(h); };
+
+  /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
+  const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };
+  C.vingt = () => { const l = C.couleurs().map(x => x[0]); P.vifs().forEach(v => { if (v[0] !== "blancb" && v[1] && !l.includes(v[0]) && l.length < 20) l.push(v[0]); });
+    return l.slice(0, 20).map(k => { const v = P.vifs().find(x => x[0] === k); return [k, v ? v[1] : "#1E1C1B", hex(v ? v[1] : "#1E1C1B")]; }); };
 
   /* ---- enregistrer (même méthode que perso-vrai.js : la boîte [data-pf] du site + __pzEtat, puis son brouillon) ---- */
   function stickers() { const b = boite(); if (!b) return []; const w = b.clientWidth || 390;
@@ -147,7 +251,18 @@ h1.glClin{border-radius:14px}
   C.pret = P.branche(fr).then(async () => {
     try { const st = P.D.createElement("style"); st.textContent = CSS; P.D.head.appendChild(st); } catch (e) {}
     try { P.modeCliente(true); } catch (e) {}
-    await pause(charmsAttente ? 1150 : 350);
+    /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : avant, 1,15 s d'attente fixe (0,35 s sans charms) ; maintenant on montre son site
+       dès qu'il est vraiment prêt : son écriture posée, ses charms posés, rien qui bouge encore (au plus 1,1 s, comme avant) */
+    { const t0 = performance.now(), premiere = x => String(x || "").split(",")[0].replace(/["']/g, "").trim().toLowerCase();
+      const ecritureOk = () => { try { const k = P.etat.police, h = P.D.querySelector(".ecran h1"), b = k && P.D.querySelector(`#pzPol [data-p="${k}"]`); if (!h || !b) return true;
+        return premiere(P.W.getComputedStyle(h).fontFamily) === premiere(b.style.fontFamily); } catch (e) { return true; } };
+      const charmsOk = () => !charmsAttente || !!P.D.querySelector(".lgn-sticker");
+      const calme = () => { try { return !P.D.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations !== Infinity && !(a.effect.target && a.effect.target.closest && a.effect.target.closest(".lgn-sticker"))); } catch (e) { return true; } };
+      let bon = 0;
+      while (performance.now() - t0 < 1100) { await pause(40); if (performance.now() - t0 < 180) continue;
+        if (ecritureOk() && charmsOk() && calme()) { if (++bon >= 2) break; } else bon = 0; }
+      C.attente = { ms: Math.round(performance.now() - t0), ecriture: ecritureOk(), charms: charmsOk(), calme: calme() };   /* pour les essais */
+      if (charmsAttente) { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(charmsAttente); } catch (e) {} } }
     try { const b = boite(); if (b) b.scrollTop = 0; } catch (e) {}
     C.pretStyle = true;
     return C; });

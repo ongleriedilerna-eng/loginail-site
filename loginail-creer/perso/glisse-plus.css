@@ -1,0 +1,58 @@
+/* 15/12 soir · Personnaliser (glisse.html), retouches de Marie :
+   · Écriture, Couleur, Carte cadeau, Forme de la photo, Effets : des PAGES de 8 (4 en haut, 4 en bas), on glisse à gauche / à droite, points dessous ;
+   · Ta photo : « Forme » | « Effets » (les effets posés sur sa photo + l'interrupteur « Étoiles qui brillent ») ;
+   · Charms : TOUS les charms, en grille qui descend (les siens d'abord) ;
+   · Mes réalisations / Mes prestations : 3 designs au choix ; réalisations : « Ajouter des photos ». */
+.feuille{display:flex;flex-direction:column}
+.feuille>*{flex:none}
+
+/* Forme | Effets */
+.f-seg{padding:10px 20px 0;display:flex;flex-direction:column;gap:10px}
+.f-seg:empty{display:none}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;border-radius:17px;background:#EEF6FD;padding:2px}
+.seg button{position:relative;z-index:1;font-size:14px;font-weight:500;color:#5B6785;border-radius:15px;transition:color .2s}
+.seg button.on{color:#1C2B4B}
+.seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.14);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.seg.droite i{transform:translateX(100%)}
+.interr{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 14px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.1);font-size:14.5px;font-weight:500;width:100%}
+.interr i{position:relative;width:48px;height:28px;border-radius:14px;background:#D5DCE8;transition:background .2s}
+.interr i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.interr.on i{background:#1C2B4B}
+.interr.on i::after{transform:translateX(20px)}
+
+/* les pages de 8 */
+/* 15/12 nuit : les pages sont posées côte à côte et glissées par le doigt (glisse-studio.js), plus par le défilement du navigateur */
+.rangee.pg{display:block;padding:12px 0 6px;overflow:hidden;scroll-snap-type:none;touch-action:none}
+.rangee.pg .pistes{display:flex;width:100%;will-change:transform}
+.rangee.pg .page{flex:none;width:100%;padding:0 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.rangee.pg .choix{min-width:0}
+.rangee.pg .lib{max-width:100%}
+/* noms longs (« Bulles de savon », « Demi-arche… ») : sur 2 lignes plutôt que coupés */
+.rangee.pg .v-eff~.lib,.rangee.pg .v-forme2~.lib{white-space:normal;text-align:center;font-size:11.5px;line-height:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:26px}
+.rangee.pg .v-ecr{width:100%;height:58px;font-size:27px}
+.rangee.pg .v-coul{width:54px;height:54px}
+.pdots{display:flex;justify-content:center;align-items:center;gap:6px;height:14px}
+.pdots:empty{height:0}
+.pdots i{width:6px;height:6px;border-radius:3px;background:rgba(28,43,75,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
+.pdots i.on{width:16px;background:#1C2B4B}
+
+/* effets et formes de la photo */
+.v-eff{width:100%;height:54px}
+.v-eff .bjI{transform:scale(.92)}
+.v-forme2{width:100%;height:60px;background:#EEF6FD}
+.v-forme2 svg{display:block}
+.ph-mini{position:absolute;left:10px;right:10px;top:6px;bottom:6px;border-radius:5px;background-size:cover;background-position:50% 30%}
+.ph-carte{position:absolute;left:14%;right:14%;bottom:7px;height:28%;border-radius:5px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.18)}
+
+/* 3 designs (réalisations, prestations) */
+.rangee.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 20px 12px;overflow:visible}
+.rangee.trois .choix{min-width:0}
+.rangee.trois .lib{max-width:100%}
+.v-design{width:100%;height:112px;background:#EEF6FD}
+.v-design .mini{overflow:hidden}
+
+/* tous les charms : une grille qui descend */
+.rangee.grille{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-content:start;overflow-x:hidden;overflow-y:auto;
+  touch-action:pan-y;scroll-snap-type:none;overscroll-behavior:contain;padding:12px 20px 18px}
+.rangee.grille .v-charm{width:100%;height:auto;aspect-ratio:1}
+.rangee.grille .v-charm img{width:80%;height:80%}

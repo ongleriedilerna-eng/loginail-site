@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="glisser">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
@@ -12,14 +12,21 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#F6F3EF}
 #site{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#F6F3EF}
 </style>
+</head>
+<body>
+<iframe id="site" title="Ton site" tabindex="-1"></iframe>
+<script>/* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : SON site part TOUT DE SUITE (avant : après les 7 fichiers ci-dessous, un par un).
+   Même adresse que P.src() du pilote (perso-pilote.js) : le pilote voit qu'elle est déjà là et ne la recharge pas. */
+(function(){try{var Q=new URLSearchParams(location.search),s=Q.get("src")||"";if(!/^loginail-creer\/pret\.html(\?|$)/.test(s))return;
+  var b=null;try{b=JSON.parse(localStorage.getItem("loginail-brouillon")||"null")}catch(e){}
+  if(Q.has("vrai")&&b&&b.entete)s=s.replace(/([?&])essai(=[^&]*)?(&|$)/,function(m,a,x,c){return c?a:""});
+  document.getElementById("site").src="../"+s}catch(e){}})()</script>
 <script src="../charms-cat.js?v=11191412"></script>
 <script src="perso/charms-noms.js?v=11191412"></script>
 <script src="perso/teintes-fonds.js?v=1811c"></script>
 <script src="perso/vedettes-fonds.js?v=1911d"></script>
-<script src="perso/perso-pilote.js?v=0212vite"></script>
-</head>
-<body>
-<iframe id="site" title="Ton site" tabindex="-1"></iframe>
-<script src="perso/glisse-calque.js?v=gl1512c"></script>
+<script src="perso/perso-pilote.js?v=vite1612"></script>
+<script src="perso/photos-site.js?v=1412a"></script><!-- 15/12 soir : ses photos (réalisations, à propos, salon) et la couleur de la carte cadeau ; « glisser » = sans les petits crayons -->
+<script src="perso/glisse-calque.js?v=vite1612"></script>
 </body>
 </html>

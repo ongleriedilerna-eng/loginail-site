@@ -7,7 +7,8 @@
    · Toucher une partie = la fenêtre du bas pour cette partie seulement (nom → écriture, photo → forme + « Changer de photo »,
      bouton Réserver → couleur, un charm → charms, ailleurs → fond) ; le site rapetisse au-dessus ; toucher la même partie ou le vide referme.
    · « J'ai fini » (coche bleu nuit) et Retour enregistrent comme le studio d'avant (perso-vrai.js) et renvoient le site à l'appli.
-   · La 1re fois (par compte : l'appli passe &vu=1 quand elle l'a déjà vue) : la visite foncée en 6 étapes, comme la visite de l'appli (D176). */
+   · 15/12 soir (Marie : « on enlève tout […] juste elle clique dessus, ça ouvre, point final ») : plus de visite foncée la 1re fois,
+     plus de bulle « Glisse pour changer de style » ni de démonstration du glissé : l'écran s'ouvre, c'est tout. */
 (function () {
   "use strict";
   /* ---------- ressort façon Apple (amortissement + réponse), interruptible, qui garde la vitesse ---------- */
@@ -18,7 +19,7 @@
     let x = o.de, v = o.v || 0, raf = 0, avant = 0, fini = false; const cible = o.vers, prec = o.prec || 0.5;
     const h = { stop() { cancelAnimationFrame(raf); fini = true; }, get fini() { return fini; } };
     function pas(t) {
-      const dt = Math.min(0.064, (t - avant) / 1000); avant = t;
+      const dt = Math.min(0.25, (t - avant) / 1000); avant = t;   /* 15/12 nuit : une image en retard = le ressort rattrape (avant : bloqué à 64 ms, il ralentissait quand l'iPhone était occupé) */
       const n = Math.max(1, Math.ceil(dt / 0.004)), p = dt / n;
       for (let i = 0; i < n; i++) { const a = -k * (x - cible) - c * v; v += a * p; x += v * p; }
       if (Math.abs(x - cible) < prec && Math.abs(v) < prec * 6) { x = cible; v = 0; o.maj(x); fini = true; if (o.fin) o.fin(); return; }
@@ -81,14 +82,14 @@
   function rendreD() {
     const W = largeur(); let bx = null;
     cur.style.transform = prev.style.transform = next.style.transform = "";
+    /* 15/12 nuit (Marie : « faut pas que le site il bouge à droite et à gauche ») : son site ne glisse JAMAIS de côté ;
+       au premier ou au dernier style, plus d'élastique : rien ne bouge (d est bloqué à 0 dans le geste, voir borne()) */
     if (d < 0) {
       prev.style.clipPath = CACHE;
-      if (idx < N - 1) { bx = Math.max(0, W + d); next.style.clipPath = "inset(0 0 0 " + bx + "px)"; }
-      else { next.style.clipPath = CACHE; cur.style.transform = "translateX(" + elastique(d, W) + "px)"; }
+      if (idx < N - 1) { bx = Math.max(0, W + d); next.style.clipPath = "inset(0 0 0 " + bx + "px)"; } else next.style.clipPath = CACHE;
     } else if (d > 0) {
       next.style.clipPath = CACHE;
-      if (idx > 0) { bx = Math.min(W, d); prev.style.clipPath = "inset(0 " + (W - bx) + "px 0 0)"; }
-      else { prev.style.clipPath = CACHE; cur.style.transform = "translateX(" + elastique(d, W) + "px)"; }
+      if (idx > 0) { bx = Math.min(W, d); prev.style.clipPath = "inset(0 " + (W - bx) + "px 0 0)"; } else prev.style.clipPath = CACHE;
     } else { prev.style.clipPath = CACHE; next.style.clipPath = CACHE; }
     if (bx === null || bx <= 0 || bx >= W) bord.style.opacity = 0; else { bord.style.opacity = 1; bord.style.left = bx + "px"; }
     /* le nom et les points passent au style suivant dès la moitié */
@@ -113,9 +114,13 @@
     /* on prépare le voisin juste après l'image, pour ne jamais ralentir le geste */
     requestAnimationFrame(() => { if (sens > 0) preparer(next, idx + 1); else preparer(prev, idx - 1); });
   }
+  /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
+  const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
+  const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
   function lacher(v, d0) {
+    if (!d && !anim) return;
     const W = largeur(); let cible = 0; const proj = d + projeter(v);
-    if (proj < -W / 2 && idx < N - 1) cible = -W; else if (proj > W / 2 && idx > 0) cible = W;
+    if (proj < -W / 2 && d < 0) cible = -W; else if (proj > W / 2 && d > 0) cible = W;
     /* attrapé en route vers un style : on ne saute jamais par-dessus celui du milieu */
     if ((d0 < 0 && cible > 0) || (d0 > 0 && cible < 0)) cible = 0;
     if (moinsAnim) { if (cible) basculer(cible < 0 ? 1 : -1); else { d = 0; rendreD(); } return; }
@@ -137,12 +142,9 @@
 
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
-  function partieSous(x, y) { const C = API(cur); if (!C) return "fond"; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return "fond"; } }
-  function rectEcran(part) { const C = API(cur); if (!C) return null; const r = C.rect(part); if (!r) return null; const b = cur.getBoundingClientRect(), k = (b.width || 1) / cur.offsetWidth;
-    return { left: b.left + r.left * k, top: b.top + r.top * k, width: r.width * k, height: r.height * k, rayon: r.rayon }; }
+  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return null; } }
 
   scene.addEventListener("pointerdown", e => {
-    cacherAide();
     if (g || !prete) return;
     /* la fenêtre est en train de se fermer : on la finit d'un coup, le geste est pour le site */
     if (edition && qVers === 0) { if (animQ) { animQ.stop(); animQ = null; } q = 0; rendreQ(); edition = null; viser(false); }
@@ -161,7 +163,7 @@
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
       else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0; }
     }
-    if (g.mode === "h") { d = g.d0 + dx; rendreD(); }
+    if (g.mode === "h") { d = borne(g.d0 + dx); rendreD(); }
     else if (g.mode === "v") { const C = API(cur); if (C) C.haut(g.s0 - (e.clientY - g.y0)); }
   });
   function fin(e, annule) {
@@ -172,10 +174,10 @@
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
       if (annule || dist > 12) return;
       const p = partieSous(e.clientX, e.clientY);
-      if (p === edition) fermer(0); else ouvrir(p);
+      if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
     }
-    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { ouvrir(partieSous(e.clientX, e.clientY)); return; }
+    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { const p = partieSous(e.clientX, e.clientY); if (p) ouvrir(p); return; }
     if (gg.mode === "h") lacher(annule ? 0 : gg.suivi.vitesse()[0], gg.d0);
     else if (gg.mode === "v") { if (!annule) defiler(gg.suivi.vitesse()[1]); }
     else if (d !== 0) lacher(0, gg.d0);
@@ -205,29 +207,133 @@
     (window.VEDETTES_FONDS || []).forEach(ajoute); LOOKS.forEach(L => ajoute(L.f)); F.forEach(f => l.length < 90 && ajoute(f[0]));
     return (listeFonds = l.map(n => [n, ix[n]]));
   }
-  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms" };
-  const AIDES = { ecriture: "", fond: "Les couleurs suivent ton fond", couleur: "Elles vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever" };
+  const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
+    carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram" };
+  const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "La couleur de ta carte",
+    carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent" };
+  /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
+  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 398, charms: 384, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
+  /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
+  /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
+     plus « à la main » du navigateur (sur l'iPhone, elles s'arrêtaient entre deux pages). Elles suivent le doigt 1 pour 1 ; au lâcher, UNE page
+     de plus ou de moins au maximum, d'un ressort, toujours posée pile (jamais deux moitiés de pages) ; aux bouts, un petit élastique. */
+  const enPages = (items, n) => { let h = ""; for (let i = 0; i < items.length; i += n) h += `<div class="page">${items.slice(i, i + n).join("")}</div>`; return `<div class="pistes">${h}</div>`; };
+  let pk = 0, px = 0, animP = null, gp = null, glisseP = 0;
+  const pages = () => $("rangee").querySelectorAll(".page").length;
+  const largP = () => $("rangee").clientWidth || 1;
+  function poseP(x) { px = x; const p = $("rangee").querySelector(".pistes"); if (p) p.style.transform = "translate3d(" + x + "px,0,0)"; }
+  function allerP(k, v) { const n = pages(); k = Math.max(0, Math.min(n - 1, k)); pk = k; majPoints();
+    if (animP) { animP.stop(); animP = null; } const vers = -k * largP();
+    if (moinsAnim || v === null) { poseP(vers); return; }
+    animP = Ressort({ de: px, vers, v: v || 0, reponse: 0.34, amort: 1, prec: 0.4, maj: poseP, fin: () => { animP = null; } }); }
+  function points() { const pd = $("pdots"), nb = $("rangee").classList.contains("pg") ? pages() : 0;
+    pd.innerHTML = nb > 1 ? Array.from({ length: nb }, () => "<i></i>").join("") : ""; majPoints(); }
+  function majPoints() { [...$("pdots").children].forEach((x, i) => x.classList.toggle("on", i === pk)); }
+  $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
+  $("rangee").addEventListener("pointerdown", e => {
+    if (!$("rangee").classList.contains("pg") || gp) return;
+    gp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: px, mode: null, suivi: Suivi(), el: e.currentTarget };
+    gp.suivi.ajoute(e.clientX, e.clientY);
+    if (animP) { animP.stop(); animP = null; gp.p0 = px; gp.mode = "h"; try { gp.el.setPointerCapture(e.pointerId); } catch (_) {} }   /* rattrapée en plein vol */
+  });
+  $("rangee").addEventListener("pointermove", e => {
+    if (!gp || e.pointerId !== gp.id) return; gp.suivi.ajoute(e.clientX, e.clientY);
+    const dx = e.clientX - gp.x0, dy = e.clientY - gp.y0;
+    if (!gp.mode) { if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) { gp.mode = "h"; gp.x0 += dx > 0 ? 7 : -7; try { gp.el.setPointerCapture(e.pointerId); } catch (_) {} }
+      else if (Math.abs(dy) > 10) { gp = null; return; } }
+    if (gp.mode !== "h") return;
+    const W = largP(), mini = -(pages() - 1) * W; let x = gp.p0 + (e.clientX - gp.x0);
+    if (x > 0) x = elastique(x, W); else if (x < mini) x = mini + elastique(x - mini, W);
+    poseP(x);
+  });
+  const finP = (e, annule) => {
+    if (!gp || e.pointerId !== gp.id) return; const g0 = gp; gp = null; if (g0.mode !== "h") return;
+    glisseP = performance.now();   /* ce n'était pas un toucher : la case sous le doigt ne se choisit pas */
+    /* la page change dès qu'on la pousse un peu (un cinquième de la largeur) ou d'un petit coup rapide ; jamais plus d'une page */
+    const W = largP(), v = annule ? 0 : g0.suivi.vitesse()[0], depart = Math.round(-g0.p0 / W), bouge = px + depart * W;
+    let sens = 0; if (Math.abs(v) > 250) sens = v < 0 ? 1 : -1; else if (Math.abs(bouge) > W * 0.2) sens = bouge < 0 ? 1 : -1;
+    allerP(depart + sens, v);
+  };
+  $("rangee").addEventListener("pointerup", e => finP(e, false));
+  $("rangee").addEventListener("pointercancel", e => finP(e, true));
+  $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  let ongletPhoto = "forme", charmsListe = [], charmsVus = 0;
+  const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
+  /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
+  function vignetteForme(k, PH) { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES;
+    if (k === "hsans") return `<span class="ph-mini" style="background-image:url('${esc(PH)}');-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)"></span>`;
+    if (k === "wfeuille") return `<span class="ph-mini" style="background-image:url('${esc(PH)}');bottom:30%"></span><i class="ph-carte"></i>`;
+    const e = CE && CE.liste[+String(k).slice(1) - 1]; if (!e) return ""; const id = "gf" + k;
+    return `<svg viewBox="5 8 50 60" width="42" height="50"><defs><clipPath id="${id}"><path d="${e.d}"${e.rot ? ` transform="rotate(${e.rot} 30 38)"` : ""}/></clipPath></defs><image href="${esc(PH)}" x="0" y="4" width="60" height="66" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/></svg>`; }
+  const DESSINS = {
+    photos: '<b style="left:10%;right:10%;top:12%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:40%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:68%;height:22%;border-radius:5px"></b>',
+    cases: '<b style="left:10%;width:37%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="right:10%;width:37%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="left:10%;width:37%;top:54%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="right:10%;width:37%;top:54%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b>',
+    lignes: '<b style="left:10%;right:10%;top:12%;height:76%;border-radius:7px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset"></b><b style="left:18%;right:18%;top:26%;height:3px"></b><b style="left:18%;right:18%;top:44%;height:3px"></b><b style="left:18%;right:18%;top:62%;height:3px"></b><b style="left:18%;right:18%;top:80%;height:3px;opacity:0"></b>',
+    carrousel: '<b style="left:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b><b style="left:24%;width:52%;top:16%;height:68%;border-radius:7px"></b><b style="right:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b>',
+    polaroids: '<b style="left:20%;width:54%;top:18%;height:58%;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;rotate:8deg"></b><b style="left:24%;width:54%;top:22%;height:58%;border-radius:3px;background:#B7C6DE;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 2px 6px rgba(28,43,75,.25);rotate:-5deg"></b>',
+    stories: '<b style="left:14%;right:14%;top:8%;height:84%;border-radius:8px"></b><b style="left:20%;width:18%;top:13%;height:2px;background:#fff"></b><b style="left:41%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b><b style="left:62%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b>' };
+  const NOMS_DESIGNS = { presta: [["photos", "Avec photos"], ["cases", "Les cases"], ["lignes", "Les lignes"]], real: [["carrousel", "Le carrousel"], ["polaroids", "Les polaroïds"], ["stories", "Les stories"]] };
+  /* 15/12 nuit (Marie : « on peut le faire pour tout […] on lui en proposera 3 à chaque fois ») : 6 parties de plus, 3 looks chacune (le 1er = son site d'aujourd'hui) */
+  const TROIS = {"carte": [["carte", "La carte"], ["sans", "Sans fond"], ["cadre", "Le cadre"]], "avis": [["defile", "Le défilé"], ["liste", "La liste"], ["une", "Un seul avis"]], "visite": [["cartes", "Les cases"], ["frise", "Côte à côte"], ["nus", "Sans cases"]], "horaires": [["bulles", "Les bulles"], ["defile", "Le défilé"], ["lignes", "Les lignes"]], "acces": [["cartes", "Les bandes"], ["carres", "Les carrés"], ["sans", "Sans fond"]], "insta": [["defile", "Le défilé"], ["grille", "La grille"], ["une", "Une grande"]]};
+  Object.assign(NOMS_DESIGNS, TROIS);
+  Object.assign(DESSINS, {"carte:carte": "<b style=\"left:10%;right:10%;top:22%;height:56%;border-radius:9px\"></b><b style=\"left:28%;right:28%;top:58%;height:12%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "carte:sans": "<b style=\"left:22%;right:22%;top:30%;height:6%;border-radius:3px\"></b><b style=\"left:30%;right:30%;top:42%;height:5%;border-radius:3px;opacity:.6\"></b><b style=\"left:28%;right:28%;top:58%;height:12%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "carte:cadre": "<b style=\"left:10%;right:10%;top:22%;height:56%;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:14%;right:14%;top:26%;height:48%;border-radius:2px;background:none;box-shadow:0 0 0 1px #B7C6DE inset\"></b><b style=\"left:28%;right:28%;top:56%;height:10%;border-radius:6px;background:#1C2B4B;opacity:.5;\"></b>", "avis:defile": "<b style=\"left:10%;width:58%;top:22%;height:56%;border-radius:8px\"></b><b style=\"left:74%;width:40%;top:22%;height:56%;border-radius:8px;opacity:.55\"></b>", "avis:liste": "<b style=\"left:10%;right:10%;top:10%;height:24%;border-radius:6px\"></b><b style=\"left:10%;right:10%;top:38%;height:24%;border-radius:6px\"></b><b style=\"left:10%;right:10%;top:66%;height:24%;border-radius:6px\"></b>", "avis:une": "<b style=\"left:10%;right:10%;top:16%;height:68%;border-radius:9px\"></b><b style=\"left:22%;right:22%;top:40%;height:4%;border-radius:2px;background:#fff\"></b><b style=\"left:28%;right:28%;top:50%;height:4%;border-radius:2px;background:#fff\"></b>", "visite:cartes": "<b style=\"left:10%;right:10%;top:12%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:17%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:10%;right:10%;top:39%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:44%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:10%;right:10%;top:66%;height:22%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:71%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b>", "visite:frise": "<b style=\"left:8%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:15%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:37%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:44%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b><b style=\"left:66%;width:26%;top:20%;height:60%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:73%;width:12%;top:28%;height:12%;border-radius:50%;background:#1C2B4B;opacity:.5;\"></b>", "visite:nus": "<b style=\"left:10%;width:10%;top:15%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:20%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:10%;top:45%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:50%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:10%;top:75%;height:14%;border-radius:2px;background:#1C2B4B;opacity:.45\"></b><b style=\"left:26%;right:10%;top:80%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:36%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:66%;height:1.5px\"></b>", "horaires:bulles": "<b style=\"left:10%;right:10%;top:10%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:38%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:66%;height:24%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "horaires:defile": "<b style=\"left:10%;width:62%;top:20%;height:60%;border-radius:8px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:78%;width:40%;top:20%;height:60%;border-radius:8px;opacity:.6;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "horaires:lignes": "<b style=\"left:10%;right:10%;top:20%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:47%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:74%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:35%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:62%;height:1.5px\"></b>", "acces:cartes": "<b style=\"left:10%;right:10%;top:14%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:40%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:66%;height:20%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "acces:carres": "<b style=\"left:10%;width:38%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"right:10%;width:38%;top:14%;height:34%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b><b style=\"left:10%;right:10%;top:54%;height:32%;border-radius:6px;background:#fff;box-shadow:0 0 0 1.5px #B7C6DE inset;\"></b>", "acces:sans": "<b style=\"left:10%;width:30%;top:20%;height:4%;border-radius:2px;opacity:.6\"></b><b style=\"left:10%;right:20%;top:28%;height:4%;border-radius:2px\"></b><b style=\"left:10%;width:30%;top:50%;height:4%;border-radius:2px;opacity:.6\"></b><b style=\"left:10%;right:20%;top:58%;height:4%;border-radius:2px\"></b><b style=\"left:10%;right:10%;top:41%;height:1.5px\"></b><b style=\"left:10%;right:10%;top:71%;height:1.5px\"></b>", "insta:defile": "<b style=\"left:-6%;width:34%;top:30%;height:40%;border-radius:6px\"></b><b style=\"left:33%;width:34%;top:30%;height:40%;border-radius:6px\"></b><b style=\"left:72%;width:34%;top:30%;height:40%;border-radius:6px\"></b>", "insta:grille": "<b style=\"left:11%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:38%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:65%;width:24%;top:24%;height:22%;border-radius:3px\"></b><b style=\"left:11%;width:24%;top:52%;height:22%;border-radius:3px\"></b><b style=\"left:38%;width:24%;top:52%;height:22%;border-radius:3px\"></b><b style=\"left:65%;width:24%;top:52%;height:22%;border-radius:3px\"></b>", "insta:une": "<b style=\"left:16%;right:16%;top:10%;height:80%;border-radius:10px\"></b>"});
+  function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
+    if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
+    const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
+    r.insertAdjacentHTML("beforeend", l.map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join("")); }
+  const aideCharms = C => { const n = C.poses().length; $("fAide").textContent = n ? `${n} posé${n > 1 ? "s" : ""} sur ${C.MAX} · touche pour en ajouter ou en enlever` : `Jusqu'à ${C.MAX} charms · touche pour en ajouter`; };
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
-    r.className = "rangee" + (part === "charms" ? " deux" : "");
-    let h = "";
+    feuille.style.height = `calc(${HAUTEURS[part] || 296}px + var(--sb))`;
+    feuille.dataset.part = part;
+    r.className = "rangee";
+    $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
+    if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    let h = "", fPlus = "";
     try {
-      if (part === "ecriture") { const P = C.D(), cur0 = (C.capture() || {}).p; h = C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)).join(""); }
+      if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
+        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
+      else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
+        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
+      else if (part === "cadeau") { r.classList.add("pg"); const h0 = String(C.cadeauOn()).toLowerCase();
+        h = enPages(C.vingt().map(([k, bg, hx]) => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+      else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
+        const on = C.effetsOn(), et = C.etoilesOn();
+        $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
+        h = enPages(C.EFFETS.map(([k, ic, nom]) => choix(on.includes(k), k, ["v-eff", effetVis(k, ic)], nom)), 8); }
+      else if (part === "photo") { r.classList.add("pg"); const f0 = C.formeOn(), PH = C.photoUne(), FP = window.FORMES_PHOTO;
+        const l = [["hsans", "Sans cadre"], ["wfeuille", "En grand"]].concat(FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : []);
+        h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
+        fPlus = '<button class="btn-clair" id="autrePhoto">Changer de photo</button>'; }
+      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
+        h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
+        if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
+      else if (part === "charms") { r.classList.add("grille"); charmsListe = C.charmsTout(); charmsVus = 0; aideCharms(C); }
       else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
         if (i0 >= 0) l.unshift([f0, i0]);   /* le sien en premier */
-        h = l.map(([n, i]) => choix(n === f0, n, ["v-fond", C.vignetteFond(i)])).join(""); }
-      else if (part === "couleur") { const v0 = C.capture().v; h = C.couleurs().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])).join(""); }
-      else if (part === "photo") { const e0 = C.entete(); const l = FORMES.slice(); if (!l.some(f => f[0] === e0)) l.unshift([e0, "La tienne", '<b style="left:14%;right:14%;top:10%;height:46%;border-radius:8px"></b><i></i>']);
-        h = l.map(f => choix(f[0] === e0, f[0], ["v-forme", `<span class="mini">${f[2]}</span>`], f[1])).join(""); }
-      else if (part === "charms") { const po = C.poses(); h = C.charmsChoix().map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join(""); }
+        h = l.map(([n, i]) => choix(n === f0, n, ["v-fond", C.vignetteFond(i)])).join("");
+        /* 15/12 soir : son site sans aucun charm = rien à toucher pour les charms → le chemin est ici */
+        if (!C.poses().length) fPlus = '<button class="btn-clair" id="versCharms">Ajouter des charms</button>'; }
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
-    $("fPlus").innerHTML = part === "photo" ? '<button class="btn-clair" id="autrePhoto">Changer de photo</button>' : "";
-    r.scrollLeft = 0;
-    const s = r.querySelector(".sel"); if (s && part !== "charms") montrer(r, s);
+    $("fPlus").innerHTML = fPlus;
+    if (part === "fond" && fPlus) feuille.style.height = "calc(350px + var(--sb))";
+    r.scrollLeft = 0; r.scrollTop = 0;
+    if (part === "charms") encoreCharms();
+    /* on arrive sur la page de ce qui est choisi (posée d'un coup, sans glisser) */
+    const s = r.querySelector(".sel");
+    pk = 0; px = 0; if (animP) { animP.stop(); animP = null; }
+    points();
+    if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
+    else if (s && part === "fond") montrer(r, s);
   }
+  $("fSeg").addEventListener("click", e => {
+    const o = e.target.closest(".seg button"); if (o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
+    const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
+  });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
   function viser(on) { cal.forEach(c => { const C = API(c); if (C) try { C.vise(on && c === cur ? edition : null); } catch (e) {} }); }
@@ -253,7 +359,11 @@
     animQ = Ressort({ de: q, vers, v: v || 0, reponse: 0.4, amort: 1, prec: 0.001,
       maj: x => { q = x; rendreQ(); }, fin: () => { animQ = null; if (!vers) { edition = null; viser(false); } } });
   }
-  function ouvrir(part) { edition = part; remplir(part); viser(true); allerQ(1); }
+  let quoiPhoto = "";
+  function ouvrir(part) {
+    /* 15/12 soir (Marie) : sa photo d'« À propos » ou la photo du salon = ses photos de l'iPhone, tout de suite */
+    if (part === "moi" || part === "salon") { quoiPhoto = part; const f = $("fichier"); f.multiple = false; f.click(); return; }
+    edition = part; remplir(part); viser(true); allerQ(1); if (q) rendreQ(); }
   function fermer(v) { allerQ(0, v); }
   $("fFerme").addEventListener("click", () => fermer(0));
   ecran.addEventListener("pointerdown", e => { if (edition && e.target === ecran) fermer(0); });
@@ -279,6 +389,10 @@
   $("fTete").addEventListener("pointerup", finF);
   $("fTete").addEventListener("pointercancel", finF);
 
+  /* les deux autres calques reçoivent le même changement plus tard, un par un, quand son doigt ne bouge pas */
+  function ailleurs(fn, delai = 900) {
+    cal.filter(c => c !== cur && c._charge).forEach((c, i) => setTimeout(() => auCalme(() => { const X = API(c); if (X) try { fn(X); } catch (e) {} }), delai + i * 700));
+  }
   /* un choix = le site change tout de suite ; ce style garde ses retouches */
   let tCapture = 0;
   function retouche() {
@@ -288,22 +402,40 @@
   }
   $("rangee").addEventListener("click", e => {
     const b = e.target.closest(".choix"); if (!b) return;
-    const v = b.dataset.v, C = API(cur); if (!C) return;
+    const v = b.dataset.v, C = API(cur); if (!C) return; change = true;
     if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
-    else if (edition === "photo") { marquer(v); cal.forEach(c => { const X = API(c); if (X) try { X.forme(v); } catch (x) {} }); }
+    /* 15/12 nuit (Marie : « quand on clique sur arche, en grand, carré… ça met grave du temps ») : le choix se pose d'abord sur SON site,
+       tout seul ; les deux styles d'à côté le reçoivent après, quand plus rien ne bouge (avant : les trois en même temps = trois fois plus long) */
+    else if (edition === "cadeau") { marquer(v); C.cadeau(v); ailleurs(X => X.cadeau(v)); }
+    else if (edition === "photo" && ongletPhoto === "effets") { const on = !b.classList.contains("sel"); b.classList.toggle("sel", on);
+      C.effet(v, on); ailleurs(X => X.effet(v, on)); }
+    else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
+      C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
+    else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
+      C.metDesign(part, v).then(() => { viser(true); ailleurs(X => X.metDesign(part, v).catch(() => {})); });
+      bulle("C'est changé sur ton site"); }
     else if (edition === "charms") {
       const avant = C.poses().length; C.charm(v); const po = C.poses();
       if (po.length === avant && !po.includes(v) && avant >= C.MAX) bulle("Tu as déjà " + C.MAX + " charms");
-      marquer(po); retouche();
+      marquer(po); aideCharms(C); retouche();
     }
     setTimeout(() => viser(true), 60); setTimeout(() => viser(true), 700);
   });
-  $("fPlus").addEventListener("click", e => { if (e.target.closest("#autrePhoto")) $("fichier").click(); });
+  $("fPlus").addEventListener("click", e => {
+    if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
+    if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
+    if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
-    const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return;
+    const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return; change = true;
     const C = API(cur); if (!C) return;
+    /* 15/12 soir : ses réalisations, sa photo d'À propos, la photo du salon (son site se redessine, ses charms restent) */
+    if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
+      const n = await C.ajoute(quoi, f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
+      bulle(quoi === "real" ? (n > 1 ? n + " photos ajoutées" : "Photo ajoutée") : quoi === "moi" ? "Ta photo est changée" : "La photo du salon est changée");
+      cal.forEach((c, i) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X) X.ajoute(quoi, f).catch(() => {}); }, 600 + i * 600); });
+      setTimeout(() => viser(true), 300); return; }
     const n = await C.photos(f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
     cal.forEach(c => { if (c !== cur) { const X = API(c); if (X) X.photos(f).catch(() => {}); } });
     setTimeout(() => viser(true), 700);
@@ -327,116 +459,33 @@
     window.__enregistre = br;
     if (APPLI && br) { envoye = true; setTimeout(() => envoie({ loginail: "enregistre", br }), 650); }
   }
+  /* 15/12 nuit (Marie : « le retour […] ça met trop de temps » ; « proposer si oui ou non on veut sauvegarder, parce que ça se trouve je voulais pas ») :
+     rien changé = on ferme tout de suite ; sinon « Garder tes changements ? » en bas ; puis on ferme TOUT DE SUITE (plus de bulle ni d'attente).
+     « Ne pas garder » renvoie à l'appli son brouillon de départ (+ rien:1) : l'appli d'avant (TestFlight) ferme aussi, sans rien perdre. */
+  let change = false, depart = null;
+  try { depart = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+  const aChange = () => change || idx !== 0;
+  const sortir = () => { envoye = true; if (APPLI) envoie({ loginail: "enregistre", br: depart || {}, rien: 1 }); };
+  function garder() {
+    const C = API(cur); if (!C) return sortir();
+    const r = C.enregistre(); if (r !== true) { bulle(r === "plein" ? "Plus de place sur ce téléphone" : "Réessaie dans un instant"); return; }
+    let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+    window.__enregistre = br; envoye = true; if (APPLI && br) envoie({ loginail: "enregistre", br });
+  }
+  let animQu = null, qu = 0;
+  function question(on) {
+    $("voile").classList.toggle("on", on);
+    const el = $("question"); if (animQu) animQu.stop();
+    if (moinsAnim) { qu = on ? 1 : 0; el.style.transform = on ? "none" : "translateY(130%)"; return; }
+    animQu = Ressort({ de: qu, vers: on ? 1 : 0, reponse: 0.32, amort: on ? 0.86 : 1, prec: 0.002,
+      maj: x => { qu = x; el.style.transform = "translateY(" + ((1 - x) * 130) + "%)"; }, fin: () => { animQu = null; } });
+  }
   $("fini").addEventListener("click", () => enregistrer("C'est enregistré"));
-  $("retour").addEventListener("click", () => enregistrer("Tes changements sont gardés"));
-
-  /* ---------- aide, les fois d'après : on montre le geste ---------- */
-  let aideVue = false; const minuteur = [];
-  function cacherAide() { aideVue = true; minuteur.forEach(clearTimeout); $("aide").style.opacity = 0; }
-  function clignoter() { ["ecriture", "photo", "couleur", "charms"].forEach((p, i) => minuteur.push(setTimeout(() => { if (aideVue || edition) return; const C = API(cur); if (C) try { C.clin(p); } catch (e) {} }, i * 420))); }
-  function montrerAide() {
-    if (aideVue) return;
-    $("aide").style.opacity = 1;
-    if (!moinsAnim) minuteur.push(setTimeout(() => {
-      if (aideVue || next._pour !== idx + 1) return;
-      anim = Ressort({ de: 0, vers: -largeur() * 0.24, reponse: 0.55, amort: 1, prec: 0.5, maj: x => { d = x; rendreD(); },
-        fin: () => { anim = null; if (aideVue) return; anim = Ressort({ de: d, vers: 0, reponse: 0.5, amort: 1, prec: 0.4, maj: x => { d = x; rendreD(); }, fin: () => { anim = null; } }); } });
-    }, 600));
-    minuteur.push(setTimeout(() => { if (aideVue) return; flou($("aide"), () => { $("aide").textContent = "Touche une partie pour la changer"; }); clignoter(); }, 3200));
-    minuteur.push(setTimeout(() => { if (!aideVue) $("aide").style.opacity = 0; }, 6800));
-  }
-
-  /* ---------- la visite de la 1re fois ---------- */
-  const ETAPES = [
-    { part: "photo", t: "Glisse pour changer de style", p: "Tout ton site change d’un coup. Ta photo reste.", geste: "glisse" },
-    { part: "ecriture", t: "Ton écriture", p: "Touche le nom de ton salon pour changer d’écriture." },
-    { part: "photo", t: "Ta photo", p: "Touche-la pour changer sa forme ou en mettre une autre." },
-    { part: "couleur", t: "Ta couleur", p: "Touche le bouton pour changer de couleur." },
-    { part: "charms", t: "Tes charms", p: "Touche un charm pour en ajouter ou en enlever." },
-    { part: "fond", t: "Ton fond", p: "Touche le fond, n’importe où, pour le changer." }
-  ];
-  const CLE_VUE = "lgnPersoVisiteVue";
-  const dejaVue = () => { if (Q.has("premiere")) return false; if (Q.get("vu") === "1") return true; try { return !!localStorage.getItem(CLE_VUE); } catch (e) { return false; } };
-  const noteVue = () => { try { localStorage.setItem(CLE_VUE, "1"); } catch (e) {} envoie({ loginail: "visite-perso-vue" }); };
-  function visite() {
-    const V = document.createElement("div"); V.id = "visite";
-    V.innerHTML = '<div class="v-trou"></div><div class="v-cache"></div><div class="v-cache"></div><div class="v-doigt"></div>' +
-      '<div class="v-bulle"><h2></h2><p></p></div><div class="v-bas"></div><button class="v-passer">Passer</button>';
-    ecran.appendChild(V);
-    const trou = V.querySelector(".v-trou"), caches = V.querySelectorAll(".v-cache"), doigt = V.querySelector(".v-doigt"), bul = V.querySelector(".v-bulle");
-    const etapes = ETAPES.filter(e => e.part === "fond" || rectEcran(e.part)); let n = -1, boucle = [];
-    const vers = (el, r) => { el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
-    function arreter() { boucle.forEach(clearTimeout); boucle = []; doigt.getAnimations().forEach(a => a.cancel()); if (anim) { anim.stop(); anim = null; } if (d) { d = 0; rendreD(); } }
-    function geste(e, r) {
-      if (moinsAnim) return;
-      const W = largeur(), cy = r.top + r.height / 2;
-      if (e.geste === "glisse") {
-        /* le doigt glisse et le site change vraiment sous lui, puis revient */
-        const un = () => {
-          doigt.animate([{ left: (W - 50) + "px", top: cy + "px", opacity: 0 }, { left: (W - 50) + "px", top: cy + "px", opacity: 1, offset: .12 },
-            { left: (W * 0.45) + "px", top: cy + "px", opacity: 1, offset: .62 }, { left: (W * 0.45) + "px", top: cy + "px", opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
-          boucle.push(setTimeout(() => {
-            anim = Ressort({ de: 0, vers: -W * 0.55, reponse: 0.5, amort: 1, prec: 0.5, maj: x => { d = x; rendreD(); },
-              fin: () => { anim = null; boucle.push(setTimeout(() => { anim = Ressort({ de: d, vers: 0, reponse: 0.45, amort: 1, prec: 0.4, maj: x => { d = x; rendreD(); }, fin: () => { anim = null; } }); }, 350)); } });
-          }, 200));
-          boucle.push(setTimeout(un, 2700));
-        };
-        un();
-      } else {
-        /* le doigt vient toucher la partie */
-        let x = r.left + r.width / 2, y = Math.min(cy, r.top + 60);
-        if (e.part === "fond") {
-          /* le doigt va sur du fond bien visible : sous la carte s'il y a la place, sinon à côté de la photo */
-          const cb = rectEcran("carte"), pb = rectEcran("photo");
-          if (cb && ecran.clientHeight - (cb.top + cb.height) > 150) { x = largeur() * 0.5; y = cb.top + cb.height + 40; }
-          else if (pb) { x = Math.max(18, pb.left / 2); y = pb.top + pb.height * 0.75; }
-          else { x = largeur() * 0.5; y = ecran.clientHeight * 0.85; }
-        }
-        const un2 = () => {
-          doigt.animate([{ left: x + "px", top: y + "px", opacity: 0, transform: "scale(1.4)" }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .3 },
-            { left: x + "px", top: y + "px", opacity: 1, transform: "scale(.78)", offset: .45 }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .6 },
-            { left: x + "px", top: y + "px", opacity: 0, transform: "scale(1)" }], { duration: 1400, easing: "ease-out", fill: "forwards" });
-          boucle.push(setTimeout(un2, 2000));
-        };
-        boucle.push(setTimeout(un2, 350));
-      }
-    }
-    function etape(k) {
-      arreter(); n = k;
-      const e = etapes[k], H = ecran.clientHeight, W = largeur(), m = 8; let r;
-      if (e.part === "fond") {
-        /* le fond : tout s'éclaire, sauf la photo et la carte */
-        r = { left: 0, top: 0, width: W, height: H };
-        vers(trou, r); trou.style.borderRadius = "0px";
-        ["photo", "carte"].forEach((p, i) => { const b = rectEcran(p); if (!b) { caches[i].style.opacity = 0; return; } vers(caches[i], b); caches[i].style.borderRadius = b.rayon || "0px"; caches[i].style.opacity = 1; });
-      } else {
-        caches.forEach(c => { c.style.opacity = 0; });
-        r = rectEcran(e.part) || { left: W * .2, top: H * .3, width: W * .6, height: 60 };
-        vers(trou, { left: r.left - m, top: r.top - m, width: r.width + 2 * m, height: r.height + 2 * m });
-        trou.style.borderRadius = e.part === "charms" ? "50%" : "24px";
-      }
-      bul.querySelector("h2").textContent = e.t; bul.querySelector("p").textContent = e.p;
-      bul.classList.remove("entre"); void bul.offsetWidth; bul.classList.add("entre");
-      /* la phrase sous la partie, ou au-dessus s'il n'y a pas la place */
-      const bh = bul.offsetHeight, bas = 70; let y;
-      if (e.part === "fond") { const c = rectEcran("carte"); y = c ? c.top + (c.height - bh) / 2 : H * 0.4; }
-      else {
-        const dessous = H - (r.top + r.height + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
-        y = (dessous >= 0 || dessous >= dessus) ? r.top + r.height + m + 22 : r.top - m - bh - 22;
-        y = Math.max(14, Math.min(y, H - bh - bas));
-      }
-      bul.style.top = y + "px";
-      V.querySelector(".v-bas").innerHTML = '<b style="font-weight:500;color:#fff">' + (k + 1) + " sur " + etapes.length + "</b><br>" + (k === etapes.length - 1 ? "Touche pour commencer" : "Touche pour continuer");
-      geste(e, r);
-    }
-    function finir() { arreter(); V.classList.remove("on"); noteVue(); setTimeout(() => V.remove(), 380); }
-    V.addEventListener("click", ev => {
-      if (ev.target.closest(".v-passer") || n >= etapes.length - 1) { finir(); return; }
-      etape(n + 1);
-    });
-    V.addEventListener("pointerdown", ev => ev.stopPropagation());
-    requestAnimationFrame(() => { V.classList.add("on"); etape(0); });
-  }
+  $("retour").addEventListener("click", () => { if (envoye) return; if (!prete || !aChange()) return sortir(); question(true); });
+  $("qGarder").addEventListener("click", () => { question(false); garder(); });
+  $("qJeter").addEventListener("click", () => { question(false); sortir(); });
+  $("qReste").addEventListener("click", () => question(false));
+  $("voile").addEventListener("click", () => question(false));
 
   /* ---------- les écritures et les vignettes de fond du site, recopiées une fois ici ---------- */
   function copieStyles(C) {
@@ -456,7 +505,11 @@
   prev.style.visibility = "hidden";
   const secours = setTimeout(() => { if (!prete) location.replace(URL_ANCIEN); }, 25000);   /* son site ne vient pas : le studio d'avant */
   /* Son site est lourd (le vrai pret.html) : pendant qu'un calque se charge, l'écran peut saccader. On charge donc SON site et le style d'après
-     derrière l'attente (l'appli garde son animation d'ouverture jusqu'à « studio-pret »), puis le 3e calque pendant la visite ou l'aide. */
+     derrière l'attente (l'appli garde son animation d'ouverture jusqu'à « studio-pret »), puis le 3e calque. */
+  /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu ») : SON site se montre dès qu'il est prêt ;
+     le style d'après ne se prépare qu'ensuite, quand son doigt ne bouge pas (sinon le geste saccaderait), puis le 3e calque. */
+  window.__temps = { debut: performance.now() };
+  const auCalme = fn => { const t = () => { if (g || gp || gf || anim || animV || animQ || animP) setTimeout(t, 300); else fn(); }; t(); };
   const pretPour = (c, i) => new Promise(ok => { const t0 = Date.now(), t = () => { if (c._pour === i || Date.now() - t0 > 7000) ok(); else setTimeout(t, 80); }; t(); });
   charge(cur).then(C => {
     clearTimeout(secours);
@@ -464,16 +517,13 @@
     cur._i = cur._pour = 0;
     copieStyles(C);
     majNom(0, false);
-    preparer(next, 1);
-    return pretPour(next, 1);
-  }).then(() => {
-    prete = true;
+    prete = true; window.__temps.site = performance.now();
     $("attente").classList.add("parti");
     envoie({ loginail: "studio-pret" });
-    /* le 3e calque (il servira au style d'après le suivant) */
-    setTimeout(() => { charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; }); }, 400);
-    if (!dejaVue()) { aideVue = true; setTimeout(visite, 350); }
-    else setTimeout(montrerAide, 900);
+    setTimeout(() => auCalme(() => { preparer(next, 1); pretPour(next, 1).then(() => {
+      window.__temps.voisin = performance.now();
+      /* le 3e calque (il servira au style d'après le suivant) */
+      setTimeout(() => auCalme(() => charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })), 400); }); }), 700);
   });
-  addEventListener("resize", () => { rendreD(); rendreQ(); });
+  addEventListener("resize", () => { rendreD(); rendreQ(); if ($("rangee").classList.contains("pg")) allerP(pk, null); });
 })();

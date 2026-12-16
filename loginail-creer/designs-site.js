@@ -354,8 +354,57 @@ html.iph .ecran .grand>.x{top:52px!important}
     try { const I = DF.querySelector(".dz-i"); if (I) { const bg = getComputedStyle(I.closest(".sec")).backgroundColor, m = bg.match(/[\d.]+/g) || [], k = /^color\(/.test(bg) ? 255 : 1, v = m.slice(0, 3).map(x => x * k), al = m.length > 3 ? +m[3] : 1;
       I.classList.toggle("dz-bloc", !(al > .1) || (v[0] * .299 + v[1] * .587 + v[2] * .114) / 255 > .93); } } catch (e) {}
   };
-  window.LGN_DESIGNS = { pose, choix, PRESTA, REAL };
-  const lance = e => { pose(e); [60, 760, 1500].forEach(t => setTimeout(() => pose(e), t)); };
+  /* =================== 15/12 nuit (Marie : « on peut le faire pour tout […] on lui en proposera 3 à chaque fois ») ===================
+     3 looks pour 6 autres parties, comme Mes prestations : BR.designs.carte | avis | visite | horaires | acces | insta.
+     Le 1er look = le site d'aujourd'hui (rien de choisi = inchangé). On ne refabrique rien : un attribut sur <html> + des règles CSS.
+     Essai sans rien enregistrer : ?d3=avis:liste,insta:grille (pages d'essai). Maquette : tel/perso-retour-1512 (Marie : « Oui, les 3 »). */
+  const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "liste", "une"], visite: ["cartes", "frise", "nus"],
+    horaires: ["bulles", "defile", "lignes"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "une"] };
+  const CSS3 = `
+html[data-d3-carte="sans"]:not(#d3) .hent .he-txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-d3-carte="cadre"]:not(#d3) .hent .he-txt{background:#fff!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 6px #fff,inset 0 0 0 7px currentColor,0 14px 34px rgba(0,0,0,.10)!important}
+html[data-d3-avis="liste"]:not(#d3) .e-avis .al{flex-direction:column!important;overflow:visible!important;gap:12px!important;padding:6px 0 8px!important}
+html[data-d3-avis="liste"]:not(#d3) .e-avis .al-i{width:auto!important;min-width:0!important;max-width:none!important;flex:none!important}
+html[data-d3-avis="une"]:not(#d3) .e-avis .al{overflow:visible!important;padding:6px 0 8px!important}
+html[data-d3-avis="une"]:not(#d3) .e-avis .al-i{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:560px!important;margin:0 auto!important;padding:28px 24px!important;font-size:1.08em!important}
+html[data-d3-avis="une"]:not(#d3) .e-avis .al-i:not(:first-child){display:none!important}
+html[data-d3-visite="frise"]:not(#d3) ol.visite{flex-direction:row!important;gap:8px!important;align-items:stretch!important}
+html[data-d3-visite="frise"]:not(#d3) ol.visite li{flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;text-align:center!important;padding:14px 6px!important;font-size:12px!important;line-height:1.4!important;gap:8px!important;margin:0!important;width:auto!important;max-width:none!important}
+html[data-d3-visite="frise"]:not(#d3) ol.visite li b{width:38px!important;height:38px!important}
+html[data-d3-visite="nus"]:not(#d3) ol.visite{gap:0!important}
+html[data-d3-visite="nus"]:not(#d3) ol.visite li{background:transparent!important;border-radius:0!important;padding:16px 0!important;box-shadow:none!important;margin:0!important;border-bottom:1px solid rgba(0,0,0,.13)!important}
+html[data-d3-visite="nus"]:not(#d3) ol.visite li:last-child{border-bottom:0!important}
+html[data-d3-visite="nus"]:not(#d3) ol.visite li b{background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:30px!important;width:auto!important;min-width:46px!important}
+html[data-d3-horaires="defile"]:not(#d3) .dz-i{flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;gap:12px!important;margin:0 -20px!important;padding:0 20px 6px!important;scrollbar-width:none!important;align-items:flex-start!important}
+html[data-d3-horaires="defile"]:not(#d3) .dz-i::-webkit-scrollbar{display:none}
+html[data-d3-horaires="defile"]:not(#d3) .dz-carte{flex:0 0 min(84%,420px)!important;scroll-snap-align:center!important}
+html[data-d3-horaires="lignes"]:not(#d3) .dz-i{gap:0!important}
+html[data-d3-horaires="lignes"]:not(#d3) .dz-carte{background:transparent!important;box-shadow:none!important;margin:0!important;border-radius:0!important;padding:18px 2px!important;border-bottom:1px solid rgba(0,0,0,.14)!important}
+html[data-d3-horaires="lignes"]:not(#d3) .dz-carte:last-child{border-bottom:0!important}
+html[data-d3-acces="carres"]:not(#d3) dl.acces{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+html[data-d3-acces="carres"]:not(#d3) dl.acces .ac{display:block!important;padding:16px!important;min-height:96px}
+html[data-d3-acces="carres"]:not(#d3) dl.acces .ac:last-child:nth-child(odd){grid-column:1/-1}
+html[data-d3-acces="sans"]:not(#d3) dl.acces{gap:0!important}
+html[data-d3-acces="sans"]:not(#d3) dl.acces .ac{background:transparent!important;box-shadow:none!important;margin:0!important;border-radius:0!important;padding:15px 0!important;border-bottom:1px solid rgba(0,0,0,.14)!important}
+html[data-d3-acces="sans"]:not(#d3) dl.acces .ac:last-child{border-bottom:0!important}
+html[data-d3-insta="grille"]:not(#d3) .ig-rang,html[data-d3-insta="une"]:not(#d3) .ig-rang{overflow:visible!important;height:auto!important;-webkit-mask:none!important;mask:none!important}
+html[data-d3-insta="grille"]:not(#d3) .ig-piste{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;width:auto!important;max-width:560px;margin:0 auto;animation:none!important;transform:none!important}
+html[data-d3-insta="grille"]:not(#d3) .ig-piste img{width:100%!important;height:auto!important;aspect-ratio:1!important;object-fit:cover!important;margin:0!important}
+html[data-d3-insta="grille"]:not(#d3) .ig-piste img:nth-child(n+7){display:none!important}
+html[data-d3-insta="une"]:not(#d3) .ig-piste{display:block!important;width:auto!important;max-width:420px;margin:0 auto;animation:none!important;transform:none!important}
+html[data-d3-insta="une"]:not(#d3) .ig-piste img{width:100%!important;height:auto!important;aspect-ratio:4/5!important;object-fit:cover!important;border-radius:24px!important;margin:0!important}
+html[data-d3-insta="une"]:not(#d3) .ig-piste img:not(:first-child){display:none!important}`;
+  const trois = () => {
+    const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {}, essai = {};
+    String(q.get("d3") || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (k && v) essai[k] = v; });
+    if (!document.getElementById("d3css")) { const st = document.createElement("style"); st.id = "d3css"; st.textContent = CSS3; (document.head || document.documentElement).appendChild(st); }
+    const H = document.documentElement;
+    for (const p of Object.keys(TROIS)) { const v = TROIS[p].includes(essai[p]) ? essai[p] : TROIS[p].includes(d[p]) ? d[p] : TROIS[p][0], k = "data-d3-" + p;
+      if (v !== TROIS[p][0]) { if (H.getAttribute(k) !== v) H.setAttribute(k, v); } else if (H.hasAttribute(k)) H.removeAttribute(k); }
+  };
+  const pose0 = pose;
+  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois };
+  const lance = e => { const P = window.LGN_DESIGNS.pose; P(e); [60, 760, 1500].forEach(t => setTimeout(() => P(e), t)); };
   const avant = monte; monte = function (ecran) { const r = avant.apply(this, arguments); try { lance(ecran); } catch (err) { console.warn(err); } return r; };
   document.querySelectorAll(".ecran").forEach(e => { if (e.querySelector(".defile .sec")) lance(e); });
 })();

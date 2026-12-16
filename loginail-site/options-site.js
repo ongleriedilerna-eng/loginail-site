@@ -141,11 +141,13 @@ function trouve(code){for(var i=0;i<POLICES.length;i++)if(POLICES[i][0]==code)re
 /* change l'écriture du nom (et seulement du nom) */
 function poseNom(el,code){if(!el)return;polices(el.ownerDocument);var p=trouve(code);
   if(el.__taille==null)el.__taille=parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).fontSize)||48;
-  if(!p){["font-family","font-size","letter-spacing","text-transform","font-weight"].forEach(function(k){el.style.removeProperty(k)});[].forEach.call(el.querySelectorAll("*"),function(c){c.style.removeProperty("font-family");c.style.removeProperty("font-weight")});return}
+  /* 16/12 (Marie) : les grands titres du site suivent l'écriture du nom, aussi quand on la change (ecrin-vivant.js) */
+  var titres=function(){try{var w=el.ownerDocument.defaultView;if(w.ecrinTitres)w.ecrinTitres()}catch(_){}};
+  if(!p){["font-family","font-size","letter-spacing","text-transform","font-weight"].forEach(function(k){el.style.removeProperty(k)});[].forEach.call(el.querySelectorAll("*"),function(c){c.style.removeProperty("font-family");c.style.removeProperty("font-weight")});titres();return}
   var st=el.style;st.setProperty("font-family",p[2]+",serif","important");st.setProperty("font-size",Math.round(el.__taille*p[3])+"px","important");
   st.setProperty("letter-spacing","normal","important");st.setProperty("text-transform","none","important");st.setProperty("font-weight","400","important");
   /* les lettres du nom sont dans des <span> (animation) : certains templates leur imposent une police, on la remplace aussi */
-  [].forEach.call(el.querySelectorAll("*"),function(c){c.style.setProperty("font-family","inherit","important");c.style.setProperty("font-weight","inherit","important")})}
+  [].forEach.call(el.querySelectorAll("*"),function(c){c.style.setProperty("font-family","inherit","important");c.style.setProperty("font-weight","inherit","important")});titres()}
 
 /* les paillettes : chaque sorte a ses couleurs (dégradé) ; formes : fine étoile et petit point brillant */
 var PAIL={
