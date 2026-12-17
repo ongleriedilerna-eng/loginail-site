@@ -66,9 +66,11 @@
     c._i = i;
     if (i < 0 || i >= N) { c.style.visibility = "hidden"; return; }
     c.style.visibility = "";
-    if (c._pour === i) return;
-    c._pour = -1;
-    charge(c).then(C => { if (c._i !== i || !styles[i]) return; C.applique(styles[i]).then(ok => { if (ok && c._i === i) c._pour = i; }); });
+    if (c._pour === i || c._enCours === i) return;   /* déjà prêt, ou déjà en train de se poser : on ne recommence pas */
+    c._pour = -1; c._enCours = i;
+    charge(c).then(C => { if (c._i !== i || !styles[i]) { if (c._enCours === i) c._enCours = null; return; }
+      C.attendre = bouge;   /* 17/12 : le calque attend que plus rien ne bouge pour redessiner le site (jamais d'à-coup pendant un glissé) */
+      C.applique(styles[i]).then(ok => { if (c._enCours === i) c._enCours = null; if (ok && c._i === i) c._pour = i; }); });
   }
   function couches() {
     cur.style.zIndex = 1; prev.style.zIndex = 2; next.style.zIndex = 2;
@@ -112,22 +114,35 @@
     d = 0; couches(); rendreD();
     if (moinsAnim) cur.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });   /* « Moins d'animations » : un fondu, pas de glissé */
     /* on prépare le voisin juste après l'image, pour ne jamais ralentir le geste */
-    requestAnimationFrame(() => { if (sens > 0) preparer(next, idx + 1); else preparer(prev, idx - 1); });
+    requestAnimationFrame(() => { if (sens > 0) preparer(next, idx + 1); else preparer(prev, idx - 1); prechauffer(sens); });
   }
+  /* 17/12 (Marie : « ça met grave du temps à ce que je les swipe ») : les images des 2 styles suivants (fond, charms, écriture) se chargent
+     à l'avance ; le style d'après se pose alors en un clin d'œil et le doigt peut glisser encore tout de suite */
+  function prechauffer(sens) { const C = API(cur); if (!C || !C.prechauffe) return;
+    [2, 3].forEach(k => { const i = idx + (sens < 0 ? -k : k); if (i > 0 && i < N && styles[i]) C.prechauffe(styles[i]); }); }
+  let animCible = 0;
+  const bouge = () => !!(anim || animQ || animH);
   /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
   const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
   const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
   function lacher(v, d0) {
-    if (!d && !anim) return;
+    if (!d && !anim) { remettreVoisins(); return; }
     const W = largeur(); let cible = 0; const proj = d + projeter(v);
     if (proj < -W / 2 && d < 0) cible = -W; else if (proj > W / 2 && d > 0) cible = W;
     /* attrapé en route vers un style : on ne saute jamais par-dessus celui du milieu */
     if ((d0 < 0 && cible > 0) || (d0 > 0 && cible < 0)) cible = 0;
     if (moinsAnim) { if (cible) basculer(cible < 0 ? 1 : -1); else { d = 0; rendreD(); } return; }
+    animCible = cible;
     anim = Ressort({ de: d, vers: cible, v, reponse: 0.42, amort: 1, prec: 0.4,
       maj: x => { d = x; rendreD(); },
-      fin: () => { anim = null; if (cible) basculer(cible < 0 ? 1 : -1); } });
+      fin: () => { anim = null; if (cible) basculer(cible < 0 ? 1 : -1); else remettreVoisins(); } });
+    /* 17/12 (Marie : « ça met grave du temps à ce que je les swipe ») : dès qu'elle lâche, le style d'APRÈS le suivant se prépare dans le calque
+       caché qui va devenir le voisin (ses images se téléchargent pendant le glissé ; le site se redessine juste après l'arrêt, voir C.attendre).
+       Avant : rien ne commençait avant l'arrêt complet, et le doigt restait bloqué 1,2 à 3,5 s. */
+    if (cible) { if (cible < 0) preparer(prev, idx + 2); else preparer(next, idx - 2); }
   }
+  /* rattrapé en plein vol et revenu sur place : les deux voisins reprennent leur style (rien à faire s'ils l'ont déjà) */
+  function remettreVoisins() { if (anim) return; preparer(prev, idx - 1); preparer(next, idx + 1); }
 
   /* ---------- descendre dans le site (avec l'élan du doigt) ---------- */
   let animV = null;
@@ -153,7 +168,11 @@
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: null, d0: d, suivi: Suivi() };
     g.suivi.ajoute(e.clientX, e.clientY);
     if (animV) { animV.stop(); animV = null; }   /* le défilement s'arrête sous le doigt */
-    if (anim) { anim.stop(); anim = null; g.d0 = d; g.mode = "h"; }   /* attrapé en plein vol */
+    if (anim) { anim.stop(); anim = null;
+      /* 17/12 (Marie : « ça met grave du temps à ce que je les swipe ») : le style est presque arrivé (moins d'un sixième) : il arrive d'un coup
+         et ce nouveau geste est pour le style SUIVANT (avant : ce geste était « mangé », il finissait seulement le glissé d'avant) */
+      if (animCible && Math.abs(d - animCible) < largeur() / 6) { basculer(animCible < 0 ? 1 : -1); g.d0 = 0; }
+      else { g.d0 = d; g.mode = "h"; } }   /* attrapé en plein vol */
   });
   scene.addEventListener("pointermove", e => {
     if (!g || e.pointerId !== g.id || g.mode === "edit") return;
@@ -553,7 +572,7 @@
     prete = true; window.__temps.site = performance.now();
     $("attente").classList.add("parti");
     envoie({ loginail: "studio-pret" });
-    setTimeout(() => auCalme(() => { preparer(next, 1); pretPour(next, 1).then(() => {
+    setTimeout(() => auCalme(() => { preparer(next, 1); prechauffer(1); pretPour(next, 1).then(() => {
       window.__temps.voisin = performance.now();
       /* le 3e calque (il servira au style d'après le suivant) */
       setTimeout(() => auCalme(() => charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })), 400); }); }), 700);

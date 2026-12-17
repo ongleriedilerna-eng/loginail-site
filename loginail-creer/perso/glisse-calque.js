@@ -104,15 +104,36 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     return { f: P.etat.fond || "", p: P.etat.police, co: P.etat.couleur, v: P.etat.vif, nc: P.etat.nomc, bl: P.etat.blocs, lb: Object.assign({}, P.libre), c: P.poses(), pos, et }; };
   let jeton = 0;
   /* poser un style tout entier (en arrière-plan : vite, sans rideau ni charms un par un) */
+  /* 17/12 (Marie : « les looks Piercings marine, Gelée rose… ça met grave du temps à ce que je les swipe ») : poser un look prenait 1,5 à 4 s
+     (0,74 s de pauses fixes + l'image du fond téléchargée au dernier moment), et tant que le style d'après n'est pas prêt, le doigt ne peut pas glisser.
+     Maintenant : les images (fond, charms, écriture) se téléchargent à l'avance, même pendant un glissé (ça ne ralentit rien) ;
+     le travail lourd (redessiner le site) attend que le glissé soit fini (C.attendre, donné par glisse-studio.js), puis se fait sans pause fixe. */
+  const image = () => new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 60); });   /* une image d'écran (au plus 60 ms si le calque n'est pas redessiné) */
+  const feu = async () => { await image(); const t0 = Date.now(); while (C.attendre && C.attendre() && Date.now() - t0 < 3000) await pause(24); };   /* feu vert : plus rien ne bouge à l'écran */
+  const fondPose = async () => { const t0 = Date.now(); while (P._attente > 0 && Date.now() - t0 < 1600) await pause(16); };
+  const tires = new Map();
+  const tire = u => { if (!u) return Promise.resolve(); if (tires.has(u)) return tires.get(u);
+    const pr = new Promise(ok => { const im = new Image(); im.decoding = "async"; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(ok); im.onerror = ok; setTimeout(ok, 1500); im.src = u; });
+    tires.set(u, pr); return pr; };
+  const urlFond = n => { const x = P.fonds().find(f => f[0] === n), u = x && ((x[1] || "").match(/url\((['"]?)([^'")]+)['"]?\)/) || [])[2];
+    return u && !/^data:/.test(u) ? new URL(u, P.D.baseURI).href : ""; };
+  /* charger À L'AVANCE ce dont un look a besoin (image du fond, charms, écriture) : rien ne s'affiche, ça remplit seulement le cache */
+  C.prechauffe = L => { try { if (!L) return Promise.resolve();
+    (L.c || []).slice(0, P.MAX).forEach(n => tire(new URL("../loginail-site/charms/" + n + ".webp", P.D.baseURI).href));
+    if (L.p && P.D.fonts) { const fam = P.famille(L.p); if (fam) P.D.fonts.load("32px " + fam).catch(() => {}); }
+    return tire(urlFond(L.f)); } catch (e) { return Promise.resolve(); } };
   C.applique = async L => { const j = ++jeton, vieux = () => j !== jeton;
     C.pretStyle = false;
+    await C.prechauffe(L); if (vieux()) return false;   /* l'image du fond arrive (déjà là si préchauffée) */
+    await feu(); if (vieux()) return false;
     P.poses().forEach(n => P.charm(n)); while (P.nbEtoiles()) P.enleveEtoiles();
-    P.fond(L.f || ""); await pause(260); if (vieux()) return false;
+    P.fond(L.f || ""); await fondPose(); if (vieux()) return false;
     if (L.co) { P.etat.vif = L.v || P.etat.vif; P.couleur(L.co, true); if (L.v) P.vif(L.v); } else if (!L.f || !P.assortir()) { P.couleur("noir", true); P.vif("noirb"); }
     if (L.nc) P.nomc(L.nc); if (L.bl) P.blocs(L.bl);
     P.effaceLibre(); if (L.lb) Object.entries(L.lb).forEach(([q, v]) => { if (v) P.couleurLibre(q, v); });
+    await feu(); if (vieux()) return false;   /* le travail est coupé en petits morceaux */
     if (L.p) P.police(L.p);
-    await pause(60); if (vieux()) return false;
+    await feu(); if (vieux()) return false;
     const ok = P.charmsTous(), box = boite();
     for (const c of (L.c || []).filter(x => ok.includes(x)).slice(0, P.MAX)) { if (vieux()) return false; P.charm(c);
       const im = P.D.querySelector(`.lgn-sticker[data-n="${c}"]`), xy = L.pos && L.pos[c];
@@ -121,7 +142,9 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     const et = L.et || []; for (let i = 0; i < et.length; i += 3) P.etoiles();
     [...P.D.querySelectorAll(".lgn-etoile")].forEach((x, i) => { const s = et[i]; if (!s) return x.remove(); x.style.left = box.clientWidth * s[0] / 100 + "px"; x.style.top = box.clientHeight * s[1] / 100 + "px"; x._s = s[2]; x.style.width = x.style.height = s[2] + "px"; });
     try { box.scrollTop = 0; } catch (e) {}
-    await pause(420); if (vieux()) return false;
+    /* l'écriture DU LOOK chargée (préchauffée : en général déjà là ; plafond 0,4 s) puis deux images : le style est dessiné quand on le dévoile */
+    try { const fam = L.p && P.D.fonts && P.famille(L.p); if (fam) await Promise.race([P.D.fonts.load("32px " + fam), pause(400)]); } catch (e) {}
+    await image(); await image(); if (vieux()) return false;
     try { P.ajusteBouton && P.ajusteBouton(999); } catch (e) {}
     C.pretStyle = true; return true; };
 
