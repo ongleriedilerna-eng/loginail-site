@@ -50,24 +50,18 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
 .pied a{color:inherit}
 .charge{margin:auto;width:26px;height:26px;border-radius:50%;border:2px solid rgba(30,28,27,.15);border-top-color:var(--noir);animation:tourne .8s linear infinite}
 @keyframes tourne{to{transform:rotate(360deg)}}
-/* 17/12 : choisir un autre moment */
+/* 17/12 : choisir un autre moment ; D327 : les prochaines places, comme la réservation du site (loginail-creer/prochaines-places.js) */
 .carte.choix{justify-content:flex-start;padding-top:18px}
 .choix h1{font-size:32px;margin-bottom:16px}
-.jours{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 0 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.jours::-webkit-scrollbar{display:none}
-.jour{flex:none;width:54px;padding:9px 0 8px;border-radius:16px;border:1px solid #E6DFD7;background:#fff;text-align:center;cursor:pointer;scroll-snap-align:start;transition:background .15s,color .15s,transform .12s}
-.jour:active{transform:scale(.96)}
-.jour small{display:block;font-size:11px;color:var(--gris);font-weight:400}
-.jour b{display:block;font-weight:500;font-size:18px;margin-top:1px}
-.jour i{display:block;font-style:normal;font-size:10px;color:var(--gris);margin-top:1px;text-transform:capitalize}
-.jour.on{background:var(--noir);border-color:var(--noir);color:var(--creme)}.jour.on small,.jour.on i{color:#cfc7bf}
-.jour.vide{opacity:.35;cursor:default}.jour.vide:active{transform:none}
-.heures{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 20px;min-height:46px;align-content:start}
-.heures button{height:44px;border-radius:14px;border:1px solid #E6DFD7;background:#fff;font-size:15px;cursor:pointer;transition:background .15s,color .15s,transform .12s}
-.heures button:active{transform:scale(.96)}
-.heures button.on{background:var(--noir);color:var(--creme);border-color:var(--noir)}
+main{--pp:var(--noir);--pp-fond:var(--creme)}
+.mo{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 4px}
+.mo b{font:500 17px Jost,sans-serif;letter-spacing:.02em;text-align:center}
+.mo button{width:44px;height:44px;border:0;background:none;border-radius:50%;font:400 26px/1 Jost,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .12s}
+.mo button:active{transform:scale(.9)}.mo button:disabled{opacity:.2;cursor:default}
+.pp-h.pp-blanc button{background:#fff;box-shadow:inset 0 0 0 1px #E6DFD7}
+.pp-rien{text-align:center;color:var(--gris);font-weight:300;font-size:14px;margin:12px 0 0}
+.pp-zone{padding-bottom:6px}
 @media (max-width:360px){main{padding:0 20px 34px}.btn{letter-spacing:.13em;padding:17px 12px}}
-.heures p{grid-column:1/-1;text-align:center;color:var(--gris);font-weight:300;font-size:14px;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -76,6 +70,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
 <div class="carte" id="c"><div class="charge" aria-label="Chargement"></div></div>
 <div class="pied">Site du salon créé avec <a href="https://loginail.fr">Loginail</a></div>
 </main>
+<script src="loginail-creer/prochaines-places.js?v=places1712"></script>
 <script>
 (() => {
   const COFFRE = "https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/", CLE = "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq";
@@ -116,7 +111,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
             : `<button class="btn" id="ann">Annuler mon rendez&#8209;vous</button>`}
       <p class="petit">Possible jusqu’au ${esc(lim.jour)} à ${esc(lim.heure)}.</p>
       ${!dep && d.tel ? `<p class="petit">Pour changer de jour ou d’heure, appelez le salon : <a href="tel:${esc(String(d.tel).replace(/[^\d+]/g, ""))}">${esc(d.tel)}</a></p>` : ""}`, sens);
-    if (dep) document.getElementById("dep").onclick = () => choisir(d, "entre");
+    if (dep) document.getElementById("dep").onclick = () => { v = null; choisir(d, "entre"); };
     document.getElementById("ann").onclick = () => annuler(d);
   }
 
@@ -139,13 +134,21 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
         b.disabled = false; b.textContent = "Oui, annuler mon rendez\u2011vous"; } };
   }
 
-  /* ===== déplacer (17/12, D321) : les créneaux libres, calculés comme la réservation du site (resa-simu.js) ===== */
-  const NJ = 28;   /* 4 semaines proposées */
+  /* ===== déplacer (17/12, D321) : les créneaux libres, calculés comme la réservation du site (resa-simu.js) =====
+     17/12 (D327) : LE MÊME ÉCRAN que la réservation du site : les prochaines places (4 jours, leurs heures), « Voir les jours suivants »,
+     « Choisir une autre date » (le calendrier du mois). Avant : une bande de 28 jours à faire glisser. Une heure touchée = « Déplacer votre
+     rendez-vous ? » (rien ne bouge sans « Oui, déplacer »). Dessiné par loginail-creer/prochaines-places.js, comme sur le site. */
+  const NMOIS = 11, NJ = 367;   /* comme la réservation : ce mois-ci et les 11 suivants (le serveur accepte 366 jours, sql/74) */
   const cle = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const minutes = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + m; };
   const hm = n => `${Math.floor(n / 60)}h${String(n % 60).padStart(2, "0")}`;
+  const auj0 = () => { const x = new Date(); x.setHours(0, 0, 0, 0); return x; };
   let BR = null, OCC = {};
-  const moisFerme = d => Array.isArray(BR.moisFermes) && BR.moisFermes.includes(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  /* les mois fermés (D277) et ceux pas encore ouverts (D325, sql/75) : LA MÊME RÈGLE que resa-simu.js */
+  const cleMois = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0");
+  const moisFerme = x => { const m1 = new Date(x.getFullYear(), x.getMonth(), 1);
+    if (Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(x))) return true;
+    return BR.moisAuto !== false && !(Array.isArray(BR.moisOuverts) && BR.moisOuverts.includes(cleMois(x))) && auj0() < new Date(m1.getFullYear(), m1.getMonth(), 1 - 21); };
   /* la pause du midi souple (sql/62, 65) : LA MÊME RÈGLE que resa-simu.js */
   const pauseDuJour = (h, k, P, liste) => { const o0 = String((BR.pauses || {})[k] ?? ""); if (o0 === "non") return null;
     const m0 = /^(\d{1,4})\+(\d{1,4})$/.exec(o0); if (m0 && +m0[2] > 0) return [+m0[1], +m0[1] + +m0[2]];
@@ -165,7 +168,7 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
   /* les moments pris, SANS son propre rendez-vous (elle peut glisser de 30 min sur sa place) */
   async function charge(d) {
     if (ESSAI) { BR = ESSAI_SITE; OCC = {}; essaiOcc(d); return; }
-    const a = new Date(), b = new Date(); b.setDate(b.getDate() + NJ + 1);
+    const a = new Date(), b = new Date(); b.setDate(b.getDate() + NJ);
     const [site, l] = await Promise.all([rpc("lire_site", { s: d.slug }), rpc("moments_pris", { s: d.slug, de: cle(a), a: cle(b) })]);
     if (!site || !Array.isArray(site.horaires)) throw new Error("site");
     BR = site; OCC = {};
@@ -176,41 +179,77 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
       const k = cle(db); (OCC[k] = OCC[k] || []).push([db.getHours() * 60 + db.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); });
   }
 
+  /* v : ce qu'elle regardait (liste ou calendrier, combien de jours, quel mois, quel jour) : gardé quand elle revient de « Déplacer votre rendez-vous ? » */
+  let v = null;
   async function choisir(d, sens, avis = "") {
     montre(`<div class="charge" aria-label="Chargement"></div>`, sens, () => dessine(d, "recule"));
     try { await charge(d); }
     catch (x) { montre(`<div class="ic">!</div><h1>Impossible de charger les horaires</h1><p class="sous">Vérifiez votre connexion internet, puis réessayez.</p><button class="btn" id="re">Réessayer</button>`, "", () => dessine(d, "recule"));
       document.getElementById("re").onclick = () => choisir(d, ""); return; }
-    const dur = Math.max(15, +d.duree || Math.round((Date.parse(d.fin) - Date.parse(d.debut)) / 60e3) || 60);
-    const jours = []; const a = new Date(); a.setHours(0, 0, 0, 0);
-    for (let i = 0; i < NJ; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const j = { date: x, h: (BR.horaires || [])[(x.getDay() + 6) % 7] || null }; j.t = creneaux(j, dur); jours.push(j); }
-    const moi = new Date(d.debut);
-    montre(`<h1>Choisissez un autre moment</h1>${avis ? `<p class="petit err" style="margin:-6px 0 14px">${esc(avis)}</p>` : ""}
-      <div class="jours" id="jrs" role="list">${jours.map((j, i) => `<button class="jour${j.t.length ? "" : " vide"}" data-i="${i}" ${j.t.length ? "" : 'aria-disabled="true"'} aria-label="${JOURS[j.date.getDay()]} ${j.date.getDate()} ${MOIS[j.date.getMonth()]}${j.t.length ? "" : ", complet ou fermé"}"><small>${JC[j.date.getDay()]}</small><b>${j.date.getDate()}</b><i>${MC[j.date.getMonth()]}</i></button>`).join("")}</div>
-      <div class="heures" id="hrs" aria-live="polite"></div>
-      <button class="btn" id="ok" disabled>Choisissez une heure</button>
-      <p class="petit">Les heures tiennent compte de la durée de votre rendez-vous.</p>
-      <p class="petit err" id="err" aria-live="polite"></p>`, "", () => dessine(d, "recule"), "choix");
-    const hrs = document.getElementById("hrs"), ok = document.getElementById("ok"), jrs = document.getElementById("jrs");
-    let jc = null, tc = null;
-    const jour = i => { jc = jours[i]; tc = null; ok.disabled = true; ok.textContent = "Choisissez une heure";
-      jrs.querySelectorAll(".jour").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
-      hrs.innerHTML = jc.t.length ? jc.t.map(t => { const mien = jc.date.toDateString() === moi.toDateString() && t === moi.getHours() * 60 + moi.getMinutes();
-        return mien ? "" : `<button data-t="${t}">${hm(t)}</button>`; }).join("") || `<p>Plus d’autre heure ce jour-là</p>` : `<p>Plus de place ce jour-là</p>`; };
-    jrs.onclick = e => { const b = e.target.closest(".jour"); if (!b || b.classList.contains("vide")) return; jour(+b.dataset.i); };
-    hrs.onclick = e => { const b = e.target.closest("button[data-t]"); if (!b) return;
-      hrs.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); tc = +b.dataset.t;
-      ok.disabled = false; ok.textContent = `Déplacer au ${JC[jc.date.getDay()]} ${jc.date.getDate()} à ${hm(tc)}`; };
-    const prem = jours.findIndex(j => j.t.length);
-    if (prem >= 0) jour(prem); else hrs.innerHTML = `<p>Aucune place libre dans les 4 prochaines semaines. Appelez le salon.</p>`;
+    if (avis || !v) v = { vue: "liste", nbJ: 4, deja: 4, ouv: {}, mois: 0, jour: null, sens: 0, y: 0 };
+    vueChoix(d, "", avis);
+  }
+  function vueChoix(d, sens, avis = "") {
+    const P = window.LOGI_PLACES, dur = Math.max(15, +d.duree || Math.round((Date.parse(d.fin) - Date.parse(d.debut)) / 60e3) || 60);
+    const moi = new Date(d.debut), a = auj0();
+    const jourDe = x => ({ date: x, h: (BR.horaires || [])[(x.getDay() + 6) % 7] || null });
+    /* ses heures libres ce jour-là, sans l'heure qu'elle a déjà */
+    const heures = x => creneaux(jourDe(x), dur).filter(t => !(x.toDateString() === moi.toDateString() && t === moi.getHours() * 60 + moi.getMinutes()));
+    const ouvert = x => { const h = jourDe(x).h; if (x < a || !h || !/^\d{1,2}:\d\d/.test(h.d || "") || moisFerme(x)) return false;
+      const n = new Date(); return x.toDateString() !== n.toDateString() || n.getHours() * 60 + n.getMinutes() + 60 < minutes(h.f); };
+    const prochaines = n => { const r = [], fin = new Date(a.getFullYear(), a.getMonth() + NMOIS + 1, 1);
+      for (const x = new Date(a); x < fin && r.length < n; x.setDate(x.getDate() + 1)) { const t = heures(x); if (t.length) r.push({ date: new Date(x), t }); } return r; };
+    const debutMois = m => new Date(a.getFullYear(), a.getMonth() + m, 1);
+    const nomMois = m => { const x = debutMois(m), n = MOIS[x.getMonth()]; return n.charAt(0).toUpperCase() + n.slice(1) + (x.getFullYear() !== a.getFullYear() ? " " + x.getFullYear() : ""); };
+    /* le calendrier s'ouvre sur le premier jour où il reste une place */
+    const premierDuMois = m => { const d0 = debutMois(m), fin = debutMois(m + 1); for (const x = new Date(d0 < a ? a : d0); x < fin; x.setDate(x.getDate() + 1)) if (heures(x).length) return new Date(x); return null; };
+    montre(`<h1>Choisissez un autre moment</h1>${avis ? `<p class="petit err" style="margin:-6px 0 14px">${esc(avis)}</p>` : ""}<div id="pp" class="pp-zone"></div>`, sens, () => { v = null; dessine(d, "recule"); }, "choix");
+    const zone = document.getElementById("pp");
+    const dessinePP = () => {
+      if (v.vue === "liste") {
+        const L = prochaines(v.nbJ + 1), J = L.slice(0, v.nbJ);
+        zone.innerHTML = J.length ? P.liste(J, { ouverts: v.ouv, deja: v.deja })
+          + (L.length > v.nbJ ? `<button class="pp-autre" data-pp-suite>Voir les jours suivants</button>` : "") + `<button class="pp-autre" data-pp-cal>Choisir une autre date</button>`
+          : `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Appelez le salon pour trouver un autre moment.</div>${telBtn(d) ? `<div style="margin-top:16px">${telBtn(d)}</div>` : ""}`;
+        v.deja = J.length; return; }
+      if (!v.jour || v.jour.getMonth() !== debutMois(v.mois).getMonth()) v.jour = premierDuMois(v.mois);
+      const ferme = moisFerme(debutMois(v.mois)), j = v.jour, t = j && !ferme ? heures(j) : [];
+      zone.innerHTML = `<button class="pp-autre pp-haut" data-pp-liste>Revenir aux prochaines places</button>
+        <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${v.mois > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMois(v.mois)}</b><button data-mo="1" aria-label="Mois d’après"${v.mois < NMOIS ? "" : " disabled"}>›</button></div>`
+        + (ferme ? `<div class="pp-vide${v.sens > 0 ? " pp-g" : v.sens < 0 ? " pp-d" : ""}"><b>Les réservations de ${esc(nomMois(v.mois).split(" ")[0].toLowerCase())} ne sont pas encore ouvertes</b>Choisissez un autre mois, ou appelez le salon.</div>`
+          : P.mois({ d0: debutMois(v.mois), choisi: j, sens: v.sens, pleinTouche: true, etat: x => { const o = ouvert(x); return { ok: o, n: o ? heures(x).length : 0 }; } })
+            + (j ? `<div class="pp-jour"><div class="pp-jt">${esc(P.jourTxt(j))}</div>${t.length ? `<div class="pp-h pp-blanc">${t.map(m => `<button type="button" data-pk="${cle(j)}" data-pt="${m}">${hm(m)}</button>`).join("")}</div>` : `<p class="pp-rien">Plus de place ce jour-là.</p>`}</div>` : `<p class="pp-rien">Plus de place ce mois-ci.</p>`));
+      v.sens = 0; };
+    const garde = f => { const y = window.scrollY; f(); dessinePP(); window.scrollTo(0, y); };
+    zone.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return;
+      if (b.dataset.pt) { v.y = window.scrollY; return confirme(d, P.deCle(b.dataset.pk), +b.dataset.pt, dur); }
+      if (b.dataset.ppPlush) return garde(() => { v.ouv[b.dataset.ppPlush] = 1; });
+      if (b.hasAttribute("data-pp-suite")) return garde(() => { v.nbJ += 4; });
+      if (b.hasAttribute("data-pp-cal")) { v.vue = "cal"; v.mois = 0; v.jour = null; const p = prochaines(1)[0]; if (p) { v.jour = p.date; v.mois = (p.date.getFullYear() - a.getFullYear()) * 12 + p.date.getMonth() - a.getMonth(); } dessinePP(); return window.scrollTo(0, 0); }
+      if (b.hasAttribute("data-pp-liste")) { v.vue = "liste"; dessinePP(); return window.scrollTo(0, 0); }
+      if (b.dataset.mo) { const m = v.mois + +b.dataset.mo; if (m < 0 || m > NMOIS) return; return garde(() => { v.mois = m; v.jour = null; v.sens = +b.dataset.mo; }); }
+      if (b.dataset.pj) { const d0 = debutMois(v.mois); garde(() => { v.jour = new Date(d0.getFullYear(), d0.getMonth(), +b.dataset.pj); });
+        const h = zone.querySelector(".pp-jt"); if (h && h.getBoundingClientRect().bottom + 90 > innerHeight) h.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } };
+    dessinePP();
+    if (!sens && v.y) window.scrollTo(0, v.y);
+  }
+  /* une heure touchée : on lui montre le changement avant de le faire */
+  function confirme(d, jour, tc, dur) {
+    const n = new Date(jour); n.setMinutes(tc);
+    const neuf = { ...d, debut: n.toISOString() };
+    montre(`<h1>Déplacer votre rendez&#8209;vous ?</h1><p class="sous">Le salon sera prévenu et vous recevrez un nouvel e&#8209;mail de confirmation.</p>${recap(neuf, d.debut)}
+      <button class="btn" id="ok">Oui, déplacer mon rendez&#8209;vous</button><button class="btn clair" id="non">Non, choisir une autre heure</button>
+      <p class="petit err" id="err" aria-live="polite"></p>`, "entre", () => { vueChoix(d, "recule"); window.scrollTo(0, v.y); });
+    document.getElementById("non").onclick = () => { vueChoix(d, "recule"); window.scrollTo(0, v.y); };
+    const ok = document.getElementById("ok");
     ok.onclick = async () => {
-      const n = new Date(jc.date); n.setMinutes(tc); const iso = n.toISOString(), ancien = d.debut;
+      const iso = n.toISOString(), ancien = d.debut;
       ok.disabled = true; ok.textContent = "Un instant…";
       try {
         let r;
         if (ESSAI) { await new Promise(z => setTimeout(z, 600)); r = { ok: true, debut: iso, fin: new Date(n.getTime() + dur * 60e3).toISOString() }; }
         else r = await rpc("deplacer_rdv", { j: J, p_debut: iso });
-        d.debut = r.debut || iso; if (r.fin) d.fin = r.fin;
+        d.debut = r.debut || iso; if (r.fin) d.fin = r.fin; v = null;
         if (d.limite) d.limite = new Date(Date.parse(d.debut) - (Date.parse(ancien) - Date.parse(d.limite))).toISOString();
         montre(`<div class="ic">✓</div><h1>C’est déplacé</h1><p class="sous">Le salon est prévenu. Vous recevez un nouvel e-mail de confirmation.${d.acompte ? ` Votre acompte de ${esc(String(d.acompte).replace(".", ","))} € reste valable.` : ""}</p>${recap(d, ancien)}
           ${lienSite(d) ? `<a class="btn clair" href="${lienSite(d)}">Voir le site du salon</a>` : ""}`, "entre");
@@ -220,16 +259,16 @@ h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:36px;line-he
         if (/annule/.test(m)) { d.statut = "annule"; return dessine(d); }
         if (/passe/.test(m)) { d.statut = "fini"; return dessine(d); }
         if (/reservation coupee|site introuvable/.test(m)) { d.deplacable = false; return dessine(d); }
-        if (/pris|pause|complet|mois ferme|horaires|ferme|date/.test(m)) return choisir(d, "", "Cette heure vient d’être prise. Choisissez-en une autre.");
+        if (/pris|pause|complet|mois ferme|horaires|ferme|date/.test(m)) return choisir(d, "recule", "Cette heure vient d’être prise. Choisissez-en une autre.");
         document.getElementById("err").textContent = "Le changement n’a pas marché. Vérifiez votre connexion et réessayez, ou appelez le salon.";
-        ok.disabled = false; ok.textContent = `Déplacer au ${JC[jc.date.getDay()]} ${jc.date.getDate()} à ${hm(tc)}`; }
+        ok.disabled = false; ok.textContent = "Oui, déplacer mon rendez\u2011vous"; }
     };
   }
 
   /* ===== essai sans rien toucher ===== */
   const ESSAI_SITE = { horaires: [0, 1, 2, 3, 4].map(() => ({ d: "09:00", f: "19:00", pd: "12:00", pf: "13:00" })).concat([{ d: "09:00", f: "17:00" }, null]) };
   function essaiOcc(d) { const a = new Date(); a.setHours(0, 0, 0, 0);
-    for (let i = 0; i < NJ; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const k = cle(x);
+    for (let i = 0; i < NJ; i++) { const x = new Date(a); x.setDate(a.getDate() + i); const k = cle(x);   /* le 5e jour est complet */
       OCC[k] = i % 3 === 0 ? [[540, 660], [840, 960]] : i % 3 === 1 ? [[600, 690]] : [[780, 1140]]; if (i === 4) OCC[k] = [[540, 1140]]; } }
   if (ESSAI) { const e = q.get("etat") || "", deb = new Date(Date.now() + (e === "tard" ? 20 : 4 * 24) * 3600e3); deb.setMinutes(0, 0, 0); deb.setHours(e === "tard" ? deb.getHours() : 14);
     if (e === "introuvable") return introuvable();

@@ -95,5 +95,5 @@ window.LOGI_MIDI = (() => {
     rf.scrollTop = 0;
   }
 
-  return { pose, refus };
+  return { pose, refus, contacts };   /* 17/12 (D327) : contacts sert aussi quand il n'y a plus aucune place en ligne (resa-simu.js) */
 })();
