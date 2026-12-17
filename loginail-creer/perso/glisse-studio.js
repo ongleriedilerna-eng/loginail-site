@@ -378,7 +378,7 @@
     r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
-  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(13 + 46 + 50 + 44 + 12 + cel * 4 + 3 * 8 + 6 + 16 + 46); };   /* 6 × 4 */
+  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(200 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
@@ -430,7 +430,7 @@
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
       else if (part === "charms") { r.classList.add("pg", "ch7"); if (catCh === "poses" && !C.poses().length) catCh = "tous";
         $("fSeg").innerHTML = ongletsCharms(C); $("fAide").textContent = "";
-        fPlus = `<div class="ch-bas"><span id="chCompte"></span><button class="btn-lien" id="toutEffacer">Effacer tous les charms</button></div>`; }
+        fPlus = `<div class="ch-bas"><span id="chCompte"></span><button class="btn-lien" id="toutEffacer">Tout effacer</button></div>`; }
       else if (part === "fond") { r.classList.add("pg", "f8"); $("fSeg").innerHTML = barreFonds(C); $("fAide").textContent = ""; }   /* D328 : plus de « Ajouter des charms » ici (le rond Charms est toujours là) */
     } catch (e) { console.warn(e); }
     r.innerHTML = h;

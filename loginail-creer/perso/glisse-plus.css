@@ -141,3 +141,12 @@
   transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
 .annule.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .annule button{height:36px;padding:0 16px;border-radius:18px;background:var(--a-acc);color:#fff;font:inherit;font-size:14.5px}
+
+/* 17/12 soir (Marie : « l'ouverture est trop grande, du coup on voit l'écran trop petit ») : la fenêtre des charms moins haute ;
+   le compte à gauche, les points au milieu, « Tout effacer » à droite, sur une seule ligne */
+.feuille[data-part=charms] .f-seg{padding-top:4px;gap:6px}
+.rangee.pg.ch7{padding:6px 0 6px}
+.feuille[data-part=charms] .pdots{height:40px}
+.feuille[data-part=charms] .f-plus{position:relative;margin-top:-40px;padding:0;pointer-events:none}
+.feuille[data-part=charms] .ch-bas{height:40px}
+.feuille[data-part=charms] .ch-bas>*{pointer-events:auto}
