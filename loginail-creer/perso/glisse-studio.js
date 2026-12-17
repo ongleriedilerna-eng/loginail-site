@@ -355,7 +355,7 @@
   /* 17/12 (Marie : « il faut qu'on puisse trier les charms, une ligne avec les thèmes ; 7 sur 5 au lieu de 6 sur 4 ; aller de gauche à droite
      comme pour la photo ») : une rangée de thèmes en haut, puis des PAGES de charms (6 × 4 depuis le 17/12 soir) qu'on glisse ;
      les pages se remplissent juste avant d'arriver (des milliers de charms : jamais tous d'un coup) */
-  const PAR_PAGE = 24;   /* 17/12 soir (Marie : « 4 sur 6, sinon ils sont trop petits ») : 6 par ligne, 4 lignes */
+  const PAR_PAGE = 18;   /* 17/12 soir (Marie : « encore descendu d'au moins un bon centimètre ») : 6 par ligne, 3 lignes ; avant 24 */   /* 17/12 soir (Marie : « 4 sur 6, sinon ils sont trop petits ») : 6 par ligne, 4 lignes */
   let catCh = "tous";
   /* 17/12 soir (Marie : « tu les tries exactement comme pour ta photo […] un où il y a les par thème et un où c'est trié par couleur ») :
      en haut, « Thèmes | Couleurs » (comme « Forme | Effets ») ; Couleurs = une rangée de ronds de couleur (couleurs calculées sur les images : idees/charms-couleurs.js) */
@@ -365,7 +365,7 @@
     ["Multicolore", "conic-gradient(#F29BC0,#F5D33F,#5DB36A,#4A8FE0,#9B6BD6,#F29BC0)"]];
   const coulDe = n => { const c = (window.CH_COUL || {})[n]; return c == null ? 99999 : c; };
   const parCouleur = l => l.slice().sort((a, b) => coulDe(a) - coulDe(b));
-  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || ""]];
+  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || (C.charmsTout().find(n => n !== "etoileopale") || "")]];
     const pop = C.pop ? C.pop() : []; if (pop.length) l.push(["pop", "Pour toi", pop[0]]);
     (C.familles ? C.familles() : []).forEach(([f, ic]) => { if (!String(ic).startsWith("*")) l.push(["f:" + f, f, ic]); });
     return l; }
@@ -386,7 +386,7 @@
     r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
-  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(161 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
+  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(161 + cel * 3 + 2 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
