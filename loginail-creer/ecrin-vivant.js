@@ -95,16 +95,23 @@
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(peint); setTimeout(() => { if (at) peint(); }, 120); } }, sig); peint(); }
     /* appui : ce qu'on touche s'enfonce un peu */
     DF.addEventListener("pointerdown", e => { const c = e.target.closest(".pk-c,.tir-h,.x-veux"); if (!c) return; c.classList.add("x-appui"); const f = () => c.classList.remove("x-appui"); addEventListener("pointerup", f, { once: true }); addEventListener("pointercancel", f, { once: true }); }, sig);
-    /* la pilule « Réserver » : apparaît une fois l'en-tête passé, se cache aux Horaires (qui ont leur bouton) */
+    /* la pilule « Réserver » : apparaît une fois l'en-tête passé, se cache aux Horaires (qui ont leur bouton).
+       17/12 (D325, Marie : « Je garde la A ») : c'est le MÊME bouton que celui du haut : même texte (« Prochain créneau : … » en entier,
+       dans la langue du site), même couleur de fond et de texte (recopiées du bouton du haut, y compris les boutons pastel à texte foncé),
+       centrée à la largeur de son texte ; plus de rond doré ni de flèche. */
     ecran.querySelectorAll(":scope>.x-pil").forEach(x => x.remove());
     const vraiSite = document.documentElement.classList.contains("public") || document.documentElement.classList.contains("vuappli");
-    if (btn && vraiSite) { const pr = ((btn.querySelector("small") || {}).textContent || "").trim();
+    if (btn && vraiSite) {
       const p = document.createElement("button"); p.type = "button"; p.className = "x-pil"; p.setAttribute("data-res", "");
-      p.innerHTML = `<span><b>${fr ? "Réserver" : (btn.childNodes[0] && btn.childNodes[0].textContent.trim()) || "Book"}</b>${pr ? `<small>${pr.replace(/^Prochain créneau\s*:\s*/i, "Prochain : ")}</small>` : ""}</span><i>›</i>`; ecran.appendChild(p);
+      p.innerHTML = btn.innerHTML; ecran.appendChild(p);
+      const teinte = () => { const cs = getComputedStyle(btn), m = String(cs.backgroundColor).match(/rgba?\(([^)]+)\)/), v = m ? m[1].split(/[ ,\/]+/).filter(Boolean).map(Number) : [];
+        if (m && (v.length < 4 || v[3] > .6)) { p.style.setProperty("--x-bg", cs.backgroundColor); p.style.setProperty("--x-c", cs.color); }
+        else { p.style.removeProperty("--x-bg"); p.style.removeProperty("--x-c"); } };
+      teinte();
       const hent = DF.querySelector(".hent,[data-s='accueil']"), hor = ecran.querySelector(".e-horaires");
       let at = false; const maj = () => { at = false; const top = DF.getBoundingClientRect().top, h = DF.clientHeight;
         const passe = hent ? hent.getBoundingClientRect().bottom - top < 60 : DF.scrollTop > 500, auxH = hor && hor.getBoundingClientRect().top - top < h * .75 && hor.getBoundingClientRect().bottom - top > 0;
-        p.classList.toggle("x-on", passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on")); };
+        const on = passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on"); if (on && !p.classList.contains("x-on")) teinte(); p.classList.toggle("x-on", on); };
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj(); }
   }
   /* 16/12 (Marie : « l'écriture des titres est coupée » ; « quand on change l'écriture, féminine, feutre, rétro, il faut que ça change le reste ») :

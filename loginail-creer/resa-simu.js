@@ -26,9 +26,11 @@
      R.plus = { place: nombre d'ongles }, R.ordre = l'ordre où elle les a touchés. Le titre, la durée et le prix s'additionnent :
      « Pose + Chrome + Strass et bijoux ×3 » ; par ongle : prix × n, durée × arrondi supérieur(n / 2) (comme le serveur, sql/37). */
   const estPlus = p => !!(K && K.estPlus && K.estPlus(p));
-  const aBase = () => BR.prestations.some(p => !estPlus(p));
+  /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
+  const vis = p => !!p && p.cachee !== true;
+  const aBase = () => BR.prestations.some(p => vis(p) && !estPlus(p));
   const parOngle = p => !!(K && K.parOngle && K.parOngle(p));
-  const offre = p => aBase() && !estPlus(p) && !(K.estDepose && K.estDepose(p)) && BR.prestations.some(estPlus);
+  const offre = p => aBase() && !estPlus(p) && !(K.estDepose && K.estDepose(p)) && BR.prestations.some(p => vis(p) && estPlus(p));
   const dureePlus = (p, n) => (+p.duree || 10) * Math.ceil((n || 1) / 2);
   function calcule() {
     const b = R.p, l = [[b, 1]].concat((R.ordre || []).map(i => [BR.prestations[i], R.plus[i]]));
@@ -62,28 +64,39 @@
   .rs .rv{position:absolute;inset:0;background:rgba(20,18,17,.42);opacity:0;transition:opacity .4s}
   .rs .rf{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;scrollbar-width:none;background:#F6F3EF;border-radius:30px 30px 0 0;padding:12px 22px 28px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
   .rs.on{pointer-events:auto}.rs.on .rv{opacity:1}.rs.on .rf{transform:none}
+  /* 17/12 (Apple Design, Marie : « montre-moi avant, après ») : la fenêtre ne fait pas rebondir la page derrière quand on la tire */
+  .rs .rf{overscroll-behavior:contain}
   .rs .poi{width:40px;height:5px;border-radius:3px;background:rgba(30,28,27,.2);margin:0 auto 10px}
-  .rs .x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(30,28,27,.06);font:400 22px/1 Jost;cursor:pointer;color:#1E1C1B}
-  .rs .ret{position:absolute;top:14px;left:16px;height:36px;border:0;background:none;font:400 14px Jost;cursor:pointer;color:#6B625C}
+  /* 17/12 : croix et « ‹ Retour » à 44 px de toucher (règle Apple), le rond gris reste de la même taille à l'œil */
+  .rs .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;font:400 22px/1 Jost;cursor:pointer;color:#1E1C1B;isolation:isolate}
+  .rs .x::before{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(30,28,27,.06);z-index:-1}
+  .rs .ret{position:absolute;top:10px;left:8px;height:44px;padding:0 8px;border:0;background:none;font:400 14px Jost;cursor:pointer;color:#6B625C}
+  /* 17/12 : à « Une option avec ça ? », « FACULTATIF » (un peu transparent) passait PAR-DESSUS « ‹ Retour » : le toucher ne marchait pas toujours */
+  .rs .x,.rs .ret{z-index:3}
+  /* 17/12 : chaque bouton répond SOUS le doigt (il s'enfonce un peu), plus de flash gris de l'iPhone */
+  .rs button,.rs a,.rs label{-webkit-tap-highlight-color:transparent}
+  .rs .pr,.rs .h button,.rs .go,.rs .apay,.rs .x,.rs .ret,.rs .att{transition:transform .1s ease-out,opacity .1s ease-out}
+  .rs .pr:active,.rs .h button:active,.rs .go:active:not(:disabled),.rs .apay:active{transform:scale(.97)}
+  .rs .x:active,.rs .ret:active{transform:scale(.9)}
+  .rs .att:active{opacity:.55}
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
   .rs h2{margin:6px 0 14px;letter-spacing:-.01em;font:700 25px/1.15 LogiTitre,Jost;text-align:center}
   .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:400 15.5px Jost;color:#1E1C1B}
   .rs .pr small{display:block;font:400 12.5px Jost;color:#6B625C;margin-top:3px}
   .rs .pr b{font-weight:400;white-space:nowrap}
-  .rs .jours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;margin:0 -22px;padding-left:22px;padding-right:22px}
-  .rs .jr{flex:none;width:58px;border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:16px;padding:9px 0;text-align:center;cursor:pointer;font:400 12px Jost;color:#1E1C1B}
-  .rs .jr b{display:block;font:400 21px Jost;margin:2px 0}
+  /* 17/12 (D327) : « Le jour et l'heure » = les prochaines places (prochaines-places.js) ; la couleur du salon et le fond de la feuille */
+  .rs{--pp:var(--rs);--pp-fond:#F6F3EF}
+  .rs .pp-contact{margin-top:12px}
+  .rs .h button.pp-on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .mo{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 4px}
   .rs .mo b{font:700 16px LogiTitre,Jost;color:#1E1C1B;letter-spacing:.02em;text-align:center}
   .rs .mo button{width:44px;height:44px;border:0;background:none;border-radius:50%;font:400 26px/1 Jost;color:#1E1C1B;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .12s}
   .rs .mo button:active{transform:scale(.9)}
   .rs .mo button:disabled{opacity:.2;cursor:default}
-  .rs .jr:disabled{opacity:.35;cursor:default;background:none}
-  .rs .jr.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
   .rs .h button{border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:999px;padding:11px 0;font:400 14px Jost;cursor:pointer;color:#1E1C1B}
-  .rs .h button:hover{border-color:var(--rs)}
+  @media (hover:hover) and (pointer:fine){.rs .h button:hover{border-color:var(--rs)}}   /* 17/12 : sur iPhone, le survol restait collé après le toucher */
   .rs .rien{font:400 14px Jost;color:#6B625C;text-align:center;padding:18px 0}
   .rs .pr.prd-r{display:block}
   .rs .prd-r .prd-n{display:block;font-weight:400;overflow-wrap:anywhere}
@@ -151,8 +164,6 @@
   /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
   .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
   .rs .petit.pmail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
-  .rs .jr.plein{background:none;border-style:dashed}.rs .jr.plein small{display:block;font:400 9.5px Jost;letter-spacing:.04em;color:#8a8076;margin-top:1px}
-  .rs .jr.plein.on{background:#fff;border-style:solid;border-color:var(--rs);color:#1E1C1B}
   .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:400 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
   .rs .att u{text-decoration-color:rgba(30,28,27,.35);text-underline-offset:3px;white-space:nowrap}   /* 11/12 (Marie : « ça fait coupé ») : le lien sur sa ligne, jamais coupé */
   .rs .complet{background:#fff;border-radius:20px;padding:18px 18px 4px;margin-top:8px;text-align:center;font:400 14.5px/1.5 Jost;color:#5d554e}
@@ -179,7 +190,8 @@
   @media (prefers-reduced-motion:reduce){.rs .ac-c.on .ac-ok{animation:none}.rs .ac-c.on .ac-ok path{animation:none;stroke-dashoffset:0}}
   .rs .ac-n{display:none;position:absolute;right:6px;top:6px;align-items:center;gap:2px}
   .rs .ac-c.on .ac-n{display:flex}
-  .rs .ac-n u{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;text-decoration:none;font:400 18px/1 Jost}
+  .rs .ac-n u{position:relative;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;text-decoration:none;font:400 18px/1 Jost}
+  .rs .ac-n u::before{content:"";position:absolute;inset:-6px}   /* 17/12 : 44 px de toucher, le rond reste petit */
   .rs .ac-n em{min-width:16px;font:normal 400 14px Jost;text-align:center}
   .rs .ac .ac-c.autre{display:none}
   .rs .ac.tout .ac-c.autre{display:flex;animation:rs-ap .25s ease both}
@@ -224,6 +236,10 @@
      sinon « Vous êtes nouvelle ? » : prénom + numéro → une DEMANDE arrive dans l'appli de la pro (rien n'est réservé).
      ident : 0 = rien, 1 = « Votre numéro », 2 = « Vous êtes nouvelle ? », 3 = « C'est envoyé ». numOk = le numéro accepté (gardé le temps de la visite). */
   let ident = 0, numOk = "";
+  /* 17/12 (D327) : « Le jour et l'heure ». vueJ : "liste" (les prochaines places) ou "cal" (« Choisir une autre date ») ;
+     nbJ : combien de jours montrés (+4 avec « Voir les jours suivants ») ; ouvH : les jours dépliés (« N autres horaires ») ;
+     scrollJ : où elle était dans la liste quand elle a touché une heure (Retour depuis « Vos coordonnées » la remet là) */
+  let vueJ = "liste", nbJ = 4, vuDeja = 4, ouvH = {}, scrollJ = 0, sensMois = 0, aideAtt = false, vueSig = null, vueDur = null;
   const NUMK = "loginail-num-" + (window.LOGI_SLUG || "");
   try { numOk = sessionStorage.getItem(NUMK) || ""; } catch (e) {}
   const clientesSeul = () => REEL && BR.resaClientes === true;
@@ -236,7 +252,51 @@
   let place = jourVoulu && /^\d+$/.test(QS.get("de") || "") && /^\d+$/.test(QS.get("a") || "") ? { cle: jourVoulu, d: +QS.get("de"), f: +QS.get("a"), tout: false } : null;
   const ferme = () => { rs.classList.remove("on"); document.documentElement.dataset.resa = etape >= 5 ? "5" : ""; };
   rs.querySelector("[data-rx]").onclick = ferme;
-  if (typeof glisse === "function") glisse(rf, () => rf, (dx, dy) => { if (dy > 90) ferme(); }, false, e => !e.target.closest("input,button,a,label,.fin-map"));   /* 11/12 : le doigt sur le plan bouge le plan, pas la fenêtre */
+  /* 17/12 (Apple Design, remplace glisse() de pret.html pour cette fenêtre) : tirer la fenêtre vers le bas.
+     - Pendant que le doigt est posé, la fenêtre EST le doigt (1:1, sans délai) ; le voile s'éclaircit au même rythme.
+       Avant : la transition de 0,5 s restait active, la fenêtre traînait derrière le doigt (41 px pour 150 px).
+     - On ne prend la main que si le contenu est tout en haut et que le doigt descend : sinon on laisse défiler.
+       Sur iPhone, le défilement volait le geste : ici le défilement est bloqué seulement quand la fenêtre suit le doigt.
+     - Lâchée : elle se ferme si on l'a tirée d'un tiers (200 px au plus) OU d'un petit coup rapide (avant : seulement après 90 px),
+       à la vitesse du doigt ; sinon elle remonte vite. Vers le haut : elle résiste (élastique), elle ne s'arrête pas net.
+     - Le doigt sur le plan bouge le plan (11/12), dans une case écrit. */
+  { const rv = rs.querySelector(".rv"), COURBE = "cubic-bezier(.32,.72,0,1)";
+    let y0 = null, x0 = 0, dy = 0, prend = false, haut = 1, pts = [], fin0 = 0;
+    const zoom = () => parseFloat(getComputedStyle(tel).zoom) || 1;
+    const elast = o => (o * haut * .55) / (haut + .55 * o);
+    const debut = (x, y, cible) => { if (!rs.classList.contains("on") || cible.closest("input,textarea,select,.fin-map")) return;
+      y0 = y; x0 = x; dy = 0; prend = false; pts = [[performance.now(), y]]; };
+    const bouge = (x, y, ev) => { if (y0 === null) return; const z = zoom(), d = (y - y0) / z, dx = (x - x0) / z;
+      if (!prend) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(d)) { y0 = null; return; }   /* geste de côté : pas pour nous */
+        if (d > 0 && rf.scrollTop <= 0 && ev.cancelable) ev.preventDefault();   /* dès le 1er mouvement : sinon l'iPhone part dans son rebond et garde le geste */
+        if (d > 6 && rf.scrollTop <= 0) { prend = true; haut = rf.offsetHeight; rf.style.transition = "none"; rv.style.transition = "none"; }
+        else { if (Math.abs(d) > 6) y0 = null; return; } }
+      if (ev.cancelable) ev.preventDefault();
+      const v = (y - y0) / z; dy = v < 0 ? -elast(-v) : v;
+      rf.style.transform = `translateY(${dy}px)`; rv.style.opacity = String(Math.max(0, Math.min(1, 1 - dy / haut)));
+      pts.push([performance.now(), y]); if (pts.length > 6) pts.shift(); };
+    const lache = () => { if (y0 === null) return; const etaitPris = prend; y0 = null; prend = false; if (!etaitPris) return;
+      fin0 = Date.now();
+      const a = pts[0], b = pts[pts.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / zoom() / (b[0] - a[0]) : 0;   /* px par ms, vers le bas > 0 */
+      const nettoie = ms => setTimeout(() => { rf.style.transition = ""; rv.style.transition = ""; }, ms + 40);
+      if (dy > Math.min(haut / 3, 200) || (v > .45 && dy > 12)) {
+        /* la courbe démarre ~3 fois plus vite que sa moyenne : durée choisie pour partir à la vitesse du doigt */
+        const reste = haut * 1.05 - dy, ms = Math.round(Math.max(170, Math.min(420, v > 0 ? 3 * reste / v : 420)));
+        rf.style.transition = `transform ${ms}ms cubic-bezier(.33,1,.68,1)`; rv.style.transition = `opacity ${ms}ms ease-out`;
+        rf.style.transform = ""; rv.style.opacity = ""; ferme(); nettoie(ms);
+      } else {
+        rf.style.transition = `transform 300ms ${COURBE}`; rv.style.transition = "opacity 300ms ease-out";
+        rf.style.transform = ""; rv.style.opacity = ""; nettoie(300); } };
+    rf.addEventListener("touchstart", e => { if (e.touches.length === 1) debut(e.touches[0].clientX, e.touches[0].clientY, e.target); else y0 = null; }, { passive: true });
+    rf.addEventListener("touchmove", e => { if (e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    rf.addEventListener("touchend", lache); rf.addEventListener("touchcancel", lache);
+    /* à la souris (ordinateur) : même geste */
+    rf.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) debut(e.clientX, e.clientY, e.target); });
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") bouge(e.clientX, e.clientY, e); });
+    addEventListener("pointerup", e => { if (e.pointerType === "mouse") lache(); });
+    /* le doigt qui a tiré la fenêtre ne « touche » pas en plus le bouton sur lequel il était parti */
+    rf.addEventListener("click", e => { if (Date.now() - fin0 < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); }
 
   /* 29/11 (Marie : « Oui, 12 mois ») : sa story « Partager mes dispos » montre 12 mois, la cliente doit pouvoir réserver ce qu'elle a vu.
      Avant : les 14 prochains jours. Maintenant : « ‹ Décembre › » au-dessus des jours, de ce mois-ci à dans 11 mois
@@ -247,7 +307,13 @@
      appli › Mon site › Mes réservations › Mes mois ouverts → BR.moisFermes = ["2027-01", …]. Un mois fermé : aucun jour proposé,
      une phrase à la place ; le serveur refuse aussi (sql/60, « mois ferme »). Relu au serveur à chaque ouverture (lire_site). */
   const cleMois = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-  const moisFerme = d => Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d));
+  /* 17/12 (Marie : « février doit s'ouvrir automatiquement 2-3 semaines à l'avance ») — LA MÊME RÈGLE dans l'appli (mes-reservations.js)
+     et au serveur (sql/75) : un mois s'ouvre tout seul 21 jours avant son 1er jour (février le 11 janvier), sauf si la pro l'a fermé (moisFermes) ;
+     elle peut l'ouvrir plus tôt (moisOuverts) ; moisAuto === false → tout est ouvert sauf ses mois fermés (comme avant). */
+  const ouvreLeMois = d => new Date(d.getFullYear(), d.getMonth(), 1 - 21);
+  const moisAttente = d => BR.moisAuto !== false && !(Array.isArray(BR.moisOuverts) && BR.moisOuverts.includes(cleMois(d)))
+    && auj0() < ouvreLeMois(d);
+  const moisFerme = d => (Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d))) || moisAttente(new Date(d.getFullYear(), d.getMonth(), 1));
   const debutMoisV = m => { const a = new Date(); return new Date(a.getFullYear(), a.getMonth() + m, 1); };
   const auj0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const moisDe = date => { const a = new Date(); return (date.getFullYear() - a.getFullYear()) * 12 + date.getMonth() - a.getMonth(); };
@@ -282,6 +348,22 @@
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
+  /* 17/12 (D327) : le jour (date) avec ses horaires du salon ; les n prochains jours où il reste une place, d'aujourd'hui au dernier mois
+     qu'on peut réserver (NMOIS). Les mois fermés et ceux pas encore ouverts (D277, D325) sont sautés : creneaux() les rend vides. */
+  const jourDe = date => { const j = (date.getDay() + 6) % 7; return { date, j, h: BR.horaires?.[j] || null }; };
+  const prochainesPlaces = n => { const r = [], a = auj0(), fin = new Date(a.getFullYear(), a.getMonth() + NMOIS + 1, 1);
+    for (const x = new Date(a); x < fin && r.length < n; x.setDate(x.getDate() + 1)) { const J = jourDe(new Date(x)), t = creneaux(J, R.duree); if (t.length) r.push({ date: J.date, t }); }
+    return r; };
+  /* plus aucune place en ligne : les moyens de contact de son site (les mêmes que la bande du midi, midi-resa.js) */
+  const contactSalon = () => { const C = window.LOGI_MIDI?.contacts?.(BR); if (!C || (!C.tel && !C.insta)) return "";
+    const mort = !!BR.exempleFictif, msg = encodeURIComponent(`Bonjour, auriez-vous une place pour « ${R.nom || "un rendez-vous"} » ? Merci !`), L = [];
+    if (C.tel) L.push(["Appeler le salon", `tel:${C.tel}`]); if (C.mobile) L.push(["Envoyer un message", `sms:${C.tel}?&body=${msg}`]); if (C.insta) L.push(["Instagram", `https://ig.me/m/${C.insta}`, 1]);
+    return `<div class="md-act pp-contact">${L.map(([m, h, d], i) => `<a${i === L.length - 1 && L.length % 2 ? ' class="md-seul"' : ""}${mort ? "" : ` href="${esc(h)}"${d ? ' target="_blank" rel="noopener"' : ""}`}>${m}</a>`).join("")}</div>`; };
+  /* redessiner sans faire remonter la page (un autre jour, une autre date, « Voir les jours suivants ») ; versJour : montrer les heures du jour touché */
+  const redessine = versJour => { const s = rf.scrollTop; dessine(); rf.scrollTop = s; sensMois = 0; if (versJour) montreJour(true); };
+  const montreJour = doux => { const b = rf.querySelector(".pp-jt"); if (!b) return;
+    let y = 0; for (let e = b; e && e !== rf; e = e.offsetParent) y += e.offsetTop;   /* pendant l'apparition, Safari prend le bloc qui bouge comme repère */
+    if (y + 90 > rf.scrollTop + rf.clientHeight) rf.scrollTo({ top: y - rf.clientHeight * .4, behavior: doux && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" }); };
   /* 11/12 : on réserve dès « Vos coordonnées » (vrai site, ou exemple sans acompte à payer) */
   const direct = () => REEL || !R.acompte;
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
@@ -334,7 +416,29 @@
       else { const pt = document.createElement("div"); pt.className = "lpoint"; pt.style.setProperty("--pt", coul); const lien = versGps(); if (lien) { pt.setAttribute("role", "link"); pt.setAttribute("aria-label", "Ouvrir l’itinéraire"); pt.addEventListener("click", e => { e.stopPropagation(); window.open(lien, "_blank", "noopener"); }); }
         new maplibregl.Marker({ element: pt }).setLngLat([lo, la]).addTo(m); } }).catch(() => c.remove());
   }
+  /* 17/12 (Apple Design) : passer d'une étape à l'autre sans saut.
+     Avant : le contenu était remplacé d'un coup et la fenêtre changeait de hauteur d'un coup (731 → 465 → 587 → 731 px).
+     Maintenant : la fenêtre glisse de son ancienne hauteur à la nouvelle, et le contenu arrive de la droite quand on avance,
+     de la gauche quand on revient (même chemin dans les deux sens). Court (0,3 s) : on réserve vite.
+     Si elle touche pendant le mouvement, on repart de la hauteur à l'écran, jamais d'un saut.
+     « Réduire les animations » : la hauteur change sans glisser, le contenu apparaît en fondu court. */
+  let rangAvant = null;
+  const rang = () => ident ? -1 + ident * .1 : etape + (att ? .2 + att * .1 : 0);
   function dessine() {
+    const ouvert = rs.classList.contains("on"), h0 = ouvert ? rf.offsetHeight : 0, r0 = rangAvant;
+    if (rf._anH) { rf._anH.cancel(); rf._anH = null; }
+    dessine0();
+    const r1 = rangAvant = rang();
+    if (!ouvert || r0 == null || !rf.animate) return;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches, h1 = rf.offsetHeight, COURBE = "cubic-bezier(.32,.72,0,1)";
+    if (!doux && Math.abs(h1 - h0) > 1) { rf._anH = rf.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 320, easing: COURBE }); rf._anH.onfinish = () => { rf._anH = null; }; }
+    if (r1 === r0) return;   /* même étape (un autre jour, une option) : seulement la hauteur */
+    const sens = r1 > r0 ? 1 : -1;
+    [...rf.children].filter(c => !c.matches(".poi,.x,.ret")).forEach(c => c.animate(doux
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, transform: `translateX(${28 * sens}px)` }, { opacity: 1, transform: "none" }], { duration: doux ? 160 : 280, easing: COURBE }));
+  }
+  function dessine0() {
     document.documentElement.dataset.resa = String(etape);
     if (ident) return dessineIdent();
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
@@ -355,9 +459,9 @@
     const pas = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
     if (etape === 1) rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Votre prestation</h2>` +
       (preplus != null && BR.prestations[preplus] ? `<p class="avec">Avec « ${esc(BR.prestations[preplus].nom)} » : choisissez d’abord votre prestation.</p>` : "") +
-      BR.prestations.map((p, i) => aBase() && estPlus(p) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`).join("");
+      BR.prestations.map((p, i) => !vis(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`).join("");
     /* 23/11 (D109) : « Et avec ça ? » : les 4 premiers petits plus de sa liste, « Voir les X autres », le total collé en bas */
-    if (etape === 1.5) { const I = BR.prestations.map((p, i) => i).filter(i => estPlus(BR.prestations[i])), ouvert = I.slice(4).some(i => i in R.plus);
+    if (etape === 1.5) { const I = BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i])), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
         <div class="ac${ouvert ? " tout" : ""}">${I.map((i, k) => { const p = BR.prestations[i];
           return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
@@ -377,38 +481,48 @@
       if (att !== 2 && numOk) { const c = rf.querySelector("#at"); if (c) { c.value = numOk; c.readOnly = true; } }
       rf.scrollTop = 0; return; }
     if (etape === 2) {
-      /* 18/11 : « &resa=2026-11-24 » (lien de l'e-mail de la liste d'attente) → ce jour-là directement (et son mois) */
+      /* 17/12 (D327) : une nouvelle prestation (ou d'autres options, donc une autre durée) = on repart des prochaines places */
+      if (vueSig !== R || vueDur !== R.duree) { vueSig = R; vueDur = R.duree; vueJ = "liste"; nbJ = 4; vuDeja = 4; ouvH = {}; scrollJ = 0; aideAtt = false; }
+      /* 18/11 : « &resa=2026-11-24 » (lien de l'e-mail de la liste d'attente) → ce jour-là directement (et son mois), dans le calendrier */
       if (!jourChoisi && jourVoulu) { const [y, mo, dd] = jourVoulu.split("-").map(Number), m = moisDe(new Date(y, mo - 1, dd));
-        if (m >= 0 && m <= NMOIS) { moisV = m; jourChoisi = prochains().find(x => cle(x.date) === jourVoulu && ouvertJ(x)) || null; } jourVoulu = ""; }
-      /* à l'ouverture : le premier jour où il reste une place, dans ce mois-ci ou les suivants (comme avant sur 14 jours) */
+        if (m >= 0 && m <= NMOIS) { moisV = m; vueJ = "cal"; jourChoisi = prochains().find(x => cle(x.date) === jourVoulu && ouvertJ(x)) || null; } jourVoulu = ""; }
+      const titre = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>`;
+      /* 17/12 (D327) : LES PROCHAINES PLACES. Les 4 prochains jours où il reste une place, leurs heures dessous ; une heure touchée = « Vos coordonnées ».
+         Avant : « ‹ Décembre › » et une bande de jours à faire glisser sur le côté. */
+      if (vueJ === "liste") {
+        const L = prochainesPlaces(nbJ + 1), J = L.slice(0, nbJ), P = window.LOGI_PLACES;
+        if (!J.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
+        else rf.innerHTML = titre + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
+          + (L.length > nbJ ? `<button class="pp-autre" data-pp-suite>Voir les jours suivants</button>` : "")
+          + `<button class="pp-autre" data-pp-cal>Choisir une autre date</button><button class="att" data-pp-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`;
+        vuDeja = J.length; }
+      else {
+      /* « Choisir une autre date » : le calendrier du mois. À l'ouverture : le premier jour où il reste une place, dans ce mois-ci ou les suivants */
       if (!jourChoisi) { let m = 0, J = null; for (; m <= NMOIS && !J; m++) J = prochains(m).find(x => creneaux(x, R.duree).length);
         if (J) { moisV = m - 1; jourChoisi = J; } else { moisV = 0; const P0 = prochains(0); jourChoisi = P0.find(ouvertJ) || P0[0]; } }
       else if (moisDe(jourChoisi.date) !== moisV) { const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; }
+      const haut = titre + `<button class="pp-autre pp-haut" data-pp-liste>Revenir aux prochaines places</button>`
+        + (aideAtt ? `<p class="pp-aide">Touchez le jour qui vous intéresse : si une place s’y libère, vous êtes prévenue.</p>` : "")
+        + `<div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>`;
       if (moisFerme(debutMoisV(moisV))) { let k = moisV + 1; while (k <= NMOIS && moisFerme(debutMoisV(k))) k++;
-        rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>
-        <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
-        <div class="complet mferme"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ne sont pas encore ouvertes</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
-        rf._mo = moisV; rf._P = []; return; }
-      const P = prochains(), sl = rf._mo === moisV ? (rf.querySelector(".jours") || {}).scrollLeft || 0 : 0;
+        rf.innerHTML = haut + `<div class="complet mferme${sensMois > 0 ? " pp-g" : sensMois < 0 ? " pp-d" : ""}"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ${(() => { const d0 = debutMoisV(moisV), o = ouvreLeMois(d0);
+          return !(Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d0))) && moisAttente(d0)
+            ? "ouvrent le " + (o.getDate() === 1 ? "1er" : o.getDate()) + " " + o.toLocaleDateString("fr-FR", { month: "long" }) : "ne sont pas encore ouvertes"; })()}</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
+        return; }
       const ici = place && !place.tout && cle(jourChoisi.date) === place.cle;
       const c = creneaux(jourChoisi, R.duree).filter(t => !ici || (t >= place.d && t + R.duree <= place.f));
       const jt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-      /* 18/11 (liste d'attente) : un jour complet n'est plus grisé, on peut le toucher pour demander à être prévenue ; seul un jour fermé reste grisé */
-      rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>
-        <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
-        <div class="jours">${P.map((x, k) => { const n = creneaux(x, R.duree).length, o = ouvertJ(x);
-          return `<button class="jr ${x.date.getTime() === jourChoisi.date.getTime() ? "on" : ""}${o && !n ? " plein" : ""}" data-j="${k}" ${o ? "" : "disabled"}>${JOURS[x.j].slice(0, 3)}<b>${x.date.getDate()}</b>${o && !n ? "<small>complet</small>" : x.date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</button>`; }).join("")}</div>
+      /* le mois entier : un point sous les jours qui ont de la place ; un jour complet est barré mais se touche (liste d'attente, 18/11) ;
+         jours passés ou fermés pâles. Le jour touché : son nom, puis ses heures dessous */
+      rf.innerHTML = haut + window.LOGI_PLACES.mois({ d0: debutMoisV(moisV), choisi: jourChoisi.date, pleinTouche: true, sens: sensMois,
+          etat: d => { const x = jourDe(d), o = d >= auj0() && ouvertJ(x); return { ok: o, n: o ? creneaux(x, R.duree).length : 0 }; } })
+        + `<div class="pp-jour" data-pp-jour><div class="pp-jt">${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</div>
         ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, pardon"}</div>` : ""}
-        ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}">${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`}`
+        ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}"${R.jour === cle(jourChoisi.date) && R.heure === t ? ' class="pp-on"' : ""}>${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`}`
           : ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>`
           : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
-          : `<div class="rien">Pas de créneau ce jour-là.</div>`}`;
-      rf._P = P;
-      /* le rang des jours garde sa place quand on touche un jour ; un autre mois repart au début ; le jour choisi reste visible */
-      { const J = rf.querySelector(".jours"), on = J && J.querySelector(".jr.on"); if (J) { J.scrollLeft = sl;
-          if (on && (on.offsetLeft < J.scrollLeft || on.offsetLeft + on.offsetWidth > J.scrollLeft + J.clientWidth)) J.scrollLeft = on.offsetLeft - 22; } }
-      rf._mo = moisV;
-      window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); }
+          : `<div class="rien">Pas de créneau ce jour-là.</div>`}</div>`;
+      window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); } }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
       <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
@@ -448,7 +562,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.resaClientes = b.resaClientes === true;
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true;
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
@@ -475,15 +589,18 @@
     /* 22/11 (Marie) : « tu me remets pas tout ça » — elle a touché sa prestation, on ne lui remontre pas la liste */
     const i = ligne ? indexDe(ligne) : -1;
     preplus = null;
-    if (i >= 0 && estPlus(BR.prestations[i]) && aBase()) { R = {}; preplus = i; jourChoisi = null; etape = 1; }   /* un petit plus touché : d'abord la prestation */
+    if (i >= 0 && !vis(BR.prestations[i])) { /* cachée : on ne l'ouvre pas */ }
+    else if (i >= 0 && estPlus(BR.prestations[i]) && aBase()) { R = {}; preplus = i; jourChoisi = null; etape = 1; }   /* un petit plus touché : d'abord la prestation */
     else if (i >= 0) { choisir(BR.prestations[i], i); R.direct = true; jourChoisi = null; apresPresta(); }
     else if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; }   /* « Réserver » tout court : elle n'a rien choisi */
     await Promise.all([chargeOcc(), relisMois()]);
     /* 19/11 : lien de l'e-mail → sa prestation est déjà choisie, on ouvre sur « Le jour et l'heure » */
-    if (prestaVoulue) { const i = BR.prestations.findIndex(p => String(p.nom).trim() === prestaVoulue.trim()); prestaVoulue = "";
+    if (prestaVoulue) { const i = BR.prestations.findIndex(p => vis(p) && String(p.nom).trim() === prestaVoulue.trim()); prestaVoulue = "";
       if (i >= 0) { const p = BR.prestations[i]; choisir(p, i); jourChoisi = null; etape = 2; } }
     ident = clientesSeul() && !numOk ? 1 : 0;
-    dessine(); rs.classList.add("on"); }
+    dessine(); rs.classList.add("on");
+    /* 17/12 (D327) : lien « Une place s'est libérée » : la place tout de suite à l'écran, sous le calendrier (dès que la page est affichée) */
+    if (etape === 2 && vueJ === "cal" && place) { const va = n => { const b = rf.querySelector(".pp-jt"); if (!b) return; if (b.offsetParent && rf.clientHeight) montreJour(false); else if (n) setTimeout(() => va(n - 1), 100); }; va(30); } }
   /* la place de la ligne touchée ; le nom fait foi si la liste a été relue entre-temps */
   function indexDe(ligne) {
     const nom = ligne.dataset.pn, i = +ligne.dataset.pi, l = BR.prestations || [];
@@ -495,6 +612,8 @@
   if (jourVoulu) setTimeout(() => ouvre(), 600);
   /* « Réserver » sur son site ouvre la réservation (au lieu du message « étape 5 ») */
   document.addEventListener("click", ev => { if (ev.target.closest(".rs")) return; const b = ev.target.closest("[data-res]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); ouvre(b.closest("[data-pi]")); }, true);
+  /* une heure touchée (liste ou calendrier) = « Vos coordonnées » ; on retient où elle était pour Retour */
+  const prendHeure = m => { scrollJ = rf.scrollTop; R.heure = m; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; dessine(); };
   rf.addEventListener("click", ev => {
     const t = ev.target.closest("button"); if (!t) return;
     if (t.hasAttribute("data-rx")) return ferme();
@@ -504,6 +623,7 @@
       if (etape === 2 && R.offre) { etape = 1.5; return dessine(); }   /* ses petits plus sont gardés */
       if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; return ferme(); }   /* retour = le site, là où elle a touché */
       if (etape === 1.5) { etape = 1; return dessine(); }
+      if (etape === 3) { etape = 2; dessine(); rf.scrollTop = scrollJ; return; }   /* 17/12 (D327) : la liste ou le calendrier, là où elle était */
       etape--; return dessine(); }
     /* « Et avec ça ? » : toucher ajoute, retoucher enlève ; « / ongle » : − n + */
     if (t.dataset.ac != null) { const i = +t.dataset.ac, m = ev.target.closest("[data-acm]");
@@ -528,12 +648,19 @@
           t.disabled = false; t.textContent = "ME PRÉVENIR";
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : /^(trop|plein)$/.test(m) ? "La liste d’attente est pleine pour l’instant. Appelez le salon." : "Ça n’a pas marché. Réessayez, ou appelez le salon."; });
       return; }
-    if (t.dataset.p) { const p = BR.prestations[+t.dataset.p]; choisir(p, +t.dataset.p); jourChoisi = null; apresPresta(); return dessine(); }
-    if (t.dataset.j) { jourChoisi = rf._P[+t.dataset.j]; return dessine(); }
-    if (t.dataset.moVa) { moisV = +t.dataset.moVa; const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
-    if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null;
-      const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return dessine(); }
-    if (t.dataset.t) { R.heure = +t.dataset.t; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; return dessine(); }
+    if (t.dataset.p && vis(BR.prestations[+t.dataset.p])) { const p = BR.prestations[+t.dataset.p]; choisir(p, +t.dataset.p); jourChoisi = null; apresPresta(); return dessine(); }
+    /* 17/12 (D327) : les prochaines places */
+    if (t.dataset.pt) { const d = window.LOGI_PLACES.deCle(t.dataset.pk); jourChoisi = jourDe(d); moisV = moisDe(d); return prendHeure(+t.dataset.pt); }
+    if (t.dataset.ppPlush) { ouvH[t.dataset.ppPlush] = 1; return redessine(); }
+    if (t.hasAttribute("data-pp-suite")) { nbJ += 4; return redessine(); }
+    if (t.hasAttribute("data-pp-cal")) { vueJ = "cal"; aideAtt = false; jourChoisi = null; return dessine(); }
+    if (t.hasAttribute("data-pp-att")) { vueJ = "cal"; aideAtt = true; jourChoisi = null; return dessine(); }   /* la liste d'attente est pour UN jour : elle le touche dans le calendrier */
+    if (t.hasAttribute("data-pp-liste")) { vueJ = "liste"; aideAtt = false; return dessine(); }
+    if (t.dataset.pj) { const d0 = debutMoisV(moisV); jourChoisi = jourDe(new Date(d0.getFullYear(), d0.getMonth(), +t.dataset.pj)); return redessine(true); }
+    if (t.dataset.moVa) { sensMois = +t.dataset.moVa > moisV ? 1 : -1; moisV = +t.dataset.moVa; const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return redessine(); }
+    if (t.dataset.mo) { const m = moisV + +t.dataset.mo; if (m < 0 || m > NMOIS) return; moisV = m; jourChoisi = null; sensMois = +t.dataset.mo;
+      const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return redessine(); }
+    if (t.dataset.t) return prendHeure(+t.dataset.t);
     if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; if (!direct()) { etape = 4; return dessine(); } }
     if (t.hasAttribute("data-paye") || (t.id === "rgo" && !REEL)) { t.textContent = t.id === "rgo" ? "UN INSTANT…" : t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
       setTimeout(() => { etape = 5; try { localStorage.setItem("loginail-resa", JSON.stringify({ ...R, salon: BR.nom, rue: BR.rue, cp: BR.cp, ville: BR.ville, placeId: BR.placeId }));
@@ -547,11 +674,11 @@
           if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
-          if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
+          if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".pp-liste,.pp-vide,.pp-sem,.rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pause") return pauseMidi();
           if (m === "reservee_clientes") { garde(""); ident = 1; return dessine(); }   /* le salon vient de passer en « Seulement mes clientes » */
           if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
-            moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; etape = 2; return dessine(); }
+            moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; vueJ = "cal"; etape = 2; return dessine(); }
           if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "CONFIRMER MA RÉSERVATION"; }); return; }
     if (t.id === "rsms") { location.href = "sms-simu.html"; }
   });
@@ -610,6 +737,7 @@
     .rs .rph.on{border-style:solid;border-color:color-mix(in srgb,var(--rs) 40%,transparent);cursor:default}
     .rs .rph.on img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}
     .rs .rph.on span{flex:1}
+    .rs .rph-x{position:relative}.rs .rph-x::before{content:"";position:absolute;inset:-6px}
     .rs .rph-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#f1ece7;color:#5d554e;font-size:18px;line-height:1;cursor:pointer}
     .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:400 13.5px/1.35 Jost,sans-serif;color:#3d3631}
     .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }

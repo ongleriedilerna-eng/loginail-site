@@ -64,7 +64,7 @@ function page(slug, b, img) {
   const nom = court(b.nom || slug, 60), ville = court(b.ville, 40);
   const titre = ville ? `${nom} · Prothésiste ongulaire à ${ville}` : `${nom} · Prothésiste ongulaire`;
   const avis = b.note && b.nbAvis ? ` ${String(b.note).replace(".", ",")}/5 sur Google (${b.nbAvis} avis).` : "";
-  const prestas = (b.prestations || []).filter(p => p && p.nom);
+  const prestas = (b.prestations || []).filter(p => p && p.nom && p.cachee !== true);   /* 17/12 : « Pas sur mon site » = absente de la page Google aussi */
   const quelques = prestas.filter(p => p.famille !== "plus").slice(0, 3).map(p => p.nom.toLowerCase()).join(", ");
   const desc = court(`${nom}, prothésiste ongulaire${ville ? " à " + ville : ""}.${quelques ? " " + quelques.charAt(0).toUpperCase() + quelques.slice(1) + "." : ""}${avis} Réservez en ligne 24 h/24.`, 160);
   const url = `https://loginail.fr/${slug}/`, vers = `/loginail-creer/pret.html?public&s=${slug}`;
