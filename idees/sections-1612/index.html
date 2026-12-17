@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=18"></script>
+<script src="props.js?v=20"></script>
 <script>
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=non&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise&public&appli=2";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
@@ -45,8 +45,9 @@ const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&sty
 const PAGES = {
   presta: { nom: "Mes prestations", tels: [
     { g: "c", t: "Le menu en couleur", s: "choisi, codé", sec: "e-presta", d: "dp=couleur", c: "rose" },
-    { g: "p", t: "La durée en barre", s: "on voit le temps de chaque soin", sec: "e-presta", p: "presta:duree", c: "rose", reco: 1 },
-    { g: "p", t: "Le menu foncé", s: "chic, la couleur du salon en foncé", sec: "e-presta", p: "presta:sombre", c: "rose" } ] },
+    { g: "c", t: "La durée en barre", s: "choisie, codée", sec: "e-presta", d: "dp=duree", c: "rose" },
+    { g: "p", t: "Les cartes photo", s: "une photo par soin, on fait glisser", sec: "e-presta", p: "presta:cartesphoto", c: "rose", reco: 1 },
+    { g: "p", t: "La carte du salon", s: "comme une carte imprimée, chic", sec: "e-presta", p: "presta:carte", c: "rose" } ] },
   infos: { nom: "Infos pratiques", tels: [
     { g: "c", t: "Les bulles", s: "avec la semaine", sec: "e-horaires", d: "", c: "rose" },
     { g: "c", t: "Le défilé", s: "avec la semaine", sec: "e-horaires", d: "d3=horaires:defile", c: "rose" },
@@ -62,8 +63,7 @@ const PAGES = {
   insta: { nom: "Instagram", tels: [
     { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-insta", d: "", np: 1 },
     { g: "c", t: "La grille", s: "6 photos", sec: "e-insta", d: "d3=insta:grille", np: 1 },
-    { g: "p", t: "Le téléphone", s: "son Instagram défile dans un téléphone", sec: "e-insta", p: "insta:telephone", np: 1, reco: 1 },
-    { g: "p", t: "Le profil", s: "comme en haut de son Instagram", sec: "e-insta", p: "insta:profil3", np: 1 } ] } };
+    { g: "c", t: "Le profil", s: "choisi, codé", sec: "e-insta", d: "d3=insta:profil", np: 1 } ] } };
 const ong = document.getElementById("onglets"), scene = document.getElementById("scene");
 ong.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button data-k="${k}">${p.nom}</button>`).join("");
 function taille(n) { const H = innerHeight - ong.offsetHeight - 92, Wd = (innerWidth - 60 - (n - 1) * 18) / n; return Math.max(0.36, Math.min(0.9, (H - 14) / 800, (Wd - 14) / 393)); }

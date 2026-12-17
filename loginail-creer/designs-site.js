@@ -1,9 +1,9 @@
 /* 12/12 (Produit, D264 · D265 · D266 · D271) : le site des salons, des parties AU CHOIX DE LA PRO.
    Réglage rangé avec le site (sites.donnees, la même boîte que le reste) :
-     BR.designs = { presta: "photos" | "couleur" | "lignes",  (un ancien « cases » enregistré = « couleur ») real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
+     BR.designs = { presta: "photos" | "couleur" | "duree",  (un ancien « cases » enregistré = « couleur », un ancien « lignes » = « duree ») real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
    Rien de choisi (les sites d'avant) = « photos » et « carrousel » = le site d'aujourd'hui, inchangé.
-   Pour essayer sans rien enregistrer : ?dp=couleur|lignes  ?dr=mur|stories (pages d'essai seulement).
-   · « Mes prestations » : Le menu en couleur (17/12, à la place des cases : un bloc couleur par famille, les options citées dessous) ou Les lignes (D264 C : un panneau blanc, une ligne par famille).
+   Pour essayer sans rien enregistrer : ?dp=couleur|duree  ?dr=mur|stories (pages d'essai seulement).
+   · « Mes prestations » : Le menu en couleur (17/12, à la place des cases : un bloc couleur par famille, les options citées dessous) ou La durée en barre (17/12, à la place des lignes : le même menu, une petite barre montre le temps de chaque soin).
    · « Mes réalisations » : Le mur qui défile (16/12, à la place des polaroïds : Marie « pas trop fan ») ou Les stories (D271).
    · « Infos pratiques » (D266, pour TOUS les sites, un seul design) : « Mes horaires » + « Bon à savoir » + « Avant votre rendez-vous »
      deviennent UNE partie, 3 bulles blanches (Horaires, Bon à savoir, Avant votre rendez-vous), à la place de « Mes horaires ».
@@ -15,9 +15,9 @@
   if (typeof monte !== "function" || typeof D === "undefined") return;
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const q = new URLSearchParams(location.search);
-  const PRESTA = ["photos", "couleur", "lignes"], REAL = ["carrousel", "mur", "stories"];
+  const PRESTA = ["photos", "couleur", "duree"], REAL = ["carrousel", "mur", "stories"];
   const choix = () => { const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {};
-    const vp = x => x === "cases" ? "couleur" : x;
+    const vp = x => x === "cases" ? "couleur" : x === "lignes" ? "duree" : x;
     const p = PRESTA.includes(vp(q.get("dp"))) ? vp(q.get("dp")) : PRESTA.includes(vp(d.presta)) ? vp(d.presta) : "photos";
     const vr = x => x === "polaroids" ? "mur" : x;
     const r = REAL.includes(vr(q.get("dr"))) ? vr(q.get("dr")) : REAL.includes(vr(d.real)) ? vr(d.real) : "carrousel";
@@ -30,19 +30,19 @@
 
   /* les mots, dans les 5 langues du site */
   const M = {
-    fr: { opt: "En réservant, on vous proposera aussi :", des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
+    fr: { pro: "Prothésiste ongulaire", opt: "En réservant, on vous proposera aussi :", des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
       fAuj: "Fermé aujourd’hui", ouv: "Ouvert", jusq: "Jusqu’à", ouvre: "Ouvre à", auj: "Aujourd’hui", fPour: "Fermé pour aujourd’hui", reouv: "Réouverture", dem: "demain", a: "à", bas: 1,
       cache: "Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.", fermer: "Fermer", photo: "Photo" },
-    en: { opt: "When booking, you can also add:", des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
+    en: { pro: "Nail technician", opt: "When booking, you can also add:", des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
       fAuj: "Closed today", ouv: "Open", jusq: "Until", ouvre: "Opens at", auj: "Today", fPour: "Closed for today", reouv: "Reopens", dem: "tomorrow", a: "at", bas: 0,
       cache: "The salon is in this area. You get the exact address as soon as you book.", fermer: "Close", photo: "Photo" },
-    it: { opt: "Prenotando, potrai aggiungere anche:", des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
+    it: { pro: "Onicotecnica", opt: "Prenotando, potrai aggiungere anche:", des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
       fAuj: "Chiuso oggi", ouv: "Aperto", jusq: "Fino alle", ouvre: "Apre alle", auj: "Oggi", fPour: "Chiuso per oggi", reouv: "Riapre", dem: "domani", a: "alle", bas: 1,
       cache: "Il salone è in questa zona. L’indirizzo esatto ti viene dato appena prenoti.", fermer: "Chiudi", photo: "Foto" },
-    es: { opt: "Al reservar, también podrás añadir:", des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
+    es: { pro: "Técnica de uñas", opt: "Al reservar, también podrás añadir:", des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
       fAuj: "Cerrado hoy", ouv: "Abierto", jusq: "Hasta las", ouvre: "Abre a las", auj: "Hoy", fPour: "Cerrado por hoy", reouv: "Reabre", dem: "mañana", a: "a las", bas: 1,
       cache: "El salón está en esta zona. Te damos la dirección exacta al reservar.", fermer: "Cerrar", photo: "Foto" },
-    de: { opt: "Bei der Buchung kannst du auch hinzufügen:", des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
+    de: { pro: "Nageldesignerin", opt: "Bei der Buchung kannst du auch hinzufügen:", des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
       fAuj: "Heute geschlossen", ouv: "Geöffnet", jusq: "Bis", ouvre: "Öffnet um", auj: "Heute", fPour: "Für heute geschlossen", reouv: "Wieder geöffnet", dem: "morgen", a: "um", bas: 0,
       cache: "Das Studio liegt in dieser Gegend. Die genaue Adresse bekommst du bei der Buchung.", fermer: "Schließen", photo: "Foto" }
   };
@@ -87,23 +87,12 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-mc.dz-anim.dz-vu .dz-s:active{transform:scale(.97);transition:transform .12s ease-out}
 @media (min-width:900px){.ecran .dz-mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}.ecran .dz-mc-n{grid-column:1/-1}}
 
-/* ===== Mes prestations · Les lignes (D264 C) ===== */
-.ecran .dz-panneau{padding:4px 18px}
-.ecran .dz-panneau.seul{padding:8px 18px}
-.ecran .dz-fam+.dz-fam{border-top:1px solid rgba(30,28,27,.09)}
-.ecran .dz-fh{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:16px 0;border:0;background:none;font:inherit;color:#2A2325;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ecran .dz-fh b{flex:1;min-width:0;font:600 17px/1.25 Jost,system-ui,sans-serif;overflow-wrap:anywhere}
-.ecran .dz-fh small{flex:none;font:600 14.5px Jost,system-ui,sans-serif;color:var(--dz-a);white-space:nowrap}
-.ecran .dz-fh i{position:relative;flex:none;width:14px;height:14px;margin:0 2px 0 4px}
-.ecran .dz-fh i:before,.ecran .dz-fh i:after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;border-radius:1px;background:#2A2325;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-.ecran .dz-fh i:after{transform:rotate(90deg)}
-.ecran .dz-fam.ouv .dz-fh i:after{transform:rotate(0)}
-.ecran .dz-fc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.32,.72,0,1)}
-.ecran .dz-fam.ouv .dz-fc{grid-template-rows:1fr}
-.ecran .dz-fc>div{overflow:hidden;min-height:0}
-.ecran .dz-fc>div>div{margin:0 0 12px;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--dz-a) 30%,transparent)}
-.ecran .dz-fc .dz-soin{padding:9px 0;border-top:0}
-.ecran .dz-fam:not(.ouv) .dz-fc .dz-soin{visibility:hidden;transition:visibility 0s .38s}
+/* ===== Mes prestations · La durée en barre (17/12, Marie : « la durée ») : le menu en couleur + une barre par soin, longue si le soin est long ===== */
+.ecran .dz-mc .dz-br{display:flex;align-items:center;gap:8px;margin-top:7px}
+.ecran .dz-mc .dz-br i{display:block;flex:none;height:6px;border-radius:3px;background:var(--dz-cb,var(--dz-a));opacity:var(--dz-cbo,.55);transform-origin:0 50%}
+.ecran .dz-mc .dz-br small{margin:0;white-space:nowrap}
+.ecran .dz-mc.dz-anim .dz-br i{transform:scaleX(0)}
+.ecran .dz-mc.dz-anim.dz-vu .dz-br i{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 80ms + 150ms)}
 
 /* ===== Mes réalisations · Le mur qui défile (16/12, Marie : « j'aime bien le mur qui défile ») =====
    2 rangées de photos qui glissent doucement, en sens contraire ; toucher une photo = la photo en grand. */
@@ -195,7 +184,10 @@ html.iph .ecran .grand>.x{top:52px!important}
        (= du gris) : ils prennent alors la teinte du fond du site (rose, lilas…), sinon un nude chaud */
     try { const rgb = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (v.length > 3 && v[3] < .5) ? null : v.slice(0, 3); };
       const sat = v => Math.max(...v) - Math.min(...v); let B = rgb(a), f = 1;
-      if (!B || sat(B) < 40) { const fd = [ecran, document.body].map(e => rgb(getComputedStyle(e).backgroundColor)).find(v => v && sat(v) >= 22); if (fd) { B = fd; f = 3.5; } else { B = [201, 170, 156]; f = 1.5; } }
+      if (!B || sat(B) < 40) { const fd = [ecran, document.body].map(e => rgb(getComputedStyle(e).backgroundColor)).find(v => v && sat(v) >= 22); if (fd) { B = fd; f = 3.5; } else { B = [201, 170, 156]; f = 1.5; }
+        /* la barre de durée : la teinte du fond, plus soutenue (jamais grise) */
+        ecran.style.setProperty("--dz-cb", `rgb(${(fd || [201, 170, 156]).map(c => Math.round(c * (fd ? .82 : .95))).join(",")})`); ecran.style.setProperty("--dz-cbo", "1"); }
+      else { ecran.style.removeProperty("--dz-cb"); ecran.style.removeProperty("--dz-cbo"); }
       [9, 12, 16, 20].forEach(k => { const x = Math.min(1, k * f / 100); ecran.style.setProperty("--dz-c" + k, `rgb(${B.map(c => Math.round(c * x + 255 * (1 - x))).join(",")})`); }); } catch (e) {}
     let t = cs.getPropertyValue("--e-titre").trim(); if (!t) { const h1 = ecran.querySelector("h1"); if (h1) t = getComputedStyle(h1).fontFamily; }
     if (t) ecran.style.setProperty("--dz-t", t);
@@ -220,21 +212,15 @@ html.iph .ecran .grand>.x{top:52px!important}
     if (!sec || sec.dataset.dz === v) return; if (v === "photos" || !D.presta || !D.presta.length) return;
     const t = txt(ecran), m = M[lang(ecran)], titre = titreDe(sec);
     [...sec.children].forEach(c => { if (c !== titre && !c.matches(".tva,.manqueP")) c.remove(); });
-    const nom = f => esc(t[f.cat] || "");
     let h;
-    if (v === "couleur") h = couleur(D.presta, t, m);
-    else if (D.presta.length === 1) h = `<div class="dz-p dz-carte dz-panneau seul">${D.presta[0].items.map(it => soin(it, t)).join("")}</div>`;
-    else h = `<div class="dz-p dz-carte dz-panneau">${D.presta.map((f, i) => { const d = des(f, m);
-        return `<div class="dz-fam"><button type="button" class="dz-fh" aria-expanded="false" data-dzl="${i}"><b>${nom(f)}</b>${d ? `<small>${d}</small>` : ""}<i aria-hidden="true"></i></button>`
-          + `<div class="dz-fc"><div><div>${f.items.map(it => soin(it, t)).join("")}</div></div></div></div>`; }).join("")}</div>`;
+    h = couleur(D.presta, t, m, v === "duree");
     const avant = sec.querySelector(":scope>.tva,:scope>.manqueP");
     if (avant) avant.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
     sec.dataset.dz = v; sec.classList.add("dz-sec");
-    if (v === "couleur") { const el = sec.querySelector(":scope > .dz-mc"); if (el) {
+    { const el = sec.querySelector(":scope > .dz-mc"); if (el) {
       encre(el, ".dz-mc-f h5,.dz-s b", "#2A2325"); encre(el, ".dz-s small", "#8A7D80"); encre(el, ".dz-s em", "#fff");
       const no = el.querySelector(".dz-mc-n"); if (no) { encre(el, ".dz-mc-n", getComputedStyle(titre || sec).color); no.style.opacity = ".75"; }
       if (!calme) { el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); } } }
-    sec.querySelectorAll("[data-dzl]").forEach(b => b.addEventListener("click", () => { const f = b.parentElement, o = f.classList.toggle("ouv"); b.setAttribute("aria-expanded", o); }));
   };
 
   /* 17/12 (Marie : « Mes prestations, on va prendre le menu en couleur ») : un bloc à la couleur du salon par famille,
@@ -242,13 +228,16 @@ html.iph .ecran .grand>.x{top:52px!important}
      Les options (French, Nail art…) ne sont pas une famille à part (« je veux pas qu'il y ait un option et ongle comme ça ») :
      une phrase dessous les cite, et la réservation les propose toute seule (« Une option avec ça ? »). */
   const estOpt = it => { try { return !!(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && LOGI_PRESTA.estPlus(BR.prestations[it.i])); } catch (e) { return false; } };
-  const couleur = (P, t, m) => {
+  /* 17/12 (Marie : « la durée ») : la même chose + une barre sous le nom, longue si le soin est long (« 1h30 », « 45 min », « 1h ») */
+  const minutes = d => { const s = String(d || ""), h = /(\d+)\s*h/i.exec(s), mn = /(\d+)\s*min/i.exec(s), m2 = /h\s*(\d+)/i.exec(s); return (h ? +h[1] * 60 : 0) + (mn ? +mn[1] : m2 ? +m2[1] : 0); };
+  const couleur = (P, t, m, dur) => {
     let fam = P.map(f => ({ cat: f.cat, items: f.items.filter(it => !estOpt(it)) })).filter(f => f.items.length);
     let opt = [].concat(...P.map(f => f.items.filter(estOpt)));
     if (!fam.length) { fam = P; opt = []; }
-    const teinte = [12, 20, 16];
+    const teinte = [12, 20, 16], mx = Math.max(30, ...[].concat(...fam.map(f => f.items.map(it => minutes(it.d)))));
+    const barre = it => { const n = minutes(it.d); return n ? `<span class="dz-br"><i style="width:${Math.round(n / mx * 62) + 8}%"></i><small>${esc(it.d)}</small></span>` : (it.d ? `<small>${esc(it.d)}</small>` : ""); };
     const lig = (it, j) => { let at = ""; try { if (typeof ligneTouchee === "function" && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && window.LOGI_PRESTA) at = ligneTouchee(it); } catch (e) { at = ""; }
-      return `<button type="button" class="dz-s" style="--j:${j}" data-res${at}><span class="dz-g"><b>${esc(t[it.k])}</b>${it.d ? `<small>${esc(it.d)}</small>` : ""}</span>`
+      return `<button type="button" class="dz-s" style="--j:${j}" data-res${at}><span class="dz-g"><b>${esc(t[it.k])}</b>${dur ? barre(it) : it.d ? `<small>${esc(it.d)}</small>` : ""}</span>`
         + (it.p ? `<em>${esc(it.p)}</em>` : `<small class="dz-vide">${esc(t.tarif || "")}</small>`) + `</button>`; };
     return `<div class="dz-p dz-mc">${fam.map((f, i) => `<div class="dz-mc-f" style="background:var(--dz-c${teinte[i % 3]},color-mix(in srgb,var(--dz-a) ${teinte[i % 3]}%,#fff))">`
       + (fam.length > 1 ? `<h5>${esc(t[f.cat] || "")}</h5>` : "") + f.items.map(lig).join("") + `</div>`).join("")}`
@@ -384,7 +373,7 @@ html.iph .ecran .grand>.x{top:52px!important}
      Le 1er look = le site d'aujourd'hui (rien de choisi = inchangé). On ne refabrique rien : un attribut sur <html> + des règles CSS.
      Essai sans rien enregistrer : ?d3=avis:liste,insta:grille (pages d'essai). Maquette : tel/perso-retour-1512 (Marie : « Oui, les 3 »). */
   const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "pile", "eventail"], visite: ["cartes", "frise", "nus"],
-    horaires: ["bulles", "defile", "blocs"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "post"] };
+    horaires: ["bulles", "defile", "blocs"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "profil"] };
   const CSS3 = `
 html[data-d3-carte="sans"]:not(#d3) .hent .he-txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-d3-carte="cadre"]:not(#d3) .hent .he-txt{background:#fff!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 6px #fff,inset 0 0 0 7px currentColor,0 14px 34px rgba(0,0,0,.10)!important}
@@ -467,28 +456,26 @@ html:not(#d3) .ecran .dz-ev .dz-c[data-p="g"]{z-index:2;transform:translateX(-84
 html:not(#d3) .ecran .dz-ev .dz-c[data-p="x"]{z-index:1;transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none}
 html:not(#d3) .ecran .dz-ev .dz-c.dz-tire{transition:none;cursor:grabbing}
 html:not(#d3) .ecran .dz-ev+.dz-pts{margin-top:10px}
-html[data-d3-insta="post"]:not(#d3) .e-insta>:not(.e-titre):not(.dz-post):not(.exemple){display:none!important}
-html:not(#d3) .ecran .dz-post{max-width:420px;margin:14px auto 0;border-radius:24px;overflow:hidden;background:#fff!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5);text-align:left}
-html:not(#d3) .ecran .dz-post,html:not(#d3) .ecran .dz-post *{color:#262626!important}
-html:not(#d3) .ecran .dz-post a{text-decoration:none;-webkit-tap-highlight-color:transparent}
-html:not(#d3) .ecran .dz-post .dz-ph-h{display:flex;align-items:center;gap:10px;padding:12px 14px;font:600 14px/1.2 Jost,system-ui,sans-serif}
-html:not(#d3) .ecran .dz-post .dz-ph-h img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 4px #DD2A7B}
-html:not(#d3) .ecran .dz-post .dz-ph{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#eee}
-html:not(#d3) .ecran .dz-post .dz-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
-html:not(#d3) .ecran .dz-post .dz-ph img.on{opacity:1}
-html:not(#d3) .ecran .dz-post .dz-coeur{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:2;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.3))}
-html:not(#d3) .ecran .dz-post .dz-coeur.pop{animation:dzCoeur 1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes dzCoeur{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.12)}40%{transform:scale(.95)}55%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
-html:not(#d3) .ecran .dz-post .dz-pb{display:flex;gap:16px;padding:12px 14px 4px}
-html:not(#d3) .ecran .dz-post .dz-pb svg{width:24px;height:24px}
-html:not(#d3) .ecran .dz-post .dz-pb .c2{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
-html:not(#d3) .ecran .dz-post .dz-pb .c2.pop{transform:scale(1.25)}
-html:not(#d3) .ecran .dz-post .dz-pb .c2.pop path{fill:#ED4956;stroke:#ED4956}
-html:not(#d3) .ecran .dz-post .dz-suivre{display:block;margin:10px 14px 14px;padding:13px;border-radius:12px;text-align:center;background:#0095F6!important;color:#fff!important;font:600 15px/1.2 Jost,system-ui,sans-serif;transition:transform .12s ease-out}
-html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
+/* 17/12 (Marie : « le profil ») : Instagram « Le profil » remplace « Le post » : comme le haut de sa page Instagram (photo dans le rond, nom, métier · ville, bouton bleu Suivre) + 6 photos */
+html[data-d3-insta="profil"]:not(#d3) .e-insta>:not(.e-titre):not(.dz-prof):not(.exemple){display:none!important}
+html:not(#d3) .ecran .dz-prof{max-width:420px;margin:14px auto 0;padding:16px;border-radius:26px;background:#fff!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5);text-align:left}
+html:not(#d3) .ecran .dz-prof a{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
+html:not(#d3) .ecran .dz-prof .dz-pf-t{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+html:not(#d3) .ecran .dz-prof .dz-pf-av{flex:none;width:58px;height:58px;border-radius:50%;padding:3px;box-sizing:border-box;background:linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)}
+html:not(#d3) .ecran .dz-prof .dz-pf-av img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-sizing:border-box}
+html:not(#d3) .ecran .dz-prof .dz-pf-n{flex:1;min-width:0}
+html:not(#d3) .ecran .dz-prof .dz-pf-n b{display:block;font:600 15px/1.25 Jost,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#d3) .ecran .dz-prof .dz-pf-n small{display:block;margin-top:2px;font:400 12.5px/1.3 Jost,system-ui,sans-serif}
+html:not(#d3) .ecran .dz-prof .dz-pf-sv{flex:none;padding:9px 16px;border-radius:10px;background:#0095F6!important;font:600 13.5px/1.2 Jost,system-ui,sans-serif;transition:transform .12s ease-out}
+html:not(#d3) .ecran .dz-prof .dz-pf-t:active .dz-pf-sv{transform:scale(.95)}
+@media (max-width:360px){html:not(#d3) .ecran .dz-prof{padding:14px}html:not(#d3) .ecran .dz-prof .dz-pf-t{gap:10px}html:not(#d3) .ecran .dz-prof .dz-pf-av{width:48px;height:48px}html:not(#d3) .ecran .dz-prof .dz-pf-sv{padding:8px 12px}}
+html:not(#d3) .ecran .dz-prof .dz-pf-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:14px;overflow:hidden}
+html:not(#d3) .ecran .dz-prof .dz-pf-g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eee}
+html:not(#d3) .ecran .dz-prof.dz-anim .dz-pf-g img{opacity:0;transform:scale(.92)}
+html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:none;transition:opacity .45s ease-out calc(var(--j) * 70ms),transform .6s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 70ms)}
 @media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-pile .dz-c,html:not(#d3) .ecran .dz-ev .dz-c{transition:opacity .2s}}`;
   /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
-  const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "post" }, horaires: { lignes: "blocs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
+  const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "profil", post: "profil" }, horaires: { lignes: "blocs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
   const trois = () => {
     const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {}, essai = {};
     String(q.get("d3") || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (k && v) essai[k] = v; });
@@ -566,31 +553,24 @@ html:not(#d3) .ecran .dz-post .dz-suivre:active{transform:scale(.97)}
       if (Math.abs(k.dx) > 50 || Math.abs(k.v) > .4) va(h + ((k.v || k.dx) < 0 ? 1 : -1)); else k.c.style.transform = ""; };
     Z.addEventListener("pointerup", fin); Z.addEventListener("pointercancel", fin);
     Z.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") va(h + (e.key === "ArrowRight" ? 1 : -1)); }); Z.tabIndex = 0; };
-  /* ---------- Instagram : Le post (ses photos changent, un cœur apparaît) + le bouton Suivre ---------- */
-  const COEUR = '<svg class="dz-coeur" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.2 4.5 6 4.5c2.2 0 3.5 1.2 6 3.6 2.5-2.4 3.8-3.6 6-3.6 3.8 0 5.7 3.9 4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
-  const ICO = d => `<svg viewBox="0 0 24 24" width="24" height="24" style="display:block;flex:none;width:24px!important;height:24px!important" fill="none" stroke="#262626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  /* ---------- Instagram : Le profil (17/12) : le haut de sa page Instagram + 6 photos ; tout touche = son Instagram ---------- */
   const post = () => { const v = document.documentElement.getAttribute("data-d3-insta");
-    document.querySelectorAll(".defile > .sec.e-insta").forEach(sec => { let el = sec.querySelector(":scope > .dz-post");
-      if (v !== "post" || !D.insta) { if (el) el.remove(); return; } if (el) return;
+    document.querySelectorAll(".defile > .sec.e-insta").forEach(sec => { let el = sec.querySelector(":scope > .dz-prof");
+      if (v !== "profil" || !D.insta) { if (el) el.remove(); return; } if (el) return;
       const ecran = sec.closest(".ecran"), DF = sec.closest(".defile"), vus = new Set();
-      const ph = [...sec.querySelectorAll("img"), ...DF.querySelectorAll("img[data-i]"), ...DF.querySelectorAll(".sec img")].map(i => i.currentSrc || i.getAttribute("src"))
-        .filter(u => u && !/charm|\.svg/i.test(u) && !vus.has(u) && vus.add(u)).slice(0, 6);
+      let ph = [...sec.querySelectorAll("img"), ...DF.querySelectorAll("img[data-i]"), ...DF.querySelectorAll(".sec img")].map(i => i.currentSrc || i.getAttribute("src"))
+        .filter(u => u && !/charm|\.svg/i.test(u) && !vus.has(u) && vus.add(u));
       if (!ph.length) return;
-      const nom = String(D.insta).replace(/^@/, ""), lien = D.instaEx ? "" : "https://instagram.com/" + encodeURIComponent(nom), t = txt(ecran);
+      const g = ph.length >= 7 ? ph.slice(1, 7) : ph.length >= 6 ? ph.slice(0, 6) : ph.length >= 3 ? ph.slice(0, 3) : ph;
+      const nom = String(D.insta).replace(/^@/, ""), lien = D.instaEx ? "" : "https://instagram.com/" + encodeURIComponent(nom), t = txt(ecran), m = M[lang(ecran)];
       const A = (cls, html, lab) => lien ? `<a class="${cls}" href="${esc(lien)}" target="_blank" rel="noopener"${lab ? ` aria-label="${esc(lab)}"` : ""}>${html}</a>` : `<div class="${cls}">${html}</div>`;
-      const h = `<div class="dz-post">${A("dz-ph-h", `<img src="${esc(ph[0])}" alt="">${esc(nom)}`)}`
-        + A("dz-ph", ph.map((u, k) => `<img class="${k ? "" : "on"}" src="${esc(u)}" alt="" ${k ? 'loading="lazy"' : ""}>`).join("") + COEUR, "Instagram " + D.insta)
-        + `<div class="dz-pb"><span class="c2" style="display:block;flex:none;width:24px;height:24px">${ICO('<path d="M12 20s-7-4.3-9.3-8.6C1.2 8.3 2.9 5 6.2 5c2 0 3.2 1.1 5.8 3.5C14.6 6.1 15.8 5 17.8 5c3.3 0 5 3.3 3.5 6.4C19 15.7 12 20 12 20z"/>')}</span>`
-        + `${ICO('<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/>')}${ICO('<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/>')}</div>`
-        + A("dz-suivre", `${esc(t.suivre || "Suivre")} ${esc(D.insta)}`) + `</div>`;
+      const h = `<div class="dz-prof">${A("dz-pf-t", `<span class="dz-pf-av"><img src="${esc(ph[0])}" alt=""></span><span class="dz-pf-n"><b>${esc(nom)}</b><small>${esc(m.pro)}${D.ville ? " · " + esc(D.ville) : ""}</small></span>`
+        + `<span class="dz-pf-sv">${esc(t.suivre || "Suivre")}</span>`)}`
+        + A("dz-pf-g", g.map((u, k) => `<img src="${esc(u)}" alt="" style="--j:${k}" ${k > 2 ? 'loading="lazy"' : ""}>`).join(""), "Instagram " + D.insta) + `</div>`;
       const ti = sec.querySelector(":scope > .e-titre"); if (ti) ti.insertAdjacentHTML("afterend", h); else sec.insertAdjacentHTML("afterbegin", h);
-      el = sec.querySelector(":scope > .dz-post"); encre(el, ".dz-ph-h", "#262626"); encre(el, ".dz-suivre", "#fff");
+      el = sec.querySelector(":scope > .dz-prof"); encre(el, ".dz-pf-n b", "#262626"); encre(el, ".dz-pf-n small", "#737373"); encre(el, ".dz-pf-sv", "#fff");
       if (calme) return;
-      const I = [...el.querySelectorAll(".dz-ph img")], co = el.querySelector(".dz-coeur"), c2 = el.querySelector(".c2"); let k = 0, vu = false;
-      visible(DF, el, x => { vu = x; });
-      const coeur = () => { co.classList.remove("pop"); c2.classList.remove("pop"); void co.getBoundingClientRect(); co.classList.add("pop"); c2.classList.add("pop"); setTimeout(() => c2.classList.remove("pop"), 900); };
-      const it = setInterval(() => { if (!el.isConnected) return clearInterval(it); if (!vu || document.hidden) return;
-        if (I.length > 1) { I[k].classList.remove("on"); k = (k + 1) % I.length; I[k].classList.add("on"); } setTimeout(coeur, 650); }, 3600); }); };
+      el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); }); };
   const pose0 = pose;
   window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al };
   const lance = e => { const P = window.LGN_DESIGNS.pose; P(e); [60, 760, 1500].forEach(t => setTimeout(() => P(e), t)); };

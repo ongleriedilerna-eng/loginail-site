@@ -592,9 +592,55 @@ ${Y}.pz-pr3 .g img{width:100%!important;aspect-ratio:1!important;object-fit:cove
       garde(sec, `<div class="pz6 pz-pr3"><div class="t"><span class="av"><img src="${esc(p[0])}" alt=""></span><span class="n"><b${K(NUIT)}>${esc(nom)}</b><small${K(GRIS)}>Prothésiste ongulaire${D.ville ? " · " + esc(D.ville) : ""}</small></span>`
         + `<a class="sv"${lien ? ` href="${esc(lien)}" target="_blank" rel="noopener"` : ""}${K("#fff")}>Suivre</a></div><div class="g">${p.map(u => `<img src="${esc(u)}" alt="">`).join("")}</div></div>`); }
   });
+  /* ===== 17/12, 8e tour (Marie : « trouve un dernier mes prestations ») : Les cartes photo, La carte du salon ===== */
+  const CSS7 = `
+${Y}.pz-cp{display:flex!important;gap:12px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;margin:4px -20px 0!important;padding:4px 20px 10px!important;scroll-padding:0 20px!important;scrollbar-width:none!important}
+${Y}.pz-cp::-webkit-scrollbar{display:none!important}
+${Y}.pz-cp .c{position:relative!important;flex:0 0 68%!important;aspect-ratio:3/4!important;scroll-snap-align:start!important;margin:0!important;padding:0!important;border:0!important;border-radius:24px!important;overflow:hidden!important;background:#222!important;text-align:left!important;
+  box-shadow:0 18px 30px -20px rgba(0,0,0,.7)!important;transition:transform .12s ease-out!important}
+${Y}.pz-cp .c:active{transform:scale(.97)!important}
+${Y}.pz-cp .c img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+${Y}.pz-cp .c .o{position:absolute!important;inset:40% 0 0!important;background:linear-gradient(transparent,rgba(0,0,0,.78))!important}
+${Y}.pz-cp .c .f{position:absolute!important;top:12px!important;left:12px!important;padding:6px 11px!important;border-radius:999px!important;background:rgba(255,255,255,.92)!important;font:600 12px/1 Jost,sans-serif!important}
+${Y}.pz-cp .c .b{position:absolute!important;left:16px!important;right:16px!important;bottom:16px!important;display:flex!important;align-items:flex-end!important;gap:10px!important}
+${Y}.pz-cp .c .g{flex:1!important;min-width:0!important}
+${Y}.pz-cp .c b{display:block!important;font:400 23px/1.1 var(--dz-t,serif)!important}
+${Y}.pz-cp .c small{display:block!important;margin-top:5px!important;font:500 13px Jost,sans-serif!important}
+${Y}.pz-cp .c em{flex:none!important;padding:8px 12px!important;border-radius:999px!important;background:#fff!important;font:700 14.5px/1 Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz6.vu .pz-cp .c{animation:pz8Ent .7s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes pz8Ent{from{opacity:0;transform:translateX(60px)}}
+${Y}.pz-ca{position:relative!important;padding:26px 22px 14px!important;border-radius:6px!important;background:#fff!important;box-shadow:inset 0 0 0 1px var(--dz-cb,var(--dz-a,#C8326A)),inset 0 0 0 6px #fff,inset 0 0 0 7px var(--dz-cb,var(--dz-a,#C8326A)),0 18px 34px -24px rgba(0,0,0,.55)!important}
+${Y}.pz-ca h5{display:flex!important;align-items:center!important;gap:12px!important;margin:4px 0 10px!important;font:400 23px/1.1 var(--dz-t,serif)!important;text-align:center!important;justify-content:center!important}
+${Y}.pz-ca h5:before,${Y}.pz-ca h5:after{content:""!important;flex:1!important;max-width:46px!important;height:1px!important;background:currentColor!important;opacity:.35!important}
+${Y}.pz-ca .l{display:block!important;width:100%!important;margin:0!important;padding:11px 2px!important;border:0!important;background:none!important;text-align:left!important;transition:opacity .12s!important}
+${Y}.pz-ca .l:active{opacity:.5!important}
+${Y}.pz-ca .l .lr{display:flex!important;align-items:baseline!important;gap:8px!important}
+${Y}.pz-ca .l b{font:500 16px/1.3 Jost,sans-serif!important}
+${Y}.pz-ca .l i{flex:1!important;min-width:14px!important;border-bottom:2px dotted rgba(42,35,37,.3)!important;transform:translateY(-4px)!important}
+${Y}.pz-ca .l em{flex:none!important;font:700 16px Jost,sans-serif!important;font-style:normal!important}
+${Y}.pz-ca .l small{display:block!important;margin-top:2px!important;font:400 13px Jost,sans-serif!important}
+${Y}.pz-ca .fa+.fa{margin-top:14px!important}
+${Y}.pz6.vu .pz-ca .l{animation:pz8Mt .5s ease-out both!important}
+@keyframes pz8Mt{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.pz-cp .c,.pz-ca .l{animation:none!important}}`;
+  Object.assign(FAIT, {
+    "presta:cartesphoto": (w, sec) => { const { t, fam, opt } = base(w), R = w.document.querySelector(".defile > .sec.e-real"), P = R ? photos(R, 10) : []; let k = 0;
+      garde(sec, `<div class="pz6"><div class="pz-cp">${fam.map(f => f.items.map(it => { const j = k++; return `<button type="button" class="c" style="animation-delay:${j * 90}ms!important" data-res${att(w, it)}>`
+        + `<img src="${esc(P[j % Math.max(1, P.length)] || "")}" alt=""><span class="o"></span>${fam.length > 1 ? `<span class="f"${K(NUIT)}>${esc(t[f.cat] || f.cat)}</span>` : ""}`
+        + `<span class="b"><span class="g"><b${K("#fff")}>${esc(t[it.k] || it.k)}</b>${it.d ? `<small${K("rgba(255,255,255,.8)")}>${esc(it.d)}</small>` : ""}</span><em${K(NUIT)}>${esc(it.p || "")}</em></span></button>`; }).join("")).join("")}</div>`
+        + `${noteOpt(t, opt)}</div>`);
+      const tc = w.getComputedStyle(sec.querySelector(".e-titre,.ti,.ti3") || sec).color, n = sec.querySelector(".pz6 .note"); if (n) { n.style.setProperty("color", tc, "important"); n.style.opacity = ".75"; }
+      quandVu(w, sec.querySelector(".pz6")); },
+    "presta:carte": (w, sec) => { const { t, fam, opt } = base(w); let k = 0;
+      garde(sec, `<div class="pz6"><div class="pz-ca">${fam.map(f => `<div class="fa">${`<h5${K(NUIT)}>${esc(t[f.cat] || f.cat)}</h5>`}`
+        + f.items.map(it => `<button type="button" class="l" style="animation-delay:${(k++) * 60}ms!important" data-res${att(w, it)}><span class="lr"><b${K(NUIT)}>${esc(t[it.k] || it.k)}</b><i></i><em${K(NUIT)}>${esc(it.p || "")}</em></span>${it.d ? `<small${K(GRIS)}>${esc(it.d)}</small>` : ""}</button>`).join("") + `</div>`).join("")}</div>`
+        + `${noteOpt(t, opt)}</div>`);
+      const tc = w.getComputedStyle(sec.querySelector(".e-titre,.ti,.ti3") || sec).color, n = sec.querySelector(".pz6 .note"); if (n) { n.style.setProperty("color", tc, "important"); n.style.opacity = ".75"; }
+      quandVu(w, sec.querySelector(".pz6")); }
+  });
   window.PROPS = { pose(w, k) { const d = w.document; if (d.documentElement.dataset.pz === k) return; const f = FAIT[k]; if (!f) return;
     const [part] = k.split(":"), sec = d.querySelector(".defile > .sec.e-" + (part === "infos" ? "horaires" : part)); if (!sec) return;
-    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6; d.head.appendChild(st); }
+    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6 + CSS7; d.head.appendChild(st); }
     try { f(w, sec); d.documentElement.dataset.pz = k; } catch (e) { console.warn(k, e); }
     /* le fond de la partie (dessiné par le site à sa taille d'avant) se remet à la nouvelle taille */
     [50, 400, 1200].forEach(t => setTimeout(() => { try { w.dispatchEvent(new w.Event("resize")); } catch (e) {} }, t)); } };
