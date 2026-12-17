@@ -142,7 +142,7 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-h span:last-child{min-width:0;text-align:right}
 .ecran .dz-i .dz-h.auj span{color:#2A2325;font-weight:700}
 .ecran .dz-i .dz-h.auj span{color:#2A2325;font-weight:700}
-/* 16/12 (Marie : « il faut revoir les horaires ») : La semaine (Les bulles, Le défilé) et Le tableau (Les lignes) */
+/* 16/12 (Marie : « il faut revoir les horaires ») : La semaine (Les bulles, Le défilé) et Le tableau (Les lignes), devenus Les couleurs et Les blocs le 17/12 */
 .ecran .dz-i .dz-sem{margin-top:12px}
 .ecran .dz-i .dz-jrs{display:flex;justify-content:space-between;gap:4px}
 .ecran .dz-i .dz-jrs button{flex:1 1 0;min-width:0;max-width:40px;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:50%;cursor:pointer;
@@ -334,7 +334,7 @@ html.iph .ecran .grand>.x{top:52px!important}
       tel ? `<a class="plein" href="tel:${esc(tel)}">${esc(t.appeler || "Appeler")}</a>` : ""].filter(Boolean);
     const salonVu = [...DF.querySelectorAll(":scope>.sec")].some(s => s.querySelector(".cadre,.cadre2,.sal-tx,.sal-dg,.sal-rd,.salc2"));
     const adr = D.cache ? `<p class="dz-adr">${esc(m.cache)}</p>` : (!salonVu && D.rue ? `<p class="dz-adr">${esc(D.rue)}, ${esc(D.cp || "")}</p>` : "");
-    const b1 = `<div class="dz-carte"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
+    const b1 = `<div class="dz-carte dz-c-h"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
       + semaine(t) + adr
       + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
     /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
@@ -342,11 +342,11 @@ html.iph .ecran .grand>.x{top:52px!important}
     let regle = ""; try { regle = typeof regleLigne === "function" ? regleLigne(t) : ""; } catch (x) { regle = ""; }
     const lignes = l.map(x => x[0]).filter(x => x && x !== regle);
     if (Array.isArray(D.savoirPlus)) D.savoirPlus.forEach(x => { if (x && !lignes.includes(x)) lignes.push(x); });
-    const b2 = (lignes.length || regle) ? `<div class="dz-carte"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
+    const b2 = (lignes.length || regle) ? `<div class="dz-carte dz-c-s"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
       + (regle ? `<p class="dz-cond">${regle.charAt(0).toUpperCase() + regle.slice(1)}.</p>` : "") + `</div>` : "";
     /* Avant votre rendez-vous : les conseils numérotés (rien si la pro l'a caché) */
     const av = (typeof BR !== "undefined" && BR && Array.isArray(BR.avantRdv)) ? BR.avantRdv : (typeof AVANT_RDV !== "undefined" ? AVANT_RDV : []);
-    const b3 = av.length ? `<div class="dz-carte"><h4>${esc(m.av)}</h4><div class="dz-avs">${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></div>` : "";
+    const b3 = av.length ? `<div class="dz-carte dz-c-a"><h4>${esc(m.av)}</h4><div class="dz-avs">${av.map((x, k) => `<div class="dz-av"><b>${k + 1}</b><span>${esc(x)}</span></div>`).join("")}</div></div>` : "";
     /* le titre : « Avant de venir » / « Infos pratiques » (on garde l'élément du titre : le menu du site s'en sert) */
     const ti = titreDe(hor);
     if (ti) { const tt = ti.querySelector(".e-tt");
@@ -373,7 +373,7 @@ html.iph .ecran .grand>.x{top:52px!important}
      Le 1er look = le site d'aujourd'hui (rien de choisi = inchangé). On ne refabrique rien : un attribut sur <html> + des règles CSS.
      Essai sans rien enregistrer : ?d3=avis:liste,insta:grille (pages d'essai). Maquette : tel/perso-retour-1512 (Marie : « Oui, les 3 »). */
   const TROIS = { carte: ["carte", "sans", "cadre"], avis: ["defile", "pile", "eventail"], visite: ["cartes", "frise", "nus"],
-    horaires: ["bulles", "defile", "blocs"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "profil"] };
+    horaires: ["bulles", "couleurs", "blocs"], acces: ["cartes", "carres", "sans"], insta: ["defile", "grille", "profil"] };
   const CSS3 = `
 html[data-d3-carte="sans"]:not(#d3) .hent .he-txt{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-d3-carte="cadre"]:not(#d3) .hent .he-txt{background:#fff!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 6px #fff,inset 0 0 0 7px currentColor,0 14px 34px rgba(0,0,0,.10)!important}
@@ -389,9 +389,30 @@ html[data-d3-visite="nus"]:not(#d3) ol.visite{gap:0!important}
 html[data-d3-visite="nus"]:not(#d3) ol.visite li{background:transparent!important;border-radius:0!important;padding:16px 0!important;box-shadow:none!important;margin:0!important;border-bottom:1px solid rgba(0,0,0,.13)!important}
 html[data-d3-visite="nus"]:not(#d3) ol.visite li:last-child{border-bottom:0!important}
 html[data-d3-visite="nus"]:not(#d3) ol.visite li b{background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:30px!important;width:auto!important;min-width:46px!important}
-html[data-d3-horaires="defile"]:not(#d3) .dz-i{flex-direction:row!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important;gap:12px!important;margin:0 -20px!important;padding:0 20px 6px!important;scrollbar-width:none!important;align-items:flex-start!important}
-html[data-d3-horaires="defile"]:not(#d3) .dz-i::-webkit-scrollbar{display:none}
-html[data-d3-horaires="defile"]:not(#d3) .dz-carte{flex:0 0 min(84%,420px)!important;scroll-snap-align:center!important}
+/* 17/12 (Marie : « Le défilé, on enlève » ; « je veux 3 carrés différents » → « Les couleurs ») : 3 carrés de couleurs différentes, plus courts :
+   Horaires dans la teinte douce du site, Bon à savoir en blanc (2 colonnes), Avant votre rendez-vous dans la couleur foncée du salon, texte blanc */
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i{gap:10px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i.dz-bloc{padding:0!important;background:none!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-carte{box-shadow:none!important;border-radius:24px!important;padding:16px 16px 14px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h{background:var(--dz-c20,color-mix(in srgb,var(--dz-a) 14%,#fff))!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-s{background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a,html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a h4,html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a .dz-av span{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a .dz-av b{background:#fff!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-carte h4{margin:0 0 8px!important;font-size:19px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sem{margin-top:8px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-jrs button{max-width:34px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h .dz-jrs button:not(.on):not(.x){background:#fff!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-jh{margin-top:10px!important;padding:10px 14px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h .dz-jh{background:#fff!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-adr{margin-top:6px!important;font-size:13px!important;line-height:1.4!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-btns{margin-top:10px!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-btns a{padding:11px 0!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sav{padding:3px 0;font-size:13.5px;line-height:1.3;gap:8px}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sav i{width:26px;height:26px}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-cond{margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
+html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-av{padding:3px 0;font-size:14px;line-height:1.4}
 /* 17/12 (Marie : « ça fait pas plusieurs blocs, ça fait genre un gros bloc gris » ; « Info pratique, on va prendre les blocs à cases ») :
    « Les blocs » remplace « Les lignes » : 3 blocs blancs bien séparés ; Bon à savoir en petites cases ; Avant votre rendez-vous = des cartes numérotées qu'on fait glisser */
 html[data-d3-horaires="blocs"]:not(#d3) .dz-i{gap:14px!important}
@@ -475,7 +496,7 @@ html:not(#d3) .ecran .dz-prof.dz-anim .dz-pf-g img{opacity:0;transform:scale(.92
 html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:none;transition:opacity .45s ease-out calc(var(--j) * 70ms),transform .6s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 70ms)}
 @media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-pile .dz-c,html:not(#d3) .ecran .dz-ev .dz-c{transition:opacity .2s}}`;
   /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
-  const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "profil", post: "profil" }, horaires: { lignes: "blocs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
+  const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "profil", post: "profil" }, horaires: { lignes: "blocs", defile: "couleurs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;
   const trois = () => {
     const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {}, essai = {};
     String(q.get("d3") || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (k && v) essai[k] = v; });
