@@ -2294,7 +2294,8 @@ else{
      (de faux prix ne s'affichent jamais devant ses clientes : prix affichés = vrais prix) */
   const prestaEx=!BR.prestations.length&&!location.search.includes("public");
   const PRS=prestaEx?[{nom:"Pose gel",prix:45,duree:90},{nom:"Remplissage",prix:35,duree:75},{nom:"Semi-permanent mains",prix:30,duree:45}]:BR.prestations;
-  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
+  /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
+  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>!(PRS[x.i]&&PRS[x.i].cachee===true));
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni","Uñas esculpidas","Nagelmodellage"],["f_semi","Semi-permanent","Gel polish","Semipermanente","Semipermanente","Gel-Lack"],["f_remp","Remplissages","Infills","Refill","Rellenos","Auffüllen"],["f_depo","Déposes","Removals","Rimozioni","Retirados","Ablösen"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure","Manicura y pedicura","Maniküre & Pediküre"],["f_art","Options","Extras","Extra","Extras","Extras"],["f_autre","Et aussi","Also","Inoltre","Y también","Außerdem"]];
   FAMILLES.forEach(([k,fr,en,it,es,de])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it;L.es[k]=es;L.de[k]=de});
   /* 23/11 (D109-D110) : les « petits plus » (chrome, strass, nail art…) ont leur famille, même règle que l'appli (LOGI_PRESTA.estPlus) */
@@ -2348,7 +2349,7 @@ else{
     Object.assign(L.it,{avisG:s?"recensioni "+s:"recensioni",avis:s?"Recensioni "+s:"Recensioni"});
     Object.assign(L.es,{avisG:s?"reseñas de "+s:"reseñas",avis:s?"Reseñas de "+s:"Reseñas"});Object.assign(L.de,{avisG:s?s+"-Bewertungen":"Bewertungen",avis:s?s+"-Bewertungen":"Bewertungen"})}
   Object.assign(DPLEIN,{nom:nomCourt(BR.nom,BR.ville),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
-    presta:familles(items),prestaEx,prestaVide:!BR.prestations.length,avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
+    presta:familles(items),prestaEx,prestaVide:!BR.prestations.some(p=>p&&p.cachee!==true),avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
     horaires:(BR.horaires||Array(7).fill(null)).map(h=>h?[heure(h.d),heure(h.f)]:null),   /* 14/12 (pause souple, sql/62) : la pause du midi bouge selon les rendez-vous, on n'écrit plus « 12 h – 14 h » : seulement l'ouverture */
     rue:BR.rue,cp:`${BR.cp} ${BR.ville}`.trim(),tel:BR.telephone||"",insta:BR.insta||(APERCU?"@votre.instagram":null),instaEx:!BR.insta&&APERCU,
     gps:BR.position?`${BR.position.latitude},${BR.position.longitude}`:"",
@@ -3536,7 +3537,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=titres1612"></script><script src="resa-simu.js?v=places1712"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=titres1612"></script><script src="resa-simu.js?v=cachee1712"></script><script src="legal-site.js?v=photo1012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=dz1212"><script src="ecrin-vivant.js?v=titres1612"></script>
 <script src="carte-cadeau-site.js?v=ruban1612"></script>
