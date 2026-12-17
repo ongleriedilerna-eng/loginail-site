@@ -150,3 +150,13 @@
 .feuille[data-part=charms] .f-plus{position:relative;margin-top:-40px;padding:0;pointer-events:none}
 .feuille[data-part=charms] .ch-bas{height:40px}
 .feuille[data-part=charms] .ch-bas>*{pointer-events:auto}
+
+/* 17/12 soir (Marie : « les termes, ils sont trop grands, on peut les mettre encore plus petits ; du coup ça passe moins haut ») :
+   charms et fond, le tri en plus petit */
+.feuille[data-part=charms] .seg,.feuille[data-part=fond] .seg{height:30px;border-radius:15px}
+.feuille[data-part=charms] .seg button,.feuille[data-part=fond] .seg button{font-size:13px;border-radius:13px}
+.feuille[data-part=charms] .seg i,.feuille[data-part=fond] .seg i{border-radius:13px}
+.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{gap:7px}
+.feuille[data-part=charms] .pas,.feuille[data-part=fond] .pas{height:28px;padding:0 11px;gap:6px;font-size:13px;border-radius:14px}
+.feuille[data-part=charms] .pas i,.feuille[data-part=fond] .pas i{width:12px;height:12px}
+.feuille[data-part=charms] .pastilles,.feuille[data-part=fond] .pastilles{gap:6px}
