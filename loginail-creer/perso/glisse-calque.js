@@ -42,10 +42,12 @@
 .lm-btn{visibility:hidden!important}
 /* 15/12 nuit (Marie : « un rond bizarre qui apparaît dans À propos ») : le bouton menu rond du site flottait en haut à droite, sous la coche */
 .lm-btn{display:none!important}
-.glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
+/* 17/12 (Marie : « il y a le trait blanc, après un trait noir, et après mon site ; faut qu'on l'enlève […] il est tout autour ») : la partie touchée avait un trait blanc DÉCOLLÉ
+   de 5 px + une ombre bleu-noir de 10 px qui remplissait l'espace entre les deux (= le trait noir, tout autour). Maintenant : trait blanc seul, à 3 px (l'espace garde la couleur du site) ; aucune ombre, aucun trait foncé. */
+.glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:3px;box-shadow:none!important}
 h1.glVise{border-radius:14px}
 .lgn-sticker.glVise{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22))!important}
-@keyframes glClin{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(28,43,75,0)}35%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 11px rgba(28,43,75,.22)}}
+@keyframes glClin{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(28,43,75,0)}35%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 4px rgba(28,43,75,0)}}
 @keyframes glClinC{0%,100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}35%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,.95))}}
 .glClin{animation:glClin .9s cubic-bezier(.2,.8,.2,1)!important}
 h1.glClin{border-radius:14px}
