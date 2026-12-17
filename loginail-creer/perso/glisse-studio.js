@@ -503,13 +503,9 @@
   let change = false, depart = null;
   try { depart = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
   const aChange = () => change || idx !== 0;
+  /* 17/12 (Marie : « pour garder ses changements, elle doit appuyer sur la flèche ») : la question du retour n'a plus que
+     « Abandonner » et « Continuer à modifier » ; pour garder, c'est le rond ✓ en haut (« J'ai fini »). */
   const sortir = () => { envoye = true; if (APPLI) envoie({ loginail: "enregistre", br: depart || {}, rien: 1 }); };
-  function garder() {
-    const C = API(cur); if (!C) return sortir();
-    const r = C.enregistre(); if (r !== true) { bulle(r === "plein" ? "Plus de place sur ce téléphone" : "Réessaie dans un instant"); return; }
-    let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
-    window.__enregistre = br; envoye = true; if (APPLI && br) envoie({ loginail: "enregistre", br });
-  }
   let animQu = null, qu = 0;
   function question(on) {
     $("voile").classList.toggle("on", on);
@@ -520,7 +516,6 @@
   }
   $("fini").addEventListener("click", () => enregistrer("C'est enregistré"));
   $("retour").addEventListener("click", () => { if (envoye) return; if (!prete || !aChange()) return sortir(); question(true); });
-  $("qGarder").addEventListener("click", () => { question(false); garder(); });
   $("qJeter").addEventListener("click", () => { question(false); sortir(); });
   $("qReste").addEventListener("click", () => question(false));
   $("voile").addEventListener("click", () => question(false));
