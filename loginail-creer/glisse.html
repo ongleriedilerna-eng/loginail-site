@@ -128,9 +128,8 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 #question p{margin:6px 0 16px;color:#5B6785;font-size:14.5px}
 #question button{display:block;width:100%;height:52px;border-radius:26px;font-weight:500;font-size:16.5px;transition:transform .12s}
 #question button:active{transform:scale(.97)}
-#qGarder{background:#1C2B4B;color:#fff}
-#qJeter{margin-top:8px;color:#B3261E;background:#F3F5F9}
-#qReste{margin-top:8px;height:44px!important;font-size:15px!important}
+#qJeter{color:#B3261E;background:#F3F5F9}
+#qReste{margin-top:8px;background:#1C2B4B;color:#fff}
 @media (prefers-reduced-transparency:reduce){#question .q-boite{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
@@ -168,7 +167,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
   </div>
   <input type="file" id="fichier" accept="image/*" hidden>
   <div id="voile"></div>
-  <div id="question" role="alertdialog" aria-modal="true" aria-labelledby="qTitre"><div class="q-boite"><h3 id="qTitre">Garder tes changements ?</h3><p>Ton site sera mis à jour.</p><button id="qGarder">Garder</button><button id="qJeter">Ne pas garder</button><button id="qReste">Continuer à modifier</button></div></div>
+  <div id="question" role="alertdialog" aria-modal="true" aria-labelledby="qTitre"><div class="q-boite"><h3 id="qTitre">Abandonner tes changements ?</h3><p>Pour les garder, touche le rond ✓ en haut.</p><button id="qJeter">Abandonner</button><button id="qReste">Continuer à modifier</button></div></div>
   <div class="bulle" id="bulle"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.6 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="bulleTxt">C'est enregistré</span></div>
 </div>
 <script src="perso/looks-marie.js?v=1512n"></script>

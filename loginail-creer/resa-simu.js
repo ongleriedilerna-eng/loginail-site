@@ -247,7 +247,13 @@
      appli › Mon site › Mes réservations › Mes mois ouverts → BR.moisFermes = ["2027-01", …]. Un mois fermé : aucun jour proposé,
      une phrase à la place ; le serveur refuse aussi (sql/60, « mois ferme »). Relu au serveur à chaque ouverture (lire_site). */
   const cleMois = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-  const moisFerme = d => Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d));
+  /* 17/12 (Marie : « février doit s'ouvrir automatiquement 2-3 semaines à l'avance ») — LA MÊME RÈGLE dans l'appli (mes-reservations.js)
+     et au serveur (sql/75) : un mois s'ouvre tout seul 21 jours avant son 1er jour (février le 11 janvier), sauf si la pro l'a fermé (moisFermes) ;
+     elle peut l'ouvrir plus tôt (moisOuverts) ; moisAuto === false → tout est ouvert sauf ses mois fermés (comme avant). */
+  const ouvreLeMois = d => new Date(d.getFullYear(), d.getMonth(), 1 - 21);
+  const moisAttente = d => BR.moisAuto !== false && !(Array.isArray(BR.moisOuverts) && BR.moisOuverts.includes(cleMois(d)))
+    && auj0() < ouvreLeMois(d);
+  const moisFerme = d => (Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d))) || moisAttente(new Date(d.getFullYear(), d.getMonth(), 1));
   const debutMoisV = m => { const a = new Date(); return new Date(a.getFullYear(), a.getMonth() + m, 1); };
   const auj0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const moisDe = date => { const a = new Date(); return (date.getFullYear() - a.getFullYear()) * 12 + date.getMonth() - a.getMonth(); };
@@ -387,7 +393,9 @@
       if (moisFerme(debutMoisV(moisV))) { let k = moisV + 1; while (k <= NMOIS && moisFerme(debutMoisV(k))) k++;
         rf.innerHTML = tete + carte() + `<div class="kick">${pas(2)}</div><h2>Le jour et l’heure</h2>
         <div class="mo"><button data-mo="-1" aria-label="Mois d’avant"${moisV > 0 ? "" : " disabled"}>‹</button><b aria-live="polite">${nomMoisV(moisV)}</b><button data-mo="1" aria-label="Mois d’après"${moisV < NMOIS ? "" : " disabled"}>›</button></div>
-        <div class="complet mferme"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ne sont pas encore ouvertes</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
+        <div class="complet mferme"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ${(() => { const d0 = debutMoisV(moisV), o = ouvreLeMois(d0);
+          return !(Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d0))) && moisAttente(d0)
+            ? "ouvrent le " + (o.getDate() === 1 ? "1er" : o.getDate()) + " " + o.toLocaleDateString("fr-FR", { month: "long" }) : "ne sont pas encore ouvertes"; })()}</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
         rf._mo = moisV; rf._P = []; return; }
       const P = prochains(), sl = rf._mo === moisV ? (rf.querySelector(".jours") || {}).scrollLeft || 0 : 0;
       const ici = place && !place.tout && cle(jourChoisi.date) === place.cle;
@@ -448,7 +456,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.resaClientes = b.resaClientes === true;
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true;
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
