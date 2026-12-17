@@ -264,7 +264,7 @@
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok || p.classList.contains("vide")) continue; p.dataset.ok = 1;
       p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
-  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(190 + cel * 2); };
+  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(198 + cel * 2); };
   const pagesAvance = () => { pagesCharms(); pagesFonds(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
@@ -380,7 +380,7 @@
     r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
-  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(189 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
+  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(197 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;

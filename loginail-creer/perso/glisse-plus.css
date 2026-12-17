@@ -151,12 +151,15 @@
 .feuille[data-part=charms] .ch-bas{height:40px}
 .feuille[data-part=charms] .ch-bas>*{pointer-events:auto}
 
-/* 17/12 soir (Marie : « les termes, ils sont trop grands, on peut les mettre encore plus petits ; du coup ça passe moins haut ») :
-   charms et fond, le tri en plus petit */
-.feuille[data-part=charms] .seg,.feuille[data-part=fond] .seg{height:30px;border-radius:15px}
-.feuille[data-part=charms] .seg button,.feuille[data-part=fond] .seg button{font-size:13px;border-radius:13px}
-.feuille[data-part=charms] .seg i,.feuille[data-part=fond] .seg i{border-radius:13px}
-.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{gap:7px}
-.feuille[data-part=charms] .pas,.feuille[data-part=fond] .pas{height:28px;padding:0 11px;gap:6px;font-size:13px;border-radius:14px}
-.feuille[data-part=charms] .pas i,.feuille[data-part=fond] .pas i{width:12px;height:12px}
-.feuille[data-part=charms] .pastilles,.feuille[data-part=fond] .pastilles{gap:6px}
+/* 17/12 soir (Marie : « les termes trop grands », puis « il faudrait qu'on mette la même taille que Apple, tout simplement ») :
+   le sélecteur à deux choix d'Apple = 32 px de haut, texte 13 px (le choisi un peu plus gras) ; les pastilles à la même hauteur ;
+   la zone de toucher reste de 44 px (règle Apple), invisible */
+.feuille[data-part=charms] .seg,.feuille[data-part=fond] .seg{height:32px;border-radius:16px}
+.feuille[data-part=charms] .seg button,.feuille[data-part=fond] .seg button{font-size:13px;border-radius:14px}
+.feuille[data-part=charms] .seg button.on,.feuille[data-part=fond] .seg button.on{font-weight:600}
+.feuille[data-part=charms] .seg i,.feuille[data-part=fond] .seg i{border-radius:14px}
+.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{gap:8px}
+.feuille[data-part=charms] .pastilles,.feuille[data-part=fond] .pastilles{gap:6px;padding-top:6px;padding-bottom:6px;margin-top:-6px;margin-bottom:-6px}
+.feuille[data-part=charms] .pas,.feuille[data-part=fond] .pas{position:relative;height:32px;padding:0 12px;gap:6px;font-size:13px;border-radius:16px}
+.feuille[data-part=charms] .pas::before,.feuille[data-part=fond] .pas::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;bottom:-6px}
+.feuille[data-part=charms] .pas i,.feuille[data-part=fond] .pas i{width:14px;height:14px}
