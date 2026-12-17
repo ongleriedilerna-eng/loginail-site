@@ -269,6 +269,9 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
       if(box)Object.assign(BR,{style:box._st>3?1:box._st,epure:box._st===4,coffin:box._st===5,arrondi:box._st===6,couleur:box._c,mode:box._m});
       Object.assign(BR,window.__pzEtat?__pzEtat():{},${JSON.stringify(plus)});
       try{localStorage.setItem("loginail-brouillon",JSON.stringify(BR));return true}catch(e){return "plein"}})()`); };
+  /* 17/12 (Marie : « plus de place sur ce téléphone ») : la mémoire de la page est pleine (trop de photos écrites en texte) →
+     son site, tel qu'il est à l'écran, part QUAND MÊME à l'appli, qui range ses photos dans le coffre (photos-coffre.js de l'appli) */
+  C.brouillon = () => { try { const t = evalW("JSON.stringify(BR)"); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
 
   /* ---- départ ---- */
   const fr = document.getElementById("site");

@@ -489,11 +489,11 @@
   function enregistrer(msg) {
     if (!prete || envoye) return;
     const C = API(cur); if (!C) return;
-    const r = C.enregistre();
-    if (r === "plein") { bulle("Plus de place sur ce téléphone"); return; }
-    if (r !== true) { bulle("Réessaie dans un instant"); return; }
+    const r = C.enregistre(), plein = r === "plein" && APPLI && C.brouillon && C.brouillon();
+    if (r === "plein" && !plein) { bulle("Plus de place sur ce téléphone"); return; }
+    if (r !== true && !plein) { bulle("Réessaie dans un instant"); return; }
     bulle(msg);
-    let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+    let br = plein || null; if (!br) try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
     window.__enregistre = br;
     if (APPLI && br) { envoye = true; setTimeout(() => envoie({ loginail: "enregistre", br }), 650); }
   }
@@ -506,8 +506,10 @@
   const sortir = () => { envoye = true; if (APPLI) envoie({ loginail: "enregistre", br: depart || {}, rien: 1 }); };
   function garder() {
     const C = API(cur); if (!C) return sortir();
-    const r = C.enregistre(); if (r !== true) { bulle(r === "plein" ? "Plus de place sur ce téléphone" : "Réessaie dans un instant"); return; }
-    let br = null; try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
+    /* 17/12 : mémoire de la page pleine → son site part quand même à l'appli (qui range les photos dans le coffre) */
+    const r = C.enregistre(), plein = r === "plein" && APPLI && C.brouillon && C.brouillon();
+    if (r !== true && !plein) { bulle(r === "plein" ? "Plus de place sur ce téléphone" : "Réessaie dans un instant"); return; }
+    let br = plein || null; if (!br) try { br = JSON.parse(localStorage.getItem("loginail-brouillon")); } catch (e) {}
     window.__enregistre = br; envoye = true; if (APPLI && br) envoie({ loginail: "enregistre", br });
   }
   let animQu = null, qu = 0;
