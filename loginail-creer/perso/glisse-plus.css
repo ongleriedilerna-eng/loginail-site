@@ -96,9 +96,48 @@
 /* À propos : sa photo à replacer au doigt */
 .cadreMoi{margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14);touch-action:none;cursor:grab}
 .cadreMoi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-/* son site sans charm : « + Charms » en bas à droite (petit, pour ne pas cacher son bouton Réserver) */
-.pil{position:absolute;right:14px;bottom:calc(var(--sb) + 14px);z-index:20;display:flex;align-items:center;gap:7px;height:44px;padding:0 18px 0 14px;border-radius:22px;
-  color:var(--a-fonce);font-weight:500;font-size:15px;transform:translateY(12px) scale(.96);opacity:0;pointer-events:none;
-  transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;visibility:hidden;white-space:nowrap}
-.pil.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.pil:active{transform:scale(.95)}
+/* 17/12 (D328) : le rond Charms qu'on déplace ; caché quand une fenêtre du bas est ouverte */
+.rondCh{position:absolute;left:0;top:0;z-index:20;width:56px;height:56px;border-radius:50%;background:var(--a-fonce);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(28,43,75,.32),0 0 0 2px rgba(255,255,255,.9);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;will-change:transform}
+.rondCh.on{opacity:1;visibility:visible;transition:opacity .2s}
+.rondCh .in{display:flex;transition:transform .12s cubic-bezier(.2,.8,.2,1)}
+.rondCh.appui .in{transform:scale(.88)}
+#ecran.edite .rondCh{opacity:0;pointer-events:none}
+
+/* 17/12 (D328) : « Ton fond » trié par thème ou par couleur ; pastilles qui glissent ; carrés arrondis 4 × 2 par page */
+.feuille[data-part=fond] .f-aide{display:none}
+.pastilles{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin:0 -20px;padding:2px 20px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}
+.pastilles::-webkit-scrollbar{display:none}
+.pas{flex:none;display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;background:var(--a-clair);color:var(--a-fonce);font-size:14px;font-weight:500;white-space:nowrap;
+  transition:background-color .18s,color .18s,transform .12s cubic-bezier(.2,.8,.2,1)}
+.pas:active{transform:scale(.94)}
+.pas.on{background:var(--a-fonce);color:#fff}
+.pas i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(28,43,75,.18)}
+.pas.on i{box-shadow:0 0 0 1.5px #fff}
+.rangee.pg.f8 .page{gap:10px}
+.rangee.pg.f8 .page.vide{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--a-doux);font-size:14.5px}
+.f8 .vis.v-fond{width:100%;height:auto;aspect-ratio:1;border-radius:18px}
+@media (prefers-reduced-motion:reduce){.pas,.pdots i{transition:none}}
+
+/* 17/12 (D328) : Tes réalisations en grand, « Tes photos » */
+.feuille.real-flex{display:flex;flex-direction:column}
+.feuille.real-flex>*{flex:none}
+#realPhotos{display:none}
+.feuille.real-grand #realPhotos{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px calc(var(--sb) + 20px)}
+.feuille.real-grand #fPlus{display:none}
+#realPhotos h5{margin:6px 2px 10px;font:700 17px/22px 'General Sans',Jost,sans-serif;letter-spacing:-.01em;color:var(--a-fonce)}
+#realPhotos h5 span{font:500 14px Jost,sans-serif;color:var(--a-doux);margin-left:6px}
+.rp-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--a-clair);transition:transform .12s cubic-bezier(.2,.8,.2,1)}
+.rp img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.rp .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(28,43,75,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
+.rp .x::before{content:"";position:absolute;inset:-8px}
+.rp.plus{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:var(--a-fonce);font-size:13.5px;font-weight:500;border:1.5px dashed var(--a-trait);background:#fff}
+.rp.plus:active{transform:scale(.95)}
+/* « Photo enlevée » + Annuler, 4 secondes */
+.annule{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 18px);z-index:61;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:22px;white-space:nowrap;
+  box-shadow:0 8px 28px rgba(28,43,75,.22);font-size:15px;font-weight:500;color:var(--a-fonce);transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.annule.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.annule button{height:36px;padding:0 16px;border-radius:18px;background:var(--a-acc);color:#fff;font:inherit;font-size:14.5px}

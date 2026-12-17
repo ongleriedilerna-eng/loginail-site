@@ -129,7 +129,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   /* ---- les choix d'une partie ---- */
   C.ECRITURES = ["manuscrite", "chic", "pinup", "bonbon", "seventies", "y2k", "gothique", "calligraphie", "feminine", "feutre"];   /* D127, dans cet ordre */
   /* 15/12 soir (Marie : « il faut qu'on puisse voir huit écritures, 4 en haut, 4 en bas, et on swipe ») : après les 10 de D127, les 27 choisies par Marie le 28/11 (ecritures-27.html) */
-  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe"].filter(k => !C.ECRITURES.includes(k)));
+  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe", "elegante"].filter(k => !C.ECRITURES.includes(k)));   /* 17/12 (D328) : + Élégante (Italiana) = 32, 4 pages pleines de 8 */
   C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
     const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
     return l.map(k => [k, noms[k], P.famille(k)]); };
@@ -263,6 +263,15 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     const cls = ({ real: "e-real", moi: "e-moi", salon: "e-salon" })[quoi];
     await garde(() => resteSur(cls, () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
     return L.length; };
+
+  /* ---- 17/12 (D328) : « Tes photos » de la fenêtre Tes réalisations en grand : la liste, en enlever une, la remettre (« Annuler ») ----
+     la photo du haut (BR.principale) et celle du salon (BR.salon) ne sont pas proposées : on ne les enlève jamais par erreur */
+  const redessinePhotos = () => garde(() => resteSur("e-real", () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
+  C.photosReal = () => { try { return JSON.parse(evalW("JSON.stringify((BR.photos||[]).map((p,i)=>({i,url:p&&p.url})).filter(x=>x.url&&x.i!==(BR.principale||0)&&x.i!==BR.salon))") || "[]"); } catch (e) { return []; } };
+  C.enlevePhoto = async i => { const ok = evalW(`(()=>{const i=${+i},p=(BR.photos||[])[i];if(!p||i===(BR.principale||0)||i===BR.salon)return 0;window.__photoEnlevee={i,p,pr:BR.principale,sa:BR.salon};BR.photos.splice(i,1);if(BR.principale>i)BR.principale--;if(BR.salon!=null&&BR.salon>i)BR.salon--;return 1})()`);
+    if (ok) await redessinePhotos(); return !!ok; };
+  C.remetPhoto = async () => { const ok = evalW("(()=>{const t=window.__photoEnlevee;if(!t)return 0;BR.photos.splice(t.i,0,t.p);BR.principale=t.pr;BR.salon=t.sa;window.__photoEnlevee=null;return 1})()");
+    if (ok) await redessinePhotos(); return !!ok; };
 
   /* ---- 16/12 soir : son texte « À propos » (BR.presentation, le même que « À propos de moi » dans l'appli), changé sous ses yeux ---- */
   C.texteMoi = () => evalW("BR.presentation||''") || "";

@@ -212,15 +212,58 @@
     ["hsans", "Sans cadre", '<b style="left:0;right:0;top:0;height:56%;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)"></b><i></i>']];
   let ENLEVES = [];
   fetch("perso/d127.js?v=2611a").then(r => r.text()).then(t => { const m = t.match(/FONDS_ENLEVES_NOMS\s*=\s*(\[[\s\S]*?\]);/); if (m) ENLEVES = JSON.parse(m[1]); }).catch(() => {});
-  let listeFonds = null;
-  function fondsProposes(C) {
-    if (listeFonds) return listeFonds;
+  /* 17/12 (D328, Marie : « le temps de chercher un fond, c'est trop long […] simple, rapide, efficace ») : « Ton fond » s'ouvre directement sur
+     « Par thème | Par couleur » + une rangée de pastilles ; on touche, les fonds se trient tout de suite ; carrés arrondis, 4 × 2 par page, à glisser */
+  const THEMES_F = ["Qui bougent", "Élégants", "Tout rose", "Mignons", "Douceur", "Y2K", "Dark", "Bohème", "Vintage", "Mer", "Animaux", "Fêtes", "Rock", "Couleur simple", "Nouveaux"];
+  const COULS_F = [["rose", "Rose", "#F4AFC8"], ["rouge", "Rouge", "#C9403F"], ["nude", "Nude", "#E6CDB7"], ["marron", "Marron", "#8A5A3B"], ["jaune", "Jaune", "#F5D36E"],
+    ["vert", "Vert", "#9CC596"], ["bleu", "Bleu", "#8DBDEB"], ["violet", "Violet", "#B49CEB"], ["blanc", "Blanc", "#FFFFFF"], ["noir", "Noir", "#1E1C1B"]];
+  const RANG_F = Object.fromEntries(COULS_F.map((c, i) => [c[0], i]));
+  /* ceux que la couleur moyenne range mal (un zèbre noir et blanc n'est pas « nude », un vichy bleu pâle n'est pas « blanc ») */
+  const CORR_F = { "Vichy bleu et fleurs": "bleu", "Vichy bleu et cœurs": "bleu", "Zèbre": "noir", "Zèbre peint": "noir", "Vache noire et blanche": "noir",
+    "Zèbre chocolat": "marron", "Vache marron peluche": "marron", "Cerises vichy": "rouge", "Cerises qui tombent sur vichy": "rouge", "Vichy rouge": "rouge", "Fraises sur vichy rouge": "rouge" };
+  function hslF(hex) { const n = parseInt(String(hex || "#888888").replace("#", ""), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sa = 0;
+    if (d) { sa = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+    return [h, sa, l]; }
+  function familleF(n) { if (CORR_F[n]) return CORR_F[n]; const hex = (window.TEINTES_FONDS || {})[n]; if (!hex) return null; const [h, sa, l] = hslF(hex);
+    if (l < 0.2) return "noir"; if (sa < 0.16) return l > 0.86 ? "blanc" : l < 0.32 ? "noir" : "nude"; if (l > 0.93) return "blanc";
+    if (h >= 345 || h < 12) return l > 0.62 ? "rose" : l < 0.3 ? "marron" : "rouge";
+    if (h < 40) return l < 0.42 ? "marron" : (sa > 0.75 && l < 0.6) ? "rouge" : "nude";
+    if (h < 68) return l < 0.38 ? "marron" : "jaune"; if (h < 170) return "vert"; if (h < 252) return "bleu"; if (h < 295) return "violet"; return l < 0.3 ? "violet" : "rose"; }
+  const triF = { par: "theme", theme: null, coul: null };
+  let listesF = null, fondsListe = [];
+  function listesFonds(C) { if (listesF) return listesF;
     const F = C.fonds(), ix = {}; F.forEach((f, i) => ix[f[0]] = i);
     const ok = n => n in ix && !ENLEVES.includes(n) && !((F[ix[n]][3] || []).includes("Phrases"));
-    const l = []; const ajoute = n => { if (ok(n) && !l.includes(n)) l.push(n); };
-    (window.VEDETTES_FONDS || []).forEach(ajoute); LOOKS.forEach(L => ajoute(L.f)); F.forEach(f => l.length < 90 && ajoute(f[0]));
-    return (listeFonds = l.map(n => [n, ix[n]]));
-  }
+    const l = [], vu = new Set(), ajoute = n => { if (ok(n) && !vu.has(n)) { vu.add(n); l.push(n); } };
+    (window.VEDETTES_FONDS || []).forEach(ajoute); LOOKS.forEach(L => ajoute(L.f));
+    const te = n => hslF((window.TEINTES_FONDS || {})[n]);
+    F.map(f => f[0]).filter(n => ok(n) && !vu.has(n)).sort((a, b) => te(a)[0] - te(b)[0] || te(b)[2] - te(a)[2]).forEach(ajoute);
+    const theme = l.map(n => ({ n, i: ix[n], th: F[ix[n]][3] || [], c: familleF(n) }));
+    const coul = theme.slice().sort((a, b) => (RANG_F[a.c] ?? 99) - (RANG_F[b.c] ?? 99) || te(b.n)[2] - te(a.n)[2]);
+    const presents = new Set(); theme.forEach(x => x.th.forEach(t => presents.add(t)));
+    /* une liste faite avant que tout soit chargé (d127, teintes) n'est pas gardée */
+    const complet = ENLEVES.length && window.TEINTES_FONDS;
+    const r = { theme, coul, themes: THEMES_F.filter(t => presents.has(t)) }; if (complet) listesF = r; return r; }
+  const barreFonds = C => { const L = listesFonds(C);
+    const pas = triF.par === "theme"
+      ? [`<button class="pas${!triF.theme ? " on" : ""}" data-f="">Tous</button>`].concat(L.themes.map(t => `<button class="pas${triF.theme === t ? " on" : ""}" data-f="${esc(t)}">${esc(t)}</button>`))
+      : [`<button class="pas${!triF.coul ? " on" : ""}" data-f=""><i style="background:conic-gradient(#F4AFC8,#C9403F,#F5D36E,#9CC596,#8DBDEB,#B49CEB,#F4AFC8)"></i>Toutes</button>`]
+        .concat(COULS_F.map(([k, nom, c]) => `<button class="pas${triF.coul === k ? " on" : ""}" data-f="${k}"><i style="background:${c}"></i>${nom}</button>`));
+    return `<div class="seg${triF.par === "coul" ? " droite" : ""}" role="tablist"><button class="${triF.par === "theme" ? "on" : ""}" data-pf="theme">Par thème</button><button class="${triF.par === "coul" ? "on" : ""}" data-pf="coul">Par couleur</button><i></i></div><div class="pastilles" id="pastF">${pas.join("")}</div>`; };
+  function remplirFonds(C, anime, versSel) { const r = $("rangee"), L = listesFonds(C), f0 = C.capture().f;
+    fondsListe = (triF.par === "theme" ? L.theme : L.coul).filter(x => triF.par === "theme" ? (!triF.theme || x.th.includes(triF.theme)) : (!triF.coul || x.c === triF.coul));
+    const nb = Math.max(1, Math.ceil(fondsListe.length / 8));
+    r.innerHTML = fondsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">Aucun fond ici</div></div>`;
+    let k0 = 0; if (versSel) { const i = fondsListe.findIndex(x => x.n === f0); if (i > 0) k0 = Math.floor(i / 8); }
+    pk = k0; if (animP) { animP.stop(); animP = null; } poseP(-k0 * largP()); points(); pagesFonds();
+    if (anime && !moinsAnim) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); }
+  /* les carrés se dessinent page par page, juste avant d'arriver (des centaines de fonds animés d'un coup = trop lourd) */
+  function pagesFonds() { const r = $("rangee"); if (edition !== "fond" || !r.classList.contains("f8")) return; const C = API(cur); if (!C) return;
+    const f0 = C.capture().f, pg = r.querySelectorAll(".page");
+    for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok || p.classList.contains("vide")) continue; p.dataset.ok = 1;
+      p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
+  const pagesAvance = () => { pagesCharms(); pagesFonds(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
     moi: "À propos", salon: "Ton salon" };
@@ -228,7 +271,7 @@
     real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les couleurs de ton site",
     carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent", moi: "Quelques mots sur toi", salon: "La photo de ton salon" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
-  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 296, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
+  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 376, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
   /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
@@ -239,20 +282,21 @@
   const pages = () => $("rangee").querySelectorAll(".page").length;
   const largP = () => $("rangee").clientWidth || 1;
   function poseP(x) { px = x; const p = $("rangee").querySelector(".pistes"); if (p) p.style.transform = "translate3d(" + x + "px,0,0)"; }
-  function allerP(k, v) { const n = pages(); k = Math.max(0, Math.min(n - 1, k)); pk = k; majPoints(); pagesCharms();
+  function allerP(k, v) { const n = pages(); k = Math.max(0, Math.min(n - 1, k)); pk = k; majPoints();
     if (animP) { animP.stop(); animP = null; } const vers = -k * largP();
-    if (moinsAnim || v === null) { poseP(vers); return; }
-    animP = Ressort({ de: px, vers, v: v || 0, reponse: 0.34, amort: 1, prec: 0.4, maj: poseP, fin: () => { animP = null; } }); }
+    if (moinsAnim || v === null) { poseP(vers); pagesAvance(); return; }
+    /* 17/12 (D328, « hyper fluide pour le fond ») : la page d'après se prépare quand la page est arrivée, jamais pendant qu'elle glisse */
+    animP = Ressort({ de: px, vers, v: v || 0, reponse: 0.34, amort: 1, prec: 0.4, maj: poseP, fin: () => { animP = null; pagesAvance(); } }); }
   /* 17/12 : plus de 9 pages (les charms) = « 3 / 78 » au lieu d'une rangée de points */
   /* 17/12 soir (Marie : « un tiret avec plein de points, pour voir ce qu'il y a après ») : toujours le tiret et les points ;
-     au-delà de 9 pages, 9 points qui suivent (ceux du bord plus petits = il y en a encore après), comme sur l'iPhone */
+     au-delà de 7 pages, 7 points qui suivent (ceux du bord plus petits = il y en a encore après), comme sur l'iPhone */
   function points() { const pd = $("pdots"), nb = $("rangee").classList.contains("pg") ? pages() : 0;
-    pd.innerHTML = nb > 1 ? Array.from({ length: Math.min(nb, 9) }, () => "<i></i>").join("") : ""; majPoints(); }
+    pd.innerHTML = nb > 1 ? Array.from({ length: Math.min(nb, 7) }, () => "<i></i>").join("") : ""; majPoints(); }
   function majPoints() { const pd = $("pdots"), n = pages(), l = [...pd.children];
-    const d = n > 9 ? Math.max(0, Math.min(n - 9, pk - 4)) : 0;
+    const d = n > 7 ? Math.max(0, Math.min(n - 7, pk - 3)) : 0;   /* D328 : 7 points qui glissent */
     l.forEach((x, i) => { const p = d + i; x.classList.toggle("on", p === pk);
-      x.classList.toggle("petit", n > 9 && p !== pk && ((i === 0 && d > 0) || (i === 8 && d + 9 < n)));
-      x.classList.toggle("moyen", n > 9 && p !== pk && ((i === 1 && d > 0) || (i === 7 && d + 9 < n))); }); }
+      x.classList.toggle("petit", n > 7 && p !== pk && ((i === 0 && d > 0) || (i === 6 && d + 7 < n)));
+      x.classList.toggle("moyen", n > 7 && p !== pk && ((i === 1 && d > 0) || (i === 5 && d + 7 < n))); }); }
   $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
   $("rangee").addEventListener("pointerdown", e => {
     if (!$("rangee").classList.contains("pg") || gp) return;
@@ -268,7 +312,7 @@
     if (gp.mode !== "h") return;
     const W = largP(), mini = -(pages() - 1) * W; let x = gp.p0 + (e.clientX - gp.x0);
     if (x > 0) x = elastique(x, W); else if (x < mini) x = mini + elastique(x - mini, W);
-    poseP(x); if (!gp.vu) { gp.vu = 1; pagesCharms(); }
+    poseP(x); if (!gp.vu) { gp.vu = 1; pagesAvance(); }
   });
   const finP = (e, annule) => {
     if (!gp || e.pointerId !== gp.id) return; const g0 = gp; gp = null; if (g0.mode !== "h") return;
@@ -369,6 +413,7 @@
         fPlus = '<button class="btn-plein" id="autrePhoto"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer de photo</button>'; }   /* 17/12 (Marie : « le bouton changer de photo, il se voit pas assez ») */
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
+        if (part === "real") { $("fAide").textContent = "Monte la fenêtre pour voir tes photos"; }
         if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
@@ -385,17 +430,16 @@
       else if (part === "charms") { r.classList.add("pg", "ch7"); if (catCh === "poses" && !C.poses().length) catCh = "tous";
         $("fSeg").innerHTML = ongletsCharms(C); $("fAide").textContent = "";
         fPlus = `<div class="ch-bas"><span id="chCompte"></span><button class="btn-lien" id="toutEffacer">Effacer tous les charms</button></div>`; }
-      else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
-        if (i0 >= 0) l.unshift([f0, i0]);   /* le sien en premier */
-        h = l.map(([n, i]) => choix(n === f0, n, ["v-fond", C.vignetteFond(i)])).join("");
-        /* 15/12 soir : son site sans aucun charm = rien à toucher pour les charms → le chemin est ici */
-        if (!C.poses().length) fPlus = '<button class="btn-clair" id="versCharms">Ajouter des charms</button>'; }
+      else if (part === "fond") { r.classList.add("pg", "f8"); $("fSeg").innerHTML = barreFonds(C); $("fAide").textContent = ""; }   /* D328 : plus de « Ajouter des charms » ici (le rond Charms est toujours là) */
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
     $("fPlus").innerHTML = fPlus;
+    /* D328 : Tes réalisations, en grand ou non */
+    if (part === "real") { realBase = feuille.offsetHeight; if (realG) { feuille.classList.add("real-flex", "real-grand"); feuille.style.height = realHautG() + "px"; $("fAide").textContent = "Comment tes photos s'affichent"; realPhotos(); } }
+    else { realG = false; feuille.classList.remove("real-flex", "real-grand"); }
     if (part === "charms") { feuille.style.height = `calc(${hautCharms()}px + var(--sb))`; aideCharms(C); remplirCharms(C);
       const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
-    if (part === "fond" && fPlus) feuille.style.height = "calc(350px + var(--sb))";
+    if (part === "fond") { remplirFonds(C, false, true); const pf = $("pastF"), on = pf && pf.querySelector(".on"); if (on) pf.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
     r.scrollLeft = 0; r.scrollTop = 0;
     /* on arrive sur la page de ce qui est choisi (posée d'un coup, sans glisser) */
     const s = r.querySelector(".sel");
@@ -408,6 +452,12 @@
     const th = e.target.closest(".theme"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }
       else { if (th.dataset.t === catCh) return; catCh = th.dataset.t; }
       $("themes").querySelectorAll(".theme").forEach(b => b.classList.toggle("on", b === th)); const C = API(cur); if (C) remplirCharms(C); return; }
+    const sf = e.target.closest(".seg button[data-pf]"); if (sf) { if (sf.dataset.pf === triF.par) return; triF.par = sf.dataset.pf; const C = API(cur); if (!C) return;
+      $("fSeg").innerHTML = barreFonds(C); remplirFonds(C, true, false); return; }
+    const pf = e.target.closest("#pastF .pas"); if (pf) { const k = pf.dataset.f || null; if (triF.par === "theme") triF.theme = k; else triF.coul = k;
+      $("pastF").querySelectorAll(".pas").forEach(x => x.classList.toggle("on", x === pf));
+      const p = $("pastF"), x = pf.offsetLeft - (p.clientWidth - pf.offsetWidth) / 2; p.scrollTo({ left: Math.max(0, x), behavior: moinsAnim ? "auto" : "smooth" });
+      const C = API(cur); if (C) remplirFonds(C, true, false); return; }
     const ok = e.target.closest(".seg button[data-k]"); if (ok) { if (ok.dataset.k === ongletCh) return; ongletCh = ok.dataset.k; const C = API(cur); if (!C) return;
       if (ongletCh === "theme" && catCh === "poses" && !C.poses().length) catCh = "tous";
       $("fSeg").innerHTML = ongletsCharms(C); remplirCharms(C); const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
@@ -422,7 +472,7 @@
   let geoQ = null;
   function geoEdition() {
     if (geoQ) return geoQ;
-    const H = ecran.clientHeight, fh = feuille.offsetHeight;
+    const H = ecran.clientHeight, fh = edition === "real" && realBase && feuille.offsetHeight > realBase ? realBase : feuille.offsetHeight;
     const haut = (parseFloat(getComputedStyle($("haut")).top) || 8) + 2;
     const s = Math.min(0.8, (H - fh - haut - 12) / H);
     return { s, ty: haut, fh };
@@ -436,14 +486,13 @@
     scene.style.transform = tr; ombre.style.transform = tr; ombre.style.opacity = Math.min(1, q);
     feuille.style.transform = "translate3d(0," + ((1 - Math.min(1, q)) * (geo.fh + 30) - Math.max(0, q - 1) * 30 + (geo.dec || 0)) + "px,0)";
     $("haut").style.opacity = Math.max(0, 1 - q * 1.6);
-    $("plusCh").style.opacity = Math.max(0, 1 - q * 1.6); if (q < 0.001) majPlus();
     $("haut").style.pointerEvents = q > 0.5 ? "none" : "";
   }
   let qVers = 0;
   function allerQ(vers, v) {
     if (animQ) animQ.stop(); if (animH) { animH.stop(); animH = null; } qVers = vers; geoQ = null; geoQ = geoEdition();
     const pause = on => { const C = API(cur); if (C && C.pause) C.pause(on); };
-    const fini = () => { geoQ = null; pause(false); if (!vers) { edition = null; viser(false); } else viser(true); };
+    const fini = () => { geoQ = null; pause(false); if (!vers) { edition = null; realG = false; viser(false); } else viser(true); };
     pause(true);
     if (moinsAnim) { q = vers; rendreQ(); fini(); return; }
     /* 16/12 soir : la partie touchée s'entoure quand la fenêtre est arrivée (avant : pendant, ça redessinait son site à chaque image) */
@@ -466,10 +515,72 @@
       maj: t => { geoQ = { s: g0.s + (g1.s - g0.s) * t, ty: g1.ty, fh: g1.fh, dec: baisse ? (g0.fh - g1.fh) * t : (g1.fh - g0.fh) * (1 - t) }; rendreQ(); },
       fin: () => { animH = null; if (baisse) feuille.style.height = h1; geoQ = null; rendreQ(); viser(true); } }); }
   let animH = null;
+  /* ---------- 17/12 (D328) : Tes réalisations en grand ----------
+     Marie : tirer la fenêtre vers le haut avec le pouce = elle s'ouvre en grand ; en bas « Tes photos » (une croix pour enlever, un carré « + Ajouter ») ;
+     enlever = bulle « Photo enlevée » avec « Annuler » 4 s (ne jamais faire perdre une photo par erreur) */
+  let realG = false, realBase = 0, animRe = null;
+  const realHautG = () => Math.round(ecran.clientHeight * 0.86);
+  function realHauteur(h) { feuille.style.height = Math.round(h) + "px"; const grand = h > realBase + 4;
+    if (grand && !feuille.classList.contains("real-flex")) { feuille.classList.add("real-flex", "real-grand"); realPhotos(); }
+    else if (!grand && feuille.classList.contains("real-flex")) feuille.classList.remove("real-flex", "real-grand"); }
+  function realVers(h, v) { if (animRe) { animRe.stop(); animRe = null; }
+    const fini = () => { animRe = null; realG = h > realBase + 4; if (!realG) feuille.style.height = `calc(${HAUTEURS.real}px + var(--sb))`; else realHauteur(h);
+      $("fAide").textContent = realG ? "Comment tes photos s'affichent" : "Monte la fenêtre pour voir tes photos"; };
+    if (moinsAnim) { realHauteur(h); return fini(); }
+    animRe = Ressort({ de: feuille.offsetHeight, vers: h, v: v || 0, reponse: 0.36, amort: 1, prec: 0.5, maj: realHauteur, fin: fini }); }
+  const ICX = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+  function realPhotos() { let b = $("realPhotos"); if (!b) { b = document.createElement("div"); b.id = "realPhotos"; $("fPlus").insertAdjacentElement("beforebegin", b); }
+    const C = API(cur), l = C && C.photosReal ? C.photosReal() : [];
+    b.innerHTML = `<h5>Tes photos<span>${l.length}</span></h5><div class="rp-grille"><button class="rp plus" id="rpPlus"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter</button>`
+      + l.map(x => `<div class="rp" data-i="${x.i}"><img src="${esc(x.url)}" alt="" draggable="false" decoding="async"><button class="x" aria-label="Enlever cette photo">${ICX}</button></div>`).join("") + `</div>`; }
+  let annuleT = 0;
+  function annulable(txt, fn) { let a = $("annule"); if (!a) { a = document.createElement("div"); a.id = "annule"; a.className = "annule verre"; a.innerHTML = '<span id="annuleTxt"></span><button id="annuleBtn">Annuler</button>'; ecran.appendChild(a); }
+    $("annuleTxt").textContent = txt; a._fn = fn; a.classList.add("on"); clearTimeout(annuleT); annuleT = setTimeout(() => { a.classList.remove("on"); a._fn = null; }, 4000); }
+  ecran.addEventListener("click", async e => {
+    if (e.target.closest("#annuleBtn")) { const a = $("annule"), fn = a._fn; a._fn = null; a.classList.remove("on"); clearTimeout(annuleT); if (fn) await fn(); return; }
+    const x = e.target.closest("#realPhotos .x"); if (x) { const c = x.closest(".rp"), i = +c.dataset.i, C = API(cur); if (!C || c._part) return; c._part = 1;
+      const part = () => new Promise(ok => { if (moinsAnim) return ok(); c.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.6)" }], { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = ok; });
+      await part(); const ok = await C.enlevePhoto(i); if (!ok) { c._part = 0; realPhotos(); return; }
+      change = true; realPhotos(); retouche(); ailleurs(X => X.enlevePhoto && X.enlevePhoto(i), 600);
+      annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.remetPhoto(); change = true; if (edition === "real") realPhotos(); retouche(); ailleurs(X => X.remetPhoto && X.remetPhoto(), 600); });
+      return; }
+    if (e.target.closest("#rpPlus")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   function fermer(v) { allerQ(0, v); }
   /* 17/12 (Marie : « quand on enlève tous les charms, comment je fais si je veux en rajouter ? ») : son site sans aucun charm = un bouton en bas */
-  function majPlus() { const C = prete && API(cur); let on = false; try { on = !!C && !edition && C.poses().length === 0; } catch (e) {} $("plusCh").classList.toggle("on", on); }
-  $("plusCh").addEventListener("click", () => { if (prete && !edition) ouvrir("charms"); });
+  /* 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier que tu peux déplacer sur les menus ») : le rond Charms.
+     Touché = « Tes charms » ; tenu et glissé = il suit le doigt (là où on l'a attrapé) ; lâché = il file vers le bord le plus proche avec l'élan, et y reste (même la fois d'après).
+     Toujours là, même sans aucun charm ; caché quand une fenêtre du bas est ouverte (#ecran.edite). Remplace « + Charms ». */
+  const rond = $("rondCh"), RT = 56, RM = 12, CLE_ROND = "loginail-rond-charms";
+  let rx = 0, ry = 0, rondPos = null, rondAnim = null, gr0 = null;
+  try { rondPos = JSON.parse(localStorage.getItem(CLE_ROND)); } catch (e) {}
+  if (!rondPos || typeof rondPos.y !== "number") rondPos = { cote: 1, y: 0.62 };
+  const rondHaut = () => { const h = $("haut"); return Math.round((h ? h.getBoundingClientRect().bottom : 60) + 10); };
+  const rondBas = () => { const p = document.createElement("div"); p.style.cssText = "position:absolute;height:var(--sb);width:1px;visibility:hidden"; ecran.appendChild(p); const sb = p.offsetHeight; p.remove();
+    return ecran.clientHeight - RT - 24 - sb; };
+  const rondPose = () => { rond.style.transform = `translate3d(${rx}px,${ry}px,0)`; };
+  function rondPlace() { const H = rondHaut(), B = Math.max(H, rondBas()); rx = rondPos.cote ? ecran.clientWidth - RT - RM : RM; ry = H + rondPos.y * (B - H); rondPose(); }
+  function majPlus() { const on = !!prete; if (on && !rond.classList.contains("on")) { rondPlace(); rond.classList.add("on");
+      if (!moinsAnim) rond.animate([{ opacity: 0, scale: ".5" }, { opacity: 1, scale: "1" }], { duration: 420, easing: "cubic-bezier(.3,1.4,.5,1)" }); } }
+  addEventListener("resize", () => { if (rond.classList.contains("on") && !gr0) rondPlace(); });
+  function rondVers(tx, ty, vx, vy) { if (rondAnim) { rondAnim.forEach(a => a.stop()); rondAnim = null; }
+    if (moinsAnim) { rx = tx; ry = ty; rondPose(); return; }
+    rondAnim = [Ressort({ de: rx, vers: tx, v: vx, reponse: 0.35, amort: 0.8, prec: 0.4, maj: v => { rx = v; rondPose(); } }),
+      Ressort({ de: ry, vers: ty, v: vy, reponse: 0.35, amort: 0.8, prec: 0.4, maj: v => { ry = v; rondPose(); } })]; }
+  rond.addEventListener("pointerdown", e => { e.stopPropagation(); if (!prete || edition) return;
+    if (rondAnim) { rondAnim.forEach(a => a.stop()); rondAnim = null; }
+    gr0 = { id: e.pointerId, dx: e.clientX - rx, dy: e.clientY - ry, x0: e.clientX, y0: e.clientY, bouge: false, suivi: Suivi() }; gr0.suivi.ajoute(e.clientX, e.clientY);
+    rond.classList.add("appui"); try { rond.setPointerCapture(e.pointerId); } catch (_) {} });
+  rond.addEventListener("pointermove", e => { if (!gr0 || e.pointerId !== gr0.id) return; gr0.suivi.ajoute(e.clientX, e.clientY);
+    if (!gr0.bouge && Math.hypot(e.clientX - gr0.x0, e.clientY - gr0.y0) < 8) return; gr0.bouge = true;
+    rx = e.clientX - gr0.dx; ry = e.clientY - gr0.dy; rondPose(); });
+  const rondFin = (e, annule) => { if (!gr0 || e.pointerId !== gr0.id) return; rond.classList.remove("appui"); const g = gr0; gr0 = null;
+    if (!g.bouge) { if (!annule && prete && !edition) ouvrir("charms"); return; }
+    const [vx, vy] = g.suivi.vitesse(), fx = rx + projeter(vx), fy = ry + projeter(vy), cote = fx + RT / 2 > ecran.clientWidth / 2 ? 1 : 0;
+    const H = rondHaut(), B = Math.max(H, rondBas()), tx = cote ? ecran.clientWidth - RT - RM : RM, ty = Math.max(H, Math.min(B, fy));
+    rondPos = { cote, y: B > H ? (ty - H) / (B - H) : 0 }; try { localStorage.setItem(CLE_ROND, JSON.stringify(rondPos)); } catch (_) {}
+    rondVers(tx, ty, vx, vy); };
+  rond.addEventListener("pointerup", e => rondFin(e, false)); rond.addEventListener("pointercancel", e => rondFin(e, true));
+  rond.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && prete && !edition) { e.preventDefault(); ouvrir("charms"); } });
   $("fFerme").addEventListener("click", () => fermer(0));
   ecran.addEventListener("pointerdown", e => { if (edition && e.target === ecran) fermer(0); });
 
@@ -477,17 +588,24 @@
   let gf = null;
   $("fTete").addEventListener("pointerdown", function (e) {
     if (e.target.closest(".ferme")) return;
-    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi() }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
+    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: edition === "real" && q >= 0.999 }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
+    if (animRe) { animRe.stop(); animRe = null; gf.h0 = feuille.offsetHeight; }
     try { this.setPointerCapture(e.pointerId); } catch (_) {}
   });
   $("fTete").addEventListener("pointermove", e => {
     if (!gf || e.pointerId !== gf.id) return; gf.suivi.ajoute(e.clientX, e.clientY);
+    /* D328 (Marie) : « Tes réalisations » se tire vers le haut avec le pouce, elle suit le doigt 1 pour 1 */
+    if (gf.real) { let h = gf.h0 - (e.clientY - gf.y0); const max = realHautG();
+      if (h >= realBase) { if (h > max) h = max + elastique(h - max, max) * 0.5; realHauteur(h); if (q !== 1) { q = 1; rendreQ(); } return; }
+      if (feuille.offsetHeight !== realBase) realHauteur(realBase); gf.y0 -= gf.h0 - realBase; gf.h0 = realBase; gf.real = "bas"; }
     const fh = feuille.offsetHeight, dy = e.clientY - gf.y0; let nq = gf.q0 - dy / fh;
     if (nq > 1) nq = 1 + elastique(nq - 1, 1) * 0.6;
     q = Math.max(0, nq); rendreQ();
   });
   const finF = e => {
     if (!gf || e.pointerId !== gf.id) return;
+    if (gf.real === true) { const vy = gf.suivi.vitesse()[1], h = feuille.offsetHeight, proj = h - projeter(vy); gf = null;
+      realVers(Math.abs(proj - realHautG()) < Math.abs(proj - realBase) ? realHautG() : realBase, -vy); return; }
     const fh = feuille.offsetHeight, vy = gf.suivi.vitesse()[1], proj = q - projeter(vy) / fh; gf = null;
     if (proj < 0.5) fermer(-vy / fh); else allerQ(1, -vy / fh);
   };

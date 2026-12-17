@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="var(--a-clair)">
 <title>Personnaliser mon site · Loginail</title>
-<link rel="stylesheet" href="perso/glisse-plus.css?v=tri1712"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
+<link rel="stylesheet" href="perso/glisse-plus.css?v=d328"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
 <!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
      Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
      élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
@@ -163,7 +163,8 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
     <button class="rond valider" id="fini" aria-label="J'ai fini"><svg viewBox="0 0 20 20"><path d="M4.6 10.4 8.3 14l7.1-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
-  <button class="pil verre" id="plusCh" aria-label="Ajouter des charms"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Charms</button>
+  <!-- 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier ») : le rond Charms, toujours là, qu'on pose où on veut -->
+  <div class="rondCh" id="rondCh" role="button" tabindex="0" aria-label="Tes charms"><span class="in"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.8" r="2.3"/><path d="M14 7.1v2.4"/><path d="M14 24.2s-8.2-4.7-8.2-10.3a4.4 4.4 0 0 1 8.2-2.3 4.4 4.4 0 0 1 8.2 2.3c0 5.6-8.2 10.3-8.2 10.3z"/></svg></span></div>
   <div class="feuille" id="feuille" role="dialog" aria-labelledby="fTitre">
     <div class="poignee"></div>
     <div class="f-tete" id="fTete"><div class="f-titre"><span id="fTitre">Ton écriture</span></div>
@@ -186,7 +187,8 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script src="../idees/creer-dans-appli-2611/formes-photo.js?v=3011c"></script>
 <script src="../idees/creer-dans-appli-2611/emoji-bijoux.js?v=2811c"></script>
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
+<script src="perso/teintes-fonds.js?v=1712"></script>
 <script src="../idees/charms-couleurs.js?v=1712"></script>
-<script src="perso/glisse-studio.js?v=tri1712"></script>
+<script src="perso/glisse-studio.js?v=d328"></script>
 </body>
 </html>
