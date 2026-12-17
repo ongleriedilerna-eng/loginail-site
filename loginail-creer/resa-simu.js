@@ -62,9 +62,22 @@
   .rs .rv{position:absolute;inset:0;background:rgba(20,18,17,.42);opacity:0;transition:opacity .4s}
   .rs .rf{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;scrollbar-width:none;background:#F6F3EF;border-radius:30px 30px 0 0;padding:12px 22px 28px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
   .rs.on{pointer-events:auto}.rs.on .rv{opacity:1}.rs.on .rf{transform:none}
+  /* 17/12 (Apple Design, Marie : « montre-moi avant, après ») : la fenêtre ne fait pas rebondir la page derrière quand on la tire */
+  .rs .rf{overscroll-behavior:contain}
   .rs .poi{width:40px;height:5px;border-radius:3px;background:rgba(30,28,27,.2);margin:0 auto 10px}
-  .rs .x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(30,28,27,.06);font:400 22px/1 Jost;cursor:pointer;color:#1E1C1B}
-  .rs .ret{position:absolute;top:14px;left:16px;height:36px;border:0;background:none;font:400 14px Jost;cursor:pointer;color:#6B625C}
+  /* 17/12 : croix et « ‹ Retour » à 44 px de toucher (règle Apple), le rond gris reste de la même taille à l'œil */
+  .rs .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;font:400 22px/1 Jost;cursor:pointer;color:#1E1C1B;isolation:isolate}
+  .rs .x::before{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(30,28,27,.06);z-index:-1}
+  .rs .ret{position:absolute;top:10px;left:8px;height:44px;padding:0 8px;border:0;background:none;font:400 14px Jost;cursor:pointer;color:#6B625C}
+  /* 17/12 : à « Une option avec ça ? », « FACULTATIF » (un peu transparent) passait PAR-DESSUS « ‹ Retour » : le toucher ne marchait pas toujours */
+  .rs .x,.rs .ret{z-index:3}
+  /* 17/12 : chaque bouton répond SOUS le doigt (il s'enfonce un peu), plus de flash gris de l'iPhone */
+  .rs button,.rs a,.rs label{-webkit-tap-highlight-color:transparent}
+  .rs .pr,.rs .jr,.rs .h button,.rs .go,.rs .apay,.rs .x,.rs .ret,.rs .att{transition:transform .1s ease-out,opacity .1s ease-out}
+  .rs .pr:active,.rs .h button:active,.rs .go:active:not(:disabled),.rs .apay:active{transform:scale(.97)}
+  .rs .jr:active:not(:disabled){transform:scale(.94)}
+  .rs .x:active,.rs .ret:active{transform:scale(.9)}
+  .rs .att:active{opacity:.55}
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
   .rs h2{margin:6px 0 14px;letter-spacing:-.01em;font:700 25px/1.15 LogiTitre,Jost;text-align:center}
@@ -83,7 +96,7 @@
   .rs .jr.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
   .rs .h button{border:1px solid rgba(30,28,27,.18);background:#fff;border-radius:999px;padding:11px 0;font:400 14px Jost;cursor:pointer;color:#1E1C1B}
-  .rs .h button:hover{border-color:var(--rs)}
+  @media (hover:hover) and (pointer:fine){.rs .h button:hover{border-color:var(--rs)}}   /* 17/12 : sur iPhone, le survol restait collé après le toucher */
   .rs .rien{font:400 14px Jost;color:#6B625C;text-align:center;padding:18px 0}
   .rs .pr.prd-r{display:block}
   .rs .prd-r .prd-n{display:block;font-weight:400;overflow-wrap:anywhere}
@@ -179,7 +192,8 @@
   @media (prefers-reduced-motion:reduce){.rs .ac-c.on .ac-ok{animation:none}.rs .ac-c.on .ac-ok path{animation:none;stroke-dashoffset:0}}
   .rs .ac-n{display:none;position:absolute;right:6px;top:6px;align-items:center;gap:2px}
   .rs .ac-c.on .ac-n{display:flex}
-  .rs .ac-n u{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;text-decoration:none;font:400 18px/1 Jost}
+  .rs .ac-n u{position:relative;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;text-decoration:none;font:400 18px/1 Jost}
+  .rs .ac-n u::before{content:"";position:absolute;inset:-6px}   /* 17/12 : 44 px de toucher, le rond reste petit */
   .rs .ac-n em{min-width:16px;font:normal 400 14px Jost;text-align:center}
   .rs .ac .ac-c.autre{display:none}
   .rs .ac.tout .ac-c.autre{display:flex;animation:rs-ap .25s ease both}
@@ -236,7 +250,51 @@
   let place = jourVoulu && /^\d+$/.test(QS.get("de") || "") && /^\d+$/.test(QS.get("a") || "") ? { cle: jourVoulu, d: +QS.get("de"), f: +QS.get("a"), tout: false } : null;
   const ferme = () => { rs.classList.remove("on"); document.documentElement.dataset.resa = etape >= 5 ? "5" : ""; };
   rs.querySelector("[data-rx]").onclick = ferme;
-  if (typeof glisse === "function") glisse(rf, () => rf, (dx, dy) => { if (dy > 90) ferme(); }, false, e => !e.target.closest("input,button,a,label,.fin-map"));   /* 11/12 : le doigt sur le plan bouge le plan, pas la fenêtre */
+  /* 17/12 (Apple Design, remplace glisse() de pret.html pour cette fenêtre) : tirer la fenêtre vers le bas.
+     - Pendant que le doigt est posé, la fenêtre EST le doigt (1:1, sans délai) ; le voile s'éclaircit au même rythme.
+       Avant : la transition de 0,5 s restait active, la fenêtre traînait derrière le doigt (41 px pour 150 px).
+     - On ne prend la main que si le contenu est tout en haut et que le doigt descend : sinon on laisse défiler.
+       Sur iPhone, le défilement volait le geste : ici le défilement est bloqué seulement quand la fenêtre suit le doigt.
+     - Lâchée : elle se ferme si on l'a tirée d'un tiers (200 px au plus) OU d'un petit coup rapide (avant : seulement après 90 px),
+       à la vitesse du doigt ; sinon elle remonte vite. Vers le haut : elle résiste (élastique), elle ne s'arrête pas net.
+     - Le doigt sur le plan bouge le plan (11/12), sur les jours fait défiler les jours, dans une case écrit. */
+  { const rv = rs.querySelector(".rv"), COURBE = "cubic-bezier(.32,.72,0,1)";
+    let y0 = null, x0 = 0, dy = 0, prend = false, haut = 1, pts = [], fin0 = 0;
+    const zoom = () => parseFloat(getComputedStyle(tel).zoom) || 1;
+    const elast = o => (o * haut * .55) / (haut + .55 * o);
+    const debut = (x, y, cible) => { if (!rs.classList.contains("on") || cible.closest("input,textarea,select,.fin-map,.jours")) return;
+      y0 = y; x0 = x; dy = 0; prend = false; pts = [[performance.now(), y]]; };
+    const bouge = (x, y, ev) => { if (y0 === null) return; const z = zoom(), d = (y - y0) / z, dx = (x - x0) / z;
+      if (!prend) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(d)) { y0 = null; return; }   /* geste de côté : pas pour nous */
+        if (d > 0 && rf.scrollTop <= 0 && ev.cancelable) ev.preventDefault();   /* dès le 1er mouvement : sinon l'iPhone part dans son rebond et garde le geste */
+        if (d > 6 && rf.scrollTop <= 0) { prend = true; haut = rf.offsetHeight; rf.style.transition = "none"; rv.style.transition = "none"; }
+        else { if (Math.abs(d) > 6) y0 = null; return; } }
+      if (ev.cancelable) ev.preventDefault();
+      const v = (y - y0) / z; dy = v < 0 ? -elast(-v) : v;
+      rf.style.transform = `translateY(${dy}px)`; rv.style.opacity = String(Math.max(0, Math.min(1, 1 - dy / haut)));
+      pts.push([performance.now(), y]); if (pts.length > 6) pts.shift(); };
+    const lache = () => { if (y0 === null) return; const etaitPris = prend; y0 = null; prend = false; if (!etaitPris) return;
+      fin0 = Date.now();
+      const a = pts[0], b = pts[pts.length - 1], v = b[0] > a[0] ? (b[1] - a[1]) / zoom() / (b[0] - a[0]) : 0;   /* px par ms, vers le bas > 0 */
+      const nettoie = ms => setTimeout(() => { rf.style.transition = ""; rv.style.transition = ""; }, ms + 40);
+      if (dy > Math.min(haut / 3, 200) || (v > .45 && dy > 12)) {
+        /* la courbe démarre ~3 fois plus vite que sa moyenne : durée choisie pour partir à la vitesse du doigt */
+        const reste = haut * 1.05 - dy, ms = Math.round(Math.max(170, Math.min(420, v > 0 ? 3 * reste / v : 420)));
+        rf.style.transition = `transform ${ms}ms cubic-bezier(.33,1,.68,1)`; rv.style.transition = `opacity ${ms}ms ease-out`;
+        rf.style.transform = ""; rv.style.opacity = ""; ferme(); nettoie(ms);
+      } else {
+        rf.style.transition = `transform 300ms ${COURBE}`; rv.style.transition = "opacity 300ms ease-out";
+        rf.style.transform = ""; rv.style.opacity = ""; nettoie(300); } };
+    rf.addEventListener("touchstart", e => { if (e.touches.length === 1) debut(e.touches[0].clientX, e.touches[0].clientY, e.target); else y0 = null; }, { passive: true });
+    rf.addEventListener("touchmove", e => { if (e.touches.length === 1) bouge(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    rf.addEventListener("touchend", lache); rf.addEventListener("touchcancel", lache);
+    /* à la souris (ordinateur) : même geste */
+    rf.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) debut(e.clientX, e.clientY, e.target); });
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") bouge(e.clientX, e.clientY, e); });
+    addEventListener("pointerup", e => { if (e.pointerType === "mouse") lache(); });
+    /* le doigt qui a tiré la fenêtre ne « touche » pas en plus le bouton sur lequel il était parti */
+    rf.addEventListener("click", e => { if (Date.now() - fin0 < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); }
 
   /* 29/11 (Marie : « Oui, 12 mois ») : sa story « Partager mes dispos » montre 12 mois, la cliente doit pouvoir réserver ce qu'elle a vu.
      Avant : les 14 prochains jours. Maintenant : « ‹ Décembre › » au-dessus des jours, de ce mois-ci à dans 11 mois
@@ -340,7 +398,29 @@
       else { const pt = document.createElement("div"); pt.className = "lpoint"; pt.style.setProperty("--pt", coul); const lien = versGps(); if (lien) { pt.setAttribute("role", "link"); pt.setAttribute("aria-label", "Ouvrir l’itinéraire"); pt.addEventListener("click", e => { e.stopPropagation(); window.open(lien, "_blank", "noopener"); }); }
         new maplibregl.Marker({ element: pt }).setLngLat([lo, la]).addTo(m); } }).catch(() => c.remove());
   }
+  /* 17/12 (Apple Design) : passer d'une étape à l'autre sans saut.
+     Avant : le contenu était remplacé d'un coup et la fenêtre changeait de hauteur d'un coup (731 → 465 → 587 → 731 px).
+     Maintenant : la fenêtre glisse de son ancienne hauteur à la nouvelle, et le contenu arrive de la droite quand on avance,
+     de la gauche quand on revient (même chemin dans les deux sens). Court (0,3 s) : on réserve vite.
+     Si elle touche pendant le mouvement, on repart de la hauteur à l'écran, jamais d'un saut.
+     « Réduire les animations » : la hauteur change sans glisser, le contenu apparaît en fondu court. */
+  let rangAvant = null;
+  const rang = () => ident ? -1 + ident * .1 : etape + (att ? .2 + att * .1 : 0);
   function dessine() {
+    const ouvert = rs.classList.contains("on"), h0 = ouvert ? rf.offsetHeight : 0, r0 = rangAvant;
+    if (rf._anH) { rf._anH.cancel(); rf._anH = null; }
+    dessine0();
+    const r1 = rangAvant = rang();
+    if (!ouvert || r0 == null || !rf.animate) return;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches, h1 = rf.offsetHeight, COURBE = "cubic-bezier(.32,.72,0,1)";
+    if (!doux && Math.abs(h1 - h0) > 1) { rf._anH = rf.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 320, easing: COURBE }); rf._anH.onfinish = () => { rf._anH = null; }; }
+    if (r1 === r0) return;   /* même étape (un autre jour, une option) : seulement la hauteur */
+    const sens = r1 > r0 ? 1 : -1;
+    [...rf.children].filter(c => !c.matches(".poi,.x,.ret")).forEach(c => c.animate(doux
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, transform: `translateX(${28 * sens}px)` }, { opacity: 1, transform: "none" }], { duration: doux ? 160 : 280, easing: COURBE }));
+  }
+  function dessine0() {
     document.documentElement.dataset.resa = String(etape);
     if (ident) return dessineIdent();
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
@@ -618,6 +698,7 @@
     .rs .rph.on{border-style:solid;border-color:color-mix(in srgb,var(--rs) 40%,transparent);cursor:default}
     .rs .rph.on img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}
     .rs .rph.on span{flex:1}
+    .rs .rph-x{position:relative}.rs .rph-x::before{content:"";position:absolute;inset:-6px}
     .rs .rph-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#f1ece7;color:#5d554e;font-size:18px;line-height:1;cursor:pointer}
     .rs .rph-r{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border-radius:16px;background:#fff;text-align:left;font:400 13.5px/1.35 Jost,sans-serif;color:#3d3631}
     .rs .rph-r img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}`; document.head.appendChild(st); }
