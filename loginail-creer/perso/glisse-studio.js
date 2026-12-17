@@ -246,8 +246,13 @@
     const complet = ENLEVES.length && window.TEINTES_FONDS;
     const r = { theme, coul, themes: THEMES_F.filter(t => presents.has(t)) }; if (complet) listesF = r; return r; }
   const barreFonds = C => { const L = listesFonds(C);
+    /* chaque thème montre un fond à lui (jamais deux fois le même petit rond) */
+    const pris = new Set(), icoT = {};
+    L.themes.forEach(t => { const x = L.theme.find(y => y.th.includes(t) && !pris.has(y.i)) || L.theme.find(y => y.th.includes(t)); if (x) { pris.add(x.i); icoT[t] = x; } });
+    const icoTous = L.theme.find(y => !pris.has(y.i)) || L.theme[0];
     const pas = triF.par === "theme"
-      ? [`<button class="pas${!triF.theme ? " on" : ""}" data-f="">Tous</button>`].concat(L.themes.map(t => `<button class="pas${triF.theme === t ? " on" : ""}" data-f="${esc(t)}">${esc(t)}</button>`))
+      ? [`<button class="pas${!triF.theme ? " on" : ""}" data-f=""><span class="ico">${icoTous ? C.vignetteFond(icoTous.i) : ""}</span>Tous</button>`].concat(L.themes.map(t => { const x = icoT[t];
+          return `<button class="pas${triF.theme === t ? " on" : ""}" data-f="${esc(t)}"><span class="ico">${x ? C.vignetteFond(x.i) : ""}</span>${esc(t)}</button>`; }))
       : [`<button class="pas${!triF.coul ? " on" : ""}" data-f=""><i style="background:conic-gradient(#F4AFC8,#C9403F,#F5D36E,#9CC596,#8DBDEB,#B49CEB,#F4AFC8)"></i>Toutes</button>`]
         .concat(COULS_F.map(([k, nom, c]) => `<button class="pas${triF.coul === k ? " on" : ""}" data-f="${k}"><i style="background:${c}"></i>${nom}</button>`));
     return `<div class="seg${triF.par === "coul" ? " droite" : ""}" role="tablist"><button class="${triF.par === "theme" ? "on" : ""}" data-pf="theme">Par thème</button><button class="${triF.par === "coul" ? "on" : ""}" data-pf="coul">Par couleur</button><i></i></div><div class="pastilles" id="pastF">${pas.join("")}</div>`; };
@@ -264,7 +269,7 @@
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok || p.classList.contains("vide")) continue; p.dataset.ok = 1;
       p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
-  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(198 + cel * 2); };
+  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(162 + cel * 2); };
   const pagesAvance = () => { pagesCharms(); pagesFonds(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
@@ -370,7 +375,8 @@
   /* 17/12 soir (Marie : « fais tout simplement comme tu as fait pour le fond ») : des pastilles, comme « Ton fond » ; les couleurs avec leur petit rond */
   const rangeeCouleurs = () => `<div class="pastilles" id="themes">${COULS_CH.map(([nom, bg], i) => `<button class="pas${i === coulCh ? " on" : ""}" data-c="${i}"><i style="background:${bg}"></i>${nom}</button>`).join("")}</div>`;
   const ongletsCharms = C => `<div class="seg${ongletCh === "coul" ? " droite" : ""}" role="tablist"><button class="${ongletCh === "theme" ? "on" : ""}" data-k="theme">Par thème</button><button class="${ongletCh === "coul" ? "on" : ""}" data-k="coul">Par couleur</button><i></i></div>` + (ongletCh === "coul" ? rangeeCouleurs() : rangeeThemes(C));
-  const rangeeThemes = C => `<div class="pastilles" id="themes">${themesCharms(C).map(([k, nom]) => `<button class="pas${k === catCh ? " on" : ""}" data-t="${esc(k)}">${esc(nom)}</button>`).join("")}</div>`;
+  /* 17/12 soir (Marie : « par thème, il faut que ce soit joli, un peu comme par couleur ») : chaque thème avec son petit charm */
+  const rangeeThemes = C => `<div class="pastilles" id="themes">${themesCharms(C).map(([k, nom, ic]) => `<button class="pas${k === catCh ? " on" : ""}" data-t="${esc(k)}"><img class="ico" src="${imgCharm(ic || "etoileopale")}" alt="" draggable="false">${esc(nom)}</button>`).join("")}</div>`;
   function pagesCharms() { const r = $("rangee"); if (edition !== "charms" || !r.classList.contains("ch7")) return; const C = API(cur); if (!C) return;
     const po = C.poses(), pg = r.querySelectorAll(".page");
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok) continue; p.dataset.ok = 1;
@@ -380,7 +386,7 @@
     r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
-  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(197 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
+  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(161 + cel * 4 + 3 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
@@ -451,7 +457,7 @@
     if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
     else if (s && part === "fond") montrer(r, s);
   }
-  $("fSeg").addEventListener("click", e => {
+  const clicSeg = e => {
     const th = e.target.closest("#themes .pas"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }
       else { if (th.dataset.t === catCh) return; catCh = th.dataset.t; }
       $("themes").querySelectorAll(".pas").forEach(b => b.classList.toggle("on", b === th));
@@ -468,7 +474,15 @@
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
-  });
+  };
+  $("fSeg").addEventListener("click", clicSeg);
+  /* 17/12 soir (Marie : « c'est encore trop haut, on voit pas assez ») : pour les charms et le fond, « Par thème | Par couleur »
+     prend la place du titre, à côté de la croix (comme Apple dans Photos) : une ligne de moins */
+  $("fTete").addEventListener("click", clicSeg);
+  const segEnHaut = () => { const haut = feuille.dataset.part === "charms" || feuille.dataset.part === "fond", sg = $("fSeg").querySelector(":scope > .seg"), t = $("fSegTete");
+    if (haut && sg) t.replaceChildren(sg); else if (!haut && t.firstChild) t.replaceChildren(); };
+  new MutationObserver(segEnHaut).observe($("fSeg"), { childList: true });
+  new MutationObserver(segEnHaut).observe(feuille, { attributes: true, attributeFilter: ["data-part"] });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
   function viser(on) { cal.forEach(c => { const C = API(c); if (C) try { C.vise(on && c === cur ? edition : null); } catch (e) {} }); }
@@ -591,7 +605,7 @@
   /* tirer la fenêtre vers le bas pour la fermer */
   let gf = null;
   $("fTete").addEventListener("pointerdown", function (e) {
-    if (e.target.closest(".ferme")) return;
+    if (e.target.closest(".ferme, .seg")) return;
     gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: edition === "real" && q >= 0.999 }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
     if (animRe) { animRe.stop(); animRe = null; gf.h0 = feuille.offsetHeight; }
     try { this.setPointerCapture(e.pointerId); } catch (_) {}

@@ -163,3 +163,16 @@
 .feuille[data-part=charms] .pas,.feuille[data-part=fond] .pas{position:relative;height:32px;padding:0 12px;gap:6px;font-size:13px;border-radius:16px}
 .feuille[data-part=charms] .pas::before,.feuille[data-part=fond] .pas::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;bottom:-6px}
 .feuille[data-part=charms] .pas i,.feuille[data-part=fond] .pas i{width:14px;height:14px}
+
+/* 17/12 soir (Marie : « encore trop haut, on voit pas assez » + « par thème, il faut que ce soit joli, comme par couleur ») */
+.f-seg-tete:empty{display:none}
+.feuille[data-part=charms] .f-titre,.feuille[data-part=fond] .f-titre{display:none}
+.feuille[data-part=charms] .f-tete,.feuille[data-part=fond] .f-tete{padding:8px 18px 0 20px;gap:12px}
+.feuille[data-part=charms] .f-seg-tete,.feuille[data-part=fond] .f-seg-tete{flex:1;min-width:0}
+.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{padding-top:10px}
+.pas .ico{flex:none;width:22px;height:22px;margin-left:-6px;border-radius:50%;object-fit:contain;position:relative;overflow:hidden}
+img.ico{background:transparent}
+span.ico{box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+span.ico .f100,span.ico .tuile{position:absolute;inset:0;width:100%;height:100%}
+span.ico *{animation:none!important}
+.pas.on span.ico{box-shadow:0 0 0 1.5px #fff}
