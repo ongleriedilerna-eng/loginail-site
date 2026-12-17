@@ -148,6 +148,14 @@
   P.nomSalon = () => { if (Q.has("vrai")) try { const n = P.W.eval("typeof BR!=='undefined'&&BR&&BR.nom||''"); if (n) return n; } catch (e) {} return SALON.nom; };
   P.polices = () => [...P.D.querySelectorAll("#pzPol [data-p]")].map(b => [b.dataset.p, b.textContent.trim()]);
   P.police = k => { P.etat.police = k; P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
+  /* 17/12 (écran Personnaliser glisse.html) : la même chose SANS rideau : l'écriture est chargée avant (au plus 0,5 s), puis posée d'un coup */
+  let jetonPol = 0;
+  P.policeDouce = async k => { const j = ++jetonPol; P.etat.police = k;
+    try { const f = P.famille(k); if (P.D.fonts && f) await Promise.race([Promise.all([P.D.fonts.load("400 40px " + f), P.D.fonts.load("italic 400 40px " + f)]), new Promise(r => setTimeout(r, 500))]); } catch (e) {}
+    if (j !== jetonPol) return;
+    clique(`#pzPol [data-p="${k}"]`); P.calme(); P._verrou = false; P.ajusteBouton(999); P._verrou = true;
+    try { if (P.W.ecrinTitres) P.W.ecrinTitres(); } catch (e) {}
+    garde(); signale("police"); };
   /* la vraie famille de police d'une écriture (pour écrire SON nom dans chaque écriture) */
   const famCache = {};
   P.famille = k => { if (famCache[k]) return famCache[k]; const b = P.D.querySelector(`#pzPol [data-p="${k}"]`); let f = "";

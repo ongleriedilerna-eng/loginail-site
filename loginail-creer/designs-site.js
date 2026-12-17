@@ -169,6 +169,8 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-savs+.dz-cond{margin-top:10px}
 .ecran .dz-i .dz-av{display:flex;gap:11px;padding:5px 0;font:500 15px/1.45 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-av b{display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--dz-a);color:#fff;font:700 12.5px Jost,system-ui,sans-serif}
+/* 17/12 (Marie : « le numéro dans Avant votre rendez-vous 1, 2, 3, il faut qu'il soit écrit en blanc ») : une autre règle du site le mettait en foncé */
+.ecran .dz-i .dz-av b{color:#fff!important;-webkit-text-fill-color:#fff!important}
 `;
   document.head.appendChild(css);
 
@@ -184,7 +186,8 @@ html.iph .ecran .grand>.x{top:52px!important}
        (= du gris) : ils prennent alors la teinte du fond du site (rose, lilas…), sinon un nude chaud */
     try { const rgb = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (v.length > 3 && v[3] < .5) ? null : v.slice(0, 3); };
       const sat = v => Math.max(...v) - Math.min(...v); let B = rgb(a), f = 1;
-      if (!B || sat(B) < 40) { const fd = [ecran, document.body].map(e => rgb(getComputedStyle(e).backgroundColor)).find(v => v && sat(v) >= 22); if (fd) { B = fd; f = 3.5; } else { B = [201, 170, 156]; f = 1.5; }
+      /* 17/12 : une couleur FONCÉE peu vive (marine, chocolat : bouton qui suit la couleur choisie) mélangée au blanc donnait aussi du gris : teinte du fond */
+      if (!B || sat(B) < 40 || Math.max(...B) < 110) { const fd = [ecran, document.body].map(e => rgb(getComputedStyle(e).backgroundColor)).find(v => v && sat(v) >= 22); if (fd) { B = fd; f = 3.5; } else { B = [201, 170, 156]; f = 1.5; }
         /* la barre de durée : la teinte du fond, plus soutenue (jamais grise) */
         ecran.style.setProperty("--dz-cb", `rgb(${(fd || [201, 170, 156]).map(c => Math.round(c * (fd ? .82 : .95))).join(",")})`); ecran.style.setProperty("--dz-cbo", "1"); }
       else { ecran.style.removeProperty("--dz-cb"); ecran.style.removeProperty("--dz-cbo"); }
@@ -593,7 +596,8 @@ html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:non
       if (calme) return;
       el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); }); };
   const pose0 = pose;
-  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al };
+  /* 17/12 : teinte = recalcule seulement les couleurs (Personnaliser, quand elle change la couleur du bouton) */
+  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al, teinte: couleurs };
   const lance = e => { const P = window.LGN_DESIGNS.pose; P(e); [60, 760, 1500].forEach(t => setTimeout(() => P(e), t)); };
   const avant = monte; monte = function (ecran) { const r = avant.apply(this, arguments); try { lance(ecran); } catch (err) { console.warn(err); } return r; };
   document.querySelectorAll(".ecran").forEach(e => { if (e.querySelector(".defile .sec")) lance(e); });

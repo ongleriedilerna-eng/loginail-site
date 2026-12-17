@@ -15,8 +15,11 @@
     ["moi", ".mots,.moi-q,.cit,.tape,.surphoto,.sign"], ["salon", ".cadre,.cadre2,.sal-tx,.sal-dg,.sal-rd,.salc2"], ["visite", "ol.visite"], ["avant", "ul.avant"],
     ["savoir", ".puce,.tuiles,.ronds,.tags,.flot"], ["horaires", ".infos,.hp,.planfond,.dz-i"], ["acces", "dl.acces"], ["insta", ".insta,.igprof,.ig-top,.ig3,.ig4"], ["faq", ".bul"], ["offres", ".tickets"]];
 
+  /* 17/12 (Marie : « replacer ma photo » d'À propos) : la place choisie dans Personnaliser (BR.quiPos, « 50% 30% ») */
+  const posMoi = ecran => { try { const p = typeof BR !== "undefined" && BR && BR.quiPos; if (p && /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(p)) ecran.style.setProperty("--moi-pos", p); else ecran.style.removeProperty("--moi-pos"); } catch (e) {} };
+  window.ecrinPosMoi = () => document.querySelectorAll(".ecran").forEach(posMoi);
   function habille(ecran) {
-    if (!ecran) return; const DF = ecran.querySelector(".defile"); if (!DF) return;
+    if (!ecran) return; posMoi(ecran); const DF = ecran.querySelector(".defile"); if (!DF) return;
     if (DF._ecrinAC) DF._ecrinAC.abort(); const AC = new AbortController(), sig = { signal: AC.signal, passive: true }; DF._ecrinAC = AC;
     (DF._ecrinIO || []).forEach(o => o.disconnect()); DF._ecrinIO = []; const IO = (f, o) => { const x = new IntersectionObserver(f, Object.assign({ root: DF }, o)); DF._ecrinIO.push(x); return x; };
     ecran.classList.add("ecrin");

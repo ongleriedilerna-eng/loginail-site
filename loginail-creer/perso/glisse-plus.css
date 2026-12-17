@@ -9,15 +9,15 @@
 /* Forme | Effets */
 .f-seg{padding:10px 20px 0;display:flex;flex-direction:column;gap:10px}
 .f-seg:empty{display:none}
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;border-radius:17px;background:#EEF6FD;padding:2px}
-.seg button{position:relative;z-index:1;font-size:14px;font-weight:500;color:#5B6785;border-radius:15px;transition:color .2s}
-.seg button.on{color:#1C2B4B}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;border-radius:17px;background:var(--a-clair);padding:2px}
+.seg button{position:relative;z-index:1;font-size:14px;font-weight:500;color:var(--a-doux);border-radius:15px;transition:color .2s}
+.seg button.on{color:var(--a-fonce)}
 .seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.14);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .seg.droite i{transform:translateX(100%)}
 .interr{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 14px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.1);font-size:14.5px;font-weight:500;width:100%}
 .interr i{position:relative;width:48px;height:28px;border-radius:14px;background:#D5DCE8;transition:background .2s}
 .interr i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
-.interr.on i{background:#1C2B4B}
+.interr.on i{background:var(--a-acc)}
 .interr.on i::after{transform:translateX(20px)}
 
 /* les pages de 8 */
@@ -34,12 +34,12 @@
 .pdots{display:flex;justify-content:center;align-items:center;gap:6px;height:14px}
 .pdots:empty{height:0}
 .pdots i{width:6px;height:6px;border-radius:3px;background:rgba(28,43,75,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
-.pdots i.on{width:16px;background:#1C2B4B}
+.pdots i.on{width:16px;background:var(--a-acc)}
 
 /* effets et formes de la photo */
 .v-eff{width:100%;height:54px}
 .v-eff .bjI{transform:scale(.92)}
-.v-forme2{width:100%;height:60px;background:#EEF6FD}
+.v-forme2{width:100%;height:60px;background:var(--a-clair)}
 .v-forme2 svg{display:block}
 .ph-mini{position:absolute;left:10px;right:10px;top:6px;bottom:6px;border-radius:5px;background-size:cover;background-position:50% 30%}
 .ph-carte{position:absolute;left:14%;right:14%;bottom:7px;height:28%;border-radius:5px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.18)}
@@ -48,7 +48,7 @@
 .rangee.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 20px 12px;overflow:visible}
 .rangee.trois .choix{min-width:0}
 .rangee.trois .lib{max-width:100%}
-.v-design{width:100%;height:112px;background:#EEF6FD}
+.v-design{width:100%;height:112px;background:var(--a-clair)}
 .v-design .mini{overflow:hidden}
 
 /* tous les charms : une grille qui descend */
@@ -56,3 +56,44 @@
   touch-action:pan-y;scroll-snap-type:none;overscroll-behavior:contain;padding:12px 20px 18px}
 .rangee.grille .v-charm{width:100%;height:auto;aspect-ratio:1}
 .rangee.grille .v-charm img{width:80%;height:80%}
+
+/* ===== 17/12 · retours de Marie ===== */
+/* les charms : une rangée de thèmes (chacun son petit charm), puis des pages de 7 × 5 qu'on glisse */
+.themes{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;margin:0 -20px;padding:2px 16px 2px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.themes::-webkit-scrollbar{display:none}
+.theme{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:4px;scroll-snap-align:start;transition:transform .14s cubic-bezier(.2,.8,.2,1)}
+.theme:active{transform:scale(.93)}
+.th-rond{width:44px;height:44px;border-radius:50%;background:var(--a-pale);color:var(--a-doux);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--a-trait);transition:box-shadow .2s}
+.th-rond img{width:32px;height:32px;object-fit:contain}
+.th-nom{font-size:11px;line-height:13px;color:var(--a-doux);max-width:62px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme.on .th-rond{box-shadow:inset 0 0 0 2.5px var(--a-acc)}
+.theme.on .th-nom{color:var(--a-fonce);font-weight:500}
+.feuille[data-part=charms] .f-aide{display:none}
+.feuille[data-part=charms] .f-seg{padding-top:8px}
+.rangee.pg.ch7{padding:12px 0 6px}
+.rangee.pg.ch7 .page{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 18px}
+.rangee.pg.ch7 .page.vide{display:flex;align-items:center;justify-content:center;min-height:160px;color:var(--a-doux);font-size:14.5px}
+.ch7 .v-charm{width:100%;height:auto;aspect-ratio:1;border-radius:13px}
+.ch7 .v-charm img{width:84%;height:84%}
+.ch7 .choix.sel .vis{box-shadow:0 0 0 2px var(--a-acc)}
+.ch7 .coche{width:17px;height:17px;top:-4px;right:-4px}
+.ch7 .coche svg{width:9px;height:9px}
+.pnum{font-size:12px;font-weight:500;color:var(--a-doux);font-variant-numeric:tabular-nums}
+.ch-bas{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 20px}
+#chCompte{font-size:13.5px;color:var(--a-doux)}
+.btn-lien{height:44px;padding:0 4px;font-size:14.5px;font-weight:500;color:#B3261E;transition:opacity .15s}
+.btn-lien:disabled{opacity:.35}
+.btn-lien:active{opacity:.6}
+/* « Changer de photo » bien visible : plein, dans la couleur de son appli */
+.btn-plein{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 20px 0;height:48px;width:calc(100% - 40px);border-radius:24px;background:var(--a-acc);color:#fff;
+  font-weight:500;font-size:15.5px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a-acc) 60%,transparent);transition:transform .12s}
+.btn-plein:active{transform:scale(.97)}
+/* À propos : sa photo à replacer au doigt */
+.cadreMoi{margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14);touch-action:none;cursor:grab}
+.cadreMoi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+/* son site sans charm : « + Charms » en bas à droite (petit, pour ne pas cacher son bouton Réserver) */
+.pil{position:absolute;right:14px;bottom:calc(var(--sb) + 14px);z-index:20;display:flex;align-items:center;gap:7px;height:44px;padding:0 18px 0 14px;border-radius:22px;
+  color:var(--a-fonce);font-weight:500;font-size:15px;transform:translateY(12px) scale(.96);opacity:0;pointer-events:none;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;visibility:hidden;white-space:nowrap}
+.pil.on{transform:none;pointer-events:auto;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pil:active{transform:scale(.95)}

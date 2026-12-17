@@ -123,6 +123,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     try { box.scrollTop = 0; } catch (e) {}
     await pause(420); if (vieux()) return false;
     try { P.ajusteBouton && P.ajusteBouton(999); } catch (e) {}
+    suitBouton();   /* 17/12 : les prestations prennent la couleur du bouton de ce style */
     C.pretStyle = true; return true; };
 
   /* ---- les choix d'une partie ---- */
@@ -132,10 +133,13 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
     const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
     return l.map(k => [k, noms[k], P.famille(k)]); };
-  C.police = k => { P.police(k); };
+  /* 17/12 (Marie : « quand je change l'écriture, ça fait un bug où ça saute ») : changer d'écriture ne reconstruit pas son site ; la copie figée
+     posée par-dessus (le « rideau ») ne servait à rien ici, et c'est elle qui sautait (sa grande photo disparaissait le temps de se redessiner).
+     Maintenant : l'écriture est d'abord chargée, puis posée d'un coup sur le vrai site, la taille du nom réglée dans la même image. */
+  C.police = k => (P.policeDouce ? P.policeDouce(k) : P.police(k));
   C.fonds = () => P.fonds();
   C.vignetteFond = i => { try { return P.vignetteFond(i); } catch (e) { return ""; } };
-  C.fond = n => { P.fond(n, true); };   /* les couleurs suivent le fond (D124) */
+  C.fond = n => { P.fond(n, true); [150, 450, 900, 1500].forEach(t => setTimeout(suitBouton, t)); };   /* les couleurs suivent le fond (D124) ; 17/12 : le bas du site suit aussi le nouveau bouton */
   /* « Ta couleur » : les couleurs du bouton qui vont avec son fond (sa couleur dominante, son accent et les couleurs de son dessin) */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
@@ -147,13 +151,38 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     cibles.forEach(c => { const v = vifs.reduce((m, x) => dist(x[1], c) < dist(m[1], c) ? x : m); ajoute(v[0]); });
     ["noirb", "bordeauxb", "framboiseb", "chocob", "marineb", "sapinb"].forEach(k => l.length < 6 && ajoute(k));
     return l.slice(0, 7).map(k => [k, (vifs.find(v => v[0] === k) || [k, "#1E1C1B"])[1]]); };
-  C.couleur = k => { P.vif(k); };
+  /* 17/12 (Marie : « ta couleur, pour le bouton, il faut aussi que ça change la couleur de mes prestations ») : la couleur d'accent du bas du site
+     (prestations, cases, numéros…) vient du bouton Réserver, mais n'était lue qu'au 1er dessin du site ; on la relit dès que le bouton a changé */
+  const suitBouton = () => { try { const D = P.D, W = P.W, ec = D.querySelector(".ecran:not([data-rideau])"); if (!ec) return;
+      const b = ec.querySelector(".hent [data-res],.hent .he-btn"); if (!b) return; const bg = W.getComputedStyle(b).backgroundColor, m = bg.match(/[\d.]+/g) || [];
+      if (m.length < 3 || (m.length > 3 && +m[3] < .6)) return;   /* bouton « en verre » : on garde l'accent d'avant */
+      if (ec.style.getPropertyValue("--e-acc") === bg) return;
+      ec.style.setProperty("--e-acc", bg); if (W.LGN_DESIGNS && W.LGN_DESIGNS.teinte) W.LGN_DESIGNS.teinte(ec); } catch (e) {} };
+  C.couleur = k => { P.vif(k); [16, 120, 400].forEach(t => setTimeout(suitBouton, t)); };
   C.charmsChoix = () => { const tous = P.charmsTous(), l = []; const ajoute = n => { if (tous.includes(n) && !l.includes(n)) l.push(n); };
     P.poses().forEach(ajoute); (window.LOOKS_MARIE || parent.LOOKS_MARIE || []).forEach(L => (L.c || []).forEach(ajoute)); (P.POP || []).forEach(ajoute);
     return l.slice(0, 80); };
   /* 15/12 soir (Marie : « je veux que ça ouvre tous les charms ») : les siens et ceux des looks d'abord, puis TOUS les autres */
   C.charmsTout = () => { const l = C.charmsChoix(), s = new Set(l); P.charmsTous().forEach(n => { if (!s.has(n)) { s.add(n); l.push(n); } }); return l; };
   C.poses = () => P.poses();
+  /* 17/12 (Marie : trier les charms, tout effacer, les déplacer au doigt) */
+  C.familles = () => window.CH_FAMS || [];
+  C.charmsDe = f => P.charmsDe(f);
+  C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
+  C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
+  C.charmSous = (x, y) => { const l = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
+    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 6; if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
+    return -1; };
+  /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
+  C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;
+    C._pris = { el, l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, f: el.style.filter, z: el.style.zIndex };
+    el.style.transition = "transform .22s cubic-bezier(.3,1.5,.5,1),filter .22s"; el.style.transform = "scale(1.22)";
+    el.style.filter = "drop-shadow(0 16px 14px rgba(0,0,0,.32))"; el.style.zIndex = 9001; return true; };
+  C.bouge = (dx, dy) => { const p = C._pris, b = boite(); if (!p || !b) return; const s = p.el.offsetWidth || 60;
+    p.el.style.left = Math.max(-s / 2, Math.min(b.clientWidth - s / 2, p.l + dx)) + "px";
+    p.el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, p.t + dy)) + "px"; };
+  C.lache = () => { const p = C._pris; C._pris = null; if (!p) return; p.el.style.transform = ""; p.el.style.filter = p.f; p.el.style.zIndex = p.z || 9000;
+    setTimeout(() => { if (!C._pris || C._pris.el !== p.el) p.el.style.transition = ""; }, 260); };
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
   C.entete = () => P.etat.entete;
@@ -190,6 +219,10 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     if (P.etat.entete !== k) changeEntete(k, vite); };
   C.photoSalon = () => { try { const im = P.D.querySelector(".defile > .sec.e-salon img"); return im ? (im.currentSrc || im.src || "").replace(/#salon$/, "") : ""; } catch (e) { return ""; } };
   C.photoMoi = () => evalW("BR.quiPhoto||''") || "";
+  /* 17/12 (Marie : « dans À propos, il faut que je puisse replacer ma photo ») : sa photo telle qu'on la voit sur le site, et sa place (BR.quiPos) */
+  C.vueMoi = () => { try { const im = P.D.querySelector(".defile > .sec.e-moi .moi-q img"); if (!im) return null;
+      return { src: im.currentSrc || im.src, w: im.clientWidth, h: im.clientHeight, pos: evalW("BR.quiPos||''") || "50% 50%" }; } catch (e) { return null; } };
+  C.posMoi = p => { evalW(`BR.quiPos=${JSON.stringify(p)}`); try { P.W.ecrinPosMoi && P.W.ecrinPosMoi(); } catch (e) {} };
   C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
 
   /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
