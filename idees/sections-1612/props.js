@@ -638,9 +638,73 @@ ${Y}.pz6.vu .pz-ca .l{animation:pz8Mt .5s ease-out both!important}
       const tc = w.getComputedStyle(sec.querySelector(".e-titre,.ti,.ti3") || sec).color, n = sec.querySelector(".pz6 .note"); if (n) { n.style.setProperty("color", tc, "important"); n.style.opacity = ".75"; }
       quandVu(w, sec.querySelector(".pz6")); }
   });
+  /* ===== 17/12, 9e tour (Marie : « Le défilé, on enlève, on en met un autre » ; « trop en hauteur » ; « je veux 3 carrés différents ») ===== */
+  const PI = "html:not(#d3):not(#pz) body .ecran .e-horaires .dz-i";
+  const CSS8 = `
+${PI}.pzT,${PI}.pzQ{padding:0!important;background:none!important}
+${PI}.pzT{gap:10px!important}
+${PI}.pzT>.dz-carte{box-shadow:none!important;border-radius:24px!important;padding:16px 16px 14px!important}
+${PI}.pzT>.dz-carte:nth-child(1){background:var(--dz-c20,#F3E3E7)!important}
+${PI}.pzT>.dz-carte:nth-child(2){background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
+${PI}.pzT>.dz-carte:nth-child(3){background:color-mix(in srgb,var(--dz-a,#8A3B55) 82%,#000)!important}
+${PI}.pzT h4,${PI}.pzQ h4{margin:0 0 8px!important;font-size:19px!important}
+${PI}.pzT .dz-sem{margin-top:8px!important}
+${PI}.pzT .dz-jrs button,${PI}.pzQ .dz-jrs button{max-width:34px!important}
+${PI}.pzT .dz-jrs button:not(.on):not(.x){background:#fff!important}
+${PI}.pzT .dz-jh,${PI}.pzQ .dz-jh{margin-top:10px!important;padding:10px 14px!important}
+${PI}.pzT>.dz-carte:nth-child(1) .dz-jh{background:#fff!important}
+${PI}.pzT .dz-adr,${PI}.pzQ .dz-adr{margin-top:6px!important;font-size:13px!important;line-height:1.4!important}
+${PI}.pzT .dz-btns,${PI}.pzQ .dz-btns{margin-top:10px!important}
+${PI}.pzT .dz-btns a,${PI}.pzQ .dz-btns a{padding:11px 0!important}
+${PI}.pzT .dz-savs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 10px!important}
+${PI}.pzT .dz-sav{padding:3px 0!important;font-size:13.5px!important;line-height:1.3!important;gap:8px!important}
+${PI}.pzT .dz-sav i{width:26px!important;height:26px!important}
+${PI}.pzT .dz-cond{margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
+${PI}.pzT .dz-av{padding:3px 0!important;font-size:14px!important;line-height:1.4!important}
+${PI}.pzT>.dz-carte:nth-child(3) .dz-av b{background:#fff!important}
+/* les 3 carrés à toucher */
+${PI}.pzQ{gap:0!important}
+${PI}.pzQ .q3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+${PI}.pzQ .q3 button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:6px!important;min-width:0!important;margin:0!important;padding:12px 10px!important;border:0!important;border-radius:20px!important;text-align:left!important;cursor:pointer!important;
+  min-height:100px!important;box-sizing:border-box!important;transition:transform .12s ease-out,background-color .25s!important}
+${PI}.pzQ .q3 button:active{transform:scale(.95)!important}
+${PI}.pzQ .q3 button:nth-child(1){background:var(--dz-c12,#F6ECEE)!important}
+${PI}.pzQ .q3 button:nth-child(2){background:var(--dz-c20,#F3E3E7)!important}
+${PI}.pzQ .q3 button:nth-child(3){background:var(--dz-c16,#F4E7EA)!important}
+${PI}.pzQ .q3 button.on{background:color-mix(in srgb,var(--dz-a,#8A3B55) 82%,#000)!important}
+${PI}.pzQ .q3 button svg{width:24px!important;height:24px!important;flex:none!important}
+${PI}.pzQ .q3 button b{display:block!important;margin-top:auto!important;font:600 13.5px/1.2 Jost,sans-serif!important}
+${PI}.pzQ .q3 button small{display:block!important;font:400 12px/1.25 Jost,sans-serif!important}
+${PI}.pzQ .pan{position:relative!important;margin-top:10px!important}
+${PI}.pzQ .pan>.dz-carte{display:none!important;padding:16px 16px 14px!important;border-radius:24px!important;background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
+${PI}.pzQ .pan>.dz-carte.on{display:block!important;animation:pz9In .3s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes pz9In{from{opacity:0;transform:translateY(8px)}}
+${PI}.pzQ .pan>.dz-carte h4{display:none!important}
+@media (prefers-reduced-motion:reduce){${PI}.pzQ .pan>.dz-carte.on{animation:none!important}}`;
+  const ICQ = ['<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>', '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', '<path d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01"/>'];
+  const svgQ = (d, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const encre9 = (root, sel, c) => root.querySelectorAll(sel).forEach(e => { e.style.setProperty("color", c, "important"); e.style.setProperty("-webkit-text-fill-color", c, "important"); });
+  Object.assign(FAIT, {
+    "infos:couleurs3": (w, sec) => { const I = sec.querySelector(".dz-i"); if (!I) return; I.classList.add("pzT");
+      const C = [...I.querySelectorAll(":scope > .dz-carte")], d3 = C[2];
+      if (d3) { encre9(d3, "h4,.dz-av span", "#fff"); encre9(d3, ".dz-av b", "var(--dz-a,#8A3B55)"); } },
+    "infos:carres": (w, sec) => { const I = sec.querySelector(".dz-i"); if (!I) return; I.classList.add("pzQ");
+      const C = [...I.querySelectorAll(":scope > .dz-carte")], doc = w.document;
+      const et = (I.querySelector(".dz-etat div") || {}).firstChild, etat = et ? et.textContent.trim() : "";
+      const nS = I.querySelectorAll(".dz-sav").length, nA = I.querySelectorAll(".dz-av").length;
+      const L = [["Horaires", etat], ["Bon à savoir", nS ? nS + " infos" : ""], ["Avant de venir", nA ? nA + " conseils" : ""]].slice(0, C.length);
+      const r = doc.createElement("div"); r.className = "q3";
+      r.innerHTML = L.map((x, i) => `<button type="button" class="${i ? "" : "on"}" data-q="${i}">${svgQ(ICQ[i], "currentColor")}<b>${x[0]}</b><small>${x[1]}</small></button>`).join("");
+      const pan = doc.createElement("div"); pan.className = "pan"; C.forEach((c, i) => { if (!i) c.classList.add("on"); pan.appendChild(c); });
+      I.appendChild(r); I.appendChild(pan);
+      const B = [...r.querySelectorAll("button")];
+      const peint = () => B.forEach(b => { const on = b.classList.contains("on"); encre9(b, "b,svg", on ? "#fff" : "#2A2325"); encre9(b, "small", on ? "rgba(255,255,255,.8)" : "#7A6D70"); b.querySelector("svg").setAttribute("stroke", on ? "#fff" : "#2A2325"); });
+      peint();
+      B.forEach((b, i) => b.addEventListener("click", () => { B.forEach(x => x.classList.toggle("on", x === b)); C.forEach((c, j) => c.classList.toggle("on", j === i)); peint(); })); }
+  });
   window.PROPS = { pose(w, k) { const d = w.document; if (d.documentElement.dataset.pz === k) return; const f = FAIT[k]; if (!f) return;
     const [part] = k.split(":"), sec = d.querySelector(".defile > .sec.e-" + (part === "infos" ? "horaires" : part)); if (!sec) return;
-    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6 + CSS7; d.head.appendChild(st); }
+    if (!d.getElementById("pzCss")) { const st = d.createElement("style"); st.id = "pzCss"; st.textContent = CSS + CSS2 + CSS3 + CSS4 + CSS5 + CSS6 + CSS7 + CSS8; d.head.appendChild(st); }
     try { f(w, sec); d.documentElement.dataset.pz = k; } catch (e) { console.warn(k, e); }
     /* le fond de la partie (dessiné par le site à sa taille d'avant) se remet à la nouvelle taille */
     [50, 400, 1200].forEach(t => setTimeout(() => { try { w.dispatchEvent(new w.Event("resize")); } catch (e) {} }, t)); } };

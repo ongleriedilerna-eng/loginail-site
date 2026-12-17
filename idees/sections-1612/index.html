@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:#EEF6FD;font-family:Jost,system-ui,san
 <body>
 <div id="onglets"></div>
 <div id="scene"></div>
-<script src="props.js?v=20"></script>
+<script src="props.js?v=22"></script>
 <script>
 const SITE = "../../loginail-creer/pret.html?v=1511m&nouveau&exemple=dilerna&style=1&couleur=noir&mode=jour&police=affiche&paillettes=non&photos=cerise-5&photoune=haut&photosalon=1&portrait=cerise&public&appli=2";
 /* chaque onglet : les téléphones ; sec = la partie où on descend ; d = réglage du site (dp, dr, d3) ; p = la nouveauté posée dedans (props.js) */
@@ -49,8 +49,9 @@ const PAGES = {
     { g: "c", t: "La durée en barre", s: "choisie, codée", sec: "e-presta", d: "dp=duree", c: "rose" } ] },
   infos: { nom: "Infos pratiques", tels: [
     { g: "c", t: "Les bulles", s: "avec la semaine", sec: "e-horaires", d: "", c: "rose" },
-    { g: "c", t: "Le défilé", s: "avec la semaine", sec: "e-horaires", d: "d3=horaires:defile", c: "rose" },
-    { g: "c", t: "Les blocs", s: "à la place des lignes, codé", sec: "e-horaires", d: "d3=horaires:blocs", c: "rose" } ] },
+    { g: "c", t: "Les blocs", s: "codé", sec: "e-horaires", d: "d3=horaires:blocs", c: "rose" },
+    { g: "p", t: "Les couleurs", s: "3 carrés différents, plus court", sec: "e-horaires", p: "infos:couleurs3", c: "rose", reco: 1 },
+    { g: "p", t: "Les 3 carrés à toucher", s: "on touche un carré, il s’ouvre", sec: "e-horaires", p: "infos:carres", c: "rose" } ] },
   avis: { nom: "Avis", tels: [
     { g: "c", t: "Le défilé", s: "le site d’aujourd’hui", sec: "e-avis", d: "" },
     { g: "c", t: "La pile", s: "fais glisser la carte", sec: "e-avis", d: "d3=avis:pile" },
