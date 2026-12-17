@@ -244,10 +244,15 @@
     if (moinsAnim || v === null) { poseP(vers); return; }
     animP = Ressort({ de: px, vers, v: v || 0, reponse: 0.34, amort: 1, prec: 0.4, maj: poseP, fin: () => { animP = null; } }); }
   /* 17/12 : plus de 9 pages (les charms) = « 3 / 78 » au lieu d'une rangée de points */
+  /* 17/12 soir (Marie : « un tiret avec plein de points, pour voir ce qu'il y a après ») : toujours le tiret et les points ;
+     au-delà de 9 pages, 9 points qui suivent (ceux du bord plus petits = il y en a encore après), comme sur l'iPhone */
   function points() { const pd = $("pdots"), nb = $("rangee").classList.contains("pg") ? pages() : 0;
-    pd.innerHTML = nb > 9 ? '<span class="pnum"></span>' : nb > 1 ? Array.from({ length: nb }, () => "<i></i>").join("") : ""; majPoints(); }
-  function majPoints() { const pd = $("pdots"), n = pd.querySelector(".pnum"); if (n) { n.textContent = (pk + 1) + " / " + pages(); return; }
-    [...pd.children].forEach((x, i) => x.classList.toggle("on", i === pk)); }
+    pd.innerHTML = nb > 1 ? Array.from({ length: Math.min(nb, 9) }, () => "<i></i>").join("") : ""; majPoints(); }
+  function majPoints() { const pd = $("pdots"), n = pages(), l = [...pd.children];
+    const d = n > 9 ? Math.max(0, Math.min(n - 9, pk - 4)) : 0;
+    l.forEach((x, i) => { const p = d + i; x.classList.toggle("on", p === pk);
+      x.classList.toggle("petit", n > 9 && p !== pk && ((i === 0 && d > 0) || (i === 8 && d + 9 < n)));
+      x.classList.toggle("moyen", n > 9 && p !== pk && ((i === 1 && d > 0) || (i === 7 && d + 9 < n))); }); }
   $("rangee").addEventListener("scroll", () => { if ($("rangee").classList.contains("grille")) encoreCharms(); }, { passive: true });
   $("rangee").addEventListener("pointerdown", e => {
     if (!$("rangee").classList.contains("pg") || gp) return;
@@ -301,12 +306,23 @@
      les pages se remplissent juste avant d'arriver (des milliers de charms : jamais tous d'un coup) */
   const PAR_PAGE = 35;
   let catCh = "tous";
+  /* 17/12 soir (Marie : « tu les tries exactement comme pour ta photo […] un où il y a les par thème et un où c'est trié par couleur ») :
+     en haut, « Thèmes | Couleurs » (comme « Forme | Effets ») ; Couleurs = une rangée de ronds de couleur (couleurs calculées sur les images : idees/charms-couleurs.js) */
+  let ongletCh = "theme", coulCh = 0;
+  const COULS_CH = [["Rose", "#F29BC0"], ["Rouge", "#D3243A"], ["Orange", "#F28A3A"], ["Jaune", "#F5D33F"], ["Vert", "#5DB36A"], ["Bleu", "#4A8FE0"], ["Violet", "#9B6BD6"],
+    ["Marron", "linear-gradient(135deg,#E8D3B5,#8A5A34)"], ["Doré", "linear-gradient(135deg,#F7E08A,#C9962E)"], ["Noir", "#1E1C1B"], ["Argent", "linear-gradient(135deg,#FFFFFF,#BFC4CC)"],
+    ["Multicolore", "conic-gradient(#F29BC0,#F5D33F,#5DB36A,#4A8FE0,#9B6BD6,#F29BC0)"]];
+  const coulDe = n => { const c = (window.CH_COUL || {})[n]; return c == null ? 99999 : c; };
+  const parCouleur = l => l.slice().sort((a, b) => coulDe(a) - coulDe(b));
   function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || ""]];
     const pop = C.pop ? C.pop() : []; if (pop.length) l.push(["pop", "Pour toi", pop[0]]);
     (C.familles ? C.familles() : []).forEach(([f, ic]) => { if (!String(ic).startsWith("*")) l.push(["f:" + f, f, ic]); });
     return l; }
-  function listeCharms(C) { if (catCh === "poses") return C.poses().slice().reverse(); if (catCh === "pop") return C.pop();
-    if (catCh.startsWith("f:")) return C.charmsDe(catCh.slice(2)); return C.charmsTout(); }
+  function listeCharms(C) { if (ongletCh === "coul") return parCouleur(C.charmsTout().filter(n => Math.floor(coulDe(n) / 1000) === coulCh));
+    if (catCh === "poses") return C.poses().slice().reverse(); if (catCh === "pop") return C.pop();
+    if (catCh.startsWith("f:")) return parCouleur(C.charmsDe(catCh.slice(2))); return C.charmsTout(); }   /* dans un thème : rangés par couleur (rose, rouge… argent) */
+  const rangeeCouleurs = () => `<div class="themes" id="themes">${COULS_CH.map(([nom, bg], i) => `<button class="theme${i === coulCh ? " on" : ""}" data-c="${i}"><span class="th-rond th-coul"><i style="background:${bg}"></i></span><span class="th-nom">${nom}</span></button>`).join("")}</div>`;
+  const ongletsCharms = C => `<div class="seg${ongletCh === "coul" ? " droite" : ""}" role="tablist"><button class="${ongletCh === "theme" ? "on" : ""}" data-k="theme">Thèmes</button><button class="${ongletCh === "coul" ? "on" : ""}" data-k="coul">Couleurs</button><i></i></div>` + (ongletCh === "coul" ? rangeeCouleurs() : rangeeThemes(C));
   const rangeeThemes = C => `<div class="themes" id="themes">${themesCharms(C).map(([k, nom, ic]) => `<button class="theme${k === catCh ? " on" : ""}" data-t="${esc(k)}"><span class="th-rond">${ic ? `<img src="${imgCharm(ic)}" alt="" draggable="false" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">` : '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'}</span><span class="th-nom">${esc(nom)}</span></button>`).join("")}</div>`;
   function pagesCharms() { const r = $("rangee"); if (edition !== "charms" || !r.classList.contains("ch7")) return; const C = API(cur); if (!C) return;
     const po = C.poses(), pg = r.querySelectorAll(".page");
@@ -314,10 +330,10 @@
       p.innerHTML = charmsListe.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE).map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join(""); } }
   function remplirCharms(C) { const r = $("rangee"); charmsListe = listeCharms(C);
     const nb = Math.max(1, Math.ceil(charmsListe.length / PAR_PAGE));
-    r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
+    r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
-  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 6 * 5) / 7; return Math.round(13 + 46 + 70 + 12 + cel * 5 + 4 * 5 + 6 + 16 + 46); };
+  const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 6 * 5) / 7; return Math.round(13 + 46 + 70 + 44 + 12 + cel * 5 + 4 * 5 + 6 + 16 + 46); };
   function encoreCharms() { const r = $("rangee"); if (!r.classList.contains("grille") || charmsVus >= charmsListe.length) return;
     if (r.scrollTop + r.clientHeight < r.scrollHeight - 260 && charmsVus) return;
     const C = API(cur); const po = C ? C.poses() : [], l = charmsListe.slice(charmsVus, charmsVus + (charmsVus ? 150 : 90)); charmsVus += l.length;
@@ -367,7 +383,7 @@
         h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
       else if (part === "charms") { r.classList.add("pg", "ch7"); if (catCh === "poses" && !C.poses().length) catCh = "tous";
-        $("fSeg").innerHTML = rangeeThemes(C); $("fAide").textContent = "";
+        $("fSeg").innerHTML = ongletsCharms(C); $("fAide").textContent = "";
         fPlus = `<div class="ch-bas"><span id="chCompte"></span><button class="btn-lien" id="toutEffacer">Effacer tous les charms</button></div>`; }
       else if (part === "fond") { const f0 = C.capture().f, F = C.fonds(), i0 = F.findIndex(x => x[0] === f0), l = fondsProposes(C).filter(x => x[0] !== f0);
         if (i0 >= 0) l.unshift([f0, i0]);   /* le sien en premier */
@@ -389,8 +405,12 @@
     else if (s && part === "fond") montrer(r, s);
   }
   $("fSeg").addEventListener("click", e => {
-    const th = e.target.closest(".theme"); if (th) { if (th.dataset.t === catCh) return; catCh = th.dataset.t;
+    const th = e.target.closest(".theme"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }
+      else { if (th.dataset.t === catCh) return; catCh = th.dataset.t; }
       $("themes").querySelectorAll(".theme").forEach(b => b.classList.toggle("on", b === th)); const C = API(cur); if (C) remplirCharms(C); return; }
+    const ok = e.target.closest(".seg button[data-k]"); if (ok) { if (ok.dataset.k === ongletCh) return; ongletCh = ok.dataset.k; const C = API(cur); if (!C) return;
+      if (ongletCh === "theme" && catCh === "poses" && !C.poses().length) catCh = "tous";
+      $("fSeg").innerHTML = ongletsCharms(C); remplirCharms(C); const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
