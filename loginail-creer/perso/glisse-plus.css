@@ -71,9 +71,9 @@
 .feuille[data-part=charms] .f-aide{display:none}
 .feuille[data-part=charms] .f-seg{padding-top:8px}
 .rangee.pg.ch7{padding:12px 0 6px}
-.rangee.pg.ch7 .page{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 18px}
+.rangee.pg.ch7 .page{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0 18px}   /* 17/12 soir : 6 × 4 */
 .rangee.pg.ch7 .page.vide{display:flex;align-items:center;justify-content:center;min-height:160px;color:var(--a-doux);font-size:14.5px}
-.ch7 .v-charm{width:100%;height:auto;aspect-ratio:1;border-radius:13px}
+.ch7 .v-charm{width:100%;height:auto;aspect-ratio:1;border-radius:15px}
 .ch7 .v-charm img{width:84%;height:84%}
 .ch7 .choix.sel .vis{box-shadow:0 0 0 2px var(--a-acc)}
 .ch7 .coche{width:17px;height:17px;top:-4px;right:-4px}
