@@ -192,6 +192,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.poses = () => P.poses();
   /* 17/12 (Marie : trier les charms, tout effacer, les déplacer au doigt) */
   C.familles = () => window.CH_FAMS || [];
+  C.cats = () => window.CH_CAT || {};   /* 18/12 : le thème de chaque charm (pour ranger « Tous » thème par thème) */
   C.charmsDe = f => P.charmsDe(f);
   C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
   C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
@@ -202,7 +203,13 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;
     C._pris = { el, l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, f: el.style.filter, z: el.style.zIndex };
     el.style.transition = "transform .22s cubic-bezier(.3,1.5,.5,1),filter .22s"; el.style.transform = "scale(1.22)";
-    el.style.filter = "drop-shadow(0 16px 14px rgba(0,0,0,.32))"; el.style.zIndex = 9001; return true; };
+    el.style.filter = "drop-shadow(0 16px 14px rgba(0,0,0,.32))"; el.style.zIndex = 9001; C.rebase(); return true; };
+  /* 18/12 (Marie : « l'agrandir, le rétrécir, le tourner, avec mes mains ») : deux doigts = pincer (taille) et tourner (penche), le charm grandit autour de son centre */
+  C.rebase = () => { const p = C._pris; if (!p) return; p.l = parseFloat(p.el.style.left) || 0; p.t = parseFloat(p.el.style.top) || 0; p.s0 = p.el._s || p.el.offsetWidth || 74; p.r0 = p.el._r || 0; };
+  C.pince = (k, da, dx, dy) => { const p = C._pris, b = boite(); if (!p || !b) return; const el = p.el, s = Math.max(28, Math.min(260, p.s0 * (k || 1)));
+    el._s = Math.round(s); el._r = Math.round(p.r0 + (da || 0)); el.style.width = el.style.height = el._s + "px"; el.style.rotate = el._r + "deg";
+    const l = p.l - (s - p.s0) / 2 + dx, t = p.t - (s - p.s0) / 2 + dy;
+    el.style.left = Math.max(-s / 2, Math.min(b.clientWidth - s / 2, l)) + "px"; el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, t)) + "px"; };
   C.bouge = (dx, dy) => { const p = C._pris, b = boite(); if (!p || !b) return; const s = p.el.offsetWidth || 60;
     p.el.style.left = Math.max(-s / 2, Math.min(b.clientWidth - s / 2, p.l + dx)) + "px";
     p.el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, p.t + dy)) + "px"; };

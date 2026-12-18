@@ -57,7 +57,10 @@
     iframe.src = P.src();
     iframe.addEventListener("load", async () => {
       const W = P.W = iframe.contentWindow, D = P.D = iframe.contentDocument; W.__pzFixe = 1; W.F100_AUSSI = 1;
-      const st = D.createElement("style"); st.textContent = ".pret,.langues,.indiceD{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*:focus,*:focus-visible{outline:none!important}*{-webkit-tap-highlight-color:transparent}.lgn-sticker{outline:none!important}"; D.head.appendChild(st);
+      /* 18/12 (Marie : « quand j'enlève les étoiles qui brillent, ça bug : des fois ça revient ») : le site dessine aussi SES charms et étoiles enregistrés
+         (.lgn-st, 0,5 s après son ouverture), par-dessus ceux du studio (.lgn-sticker) quand ils arrivent après. Ces copies ne se touchent pas
+         et l'interrupteur ne les voit pas : ici, seuls ceux du studio se voient. */
+      const st = D.createElement("style"); st.textContent = ".lgn-st{display:none!important}.pret,.langues,.indiceD{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*:focus,*:focus-visible{outline:none!important}*{-webkit-tap-highlight-color:transparent}.lgn-sticker{outline:none!important}"; D.head.appendChild(st);
       renomme(D);
       if (!W.F100) { const s = D.createElement("script"); s.src = "../loginail-site/fonds-100.js?v=1511"; D.head.appendChild(s); await new Promise(r => { W.addEventListener("f100", r, { once: true }); setTimeout(r, 4000); }); }
       /* 17/11 soir (Marie : « on doit mettre toutes les en-têtes ») : les 23 nouvelles en-têtes gardées (D21, D22),

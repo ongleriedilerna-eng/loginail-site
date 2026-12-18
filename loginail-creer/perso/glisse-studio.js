@@ -161,13 +161,24 @@
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
+  /* 18/12 (Marie : « quand je prends le charm, faut que je puisse le bouger, l'agrandir, le rétrécir, le tourner, avec mes mains ») :
+     la fenêtre des charms ouverte, le charm se prend presque tout de suite (0,12 s) ; ailleurs, toujours l'appui long.
+     Charm pris : un 2e doigt posé n'importe où (comme les autocollants des stories) = pincer pour agrandir ou rétrécir, tourner les deux doigts pour le pencher ;
+     deux doigts posés tout de suite sur un charm le prennent aussi. */
   function armeCharm(e) { const C = API(cur); if (!C || !C.charmSous || moinsAnimCharm()) return; const [cx, cy, , k] = versCalque(e.clientX, e.clientY);
     const i = C.charmSous(cx, cy); if (i < 0) return; g.ch = { i, k }; g.lx = e.clientX; g.ly = e.clientY;
-    g.tLong = setTimeout(() => { if (!g || g.ch == null || (g.mode && g.mode !== "edit")) return; g.tLong = 0;
-      if (!C.prend(g.ch.i)) return; g.mode0 = g.mode; g.mode = "charm"; g.bx = g.lx; g.by = g.ly; try { scene.setPointerCapture(g.id); } catch (_) {} }, 320); }
+    g.tLong = setTimeout(() => { g && (g.tLong = 0); prendCharm(); }, edition === "charms" ? 120 : 320); }
+  function prendCharm() { if (!g || g.ch == null || g.mode === "charm" || (g.mode && g.mode !== "edit")) return false; if (g.tLong) { clearTimeout(g.tLong); g.tLong = 0; }
+    const C = API(cur); if (!C || !C.prend(g.ch.i)) return false; g.mode0 = g.mode; g.mode = "charm"; g.bx = g.lx; g.by = g.ly; try { scene.setPointerCapture(g.id); } catch (_) {} return true; }
   const moinsAnimCharm = () => false;   /* le déplacement marche aussi avec « Moins d'animations » (rien n'y est animé à part le soulèvement) */
   const finLong = gg => { if (gg && gg.tLong) { clearTimeout(gg.tLong); gg.tLong = 0; } };
+  const pinceDepart = () => { const C = API(cur); if (C && C.rebase) C.rebase(); const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI;
+    g.pz = { d: Math.hypot(p.x - g.lx, p.y - g.ly) || 1, a, tot: 0, mx: (p.x + g.lx) / 2, my: (p.y + g.ly) / 2 }; };
+  const unDoigt = () => { g.p2 = null; g.pz = null; g.bx = g.lx; g.by = g.ly; const C = API(cur); if (C && C.rebase) C.rebase(); };
   scene.addEventListener("pointerdown", e => {
+    /* le 2e doigt : pincer et tourner le charm tenu */
+    if (g && e.pointerId !== g.id && g.ch != null && !g.p2) { if (g.mode !== "charm" && !prendCharm()) return;
+      g.p2 = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { scene.setPointerCapture(e.pointerId); } catch (_) {} pinceDepart(); return; }
     if (g || !prete) return;
     /* la fenêtre est en train de se fermer : on la finit d'un coup, le geste est pour le site */
     if (edition && qVers === 0) { if (animQ) { animQ.stop(); animQ = null; } q = 0; rendreQ(); edition = null; viser(false); }
@@ -184,8 +195,13 @@
     else armeCharm(e);
   });
   scene.addEventListener("pointermove", e => {
+    if (g && g.mode === "charm") { const C = API(cur); if (!C) return;
+      if (e.pointerId === g.id) { g.lx = e.clientX; g.ly = e.clientY; } else if (g.p2 && e.pointerId === g.p2.id) { g.p2.x = e.clientX; g.p2.y = e.clientY; } else return;
+      if (g.p2 && g.pz && C.pince) { const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI; let da = a - g.pz.a; if (da > 180) da -= 360; else if (da < -180) da += 360; g.pz.tot += da; g.pz.a = a;
+        C.pince(Math.hypot(p.x - g.lx, p.y - g.ly) / g.pz.d, g.pz.tot, ((p.x + g.lx) / 2 - g.pz.mx) * g.ch.k, ((p.y + g.ly) / 2 - g.pz.my) * g.ch.k); }
+      else C.bouge((g.lx - g.bx) * g.ch.k, (g.ly - g.by) * g.ch.k);
+      return; }
     if (!g || e.pointerId !== g.id) return;
-    if (g.mode === "charm") { const C = API(cur); if (C) C.bouge((e.clientX - g.bx) * g.ch.k, (e.clientY - g.by) * g.ch.k); return; }
     g.lx = e.clientX; g.ly = e.clientY;
     if (g.tLong && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 9) finLong(g);
     if (g.mode === "edit") return;
@@ -199,6 +215,9 @@
     else if (g.mode === "v") { const C = API(cur); if (C) C.haut(g.s0 - (e.clientY - g.y0)); }
   });
   function fin(e, annule) {
+    /* un des deux doigts se lève : l'autre garde le charm et continue de le déplacer */
+    if (g && g.p2 && e.pointerId === g.p2.id) { unDoigt(); return; }
+    if (g && g.p2 && e.pointerId === g.id) { g.id = g.p2.id; g.lx = g.p2.x; g.ly = g.p2.y; unDoigt(); return; }
     if (!g || e.pointerId !== g.id) return;
     const gg = g; g = null; finLong(gg);
     if (gg.mode === "charm") { const C = API(cur); if (C) C.lache(); change = true; retouche(); if (edition) setTimeout(() => viser(true), 280); return; }
@@ -379,30 +398,46 @@
   /* 17/12 soir (Marie : « tu les tries exactement comme pour ta photo […] un où il y a les par thème et un où c'est trié par couleur ») :
      en haut, « Thèmes | Couleurs » (comme « Forme | Effets ») ; Couleurs = une rangée de ronds de couleur (couleurs calculées sur les images : idees/charms-couleurs.js) */
   let ongletCh = "theme", coulCh = 0;
-  const COULS_CH = [["Rose", "#F29BC0"], ["Rouge", "#D3243A"], ["Orange", "#F28A3A"], ["Jaune", "#F5D33F"], ["Vert", "#5DB36A"], ["Bleu", "#4A8FE0"], ["Violet", "#9B6BD6"],
-    ["Marron", "linear-gradient(135deg,#E8D3B5,#8A5A34)"], ["Doré", "linear-gradient(135deg,#F7E08A,#C9962E)"], ["Noir", "#1E1C1B"], ["Argent", "linear-gradient(135deg,#FFFFFF,#BFC4CC)"],
-    ["Multicolore", "conic-gradient(#F29BC0,#F5D33F,#5DB36A,#4A8FE0,#9B6BD6,#F29BC0)"]];
+  /* 18/12 (Marie : « par couleur, tu peux le faire encore mieux ») : couleurs recalculées (outils/couleurs-charms.py : doré, nude, blanc et nacré à part,
+     du plus clair au plus foncé) ; [nom, pastille, groupe de CH_COUL] */
+  const COULS_CH = [["Rose", "#F29BC0", 0], ["Rouge", "#D3243A", 1], ["Orange", "#F28A3A", 2], ["Jaune", "#F5D33F", 3], ["Vert", "#5DB36A", 4], ["Bleu", "#4A8FE0", 5], ["Violet", "#9B6BD6", 6],
+    ["Nude", "#E9CFBA", 13], ["Marron", "#8A5A34", 7], ["Doré", "linear-gradient(135deg,#F7E08A,#C9962E)", 8], ["Argent", "linear-gradient(135deg,#FFFFFF,#AEB4BE)", 10],
+    ["Blanc", "radial-gradient(circle at 35% 30%,#FFFFFF,#EEE8F2)", 12], ["Noir", "#1E1C1B", 9], ["Multicolore", "conic-gradient(#F29BC0,#F5D33F,#5DB36A,#4A8FE0,#9B6BD6,#F29BC0)", 11]];
   const coulDe = n => { const c = (window.CH_COUL || {})[n]; return c == null ? 99999 : c; };
   const parCouleur = l => l.slice().sort((a, b) => coulDe(a) - coulDe(b));
-  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || (C.charmsTout().find(n => n !== "etoileopale") || "")]];
+  /* 18/12 (Marie : « dans Tous, un drapeau du Brésil à côté d'un poisson, c'est bizarre ; faut que ce soit trié ») : Tous = les thèmes l'un après l'autre
+     (dans l'ordre des pastilles), et dans chaque thème du rose au multicolore, du clair au foncé ; avant : les charms des looks d'abord, puis le reste en vrac */
+  let rangT = null;
+  const tousTries = C => { if (!rangT) { rangT = {}; (C.familles ? C.familles() : []).forEach(([f], i) => { if (!(f in rangT)) rangT[f] = i; }); }
+    const CAT = (C.cats && C.cats()) || {}, r = n => { const k = rangT[CAT[n]]; return k == null ? 9999 : k; };
+    return C.charmsTout().slice().sort((a, b) => r(a) - r(b) || coulDe(a) - coulDe(b)); };
+  /* 18/12 (Marie : « si je reste appuyée sur un charm, faut que ça le mette dans favoris ») : ses favoris, gardés sur ce téléphone (le plus récent d'abord) */
+  const CLE_FAV = "loginail-charms-favoris";
+  const favoris = () => { try { const l = JSON.parse(localStorage.getItem(CLE_FAV) || "[]"); return Array.isArray(l) ? l.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
+  const estFavori = n => favoris().includes(n);
+  const basculeFavori = n => { const l = favoris(), i = l.indexOf(n); if (i < 0) l.unshift(n); else l.splice(i, 1); try { localStorage.setItem(CLE_FAV, JSON.stringify(l.slice(0, 300))); } catch (e) {} return i < 0; };
+  const COEUR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.2S2.6 12.6 2.6 7.4A3.9 3.9 0 0 1 10 5.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z" fill="currentColor"/></svg>';
+  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || (C.charmsTout().find(n => n !== "etoileopale") || "")], ["fav", "Favoris", "♥"]];
     const pop = C.pop ? C.pop() : []; if (pop.length) l.push(["pop", "Pour toi", pop[0]]);
     (C.familles ? C.familles() : []).forEach(([f, ic]) => { if (!String(ic).startsWith("*")) l.push(["f:" + f, f, ic]); });
     return l; }
-  function listeCharms(C) { if (ongletCh === "coul") return parCouleur(C.charmsTout().filter(n => Math.floor(coulDe(n) / 1000) === coulCh));
+  function listeCharms(C) { if (ongletCh === "coul") { const gr = (COULS_CH[coulCh] || [])[2]; return parCouleur(C.charmsTout().filter(n => Math.floor(coulDe(n) / 1000) === gr)); }
     if (catCh === "poses") return C.poses().slice().reverse(); if (catCh === "pop") return C.pop();
-    if (catCh.startsWith("f:")) return parCouleur(C.charmsDe(catCh.slice(2))); return C.charmsTout(); }   /* dans un thème : rangés par couleur (rose, rouge… argent) */
+    if (catCh === "fav") { const t = new Set(C.charmsTout()); return favoris().filter(n => t.has(n)); }
+    if (catCh.startsWith("f:")) return parCouleur(C.charmsDe(catCh.slice(2))); return tousTries(C); }   /* dans un thème : rangés par couleur (rose, rouge… argent), du clair au foncé */
   /* 17/12 soir (Marie : « fais tout simplement comme tu as fait pour le fond ») : des pastilles, comme « Ton fond » ; les couleurs avec leur petit rond */
   const rangeeCouleurs = () => `<div class="pastilles" id="themes">${COULS_CH.map(([nom, bg], i) => `<button class="pas${i === coulCh ? " on" : ""}" data-c="${i}"><i style="background:${bg}"></i>${nom}</button>`).join("")}</div>`;
   const ongletsCharms = C => `<div class="seg${ongletCh === "coul" ? " droite" : ""}" role="tablist"><button class="${ongletCh === "theme" ? "on" : ""}" data-k="theme">Par thème</button><button class="${ongletCh === "coul" ? "on" : ""}" data-k="coul">Par couleur</button><i></i></div>` + (ongletCh === "coul" ? rangeeCouleurs() : rangeeThemes(C));
   /* 17/12 soir (Marie : « par thème, il faut que ce soit joli, un peu comme par couleur ») : chaque thème avec son petit charm */
-  const rangeeThemes = C => `<div class="pastilles" id="themes">${themesCharms(C).map(([k, nom, ic]) => `<button class="pas${k === catCh ? " on" : ""}" data-t="${esc(k)}"><img class="ico" src="${imgCharm(ic || "etoileopale")}" alt="" draggable="false">${esc(nom)}</button>`).join("")}</div>`;
+  const rangeeThemes = C => `<div class="pastilles" id="themes">${themesCharms(C).map(([k, nom, ic]) => `<button class="pas${k === catCh ? " on" : ""}" data-t="${esc(k)}">${ic === "♥" ? `<span class="ico coeur">${COEUR}</span>` : `<img class="ico" src="${imgCharm(ic || "etoileopale")}" alt="" draggable="false">`}${esc(nom)}</button>`).join("")}</div>`;
   function pagesCharms() { const r = $("rangee"); if (edition !== "charms" || !r.classList.contains("ch7")) return; const C = API(cur); if (!C) return;
-    const po = C.poses(), pg = r.querySelectorAll(".page");
+    const po = C.poses(), fv = new Set(favoris()), pg = r.querySelectorAll(".page");
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok) continue; p.dataset.ok = 1;
-      p.innerHTML = charmsListe.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE).map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join(""); } }
+      p.innerHTML = charmsListe.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE).map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`]).replace('class="choix', fv.has(n) ? 'class="choix fav' : 'class="choix')).join(""); } }
   function remplirCharms(C) { const r = $("rangee"); charmsListe = listeCharms(C);
     const nb = Math.max(1, Math.ceil(charmsListe.length / PAR_PAGE));
-    r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : "Aucun charm ici"}</div></div>`;
+    const vide = ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : ongletCh === "theme" && catCh === "fav" ? "Reste appuyée sur un charm pour le mettre ici" : "Aucun charm ici";
+    r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${vide}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
   const hautCharms = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 36 - 5 * 8) / 6; return Math.round(161 + cel * 3 + 2 * 8); };   /* 6 × 4 ; 17/12 soir (Marie : « l'ouverture est trop grande, on voit l'écran trop petit ») : le compte et « Tout effacer » sur la ligne des points */
@@ -682,6 +717,20 @@
     }
     setTimeout(() => viser(true), 60); setTimeout(() => viser(true), 700);
   });
+  /* 18/12 (Marie : « si je reste appuyée sur un charm, faut que ça le mette dans favoris ») : appui long (0,45 s sans bouger) sur un charm de la fenêtre
+     = favori (petit cœur en bas à gauche, et dans la pastille « Favoris ») ; encore un appui long = plus favori. Le toucher court pose ou enlève, comme avant. */
+  let favL = null, favMange = 0;
+  function metFavori(b) { const n = b.dataset.v, on = basculeFavori(n); b.classList.toggle("fav", on);
+    if (!moinsAnim) b.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 340, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    bulle(on ? "Ajouté à tes favoris" : "Enlevé de tes favoris"); }
+  $("rangee").addEventListener("pointerdown", e => { favMange = 0; if (edition !== "charms") return; const b = e.target.closest(".choix"); if (!b || !b.dataset.v) return;
+    if (favL) clearTimeout(favL.t);
+    favL = { id: e.pointerId, x: e.clientX, y: e.clientY, b, t: setTimeout(() => { const f = favL; favL = null; if (!f || !f.b.isConnected) return; favMange = performance.now(); metFavori(f.b); }, 450) }; });
+  $("rangee").addEventListener("pointermove", e => { if (favL && e.pointerId === favL.id && Math.hypot(e.clientX - favL.x, e.clientY - favL.y) > 8) { clearTimeout(favL.t); favL = null; } });
+  const finFav = e => { if (favL && e.pointerId === favL.id) { clearTimeout(favL.t); favL = null; } };
+  $("rangee").addEventListener("pointerup", finFav); $("rangee").addEventListener("pointercancel", finFav);
+  $("rangee").addEventListener("click", e => { if (favMange && performance.now() - favMange < 5000) { favMange = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   /* le doigt qui se lève après l'appui long ne pose pas le charm */
+  $("rangee").addEventListener("contextmenu", e => { if (edition === "charms") e.preventDefault(); });
   /* 17/12 : replacer sa photo d'À propos : elle suit le doigt 1 pour 1 dans le cadre (la partie qui dépasse), son site suit en direct */
   let gm = null;
   $("rangee").addEventListener("pointerdown", e => { const cad = e.target.closest("#cadreMoi"); if (!cad) return; const im = cad.querySelector("img"); if (!im || !im.naturalWidth) return;

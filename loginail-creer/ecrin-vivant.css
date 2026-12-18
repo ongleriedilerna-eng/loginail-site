@@ -181,3 +181,30 @@
 /* Instagram : textes clairs sur le bloc foncé, dans les 3 styles */
 .ecran.ecrin:not(#a):not(#b) .e-insta b,.ecran.ecrin:not(#a):not(#b) .e-insta .igprof span,.ecran.ecrin:not(#a):not(#b) .e-insta .igprof div,.ecran.ecrin:not(#a):not(#b) .e-insta .ig-top span,.ecran.ecrin:not(#a):not(#b) .e-insta .insta span{color:#fff!important}
 .ecran.ecrin:not(#a):not(#b) .e-insta small,.ecran.ecrin:not(#a):not(#b) .e-insta .exemple{color:rgba(255,255,255,.62)!important}
+/* 18/12 (Marie : « les avis Google, beaucoup trop foncés ; le Laisser mon avis et le 5,0 étoiles, faut une autre couleur » ; « pareil pour Instagram, le bouton Suivre et le carré ») :
+   plus de bloc presque noir ni de doré. Le bloc prend une teinte CLAIRE de la couleur du salon (celle du bouton Réserver), l'écriture est foncée,
+   le 5,0, les étoiles, « Laisser mon avis » et « Suivre » sont dans la couleur du bouton Réserver. Tous les salons, les 3 styles, tous les designs. */
+.ecran.ecrin{--e-tendre:color-mix(in srgb,var(--e-acc) 9%,#fff);--e-tendre2:color-mix(in srgb,var(--e-acc) 17%,#fff);--e-encre:color-mix(in srgb,var(--e-acc) 32%,#221A1C)}
+.ecran.ecrin:not(#a):not(#b):not(#c) .defile>.sec.e-avis{background:radial-gradient(120% 80% at 85% 0%,var(--e-tendre),var(--e-tendre2) 70%)!important;color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .defile>.sec.e-insta{background:radial-gradient(120% 80% at 15% 0%,var(--e-tendre),var(--e-tendre2) 70%)!important;color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .e-titre,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .e-titre *,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .e-titre,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .e-titre *{color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .gros b,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-tete b{background:none!important;-webkit-background-clip:border-box;background-clip:border-box;color:var(--e-acc)!important;-webkit-text-fill-color:var(--e-acc)}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .et{color:var(--e-acc)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .gros,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .gros div{color:color-mix(in srgb,var(--e-encre) 80%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis small,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-nb{color:color-mix(in srgb,var(--e-encre) 62%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-i,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .un-carte,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .ava .un{background:#fff!important;border:0!important;box-shadow:0 2px 4px rgba(40,22,20,.05),0 16px 30px -16px rgba(40,22,20,.28)!important;color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis p,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .un-carte p,.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-i p{color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-i b{color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .al-r{background:var(--e-tendre2)!important;color:var(--e-acc)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .un-carte small{color:color-mix(in srgb,var(--e-encre) 60%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .un-carte .barre{background:var(--e-tendre2)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .un-carte .barre i{background:var(--e-acc)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .bouton{color:#fff!important;background:var(--e-acc)!important;box-shadow:0 12px 22px -12px color-mix(in srgb,var(--e-acc) 70%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-avis .dz-c .dz-et{color:var(--e-acc)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta b,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .igprof span,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .igprof div,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .ig-top span,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .insta span{color:var(--e-encre)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta small,.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .exemple{color:color-mix(in srgb,var(--e-encre) 62%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .insta a{color:#fff!important;background:var(--e-acc)!important;box-shadow:0 12px 22px -12px color-mix(in srgb,var(--e-acc) 70%,transparent)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .ig-piste img{box-shadow:0 14px 24px -14px rgba(40,22,20,.45)!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-n b{color:#2A2325!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-n small{color:#8A7D80!important}
+.ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-sv{color:#fff!important}
