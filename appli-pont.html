@@ -2,7 +2,11 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Loginail</title>
-<style>html,body{margin:0;height:100%;background:#F6F3EF;font-family:Jost,-apple-system,sans-serif;color:#6a625b;display:flex;align-items:center;justify-content:center;font-size:14px}</style>
+<style>html,body{margin:0;height:100%;background:#F6F3EF;font-family:Jost,-apple-system,sans-serif;color:#6a625b;display:flex;align-items:center;justify-content:center;font-size:14px}
+/* 19/12 (Marie : « Un instant, après Ton site arrive : 2 écrans de chargement, ça va pas ») : pour Personnaliser mon look, cette page de passage
+   est transparente et muette : on voit « Ton site arrive… » de l'appli derrière, puis le même dans Personnaliser (un seul écran d'attente) */
+html.muet,html.muet body{background:transparent}html.muet body{color:transparent}</style>
+<script>try{var q0=new URLSearchParams(location.search),p00=q0.get("p")||"perso";if(p00==="perso")document.documentElement.classList.add("muet")}catch(e){}</script>
 </head><body>Un instant…
 <script>/* 27/11 (Marie, D128) : « Créer mon site » dans l'appli (p=creer) → la page « Un lien suffit », puis Personnaliser ; à la fin, Personnaliser renvoie le site à l'appli.
    L'appli ne répond pas au « pret » de ce cadre-là (ce n'est pas un .pont) : rien d'autre ne remplace cette page. */
@@ -44,7 +48,9 @@ addEventListener("message", m => {
        Le studio d'avant reste pour les étapes précises (&onglet=) et en secours (p=studio, ou si son site ne vient pas : glisse.html y renvoie tout seul). */
     /* 18/12 (D340, Marie : « Choisir un look ») : p=apercu = l'aperçu VIVANT d'un look dans l'appli : son site seul (le calque de Personnaliser), avec le look &look=… */
     if (p0 === "apercu") { const lk = new URLSearchParams(location.search).get("look") || ""; location.replace("loginail-creer/glisse-calque.html?vrai=1&appli=1&apercu=1" + (lk ? "&look=" + encodeURIComponent(lk) : "") + "&src=" + src); return; }
-    if (!etape && p0 !== "studio") { location.replace("loginail-creer/glisse.html?v=mel1712&vrai=1&appli=1" + (/^\d{1,3}$/.test(new URLSearchParams(location.search).get("sa") || "") ? "&sa=" + new URLSearchParams(location.search).get("sa") : "") + (new URLSearchParams(location.search).get("vu") === "1" ? "&vu=1" : "") + "&src=" + src); return; }
+    /* 19/12 : + &ap= (les couleurs de SON appli, 17/12) : elles se perdaient ici, Personnaliser restait bleu nuit dans une appli rose */
+    const Q1 = new URLSearchParams(location.search), ap = Q1.get("ap") || "";
+    if (!etape && p0 !== "studio") { location.replace("loginail-creer/glisse.html?v=un1912&vrai=1&appli=1" + (/^\d{1,3}$/.test(Q1.get("sa") || "") ? "&sa=" + Q1.get("sa") : "") + (Q1.get("vu") === "1" ? "&vu=1" : "") + (/^[0-9a-f]{6}(\.[0-9a-f]{6}){3}$/i.test(ap) ? "&ap=" + ap : "") + "&src=" + src); return; }
     location.replace("loginail-creer/personnaliser.html?v=1511s&vrai=1&appli=1&ouverture=0&studio=1" + (etape ? "&onglet=" + etape : "") + "&src=" + src);
   } else location.replace(PAGES[ou] || PAGES.perso);
 });

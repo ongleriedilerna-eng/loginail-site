@@ -109,6 +109,8 @@
   function basculer(sens) {
     let v;
     if (styles[idx] && styles[idx].perso) { const C = API(cur); if (C) try { styles[idx] = Object.assign(C.capture(), { perso: true, n: styles[idx].n }); } catch (e) {} }
+    if (animO) { animO.stop(); animO = null; } ov = 0;   /* 19/12 : plus de rebond en cours sur l'ancien style */
+    sortirCh();
     if (sens > 0) { v = prev; prev = cur; cur = next; next = v; idx++; }
     else { v = next; next = cur; cur = prev; prev = v; idx--; }
     d = 0; couches(); rendreD(); setTimeout(majPlus, 50);
@@ -121,7 +123,7 @@
   function prechauffer(sens) { const C = API(cur); if (!C || !C.prechauffe) return;
     [2, 3].forEach(k => { const i = idx + (sens < 0 ? -k : k); if (i > 0 && i < N && styles[i]) C.prechauffe(styles[i]); }); }
   let animCible = 0;
-  const bouge = () => !!(anim || animQ || animH);
+  const bouge = () => !!(anim || animQ || animH || animO);
   /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
   const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
   const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
@@ -143,14 +145,54 @@
   }
   /* rattrapé en plein vol et revenu sur place : les deux voisins reprennent leur style (rien à faire s'ils l'ont déjà) */
   function remettreVoisins() { if (anim) return; preparer(prev, idx - 1); preparer(next, idx + 1); }
+  /* 19/12 (Marie : « quand je change de style, des fois ça bouge, des fois ça bouge pas ») : avant, si le style d'à côté n'était pas encore posé,
+     le doigt ne dévoilait rien et le geste était perdu. Maintenant le geste compte TOUJOURS : pendant le glissé, le trait lumineux sort du bord
+     et suit le doigt (avec résistance) ; au lâcher, le nom du style suivant s'affiche et respire, et le style arrive tout seul dès qu'il est prêt.
+     (Le site, lui, ne glisse toujours pas de côté : Marie, 15/12.) */
+  const existe = i => i >= 0 && i < N;
+  function bordAttente(voulu) { if (!voulu || !existe(idx + (voulu < 0 ? 1 : -1)) || moinsAnim) return;
+    const W = largeur(), e = elastique(Math.abs(voulu), W) * 0.32; bord.style.opacity = Math.min(1, e / 14); bord.style.left = (voulu < 0 ? W - e : e) + "px"; }
+  let attenteG = null;
+  function finAttente(garde) { if (!attenteG) return; clearInterval(attenteG.t); attenteG = null; $("milieu").classList.remove("arrive"); if (!garde && !anim) { majNom(idx, true); bord.style.opacity = 0; } }
+  function enAttente(sens) { const i = idx + sens; if (!existe(i)) return; finAttente(true);
+    majNom(i, true); $("milieu").classList.add("arrive");
+    const W = largeur(), t0 = performance.now(); bord.style.opacity = moinsAnim ? 0 : 0.9; bord.style.left = (sens > 0 ? W - 3 : 3) + "px";
+    attenteG = { sens, t: setInterval(() => { const c = sens > 0 ? next : prev;
+      if (g || anim || edition || performance.now() - t0 > 8000) { finAttente(false); return; }   /* un nouveau geste, ou trop long : on laisse tomber */
+      if (!pretA(c, i)) return;
+      finAttente(true); const cible = sens > 0 ? -W : W;
+      if (moinsAnim) { basculer(sens); return; }
+      animCible = cible;
+      anim = Ressort({ de: 0, vers: cible, v: 0, reponse: 0.42, amort: 1, prec: 0.4, maj: x => { d = x; rendreD(); },
+        fin: () => { anim = null; basculer(sens); } });
+      preparer(sens > 0 ? prev : next, idx + 2 * sens); }, 50) }; }
 
   /* ---------- descendre dans le site (avec l'élan du doigt) ---------- */
   let animV = null;
+  /* 19/12 (Marie : « je veux quand même l'effet rebond […] là ça coupe d'un coup ») : en haut et en bas de son site, ça rebondit comme sur l'iPhone.
+     Tiré au doigt au-delà du bord = le site suit avec résistance (élastique) puis revient en ressort ; lancé avec élan = il ralentit comme iOS
+     (0,998 par ms) et, s'il touche le bord encore lancé, il dépasse un peu et revient. Seul le calque glisse (transform) : rien n'est redessiné. */
+  let ov = 0, animO = null;
+  /* derrière le site qui rebondit : la couleur de SON fond (pas une bande beige au-dessus d'un site violet) */
+  let fondOv = false;   /* lue une fois par rebond (son fond a pu changer entre deux) */
+  const couleurDerriere = () => { if (fondOv) return; fondOv = true; let c = "";
+    try { const f = API(cur).capture().f; c = (window.TEINTES_FONDS || {})[f] || ""; } catch (e) {}
+    scene.style.backgroundColor = c || ""; };
+  const poseOv = () => { if (ov) couleurDerriere(); else fondOv = false; cur.style.transform = ov ? "translate3d(0," + ov.toFixed(2) + "px,0)" : ""; };
+  const ovVers0 = v => { if (animO) { animO.stop(); animO = null; } if (!ov && !v) return;
+    animO = Ressort({ de: ov, vers: 0, v: v || 0, reponse: 0.4, amort: 1, prec: 0.3, maj: x => { ov = x; poseOv(); }, fin: () => { animO = null; ov = 0; poseOv(); } }); };
+  const rebond = v => { if (moinsAnim || !v) return; ov = 0; ovVers0(Math.max(-3200, Math.min(3200, v))); };   /* v : vitesse du site à l'écran (px/s) */
+  /* l'élastique à l'envers (pour reprendre le geste là où le rebond en est) */
+  const sansElastique = (x, T) => { const c = 0.55, a = Math.min(Math.abs(x), T * 0.98); return Math.sign(x) * a * T / (c * (T - a)); };
   function defiler(vy) {
     const C = API(cur); if (!C || moinsAnim || Math.abs(vy) < 60) return;
-    const de = C.haut(), vers = Math.max(0, Math.min(C.hautMax(), de - projeter(vy)));
-    if (Math.abs(vers - de) < 1) return;
-    animV = Ressort({ de, vers, v: -vy, reponse: 0.6, amort: 1, prec: 0.5, maj: y => C.haut(y), fin: () => { animV = null; } });
+    const max = C.hautMax(); let y = C.haut(), v = -vy, avant = 0, raf = 0;
+    const pas = t => { const dt = avant ? Math.min(0.05, (t - avant) / 1000) : 1 / 60; avant = t;
+      v *= Math.pow(0.998, dt * 1000); y += v * dt;
+      if (y < 0 || y > max) { C.haut(y < 0 ? 0 : max); animV = null; rebond(-v); return; }   /* au bord, encore lancé : il rebondit */
+      C.haut(y); if (Math.abs(v) < 6) { animV = null; return; }
+      raf = requestAnimationFrame(pas); };
+    animV = { stop() { cancelAnimationFrame(raf); } }; raf = requestAnimationFrame(pas);
   }
   /* au moment de glisser, les styles voisins se mettent à la même hauteur que le sien */
   function alignerVoisins() { const C = API(cur); if (!C) return; const y = C.haut(); [prev, next].forEach(c => { const V = API(c); if (V) try { V.haut(y); } catch (e) {} }); }
@@ -167,6 +209,7 @@
      deux doigts posés tout de suite sur un charm le prennent aussi. */
   function armeCharm(e) { const C = API(cur); if (!C || !C.charmSous || moinsAnimCharm()) return; const [cx, cy, , k] = versCalque(e.clientX, e.clientY);
     const i = C.charmSous(cx, cy); if (i < 0) return; g.ch = { i, k }; g.lx = e.clientX; g.ly = e.clientY;
+    if (selCh) { prendCharm(); return; }   /* 19/12 : « Tes charms bougent » : il se prend tout de suite */
     g.tLong = setTimeout(() => { g && (g.tLong = 0); prendCharm(); }, edition === "charms" ? 120 : 320); }
   function prendCharm() { if (!g || g.ch == null || g.mode === "charm" || (g.mode && g.mode !== "edit")) return false; if (g.tLong) { clearTimeout(g.tLong); g.tLong = 0; }
     const C = API(cur); if (!C || !C.prend(g.ch.i)) return false; g.mode0 = g.mode; g.mode = "charm"; g.bx = g.lx; g.by = g.ly; try { scene.setPointerCapture(g.id); } catch (_) {} return true; }
@@ -175,11 +218,53 @@
   const pinceDepart = () => { const C = API(cur); if (C && C.rebase) C.rebase(); const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI;
     g.pz = { d: Math.hypot(p.x - g.lx, p.y - g.ly) || 1, a, tot: 0, mx: (p.x + g.lx) / 2, my: (p.y + g.ly) / 2 }; };
   const unDoigt = () => { g.p2 = null; g.pz = null; g.bx = g.lx; g.by = g.ly; const C = API(cur); if (C && C.rebase) C.rebase(); };
+
+  /* 19/12 (Marie : « quand j'appuie sur les charms, faut pas que ça m'affiche les charms, faut juste que ça puisse bouger en grand, en petit » ;
+     « si j'appuie dessus, faut qu'ils puissent tous bouger » ; « faut le démontrer, faut le montrer ») :
+     toucher un charm de son site = « Tes charms bougent » : ils brillent tous, se prennent DIRECTEMENT au doigt (plus d'appui long),
+     2 doigts = agrandir, rétrécir, tourner ; et une petite démonstration joue sur le charm touché (un doigt le déplace, puis deux doigts l'agrandissent).
+     Toucher ailleurs ou « OK » = c'est fini. La liste des charms reste dans le rond Charms. */
+  let selCh = false, demo = null;
+  const DOIGT = (x, y) => { const p = document.createElement("i"); p.className = "doigtDemo"; p.style.transform = `translate3d(${x - 22}px,${y - 22}px,0)`; $("demoCh").appendChild(p); return p; };
+  function arreteDemo() { if (!demo) return; demo.fini = true; demo.anims.forEach(a => { try { a.cancel(); } catch (e) {} }); $("demoCh").innerHTML = ""; demo = null; }
+  function centreCharm(el) { const cr = cur.getBoundingClientRect(), s = cr.width / (cur.offsetWidth || 1), r = el.getBoundingClientRect();
+    return [cr.left + (r.left + r.width / 2) * s, cr.top + (r.top + r.height / 2) * s, s]; }
+  async function montreCharm(el) { arreteDemo(); if (!el || moinsAnim) return;
+    const D = demo = { anims: [], fini: false }, [x, y] = centreCharm(el), E = "cubic-bezier(.45,0,.25,1)";
+    const joue = (cible, k, o) => { const a = cible.animate(k, Object.assign({ fill: "forwards" }, o)); D.anims.push(a); return a.finished.catch(() => {}); };
+    const pause = ms => new Promise(r => setTimeout(r, ms));
+    /* 1) un doigt se pose, le charm se soulève et suit le doigt, puis revient */
+    const a = DOIGT(x, y), dx = x > innerWidth / 2 ? -54 : 54, dy = -22;
+    await joue(a, [{ opacity: 0, scale: "1.5" }, { opacity: 1, scale: "1" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }); if (D.fini) return;
+    await joue(el, [{ transform: "scale(1)" }, { transform: "scale(1.18)" }], { duration: 160, easing: "ease-out" }); if (D.fini) return;
+    const s = centreCharm(el)[2] || 1, loin = `translate(${(dx / s).toFixed(1)}px,${(dy / s).toFixed(1)}px) scale(1.18)`;   /* dans son site, en px du site */
+    await Promise.all([joue(a, [{ translate: "0 0" }, { translate: `${dx}px ${dy}px` }], { duration: 620, easing: E }),
+      joue(el, [{ transform: "scale(1.18)" }, { transform: loin }], { duration: 620, easing: E })]); if (D.fini) return;
+    await pause(140); if (D.fini) return;
+    await Promise.all([joue(a, [{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 480, easing: E }),
+      joue(el, [{ transform: loin }, { transform: "scale(1)" }], { duration: 480, easing: E })]); if (D.fini) return;
+    await joue(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 }); if (D.fini) return; a.remove();
+    /* 2) deux doigts s'écartent en tournant : le charm grandit et penche, puis revient */
+    const b1 = DOIGT(x, y), b2 = DOIGT(x, y);
+    await Promise.all([joue(b1, [{ opacity: 0, translate: "-14px 10px" }, { opacity: 1, translate: "-16px 12px" }], { duration: 220 }), joue(b2, [{ opacity: 0, translate: "14px -10px" }, { opacity: 1, translate: "16px -12px" }], { duration: 220 })]); if (D.fini) return;
+    await Promise.all([joue(b1, [{ translate: "-16px 12px" }, { translate: "-46px 26px" }], { duration: 640, easing: E }), joue(b2, [{ translate: "16px -12px" }, { translate: "46px -26px" }], { duration: 640, easing: E }),
+      joue(el, [{ transform: "scale(1)" }, { transform: "scale(1.5) rotate(14deg)" }], { duration: 640, easing: E })]); if (D.fini) return;
+    await pause(160); if (D.fini) return;
+    await Promise.all([joue(b1, [{ translate: "-46px 26px" }, { translate: "-16px 12px" }], { duration: 520, easing: E }), joue(b2, [{ translate: "46px -26px" }, { translate: "16px -12px" }], { duration: 520, easing: E }),
+      joue(el, [{ transform: "scale(1.5) rotate(14deg)" }, { transform: "scale(1)" }], { duration: 520, easing: E })]); if (D.fini) return;
+    await Promise.all([joue(b1, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }), joue(b2, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 })]);
+    if (demo === D) arreteDemo(); }
+  function entrerCh(el) { selCh = true; const C = API(cur); if (C) try { C.vise("charms"); } catch (e) {}
+    $("aideCh").classList.add("on"); rond.classList.add("cache"); montreCharm(el); }
+  function sortirCh() { if (!selCh) return; selCh = false; arreteDemo(); const C = API(cur); if (C) try { C.vise(null); } catch (e) {}
+    $("aideCh").classList.remove("on"); rond.classList.remove("cache"); }
+  $("aideOk").addEventListener("click", () => sortirCh());
   scene.addEventListener("pointerdown", e => {
     /* le 2e doigt : pincer et tourner le charm tenu */
     if (g && e.pointerId !== g.id && g.ch != null && !g.p2) { if (g.mode !== "charm" && !prendCharm()) return;
       g.p2 = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { scene.setPointerCapture(e.pointerId); } catch (_) {} pinceDepart(); return; }
     if (g || !prete) return;
+    arreteDemo();   /* 19/12 : un doigt posé arrête la démonstration */
     /* la fenêtre est en train de se fermer : on la finit d'un coup, le geste est pour le site */
     if (edition && qVers === 0) { if (animQ) { animQ.stop(); animQ = null; } q = 0; rendreQ(); edition = null; viser(false); }
     if (edition) { g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: "edit" }; armeCharm(e); return; }
@@ -187,6 +272,7 @@
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: null, d0: d, suivi: Suivi() };
     g.suivi.ajoute(e.clientX, e.clientY);
     if (animV) { animV.stop(); animV = null; }   /* le défilement s'arrête sous le doigt */
+    if (animO) { animO.stop(); animO = null; }   /* 19/12 : le rebond aussi (on le reprend là où il en est) */
     if (anim) { anim.stop(); anim = null;
       /* 17/12 (Marie : « ça met grave du temps à ce que je les swipe ») : le style est presque arrivé (moins d'un sixième) : il arrive d'un coup
          et ce nouveau geste est pour le style SUIVANT (avant : ce geste était « mangé », il finissait seulement le glissé d'avant) */
@@ -197,6 +283,7 @@
   scene.addEventListener("pointermove", e => {
     if (g && g.mode === "charm") { const C = API(cur); if (!C) return;
       if (e.pointerId === g.id) { g.lx = e.clientX; g.ly = e.clientY; } else if (g.p2 && e.pointerId === g.p2.id) { g.p2.x = e.clientX; g.p2.y = e.clientY; } else return;
+      if (!g.aBouge && (g.p2 || Math.hypot(g.lx - g.bx, g.ly - g.by) > 2)) g.aBouge = true;   /* 19/12 : pris puis lâché sans bouger = rien n'a changé */
       if (g.p2 && g.pz && C.pince) { const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI; let da = a - g.pz.a; if (da > 180) da -= 360; else if (da < -180) da += 360; g.pz.tot += da; g.pz.a = a;
         C.pince(Math.hypot(p.x - g.lx, p.y - g.ly) / g.pz.d, g.pz.tot, ((p.x + g.lx) / 2 - g.pz.mx) * g.ch.k, ((p.y + g.ly) / 2 - g.pz.my) * g.ch.k); }
       else C.bouge((g.lx - g.bx) * g.ch.k, (g.ly - g.by) * g.ch.k);
@@ -209,10 +296,14 @@
     let dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
     if (!g.mode) {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
-      else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0; }
+      else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0;
+        if (ov) g.s0 -= sansElastique(ov, ecran.clientHeight); }   /* 19/12 : attrapé pendant un rebond */
     }
-    if (g.mode === "h") { d = borne(g.d0 + dx); rendreD(); }
-    else if (g.mode === "v") { const C = API(cur); if (C) C.haut(g.s0 - (e.clientY - g.y0)); }
+    if (g.mode === "h") { if (ov) { if (animO) animO.stop(); animO = null; ov = 0; poseOv(); } const voulu = g.d0 + dx; d = borne(voulu); rendreD(); if (!d && !anim) bordAttente(voulu); g.voulu = voulu; }
+    else if (g.mode === "v") { const C = API(cur); if (C) { const H = ecran.clientHeight, y = g.s0 - (e.clientY - g.y0), max = C.hautMax();
+      /* 19/12 : au-delà du bord, le site suit le doigt avec résistance (comme l'iPhone) */
+      if (y < 0 && !moinsAnim) { C.haut(0); ov = elastique(-y, H); } else if (y > max && !moinsAnim) { C.haut(max); ov = -elastique(y - max, H); } else { C.haut(y); ov = 0; }
+      poseOv(); } }
   });
   function fin(e, annule) {
     /* un des deux doigts se lève : l'autre garde le charm et continue de le déplacer */
@@ -220,7 +311,8 @@
     if (g && g.p2 && e.pointerId === g.id) { g.id = g.p2.id; g.lx = g.p2.x; g.ly = g.p2.y; unDoigt(); return; }
     if (!g || e.pointerId !== g.id) return;
     const gg = g; g = null; finLong(gg);
-    if (gg.mode === "charm") { const C = API(cur); if (C) C.lache(); change = true; retouche(); if (edition) setTimeout(() => viser(true), 280); return; }
+    if (gg.mode === "charm") { const C = API(cur); if (C) C.lache(); if (gg.aBouge) { change = true; retouche(); } if (edition) setTimeout(() => viser(true), 280);
+      if (selCh) setTimeout(() => { if (selCh) { const X = API(cur); if (X) try { X.vise("charms"); } catch (e) {} } }, 280); return; }
     const dist = Math.hypot(e.clientX - gg.x0, e.clientY - gg.y0);
     if (gg.mode === "edit") {
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
@@ -229,9 +321,17 @@
       if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
     }
-    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { const p = partieSous(e.clientX, e.clientY); if (p) ouvrir(p); return; }
-    if (gg.mode === "h") lacher(annule ? 0 : gg.suivi.vitesse()[0], gg.d0);
-    else if (gg.mode === "v") { if (!annule) defiler(gg.suivi.vitesse()[1]); }
+    if (!gg.mode && !annule && dist < 10 && performance.now() - gg.t0 < 450) { const p = partieSous(e.clientX, e.clientY);
+      /* 19/12 (Marie) : toucher un charm = ils bougent (plus la liste) ; « Tes charms bougent » ouvert, toucher ailleurs = c'est fini */
+      if (selCh) { sortirCh(); return; }
+      if (p === "charms" && gg.ch) { const C = API(cur); entrerCh(C && C._liste ? C._liste[gg.ch.i] : null); return; }
+      if (p) ouvrir(p); return; }
+    if (gg.mode === "h") { const vx = annule ? 0 : gg.suivi.vitesse()[0];
+      /* 19/12 : le style d'à côté n'était pas prêt : le geste est gardé (il arrive dès qu'il est prêt) */
+      if (!d && !anim) { bord.style.opacity = 0; const s = Math.abs(gg.voulu || 0) > 36 ? gg.voulu : Math.abs(vx) > 400 ? vx : 0;
+        if (s && !annule) { enAttente(s < 0 ? 1 : -1); return; } }
+      lacher(vx, gg.d0); }
+    else if (gg.mode === "v") { const vy = annule ? 0 : gg.suivi.vitesse()[1]; if (ov) ovVers0(vy); else if (!annule) defiler(vy); }
     else if (d !== 0) lacher(0, gg.d0);
   }
   scene.addEventListener("pointerup", e => fin(e, false));
@@ -575,6 +675,7 @@
   function ouvrir(part) {
     /* 16/12 soir (Marie : « ça me met une bulle bizarre, Photothèque, Prendre une photo ») : À propos et Le salon ouvrent leur fenêtre en bas,
        comme les autres parties ; les photos de l'iPhone seulement quand elle touche « Changer ta photo » / « Modifier la photo » */
+    sortirCh();   /* 19/12 : une fenêtre s'ouvre (ex. le rond Charms) : « Tes charms bougent » se range */
     const deja = !!edition && qVers === 1 && !animQ;
     if (!deja) { edition = part; remplir(part); viser(false); allerQ(1); return; }
     /* 16/12 soir : d'une partie à l'autre, la fenêtre prend sa nouvelle hauteur en glissant (avant : elle sautait d'un coup, le site aussi) */
@@ -823,7 +924,7 @@
   }
 
   /* ---------- départ ---------- */
-  window.__etat = () => ({ d, anim: !!anim || !!animV, g: g ? g.mode : null, gch: g ? !!g.ch : null, gl: g ? !!g.tLong : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
+  window.__etat = () => ({ d, ov, attente: !!attenteG, selCh: !!selCh, anim: !!anim || !!animV || !!animO,g: g ? g.mode : null, gch: g ? !!g.ch : null, gl: g ? !!g.tLong : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
   window.__glisse = { styles, API, get cur() { return cur; }, get next() { return next; }, get prev() { return prev; } };
   $("points").innerHTML = styles.map(() => "<i></i>").join("");
   envoie({ loginail: "croix", vue: false });   /* l'appli cache son propre « ‹ » : le nôtre est en haut à gauche */
@@ -835,7 +936,7 @@
   /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu ») : SON site se montre dès qu'il est prêt ;
      le style d'après ne se prépare qu'ensuite, quand son doigt ne bouge pas (sinon le geste saccaderait), puis le 3e calque. */
   window.__temps = { debut: performance.now() };
-  const auCalme = fn => { const t = () => { if (g || gp || gf || anim || animV || animQ || animP) setTimeout(t, 300); else fn(); }; t(); };
+  const auCalme = fn => { const t = () => { if (g || gp || gf || anim || animV || animO || animQ || animP) setTimeout(t, 300); else fn(); }; t(); };
   const pretPour = (c, i) => new Promise(ok => { const t0 = Date.now(), t = () => { if (c._pour === i || Date.now() - t0 > 7000) ok(); else setTimeout(t, 80); }; t(); });
   charge(cur).then(C => {
     clearTimeout(secours);
@@ -846,10 +947,13 @@
     prete = true; window.__temps.site = performance.now();
     $("attente").classList.add("parti"); setTimeout(majPlus, 300);
     envoie({ loginail: "studio-pret" });
-    setTimeout(() => auCalme(() => { preparer(next, 1); prechauffer(1); pretPour(next, 1).then(() => {
+    /* 19/12 (Marie : « des fois ça bouge, des fois ça bouge pas ») : le style d'après se prépare dès que son doigt ne bouge pas (plus de 0,7 s
+       d'attente en plus) ; le 3e calque suit aussitôt. (Essayé : les deux sites en même temps = son site apparaissait 4 s plus tard, refusé.)
+       Pendant ce temps, un glissé n'est plus perdu : il attend le style (enAttente). */
+    auCalme(() => { preparer(next, 1); prechauffer(1); pretPour(next, 1).then(() => {
       window.__temps.voisin = performance.now();
       /* le 3e calque (il servira au style d'après le suivant) */
-      setTimeout(() => auCalme(() => charge(prev).then(() => { if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })), 400); }); }), 700);
+      auCalme(() => charge(prev).then(() => { window.__temps.trois = performance.now(); if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })); }); });
   });
   addEventListener("resize", () => { rendreD(); rendreQ(); if ($("rangee").classList.contains("pg")) allerP(pk, null); });
 })();
