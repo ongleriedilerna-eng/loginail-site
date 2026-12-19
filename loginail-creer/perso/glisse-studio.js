@@ -471,8 +471,8 @@
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   let ongletPhoto = "forme", ongletMoi = "texte", charmsListe = [], charmsVus = 0;
-  /* 19/12 soir (idée de Marie) : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets) ; à l'essai avec ?nomcouleur */
-  const NOM_COULEUR = /[?&]nomcouleur(=|&|$)/.test(location.search); let ongletEcr = "ecriture";
+  /* 19/12 soir (idée de Marie, « Je garde ») : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets), pour toutes */
+  const NOM_COULEUR = true; let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
   /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
   function vignetteForme(k, PH) { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES;
