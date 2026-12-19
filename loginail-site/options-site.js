@@ -30,11 +30,11 @@ var POLICES=[
  ["doudou","Doudou","'Fredoka'",0.9,""],
  ["mode","Mode","'Bodoni Moda'",0.9,""],
  ["magazine","Magazine","'DM Serif Display'",0.9,""],
- ["affiche","Affiche","'Bebas Neue'",1,""],
+ ["affiche","Affiche","'Oswald'",1,""],   /* 19/12 (Marie) : Bebas Neue n'a pas de minuscules → Oswald, presque pareille, avec minuscules */
  ["guimauve","Guimauve","'Sniglet'",0.9,""],
  /* 07/11 (Marie) : 12 écritures en plus */
  ["relief","Relief","'Bungee Shade'",0.7,""],
- ["pixel","Pixel","Silkscreen",0.72,""],
+ ["pixel","Pixel","'Pixelify Sans'",0.9,""],   /* 19/12 (Marie) : Silkscreen = que des majuscules → Pixelify Sans */
  ["artdeco","Art déco","Fascinate",0.82,""],
  ["graffiti","Graffiti","'Sedgwick Ave Display'",1,""],
  ["fondue","Fondue","'Climate Crisis'",0.68,""],
