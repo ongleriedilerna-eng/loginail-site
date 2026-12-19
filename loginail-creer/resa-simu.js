@@ -6,6 +6,15 @@
   /* 05/11 : depuis l'appli (« Voir mon site »), on peut réserver comme une cliente et le rendez-vous arrive dans l'agenda */
   if (/[?&]appli=2(&|$)/.test(location.search)) simu = true;
   /* 05/11 : le VRAI site (?s=…) : la réservation va dans le coffre de la prothésiste */
+  const ONGLES = ["Naturels, rien dessus", "Rongés", "Une pose à retirer", "Abîmés ou cassants"];
+  { const st = document.createElement("style"); st.textContent = `
+    .rs .og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .rs .og-c{position:relative;display:flex;align-items:center;min-height:54px;box-sizing:border-box;margin:0;padding:10px 36px 10px 14px;border:1px solid rgba(30,28,27,.14);border-radius:18px;background:#fff;color:#1E1C1B;font:400 14.5px/1.25 Jost;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:background .18s,color .18s,border-color .18s,transform .12s}
+    .rs .og-c:active{transform:scale(.96)}
+    .rs .og-c.on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
+    .rs .og-c .ac-ok{top:50%;bottom:auto;margin-top:-10px}
+    .rs textarea.champ{display:block;border-radius:18px;resize:none;font:400 16px/1.4 Jost;min-height:58px}
+    @media (prefers-reduced-motion:reduce){.rs .og-c{transition:none}.rs .og-c.on .ac-ok{animation:none}.rs .og-c.on .ac-ok path{animation:none;stroke-dashoffset:0}}`; document.head.appendChild(st); }
   const REEL = !!window.LOGI_SLUG; if (REEL) simu = true;
   const COFFRE = "https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/", CLE = "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq";
   const rpc = (f, corps) => fetch(COFFRE + f, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
@@ -185,8 +194,8 @@
      la coche arrive avec un petit ressort et se dessine, en bas à droite à côté du prix (en haut à droite : le + / − des options « par ongle ») */
   .rs .ac-ok{position:absolute;right:10px;bottom:11px;width:20px;height:20px;border-radius:50%;background:#F6F3EF;color:var(--rs);display:grid;place-items:center;opacity:0;transform:scale(.4);pointer-events:none}
   .rs .ac-ok path{stroke-dasharray:20;stroke-dashoffset:20}
-  .rs .ac-c.on .ac-ok{opacity:1;transform:none;transition:opacity .12s;animation:rsOk .45s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1) both}
-  .rs .ac-c.on .ac-ok path{animation:rsCoche .3s cubic-bezier(.3,0,.2,1) .12s forwards}
+  .rs .ac-c.on .ac-ok,.rs .og-c.on .ac-ok{opacity:1;transform:none;transition:opacity .12s;animation:rsOk .45s linear(0,.058,.193,.358,.523,.67,.791,.884,.951,.995,1.021,1.034,1.038,1.037,1.032,1.025,1.019,1.013,1.008,1.005,1.002,1) both}
+  .rs .ac-c.on .ac-ok path,.rs .og-c.on .ac-ok path{animation:rsCoche .3s cubic-bezier(.3,0,.2,1) .12s forwards}
   @keyframes rsOk{from{transform:scale(.4)}to{transform:none}}
   @keyframes rsCoche{to{stroke-dashoffset:0}}
   @media (prefers-reduced-motion:reduce){.rs .ac-c.on .ac-ok{animation:none}.rs .ac-c.on .ac-ok path{animation:none;stroke-dashoffset:0}}
@@ -451,6 +460,11 @@
     /* juste avant de réserver : chaque partie et le total (seulement s'il y a des petits plus) */
     /* 10/12 (D260, Marie) : « Vous avez un modèle en photo ? », facultatif ; la prothésiste la voit dans la fiche du rendez-vous (« Son modèle »).
        La photo part APRÈS la réservation (fonction photo-modele) : si elle rate, la réservation est quand même faite. */
+    /* 19/12 (Marie : « un formulaire pour une fille qui aurait les ongles rongés ») : ses ongles aujourd'hui + un mot, facultatifs ;
+       la prothésiste les lit dans la fiche du rendez-vous. Rien sur la santé (données sensibles, RGPD) : ça reste dans « Avant le rendez-vous ». */
+    const blocOngles = () => { const O = R.ongles || [];
+      return `<span class="rs-lab">Vos ongles aujourd’hui <small>(facultatif)</small></span><div class="og">${ONGLES.map((o, k) => `<button type="button" class="og-c${O.includes(k) ? " on" : ""}" data-og="${k}" aria-pressed="${O.includes(k)}"><span>${o}</span><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`).join("")}</div>`; };
+    const blocMot = () => `<span class="rs-lab">Un mot pour la prothésiste <small>(facultatif)</small></span><textarea class="champ og-mot" id="rmot" rows="3" maxlength="300" aria-label="Un mot pour la prothésiste" placeholder="Ex. : je me ronge les ongles, j’aimerais arrêter">${esc(R.mot || "")}</textarea>`;
     const blocPhoto = () => R.photo
       ? `<div class="rph on"><img src="${R.photo}" alt=""><span><b>Votre photo est jointe</b><small>Seule la prothésiste la verra.</small></span><button class="rph-x" data-ph-x aria-label="Retirer la photo">×</button></div>`
       : `<label class="rph"><input type="file" accept="image/*" id="rphf" hidden><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Vous avez un modèle en photo ?</b><small>Facultatif. La prothésiste le voit avant votre venue.</small></span></label>`;
@@ -527,7 +541,7 @@
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); } }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
-      <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocPhoto()}
+      <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocOngles()}${blocPhoto()}${blocMot()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>` : ""; })()}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
@@ -666,14 +680,16 @@
     if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; if (!direct()) { etape = 4; return dessine(); } }
     if (t.hasAttribute("data-paye") || (t.id === "rgo" && !REEL)) { t.textContent = t.id === "rgo" ? "UN INSTANT…" : t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
       setTimeout(() => { etape = 5; try { localStorage.setItem("loginail-resa", JSON.stringify({ ...R, salon: BR.nom, rue: BR.rue, cp: BR.cp, ville: BR.ville, placeId: BR.placeId }));
-        const L = lis("loginail-resas") || []; L.push({ id: Date.now(), date: R.jour, heure: R.heure, duree: R.duree, prenom: R.prenom, nom: R.nomC, tel: R.tel, email: R.email, okAnniv: !!R.okAnniv, presta: R.nom, prix: R.prix, acompte: R.acompte, vu: false }); localStorage.setItem("loginail-resas", JSON.stringify(L)); } catch (e) {} dessine(); }, 900); return; }
+        const L = lis("loginail-resas") || []; L.push({ id: Date.now(), date: R.jour, heure: R.heure, duree: R.duree, prenom: R.prenom, nom: R.nomC, tel: R.tel, email: R.email, okAnniv: !!R.okAnniv, ongles: (R.ongles || []).map(k => ONGLES[k]), mot: R.mot || "", presta: R.nom, prix: R.prix, acompte: R.acompte, vu: false }); localStorage.setItem("loginail-resas", JSON.stringify(L)); } catch (e) {} dessine(); }, 900); return; }
     if (t.hasAttribute("data-reel") || (t.id === "rgo" && REEL)) { t.disabled = true; t.textContent = "UN INSTANT…"; const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
         .then(async id => { /* 11/12 (sql/54) : adresse cachée = le site ne connaît pas la rue ; la cliente qui vient de réserver la reçoit ici */
           if (BR.adresseCachee && typeof id === "string") { try { R.adr = await rpc("adresse_rdv", { p_rdv: id }); } catch (e) {} }
-          if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); etape = 5; dessine(); })
+          /* 19/12 (D345, sql/77) : ses ongles et son mot partent juste après, comme la photo ; si ça rate, la réservation est quand même faite */
+          const og = (R.ongles && R.ongles.length) || (R.mot || "").trim() ? rpc("ongles_rdv", { s: window.LOGI_SLUG, p_debut: d.toISOString(), p_tel: R.tel, p_ongles: (R.ongles || []).map(k => ONGLES[k]), p_mot: (R.mot || "").trim().slice(0, 300) }).catch(() => false) : null;
+          if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); if (og) await og; etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".pp-liste,.pp-vide,.pp-sem,.rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
@@ -726,6 +742,10 @@
     const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
       c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
       R.photo = c.toDataURL("image/jpeg", .82); URL.revokeObjectURL(u); lu(); }; im.onerror = () => URL.revokeObjectURL(u); im.src = u; });
+  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-og]"); if (!b) return; ev.stopPropagation();
+    const k = +b.dataset.og, O = new Set(R.ongles || []); if (O.has(k)) O.delete(k); else { O.add(k); if (k === 0) O.delete(2); if (k === 2) O.delete(0); }
+    R.ongles = [...O].sort(); rf.querySelectorAll("[data-og]").forEach(x => { const on = O.has(+x.dataset.og); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
+  rf.addEventListener("input", ev => { if (ev.target.id === "rmot") R.mot = ev.target.value; });
   rf.addEventListener("click", ev => { if (!ev.target.closest("[data-ph-x]")) return; ev.stopPropagation();
     Object.assign(R, { prenom: rf.querySelector("#rp")?.value, nomC: rf.querySelector("#rn")?.value, tel: rf.querySelector("#rt")?.value, email: rf.querySelector("#re")?.value, cgu: rf.querySelector("#rc")?.checked }); delete R.photo; dessine(); }, true);
   { const st = document.createElement("style"); st.textContent = `
