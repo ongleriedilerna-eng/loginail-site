@@ -396,18 +396,20 @@
     return `<div class="seg${triF.par === "coul" ? " droite" : ""}" role="tablist"><button class="${triF.par === "theme" ? "on" : ""}" data-pf="theme">Par thème</button><button class="${triF.par === "coul" ? "on" : ""}" data-pf="coul">Par couleur</button><i></i></div><div class="pastilles" id="pastF">${pas.join("")}</div>`; };
   function remplirFonds(C, anime, versSel) { const r = $("rangee"), L = listesFonds(C), f0 = C.capture().f;
     fondsListe = (triF.par === "theme" ? L.theme : L.coul).filter(x => triF.par === "theme" ? (!triF.theme || x.th.includes(triF.theme)) : (!triF.coul || x.c === triF.coul));
-    const nb = Math.max(1, Math.ceil(fondsListe.length / 8));
+    const nb = Math.max(1, Math.ceil(fondsListe.length / NF));
     r.innerHTML = fondsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">Aucun fond ici</div></div>`;
-    let k0 = 0; if (versSel) { const i = fondsListe.findIndex(x => x.n === f0); if (i > 0) k0 = Math.floor(i / 8); }
+    let k0 = 0; if (versSel) { const i = fondsListe.findIndex(x => x.n === f0); if (i > 0) k0 = Math.floor(i / NF); }
     pk = k0; if (animP) { animP.stop(); animP = null; } poseP(-k0 * largP()); points(); pagesFonds();
     if (anime && !moinsAnim) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); }
   /* les carrés se dessinent page par page, juste avant d'arriver (des centaines de fonds animés d'un coup = trop lourd) */
   function pagesFonds() { const r = $("rangee"); if (edition !== "fond" || !r.classList.contains("f8")) return; const C = API(cur); if (!C) return;
     const f0 = C.capture().f, pg = r.querySelectorAll(".page");
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok || p.classList.contains("vide")) continue; p.dataset.ok = 1;
-      p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
+      p.innerHTML = fondsListe.slice(i * NF, (i + 1) * NF).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
-  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(162 + cel * 2); };
+  /* 19/12 (Marie : « 3 par 5, les carrés plus petits ») : des pages de 15 fonds, 5 par ligne sur 3 lignes */
+  const NF = 15;
+  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 32) / 5; return Math.round(162 + cel * 3 + 8); };
   const pagesAvance = () => { pagesCharms(); pagesFonds(); aaAvance(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",

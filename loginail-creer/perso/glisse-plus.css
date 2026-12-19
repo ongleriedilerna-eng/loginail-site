@@ -115,9 +115,9 @@
 .pas.on{background:var(--a-fonce);color:#fff}
 .pas i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(28,43,75,.18)}
 .pas.on i{box-shadow:0 0 0 1.5px #fff}
-.rangee.pg.f8 .page{gap:10px}
+.rangee.pg.f8 .page{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}   /* 19/12 : 5 × 3 */
 .rangee.pg.f8 .page.vide{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--a-doux);font-size:14.5px}
-.f8 .vis.v-fond{width:100%;height:auto;aspect-ratio:1;border-radius:18px}
+.f8 .vis.v-fond{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
 @media (prefers-reduced-motion:reduce){.pas,.pdots i{transition:none}}
 
 /* 17/12 (D328) : Tes réalisations en grand, « Tes photos » */
