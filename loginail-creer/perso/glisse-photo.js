@@ -162,6 +162,11 @@
   addEventListener("resize", () => { if (ouvert()) { placeCadre(); dessine(); } });
   addEventListener("keydown", e => { if (e.key === "Escape" && ouvert()) ferme(); });
 
+  /* les formes de la fenêtre « Ta photo » montrent SA photo découpée : la nouvelle, tout de suite (avant : l'ancienne restait jusqu'à la prochaine ouverture) */
+  const vignettes = X => { let u = ""; try { u = X.photoUne() || deco(X).une(); } catch (e) {} if (!u) return; const r = D.getElementById("rangee"); if (!r) return;
+    r.querySelectorAll(".v-forme2 image").forEach(i => i.setAttribute("href", u));
+    r.querySelectorAll(".v-forme2 .ph-mini").forEach(s => { s.style.backgroundImage = `url("${u.replace(/"/g, "%22")}")`; }); };
+
   /* ---- « Changer de photo » : dès que la nouvelle photo est sur son site, l'écran s'ouvre tout seul ---- */
   let attend = false;
   D.addEventListener("click", e => { const t = e.target; if (!t || !t.closest || t.id === "fichier") return; attend = !!t.closest("#autrePhoto"); }, true);
@@ -172,6 +177,7 @@
     const guette = () => { const X = ici(), L = deco(X); let u = ""; try { u = L ? L.une() : ""; } catch (x) {}
       if (u && u !== avant && X && cible(X)) {
         tous().forEach(Y => { const LY = deco(Y); if (LY) try { LY.cadrage(null); } catch (x) {} });   /* une nouvelle photo part du milieu (pas le cadrage de l'ancienne) */
+        vignettes(X);
         setTimeout(() => ouvre(true), 200); return; }
       if (Date.now() - t0 < 9000) setTimeout(guette, 120); };
     setTimeout(guette, 150); }, true);
