@@ -394,42 +394,42 @@ html[data-d3-visite="nus"]:not(#d3) ol.visite li:last-child{border-bottom:0!impo
 html[data-d3-visite="nus"]:not(#d3) ol.visite li b{background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:30px!important;width:auto!important;min-width:46px!important}
 /* 17/12 (Marie : « Le défilé, on enlève » ; « je veux 3 carrés différents » → « Les couleurs ») : 3 carrés de couleurs différentes, plus courts :
    Horaires dans la teinte douce du site, Bon à savoir en blanc (2 colonnes), Avant votre rendez-vous dans la couleur foncée du salon, texte blanc */
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i{gap:10px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i.dz-bloc{padding:0!important;background:none!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-carte{box-shadow:none!important;border-radius:24px!important;padding:16px 16px 14px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h{background:var(--dz-c20,color-mix(in srgb,var(--dz-a) 14%,#fff))!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-s{background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a,html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a h4,html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a .dz-av span{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-a .dz-av b{background:#fff!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-carte h4{margin:0 0 8px!important;font-size:19px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sem{margin-top:8px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-jrs button{max-width:34px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h .dz-jrs button:not(.on):not(.x){background:#fff!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-jh{margin-top:10px!important;padding:10px 14px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-c-h .dz-jh{background:#fff!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-adr{margin-top:6px!important;font-size:13px!important;line-height:1.4!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-btns{margin-top:10px!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-btns a{padding:11px 0!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sav{padding:3px 0;font-size:13.5px;line-height:1.3;gap:8px}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-sav i{width:26px;height:26px}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-cond{margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
-html[data-d3-horaires="couleurs"]:not(#d3) .dz-i .dz-av{padding:3px 0;font-size:14px;line-height:1.4}
+html:not(#d3) .dz-i:has(> .dz-carte[data-d3h="couleurs"]){gap:10px!important}
+html:not(#d3) .dz-i.dz-bloc:has(> .dz-carte[data-d3h="couleurs"]){padding:0!important;background:none!important}
+html:not(#d3) .dz-i .dz-carte[data-d3h="couleurs"]{box-shadow:none!important;border-radius:24px!important;padding:16px 16px 14px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"]{background:var(--dz-c20,color-mix(in srgb,var(--dz-a) 14%,#fff))!important}
+html:not(#d3) .dz-i .dz-c-s[data-d3h="couleurs"]{background:#fff!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.5)!important}
+html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"]{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
+html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"],html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] h4,html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] .dz-av span{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:not(#d3) .dz-i .dz-c-a[data-d3h="couleurs"] .dz-av b{background:#fff!important;color:var(--dz-a)!important;-webkit-text-fill-color:var(--dz-a)!important}
+html:not(#d3) .dz-i .dz-carte[data-d3h="couleurs"] h4{margin:0 0 8px!important;font-size:19px!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sem{margin-top:8px!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-jrs button{max-width:34px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-jrs button:not(.on):not(.x){background:#fff!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-jh{margin-top:10px!important;padding:10px 14px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-jh{background:#fff!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-adr{margin-top:6px!important;font-size:13px!important;line-height:1.4!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-btns{margin-top:10px!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-btns a{padding:11px 0!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sav{padding:3px 0;font-size:13.5px;line-height:1.3;gap:8px}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sav i{width:26px;height:26px}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-cond{margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
+html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-av{padding:3px 0;font-size:14px;line-height:1.4}
 /* 17/12 (Marie : « ça fait pas plusieurs blocs, ça fait genre un gros bloc gris » ; « Info pratique, on va prendre les blocs à cases ») :
    « Les blocs » remplace « Les lignes » : 3 blocs blancs bien séparés ; Bon à savoir en petites cases ; Avant votre rendez-vous = des cartes numérotées qu'on fait glisser */
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i{gap:14px!important}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i.dz-bloc{padding:0!important;background:none!important}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-carte{background:#fff!important;border-radius:26px!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5)!important;padding:20px 18px 18px!important;overflow:hidden}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px;border-radius:16px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px;line-height:1.35}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav:last-child:nth-child(odd){grid-column:1/-1}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-savs .dz-sav i{background:#fff!important}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 4px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs::-webkit-scrollbar{display:none}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av{flex:0 0 72%;flex-direction:column;gap:6px;scroll-snap-align:start;padding:16px 14px;border-radius:18px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av:only-child{flex-basis:100%}
-html[data-d3-horaires="blocs"]:not(#d3) .dz-i .dz-avs .dz-av b{display:block;text-align:left;width:auto;height:auto;margin:0;border-radius:0;background:none!important;color:var(--dz-a)!important;font:400 30px/1 var(--dz-t,"Playfair Display",serif)}
+html:not(#d3) .dz-i:has(> .dz-carte[data-d3h="blocs"]){gap:14px!important}
+html:not(#d3) .dz-i.dz-bloc:has(> .dz-carte[data-d3h="blocs"]){padding:0!important;background:none!important}
+html:not(#d3) .dz-i .dz-carte[data-d3h="blocs"]{background:#fff!important;border-radius:26px!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.5)!important;padding:20px 18px 18px!important;overflow:hidden}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-savs .dz-sav{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 12px;border-radius:16px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px;line-height:1.35}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-savs .dz-sav:last-child:nth-child(odd){grid-column:1/-1}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-savs .dz-sav i{background:#fff!important}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-avs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 4px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-avs::-webkit-scrollbar{display:none}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-avs .dz-av{flex:0 0 72%;flex-direction:column;gap:6px;scroll-snap-align:start;padding:16px 14px;border-radius:18px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff));font-size:14px}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-avs .dz-av:only-child{flex-basis:100%}
+html:not(#d3) .dz-i [data-d3h="blocs"] .dz-avs .dz-av b{display:block;text-align:left;width:auto;height:auto;margin:0;border-radius:0;background:none!important;color:var(--dz-a)!important;font:400 30px/1 var(--dz-t,"Playfair Display",serif)}
 html[data-d3-acces="carres"]:not(#d3) dl.acces{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
 html[data-d3-acces="carres"]:not(#d3) dl.acces .ac{display:block!important;padding:16px!important;min-height:96px}
 html[data-d3-acces="carres"]:not(#d3) dl.acces .ac:last-child:nth-child(odd){grid-column:1/-1}
@@ -507,6 +507,11 @@ html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:non
     const H = document.documentElement;
     for (const p of Object.keys(TROIS)) { const v = TROIS[p].includes(al(p, essai[p])) ? al(p, essai[p]) : TROIS[p].includes(al(p, d[p])) ? al(p, d[p]) : TROIS[p][0], k = "data-d3-" + p;
       if (v !== TROIS[p][0]) { if (H.getAttribute(k) !== v) H.setAttribute(k, v); } else if (H.hasAttribute(k)) H.removeAttribute(k); }
+    /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : chaque bulle d'Infos pratiques a SON look
+       (BR.designs.horaires_h | horaires_s | horaires_a), sinon celui de la partie (BR.designs.horaires) */
+    const vH = H.getAttribute("data-d3-horaires") || TROIS.horaires[0], okH = x => TROIS.horaires.includes(al("horaires", x)) ? al("horaires", x) : "";
+    document.querySelectorAll(".dz-i > .dz-carte").forEach(c => { const q = c.classList.contains("dz-c-h") ? "h" : c.classList.contains("dz-c-s") ? "s" : "a";
+      const v = okH(essai["horaires_" + q]) || okH(d["horaires_" + q]) || vH; if (c.getAttribute("data-d3h") !== v) c.setAttribute("data-d3h", v); });
     try { avis3(); } catch (x) { console.warn("designs avis", x); }
     try { post(); } catch (x) { console.warn("designs insta", x); }
   };

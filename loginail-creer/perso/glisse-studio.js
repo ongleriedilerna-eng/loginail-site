@@ -199,7 +199,11 @@
 
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
-  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return null; } }
+  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y);
+    try { const p = C.partie(cx, cy); if (p === "horaires" && C.carteSous) carteQ = C.carteSous(cx, cy); return p; } catch (e) { return null; } }
+  /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : la bulle touchée d'Infos pratiques */
+  let carteQ = "h";
+  const TITRES_H = { h: "Tes horaires", s: "Bon à savoir", a: "Avant le rendez-vous" };
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
@@ -317,7 +321,8 @@
     if (gg.mode === "edit") {
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
       if (annule || dist > 12) return;
-      const p = partieSous(e.clientX, e.clientY);
+      const q0 = carteQ, p = partieSous(e.clientX, e.clientY);
+      if (p === "horaires" && edition === "horaires" && carteQ !== q0) { remplir("horaires"); viser(true); return; }   /* une autre bulle : sa fenêtre à elle */
       if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
     }
@@ -597,7 +602,8 @@
         const l = FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : [];
         h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
         fPlus = '<button class="btn-plein" id="autrePhoto"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer de photo</button>'; }   /* 17/12 (Marie : « le bouton changer de photo, il se voit pas assez ») */
-      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
+      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
+        if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
         if (part === "real") { $("fAide").textContent = "Monte la fenêtre pour voir tes photos"; }
         if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
@@ -609,7 +615,8 @@
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
-        else h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`; }
+        else { h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`;
+          fPlus = '<button class="btn-plein" id="okMoi">Enregistrer</button>'; } }   /* 19/12 soir (Marie : « un petit bouton en bas, bleu, pour enregistrer À propos ») */
       else if (part === "salon") { r.classList.add("texte"); const ph = C.photoSalon ? C.photoSalon() : "";
         h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
@@ -836,7 +843,7 @@
     else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
       C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
     else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
-      C.metDesign(part, v).then(() => { viser(true); ailleurs(X => X.metDesign(part, v).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
+      const q = part === "horaires" ? carteQ : ""; C.metDesign(part, v, q).then(() => { viser(true); ailleurs(X => X.metDesign(part, v, q).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
     else if (edition === "charms") {
       const avant = C.poses().length; C.charm(v); const po = C.poses();
       if (po.length === avant && !po.includes(v) && avant >= C.MAX) bulle("Tu as déjà " + C.MAX + " charms");
@@ -881,6 +888,8 @@
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */
     if (e.target.closest("#toutEffacer")) { const C = API(cur); if (!C || !C.poses().length) return; C.toutEnlever(); change = true;
       marquer([]); aideCharms(C); retouche(); bulle("Charms effacés"); if (catCh === "poses") remplirCharms(C); setTimeout(() => viser(true), 60); return; }
+    if (e.target.closest("#okMoi")) { const t = $("texteMoi"); if (t) { clearTimeout(tTexte); const v = t.value, C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); t.blur(); }
+      bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#photoSalon")) { quoiPhoto = "salon"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
