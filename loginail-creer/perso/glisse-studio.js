@@ -408,7 +408,7 @@
       p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
   const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(162 + cel * 2); };
-  const pagesAvance = () => { pagesCharms(); pagesFonds(); };
+  const pagesAvance = () => { pagesCharms(); pagesFonds(); aaAvance(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
     moi: "À propos", salon: "Ton salon" };
@@ -547,6 +547,20 @@
     r.insertAdjacentHTML("beforeend", l.map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join("")); }
   const aideCharms = C => { const n = C.poses().length, el = $("chCompte"); if (el) el.textContent = n ? `${n} sur ${C.MAX}` : `Jusqu'à ${C.MAX}`;
     const ef = $("toutEffacer"); if (ef) ef.disabled = !n; };
+  /* 19/12 soir (Marie : « quand je change ton écriture, ça bug, ça bouge, ça fait grand, petit, ça saute ») : les « Aa » de la fenêtre
+     s'affichaient d'abord dans une écriture de secours, puis la vraie arrivait (jusqu'à 1 s plus tard sur l'iPhone) et chaque « Aa » changeait
+     de taille. Maintenant un « Aa » ne se montre qu'avec SA vraie écriture (petit fondu), celles de la page vue d'abord, puis les autres. */
+  const aaPretes = new Set();
+  const chargeAa = fam => aaPretes.has(fam) ? Promise.resolve() : Promise.race([document.fonts.load("31px " + fam, "Aa"), new Promise(ok => setTimeout(ok, 4000))])
+    .catch(() => {}).then(() => { aaPretes.add(fam); });
+  /* seules les écritures de la page vue (et de ses voisines) se dessinent : les 32 d'un coup accrochaient l'ouverture de la fenêtre */
+  let aaApres = 0;
+  function montreAa(p) { if (!p) return; p.querySelectorAll(".v-ecr span.att").forEach(s => { const f = s.dataset.f;
+    if (aaPretes.has(f)) { s.classList.remove("att"); return; }
+    chargeAa(f).then(() => { s.classList.remove("att"); s.classList.add("vient"); }); }); }
+  function aaAvance() { if (edition !== "ecriture" || performance.now() < aaApres) return; const pg = $("rangee").querySelectorAll(".page");
+    for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) montreAa(pg[i]); }
+  function reveleAa(r) { montreAa(r.querySelectorAll(".page")[pk]); setTimeout(() => { if (r.isConnected) aaAvance(); }, 720); }
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
@@ -558,7 +572,8 @@
     let h = "", fPlus = "";
     try {
       if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
-        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
+        aaApres = performance.now() + 700;
+        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
         h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
       else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
@@ -610,6 +625,7 @@
     points();
     if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
     else if (s && part === "fond") montrer(r, s);
+    if (part === "ecriture") reveleAa(r);   /* 19/12 soir : après allerP, pour connaître la page vue */
   }
   const clicSeg = e => {
     const th = e.target.closest("#themes .pas"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }

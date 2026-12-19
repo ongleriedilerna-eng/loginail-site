@@ -161,7 +161,7 @@
   /* 17/12 (écran Personnaliser glisse.html) : la même chose SANS rideau : l'écriture est chargée avant (au plus 0,5 s), puis posée d'un coup */
   let jetonPol = 0;
   P.policeDouce = async k => { const j = ++jetonPol; P.etat.police = k;
-    try { const f = P.famille(k); if (P.D.fonts && f) await Promise.race([Promise.all([P.D.fonts.load("400 40px " + f), P.D.fonts.load("italic 400 40px " + f)]), new Promise(r => setTimeout(r, 500))]); } catch (e) {}
+    try { const f = P.famille(k); if (P.D.fonts && f) await Promise.race([Promise.all([P.D.fonts.load("400 40px " + f), P.D.fonts.load("italic 400 40px " + f)]), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}   /* 19/12 soir : 1,5 s (avant 0,5 s : sur l'iPhone, son nom passait par une écriture de secours puis sautait à la vraie) */
     if (j !== jetonPol) return;
     clique(`#pzPol [data-p="${k}"]`); P.calme(); P._verrou = false; P.ajusteBouton(999); P._verrou = true;
     try { if (P.W.ecrinTitres) P.W.ecrinTitres(); } catch (e) {}
