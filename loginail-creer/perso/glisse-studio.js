@@ -939,7 +939,9 @@
     { part: "photo", t: "Ta photo", p: "Touche-la pour changer sa forme ou en mettre une autre." },
     { part: "couleur", t: "Ta couleur", p: "Touche le bouton pour changer de couleur." },
     { part: "charms", t: "Tes charms", p: "Touche ce rond pour en poser. Avec 2 doigts, agrandis-les, rétrécis-les ou tourne-les." },
-    { part: "fond", t: "Ton fond", p: "Touche le fond, n’importe où, pour le changer." }
+    { part: "fond", t: "Ton fond", p: "Touche le fond, n’importe où, pour le changer." },
+    /* 19/12 nuit (Marie : « qu'elle peut changer ses prestations, qu'elle peut tout changer en cliquant dessus […] n'hésite pas à cliquer de partout ») */
+    { part: "tout", t: "Touche partout, tout se change", p: "Tes prestations, tes avis, tes horaires… Fais défiler ton site et touche ce que tu veux changer." }
   ];
   const CLE_VUE = "lgnPersoVisiteVue";
   const dejaVue = () => { if (Q.has("premiere")) return false; if (Q.get("vu") === "1") return true; try { return !!localStorage.getItem(CLE_VUE); } catch (e) { return false; } };
@@ -950,13 +952,27 @@
       '<div class="v-bulle"><h2></h2><p></p></div><div class="v-bas"></div><button class="v-passer">Passer</button>';
     ecran.appendChild(V);
     const trou = V.querySelector(".v-trou"), caches = V.querySelectorAll(".v-cache"), doigt = V.querySelector(".v-doigt"), bul = V.querySelector(".v-bulle");
-    const etapes = ETAPES.filter(e => e.part === "fond" || rectEcran(e.part)); let n = -1, boucle = [];
+    const etapes = ETAPES.filter(e => e.part === "fond" || e.part === "tout" || rectEcran(e.part)); let n = -1, boucle = [];
     const vers = (el, r) => { el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
     function arreter() { boucle.forEach(clearTimeout); boucle = []; doigt.getAnimations().forEach(a => a.cancel()); if (anim) { anim.stop(); anim = null; } if (d) { d = 0; rendreD(); setTimeout(() => majNom(idx, false), 450); } }   /* le nom revient à « Ton style » même si son fondu était en route */
     function geste(e, r) {
       if (moinsAnim) return;
       const W = largeur(), cy = r.top + r.height / 2;
-      if (e.geste === "glisse") {
+      if (e.part === "tout") {
+        /* le doigt touche ici, là, puis fait défiler vers le haut : partout, ça se change */
+        const W2 = largeur(), H2 = ecran.clientHeight, pts = [[W2 * .3, H2 * .22], [W2 * .72, H2 * .34], [W2 * .5, H2 * .82]];
+        const un3 = k => {
+          if (k < 2) { const [x, y] = pts[k];
+            doigt.animate([{ left: x + "px", top: y + "px", opacity: 0, transform: "scale(1.4)" }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .3 },
+              { left: x + "px", top: y + "px", opacity: 1, transform: "scale(.78)", offset: .45 }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .6 },
+              { left: x + "px", top: y + "px", opacity: 0, transform: "scale(1)" }], { duration: 1100, easing: "ease-out", fill: "forwards" });
+            boucle.push(setTimeout(() => un3(k + 1), 1200)); }
+          else { const [x, y] = pts[2];
+            doigt.animate([{ left: x + "px", top: y + "px", opacity: 0 }, { left: x + "px", top: y + "px", opacity: 1, offset: .15 },
+              { left: x + "px", top: (y - H2 * .3) + "px", opacity: 1, offset: .7 }, { left: x + "px", top: (y - H2 * .3) + "px", opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+            boucle.push(setTimeout(() => un3(0), 1900)); } };
+        boucle.push(setTimeout(() => un3(0), 400));
+      } else if (e.geste === "glisse") {
         /* le doigt glisse et le site change vraiment sous lui, puis revient */
         const un = () => {
           doigt.animate([{ left: (W - 50) + "px", top: cy + "px", opacity: 0 }, { left: (W - 50) + "px", top: cy + "px", opacity: 1, offset: .12 },
@@ -990,7 +1006,10 @@
     function etape(k) {
       arreter(); n = k;
       const e = etapes[k], H = ecran.clientHeight, W = largeur(), m = 8; let r;
-      if (e.part === "fond") {
+      if (e.part === "tout") {
+        /* tout s'éclaire : tout son site se touche */
+        r = { left: 0, top: 0, width: W, height: H }; vers(trou, r); trou.style.borderRadius = "0px"; caches.forEach(c => { c.style.opacity = 0; });
+      } else if (e.part === "fond") {
         /* le fond : tout s'éclaire, sauf la photo et la carte */
         r = { left: 0, top: 0, width: W, height: H };
         vers(trou, r); trou.style.borderRadius = "0px";
@@ -1005,7 +1024,8 @@
       bul.classList.remove("entre"); void bul.offsetWidth; bul.classList.add("entre");
       /* la phrase sous la partie, ou au-dessus s'il n'y a pas la place */
       const bh = bul.offsetHeight, bas = 70; let y;
-      if (e.part === "fond") { const c = rectEcran("carte"); y = c ? c.top + (c.height - bh) / 2 : H * 0.4; }
+      if (e.part === "tout") { const rc = rectEcran("charms"); y = H * 0.56 - bh / 2; if (rc) y = Math.min(y, rc.top - bh - 18); }   /* au-dessus du rond des charms */
+      else if (e.part === "fond") { const c = rectEcran("carte"); y = c ? c.top + (c.height - bh) / 2 : H * 0.4; }
       else {
         const dessous = H - (r.top + r.height + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
         y = (dessous >= 0 || dessous >= dessus) ? r.top + r.height + m + 22 : r.top - m - bh - 22;
