@@ -15,6 +15,8 @@
   if (BR.resaCoupee && BR.resaCoupee.on) return;   /* 24/11 (sql/41) : réservation coupée par la pro : pas de réservation, « Prendre rendez-vous » ouvre ses moyens de contact (pret.html) */
   const tel = document.querySelector(".tel"); if (!tel) return;
   const encre = (typeof INKJ !== "undefined" && INKJ[BR.couleur]) || "#1E1C1B";
+  /* 19/12 (Marie) : le fond de la réservation = la couleur claire de son site (avant : beige pour tous) */
+  const nuance = (typeof INKN !== "undefined" && INKN[BR.couleur]) || "#F6F3EF";
   const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   /* 22/11 (sql/31) : le serveur reçoit ce que la cliente a VU (nom, prix, durée), pas seulement une place dans la liste */
   const vue = i => { const p = BR.prestations[i], brut = window.LOGI_NOMS_BRUTS && window.LOGI_NOMS_BRUTS[i]; return { nom: (typeof brut === "string" ? brut : p.nom) ?? null, prix: p.prix ?? null, duree: p.duree ?? null }; };
@@ -62,7 +64,7 @@
   .rs{position:absolute;left:11px;right:11px;top:11px;bottom:11px;border-radius:53px;overflow:hidden;z-index:95;pointer-events:none;font-family:Jost,sans-serif;color:#1E1C1B}
   html.public .rs,html:not(.iph) .rs{inset:0;border-radius:0}
   .rs .rv{position:absolute;inset:0;background:rgba(20,18,17,.42);opacity:0;transition:opacity .4s}
-  .rs .rf{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;scrollbar-width:none;background:#F6F3EF;border-radius:30px 30px 0 0;padding:12px 22px 28px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .rs .rf{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;scrollbar-width:none;background:var(--rs-fond,#F6F3EF);border-radius:30px 30px 0 0;padding:12px 22px 28px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
   .rs.on{pointer-events:auto}.rs.on .rv{opacity:1}.rs.on .rf{transform:none}
   /* 17/12 (Apple Design, Marie : « montre-moi avant, après ») : la fenêtre ne fait pas rebondir la page derrière quand on la tire */
   .rs .rf{overscroll-behavior:contain}
@@ -86,7 +88,7 @@
   .rs .pr small{display:block;font:400 12.5px Jost;color:#6B625C;margin-top:3px}
   .rs .pr b{font-weight:400;white-space:nowrap}
   /* 17/12 (D327) : « Le jour et l'heure » = les prochaines places (prochaines-places.js) ; la couleur du salon et le fond de la feuille */
-  .rs{--pp:var(--rs);--pp-fond:#F6F3EF}
+  .rs{--pp:var(--rs);--pp-fond:var(--rs-fond,#F6F3EF)}
   .rs .pp-contact{margin-top:12px}
   .rs .h button.pp-on{background:var(--rs);border-color:var(--rs);color:#F6F3EF}
   .rs .mo{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 4px}
@@ -198,7 +200,7 @@
   @keyframes rs-ap{from{opacity:0;transform:scale(.92)}}
   .rs .ac.tout+.att{display:none}
   .rs .avec{margin:-6px 0 10px;text-align:center;font:400 13.5px/1.45 Jost;color:#5d554e;overflow-wrap:anywhere}
-  .rs .ac-bas{position:sticky;bottom:-28px;z-index:2;margin:16px -22px -28px;padding:12px 22px 28px;background:#F6F3EF;box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
+  .rs .ac-bas{position:sticky;bottom:-28px;z-index:2;margin:16px -22px -28px;padding:12px 22px 28px;background:var(--rs-fond,#F6F3EF);box-shadow:0 -10px 20px -14px rgba(30,28,27,.25)}
   .rs .ac-bas .go{margin-top:0}
   .rs .ac-tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font:400 13.5px/1.35 Jost;color:#5d554e}
   .rs .ac-tot span{min-width:0;overflow-wrap:anywhere}
@@ -210,7 +212,7 @@
   .rs .ok{width:64px;height:64px;border-radius:50%;background:var(--rs);margin:16px auto 0;display:grid;place-items:center}
   .rs .ok::after{content:"";width:22px;height:11px;border-left:2px solid #F6F3EF;border-bottom:2px solid #F6F3EF;transform:rotate(-45deg) translate(2px,-3px)}`;
   document.head.append(css);
-  tel.insertAdjacentHTML("beforeend", `<div class="rs" id="rs" style="--rs:${encre}"><div class="rv" data-rx></div><div class="rf" id="rf"></div></div>`);
+  tel.insertAdjacentHTML("beforeend", `<div class="rs" id="rs" style="--rs:${encre};--rs-fond:${nuance}"><div class="rv" data-rx></div><div class="rf" id="rf"></div></div>`);
   const rs = document.getElementById("rs"), rf = document.getElementById("rf");
   /* 07/12 (Marie : « il faut leur vrai e-mail ») : e-mail obligatoire et bien formé ; faute de frappe sur une boîte connue = on propose la bonne ;
      sur « On confirme ? », l'adresse relue en gras avec « Modifier ». Rien n'est corrigé sans qu'elle touche. */
