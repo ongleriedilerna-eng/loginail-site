@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fr">
 <head><meta name="robots" content="noindex">
 <meta charset="utf-8"><!-- COPIE DE PRODUCTION fabriquée par outils/fabrique-personnaliser.js à partir de idees/perso-A.html (maquette D31) — ne pas modifier ici. --><script>/* 18/11 : sortir de la colonne de creer.html (même site) ; jamais dans l'appli */try{if(window.top!==window&&!/[?&]appli/.test(location.search)&&/\/creer\.html$/.test(top.location.pathname))top.location.replace(location.href)}catch(e){}</script>
@@ -1284,7 +1284,14 @@ const phHtml = (grand) => !P.photos().length ? `<label class="ph ajout videP" ti
 let retiree = null;
 function annule(r) { retiree = r; const a = $("annuleP"); a.classList.add("on"); clearTimeout(annule.t); annule.t = setTimeout(() => { a.classList.remove("on"); retiree = null; }, 5000); }
 function brancheP(l) { l.onclick = e => { /* 21/11 (Marie) : le carré « + » reste sur ordinateur même à 6 photos */ if (e.target.closest(".ph.ajout.plein")) { e.preventDefault(); return bulle("6 photos maximum : enlevez-en une d’abord"); } const x = e.target.closest("button.sup"); if (x) { const r = P.retirePhoto(x.dataset.u); if (r) { const w = x.closest(".phw"); w.classList.add("part"); setTimeout(rendPhotos, 260); annule(r); } return; }
-    const b = e.target.closest("button.ph"); if (!b) return; P.choisitPhoto(b.dataset.u); l.querySelectorAll("button.ph").forEach(y => y.classList.toggle("on", y === b)); };
+    const b = e.target.closest("button.ph"); if (!b) return; const u = b.dataset.u, pose = () => { P.choisitPhoto(u); l.querySelectorAll("button.ph").forEach(y => y.classList.toggle("on", y === b)); };
+    /* 19/12 (Marie : « quand elle met la photo, il faut que ça lui propose de bouger la photo, de l'agrandir ») :
+       toucher une photo de « Ta photo » ouvre tout de suite l'écran noir « Ta photo » (perso/photo-entete.js) dans la forme de son en-tête :
+       elle la place, l'agrandit, puis « C'est bon » (Annuler = rien ne change). Sa photo actuelle s'ouvre avec son cadrage d'avant.
+       Une en-tête sans case photo : la photo est posée comme avant. */
+    const T = window.TA_PHOTO; if (!T || !T.ouvre) return pose();
+    let sans = false; try { const cd = P.W.LGN_DECOR.etat().cadrage; sans = !!(cd && cd.sans); } catch (x) {}   /* photo enlevée : on repart de celle-ci */
+    T.ouvre(u === P.photoUne() && !sans ? "" : u,() => setTimeout(rendPhotos, 60)).then(ok => { if (!ok) pose(); }, pose); };
   l.querySelector(".fichierP").onchange = async e => { const fs = e.target.files; if (!fs || !fs.length) return; /* 21/11 (Marie) : 6 photos maximum */ const place = 6 - P.photos().length; if (place <= 0) return bulle("6 photos maximum : enlevez-en une d’abord"); if (fs.length > place) bulle("6 photos maximum : " + place + (place > 1 ? " photos gardées" : " photo gardée")); const n = await P.litPhotos([...fs].slice(0, place)); setTimeout(() => rendPhotos(), 600); if (n > 1) bulle(n + " photos ajoutées ✓"); };
   l.onscroll = majFleche; setTimeout(majFleche, 50); }
 function majFleche() { const l = $("lPh"), f = $("flecheP"); if (!l || !f) return; const reste = l.scrollWidth - l.clientWidth - l.scrollLeft; f.hidden = reste < 8; l.parentElement.classList.toggle("deborde", reste >= 8); }
@@ -2080,7 +2087,7 @@ body.surCharms .etoN.sousAide{margin:8px 0 2px!important}
 })();
 </script>
 <script src="perso/perso-vrai.js?v=3011d171"></script>
-<script src="perso/photo-entete.js?v=ciel0312"></script><script src="perso/photos-site.js?v=1412a"></script><!-- 14/12 (Marie) : toucher ses photos (réalisations, à propos, salon) et la carte cadeau (sa couleur) --><!-- 30/11 (D171) : toucher sa photo d'en-tête = l'écran « Ta photo » -->
+<script src="perso/photo-entete.js?v=cadre1912"></script><script src="perso/photos-site.js?v=1412a"></script><!-- 14/12 (Marie) : toucher ses photos (réalisations, à propos, salon) et la carte cadeau (sa couleur) --><!-- 30/11 (D171) : toucher sa photo d'en-tête = l'écran « Ta photo » -->
 <script src="perso/pipette.js?v=2111a"></script>
 <!-- 21/11 (Marie) : nouvelle ouverture (look Sirène + « Créer le mien » → classique), remplace le coup de baguette -->
 <script src="perso/ouverture.js?v=2711po"></script>
