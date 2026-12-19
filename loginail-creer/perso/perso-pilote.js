@@ -161,7 +161,7 @@
   /* 17/12 (écran Personnaliser glisse.html) : la même chose SANS rideau : l'écriture est chargée avant (au plus 0,5 s), puis posée d'un coup */
   let jetonPol = 0;
   P.policeDouce = async k => { const j = ++jetonPol; P.etat.police = k;
-    try { const f = P.famille(k); if (P.D.fonts && f) await Promise.race([Promise.all([P.D.fonts.load("400 40px " + f), P.D.fonts.load("italic 400 40px " + f)]), new Promise(r => setTimeout(r, 500))]); } catch (e) {}
+    try { const f = P.famille(k); if (P.D.fonts && f) await Promise.race([Promise.all([P.D.fonts.load("400 40px " + f), P.D.fonts.load("italic 400 40px " + f)]), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}   /* 19/12 soir : 1,5 s (avant 0,5 s : sur l'iPhone, son nom passait par une écriture de secours puis sautait à la vraie) */
     if (j !== jetonPol) return;
     clique(`#pzPol [data-p="${k}"]`); P.calme(); P._verrou = false; P.ajusteBouton(999); P._verrou = true;
     try { if (P.W.ecrinTitres) P.W.ecrinTitres(); } catch (e) {}
@@ -245,6 +245,7 @@
     try { P.W.eval(`if(typeof BR!=="undefined"&&BR)BR.libre=${JSON.stringify(L)}`); } catch (e) {}   /* 18/11 : gardée dans son brouillon (le site publié la pose avec couleur-libre.js) */
     if (L.bl) { const fonce = melange(L.bl, "#141210", .78); css += `.ecran{--creme:${L.bl}!important;--noir:${fonce}!important;--gris:${melange(L.bl, "#141210", .5)}!important;--lgn-bloc:${L.bl}!important}`; }
     if (L.bt) css += `.ecran,.ecran [data-vif]{--encre:${L.bt}!important;--btn:${L.bt}!important;--acc:${L.bt}!important}.ecran .hent .he-btn,.ecran .defile :is(.hf-res,.hbtn){background:${L.bt}!important;border-color:${L.bt}!important}`;
+    if (L.nm) css += `.ecran .e-titre .e-tt,.ecran .e-titre .e-tt *{color:${L.nm}!important;-webkit-text-fill-color:${L.nm}!important}`;   /* 19/12 (Marie) : les titres (Mes prestations, Mes réalisations…) suivent la couleur du nom */
     st.textContent = css; peintNomLibre(); }
   /* le site pose la couleur du nom DIRECTEMENT sur le nom (style « important ») : on fait pareil, et on la remet si le site la repeint */
   const NOMSEL = ".ecran h1, .ecran .hf-nom";

@@ -95,7 +95,14 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     const top = Math.max(0, r.top), bottom = Math.min(H, r.bottom), left = Math.max(0, r.left), right = Math.min(W, r.right);
     return { left, top, width: right - left, height: bottom - top, rayon: P.W.getComputedStyle(el).borderRadius }; };
   C.vise = part => { const D = P.D; if (!D) return; D.querySelectorAll(".glVise").forEach(x => x.classList.remove("glVise"));
-    if (part && part !== "fond") C.elems(part).forEach(x => x.classList.add("glVise")); };
+    if (part && part !== "fond") ((part === "horaires" && carteEl()) ? [carteEl()] : C.elems(part)).forEach(x => x.classList.add("glVise")); };
+  /* 19/12 soir (Marie) : Infos pratiques = 3 bulles qui se changent chacune (h = Horaires, s = Bon à savoir, a = Avant votre rendez-vous) */
+  C.carteH = "";
+  const carteEl = () => { try { return C.carteH ? P.D.querySelector(".dz-i > .dz-c-" + C.carteH) : null; } catch (e) { return null; } };
+  C.carteSous = (x, y) => { let q = "", best = 1e9;   /* par les rectangles (elementFromPoint se trompe dans un calque réduit, sous WebKit) */
+    try { P.D.querySelectorAll(".dz-i > .dz-carte").forEach(cc => { const r = cc.getBoundingClientRect(), dd = y >= r.top && y <= r.bottom ? -1 : Math.min(Math.abs(y - r.top), Math.abs(y - r.bottom));
+      if (dd < best) { best = dd; q = cc.classList.contains("dz-c-h") ? "h" : cc.classList.contains("dz-c-s") ? "s" : "a"; } }); } catch (e) {}
+    return (C.carteH = q || "h"); };
   C.pause = on => { try { P.D.documentElement.classList.toggle("glPause", !!on); } catch (e) {} };
   C.clin = part => C.elems(part).forEach(el => { el.classList.remove("glClin"); void el.offsetWidth; el.classList.add("glClin"); setTimeout(() => el.classList.remove("glClin"), 950); });
 
@@ -263,7 +270,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   const redessine = () => { try { const b = P.D.querySelector("[data-pf]"); if (b && b._maj) b._maj(1); } catch (e) {} };
 
   /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
-  C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
+  C.design = (part, q) => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
+    if (part === "horaires" && q) { try { const el = P.D.querySelector(".dz-i > .dz-c-" + q); if (el && el.getAttribute("data-d3h")) return el.getAttribute("data-d3h"); } catch (e) {} }
     const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; const dv = P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.alias ? P.W.LGN_DESIGNS.alias(part, d[part]) : d[part]; return T[part] ? (T[part].includes(dv) ? dv : T[part][0]) : ""; };
   const TROIS_SEC = { carte: ".hent .he-txt,.he-txt", avis: ".defile > .sec.e-avis", visite: ".defile > .sec.e-visite", horaires: ".defile > .sec.e-horaires", acces: ".defile > .sec.e-acces", insta: ".defile > .sec.e-insta" };
   /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
@@ -276,8 +284,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     /* recalée à CHAQUE image pendant 1,4 s (le site finit de se dessiner, les photos arrivent) : elle ne saute jamais, même un instant */
     cale(); const t0 = performance.now(), boucle = () => { cale(); if (performance.now() - t0 < 1400) requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
     [60, 160, 350, 700, 1100].forEach(t => setTimeout(cale, t)); };
-  C.metDesign = (part, v) => TROIS_SEC[part] ? Promise.resolve().then(() => {   /* ces looks-là : un attribut + des règles, rien à refabriquer (pas d'attente) */
-    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ [part]: v })})})()`);
+  C.metDesign = (part, v, q) => TROIS_SEC[part] ? Promise.resolve().then(() => {   /* ces looks-là : un attribut + des règles, rien à refabriquer (pas d'attente) */
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ [part === "horaires" && q ? "horaires_" + q : part]: v })})})()`);
     try { P.W.LGN_DESIGNS.trois(); } catch (e) {} })
     : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
@@ -299,6 +307,32 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   /* ---- 17/12 (D328) : « Tes photos » de la fenêtre Tes réalisations en grand : la liste, en enlever une, la remettre (« Annuler ») ----
      la photo du haut (BR.principale) et celle du salon (BR.salon) ne sont pas proposées : on ne les enlève jamais par erreur */
   const redessinePhotos = () => garde(() => resteSur("e-real", () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
+  /* 19/12 nuit (Marie : « mes prestations : tes prestations et tes photos ») : la photo de chaque famille de son menu (Ongles, Options…),
+     rangée par nom dans BR.photosFam (ecrin-vivant.js la pose) ; "" = pas de photo, rien = une de ses réalisations (comme avant) */
+  C.famillesPhotos = () => { try { const noms = JSON.parse(evalW("JSON.stringify((D.presta||[]).map(p=>L.fr[p.cat]||p.cat))") || "[]");
+      const hs = [...P.D.querySelectorAll(".defile .e-presta .tir-h")]; return noms.map((nom, i) => { const im = hs[i] && hs[i].querySelector(".e-vi"); return { nom, ph: im ? im.getAttribute("src") || "" : "" }; }); } catch (e) { return []; } };
+  C.photoFamilleBrute = nom => { try { return JSON.parse(evalW(`JSON.stringify(((BR.photosFam||{})[${JSON.stringify(String(nom))}]))`) || "null"); } catch (e) { return null; } };
+  C.photoFamille = async (nom, val) => { const u = val && typeof val !== "string" ? await enImage(val[0]) : val; if (val && typeof val !== "string" && !u) return 0;
+    evalW(`(()=>{const f=Object.assign({},BR.photosFam||{}),n=${JSON.stringify(String(nom))},u=${JSON.stringify(u == null ? null : u)};if(u===null)delete f[n];else f[n]=u;BR.photosFam=f})()`);
+    await garde(() => resteSur("e-presta", () => redessine())); return 1; };
+  /* 19/12 nuit (Marie : « quand tu cliques sur Sur rendez-vous, Marseille, qu'elle puisse changer son adresse ») */
+  C.surAdresse = (x, y) => { try { const e = P.D.querySelector(".defile > .sec.e-salon .leg, .defile > .sec.e-salon .leg2"); if (!e) return false;
+      const r = e.getBoundingClientRect(); return r.width > 0 && x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 16 && y <= r.bottom + 16; } catch (e) { return false; } };
+  C.adresse = () => { try { return JSON.parse(evalW("JSON.stringify({rue:BR.rue||'',cp:BR.cp||'',ville:BR.ville||'',cache:!!BR.adresseCachee,pos:BR.position||null})")); } catch (e) { return { rue: "", cp: "", ville: "", cache: false, pos: null }; } };
+  /* même calcul que pret.html au chargement (rue, ville, plan ; « Sur rendez-vous » = seulement la ville et un quartier) */
+  C.metAdresse = async o => { evalW(`(()=>{const o=${JSON.stringify(o)};BR.rue=o.rue;BR.cp=o.cp;BR.ville=o.ville;if(o.pos)BR.position=o.pos;BR.adresseCachee=!!o.cache;
+      const T=DPLEIN;T.ville=BR.ville;T.rue=BR.rue;T.cp=(BR.cp+" "+BR.ville).trim();T.gps=BR.position?BR.position.latitude+","+BR.position.longitude:"";delete T.cache;
+      if(BR.adresseCachee){T.rue="Sur rendez-vous";T.cp=BR.ville||"";T.cache=true;const P0=BR.position;
+        if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
+          const an=(h%360)*Math.PI/180,m=200+(h>>>9)%150,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
+          T.gps=r3(la+m*Math.cos(an)/111320)+","+r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}}
+      D=DPLEIN})()`);
+    await garde(() => resteSur("e-salon", () => redessine())); return 1; };
+  /* 19/12 nuit : Première visite (ses étapes en plus) et Comment venir (ses infos, chacune allumée ou non) */
+  C.visitePlus = () => { try { return JSON.parse(evalW("JSON.stringify((BR.visite&&Array.isArray(BR.visite.plus))?BR.visite.plus:[])") || "[]"); } catch (e) { return []; } };
+  C.metVisitePlus = async l => { evalW(`(()=>{BR.visite=Object.assign({},BR.visite||{},{plus:${JSON.stringify(l)}})})()`); await garde(() => resteSur("e-visite", () => redessine())); return 1; };
+  C.acces = () => { try { return JSON.parse(evalW("JSON.stringify({a:BR.acces||{},nom:BR.nom||''})") || "{}"); } catch (e) { return { a: {}, nom: "" }; } };
+  C.metAcces = async a => { evalW(`(()=>{BR.acces=${JSON.stringify(a)}})()`); await garde(() => resteSur("e-horaires", () => redessine())); return 1; };
   C.photosReal = () => { try { return JSON.parse(evalW("JSON.stringify((BR.photos||[]).map((p,i)=>({i,url:p&&p.url})).filter(x=>x.url&&x.i!==(BR.principale||0)&&x.i!==BR.salon))") || "[]"); } catch (e) { return []; } };
   C.enlevePhoto = async i => { const ok = evalW(`(()=>{const i=${+i},p=(BR.photos||[])[i];if(!p||i===(BR.principale||0)||i===BR.salon)return 0;window.__photoEnlevee={i,p,pr:BR.principale,sa:BR.salon};BR.photos.splice(i,1);if(BR.principale>i)BR.principale--;if(BR.salon!=null&&BR.salon>i)BR.salon--;return 1})()`);
     if (ok) await redessinePhotos(); return !!ok; };
@@ -325,6 +359,21 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.cadeau = h => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.peintCarte(h); };
   /* 16/12 soir (Marie : « par rapport à toutes les couleurs qu'il y a dans le salon ») : les couleurs de SON site (carte-cadeau-site.js), la 1re = celle de la carte sans choix */
   C.cadeauCouleurs = () => { try { return (P.W.LGN_CADEAU && P.W.LGN_CADEAU.palette()) || []; } catch (e) { return []; } };
+
+  /* 19/12 soir (idée de Marie : « Ton écriture » = écriture ET couleur) : la couleur de son nom ; "" = celle de son site */
+  C.nomLibre = () => (P.libre && P.libre.nm) || "";
+  C.nomCouleur = h => { if (!P.libre.nm) C._nomDefaut = C.nomDefaut(); if (h) P.couleurLibre("nm", h); else P.effaceLibre("nm"); };
+  C.nomDefaut = () => { try { const D = P.D, n = D.querySelector(".ecran .hent h1, .ecran .hf-nom, .ecran h1"); if (!n) return "#1E1C1B";
+      if (!P.libre.nm) return (C._nomDefaut = P.W.getComputedStyle(n).color); } catch (e) {} return C._nomDefaut || "#1E1C1B"; };
+  C.nomCouleurs = () => { const l = [];
+    const ajoute = h => { h = String(h || "").toLowerCase(); if (/^#[0-9a-f]{6}$/.test(h) && !l.includes(h)) l.push(h); };
+    try { C.cadeauCouleurs().forEach(ajoute); } catch (e) {}
+    try { C.vingt().slice(0, 6).forEach(x => ajoute(x[2])); } catch (e) {}   /* les couleurs de son site d'abord */
+    ["#1e1c1b", "#ffffff", "#5a3a2e", "#7a1f2b", "#c9a24b", "#d9467a", "#e8a0b4", "#b9a7d6", "#2e3a5c", "#6f8a6a", "#c8643c", "#a3a3a3"].forEach(ajoute);
+    /* 19/12 soir (Marie : « autant de couleurs que d'écritures ») : encore des teintes d'ongles, jusqu'au même nombre que les écritures */
+    ["#4a4a4a", "#8c6e5d", "#c9a98e", "#b3122e", "#e0315a", "#f28c8c", "#f5b8c4", "#9c2a6b", "#6b3fa0", "#8e7cc3", "#1f4e8c", "#5b8fd9", "#9cc3e6", "#2f8f83", "#8fc9a8", "#3d5a3a", "#b5a642", "#e7c35a", "#e98a3f", "#a0522d", "#d4af37", "#c0c0c0"].forEach(ajoute);
+    let n = 32; try { n = Math.max(15, C.polices().length - 1); } catch (e) {}
+    return l.slice(0, n); };
 
   /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
   const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };

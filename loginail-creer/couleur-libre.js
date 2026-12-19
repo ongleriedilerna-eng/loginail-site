@@ -19,6 +19,7 @@
     let css = "";
     if (L.bl) css += `.ecran{--creme:${L.bl}!important;--noir:${melange(L.bl, "#141210", .78)}!important;--gris:${melange(L.bl, "#141210", .5)}!important;--lgn-bloc:${L.bl}!important}`;
     if (L.bt) css += `.ecran,.ecran [data-vif]{--encre:${L.bt}!important;--btn:${L.bt}!important;--acc:${L.bt}!important}.ecran .hent .he-btn,.ecran .defile :is(.hf-res,.hbtn){background:${L.bt}!important;border-color:${L.bt}!important}`;
+    if (L.nm) css += `.ecran .e-titre .e-tt,.ecran .e-titre .e-tt *{color:${L.nm}!important;-webkit-text-fill-color:${L.nm}!important}`;   /* 19/12 (Marie) : les titres (Mes prestations, Mes réalisations…) suivent la couleur du nom */
     if (st.textContent !== css) st.textContent = css; peintNom(); }
   window.__peintLibre = peint;
   /* le site repeint parfois son nom (hero-format.js, 120 ms) : on repasse juste après */

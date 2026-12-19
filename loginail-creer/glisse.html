@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="var(--a-clair)">
 <title>Personnaliser mon site · Loginail</title>
-<link rel="stylesheet" href="perso/glisse-plus.css?v=fav1812"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
+<link rel="stylesheet" href="perso/glisse-plus.css?v=vis1912"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
 <!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
      Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
      élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
@@ -91,6 +91,26 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   font:400 16px/1.45 Jost,system-ui,sans-serif;color:var(--a-fonce);-webkit-user-select:text;user-select:text;touch-action:pan-y;outline:none;transition:box-shadow .15s}
 #texteMoi:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
 #texteMoi::placeholder{color:var(--a-doux)}
+/* 19/12 nuit : Ton adresse (le salon) */
+#adrRue{display:block;width:100%;height:50px;border:0;border-radius:16px;padding:0 16px;background:var(--a-pale);box-shadow:inset 0 0 0 1px var(--a-trait);font:400 16px Jost,system-ui,sans-serif;color:var(--a-fonce);outline:none;-webkit-user-select:text;user-select:text}
+#adrRue:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
+#adrSug{display:flex;flex-direction:column;margin:6px 0 0}
+#adrSug button{text-align:left;padding:11px 6px;font:400 15px/1.3 Jost,system-ui,sans-serif;color:var(--a-fonce);border-bottom:1px solid var(--a-trait)}
+#adrSug button:active{background:var(--a-pale)}
+.adr-sw{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 2px;text-align:left}
+.adr-sw span{flex:1;font-size:13px;line-height:1.35;color:var(--a-doux)}.adr-sw b{display:block;font-weight:500;font-size:15.5px;color:var(--a-fonce)}
+.adr-sw i{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:rgba(28,43,75,.16);transition:background .2s}
+.adr-sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.adr-sw.on i{background:#34c759}.adr-sw.on i::after{transform:translateX(20px)}
+/* 19/12 nuit : Tes étapes (Première visite) et Tes infos (Comment venir) */
+.tab-defile{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px 8px}
+.it-sw{margin-top:0;padding:13px 2px;border-bottom:1px solid var(--a-trait)}.it-sw b{font-weight:400;font-size:15.5px;line-height:1.3}
+.et-ajout{display:flex;gap:8px;margin-top:14px}
+#etNouv,.ac-l input{flex:1;min-width:0;height:46px;border:0;border-radius:14px;padding:0 14px;background:var(--a-pale);box-shadow:inset 0 0 0 1px var(--a-trait);font:400 16px Jost,system-ui,sans-serif;color:var(--a-fonce);outline:none;-webkit-user-select:text;user-select:text}
+#etNouv:focus,.ac-l input:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
+#etPlus{flex:none;height:46px;padding:0 16px;border-radius:14px;background:var(--a-clair);color:var(--a-fonce);font-weight:500;font-size:15px}
+.ac-l input{display:none;width:100%;margin:2px 0 10px}.ac-l.on input{display:block}
+.ac-l .it-sw{border-bottom:0}.ac-l{border-bottom:1px solid var(--a-trait)}
 .ph-salon{height:170px;border-radius:20px;background:var(--a-pale) center/cover no-repeat;box-shadow:0 1px 3px rgba(28,43,75,.12)}
 .ph-salon.vide{display:flex;align-items:center;justify-content:center;color:var(--a-doux);font-size:15px}
 .btn-clair .ph-rond{width:28px;height:28px;border-radius:50%;object-fit:cover;margin-left:-6px}
@@ -116,11 +136,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .coche svg{width:11px;height:11px}
 .choix.sel .coche{transform:scale(1)}
 .v-ecr{width:78px;height:78px;font-size:31px;color:var(--a-fonce);white-space:nowrap}
+.v-ecr span.att{display:none}.v-ecr span.vient{animation:aaVient .16s ease-out}@keyframes aaVient{from{opacity:0}}
 .v-fond{width:64px;height:112px;background:var(--a-clair)}
 .v-fond .f100{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important}
 .v-fond .f100 .tuile{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important}
 .v-fond *,.v-fond *::before,.v-fond *::after{animation-play-state:paused!important}
 .v-coul{width:56px;height:56px;border-radius:50%}
+.v-coul{box-shadow:inset 0 0 0 1px rgba(28,43,75,.12)}.v-carre{box-shadow:inset 0 0 0 1px rgba(28,43,75,.12),0 1px 3px rgba(28,43,75,.1)}.choix.sel .v-carre{box-shadow:inset 0 0 0 1px rgba(28,43,75,.12),0 0 0 2.5px var(--a-acc)}.v-nomauto{background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600}
 .v-forme{width:66px;height:100px;background:var(--a-clair)}
 .v-charm{width:66px;height:66px}
 .v-charm img{width:48px;height:48px;object-fit:contain}
@@ -228,6 +250,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
 <script src="perso/teintes-fonds.js?v=1712"></script>
 <script src="../idees/charms-couleurs.js?v=1812"></script>
-<script src="perso/glisse-studio.js?v=vis1912f"></script>
+<script src="perso/glisse-studio.js?v=vis1912g"></script>
+<script src="perso/glisse-photo.js?v=1912b"></script><!-- 19/12 (Marie) : placer et agrandir sa photo du haut -->
 </body>
 </html>

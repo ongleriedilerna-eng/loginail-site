@@ -2443,7 +2443,10 @@ const dispoT=t=>{const c=creneau(t);return c?`<div class="dispo-t" data-res><i><
 const dispoP=t=>{const c=creneau(t);return c?`<div class="dispo-p" data-res><i></i>${t.dispo} : ${c} <span>›</span></div>`:""};
 function avisListe(t,TI){if(!D.avis.length)return "";return `<div class="sec">${TI(t.avis)}<div class="al-tete r">${D.note?`<b>${D.note}</b>`:""}<span class="et">${etoiles}</span></div>${D.nb?`<div class="al-nb r">${D.nb} ${t.avisG}</div>`:""}<div class="al">${D.avis.map(a=>`<div class="al-i r"><span class="al-r">${((a.n||"").trim()[0]||"★").toUpperCase()}</span><div><b>${a.n}</b><span class="et">${etoiles}</span><p>« ${a.t} »</p></div></div>`).join("")}</div>${t.langav?`<div class="langav vide">${t.langav}</div>`:""}<a class="bouton r" href="${D.fiche}" target="_blank" rel="noopener">★ &nbsp;${t.laisser}</a></div>`}
 /* 06/11 (Marie) : « Première visite ? » : comment ça se passe, en 3 étapes (vrai pour tous les sites Loginail) */
-function VISITE(t){return `<ol class="visite">${[t.vis1,t.vis2,t.vis3].map((x,i)=>`<li class="r"><b>${i+1}</b><span>${x}</span></li>`).join("")}</ol>`}
+/* 19/12 nuit (Marie : « des trucs en plus si elle a besoin ») : ses étapes en plus (BR.visite.plus, choisies dans Personnaliser) après les 3 de base */
+function VISITE(t){const ec=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  const pl=(typeof BR!=="undefined"&&BR&&BR.visite&&Array.isArray(BR.visite.plus)?BR.visite.plus:[]).filter(x=>typeof x==="string"&&x.trim()).slice(0,8).map(ec);
+  return `<ol class="visite">${[t.vis1,t.vis2,t.vis3].concat(pl).map((x,i)=>`<li class="r"><b>${i+1}</b><span>${x}</span></li>`).join("")}</ol>`}
 /* 22/11 (Marie, D80) : le nom, puis « durée · prix », le petit texte et sa petite photo (prestations-detail.js) */
 function detailPresta(it,t){const K=window.LOGI_PRESTA,p=K&&it.i!=null&&typeof BR!=="undefined"&&BR&&BR.prestations?BR.prestations[it.i]:null;if(!p)return null;
   const lg=["en","it","es","de"].find(l=>L[l]===t)||"fr",o=K.estPlus&&K.estPlus(p)&&K.parOngle(p)&&K.type(p)!=="devis"?`<span class="prd-d">&nbsp;${{fr:"/ ongle",en:"/ nail",it:"/ unghia",es:"/ uña",de:"/ Nagel"}[lg]}</span>`:"";
@@ -3545,14 +3548,14 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=titres1612"></script><script src="resa-simu.js?v=acan1912b"></script><script src="legal-site.js?v=acan1912"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=ecr1912"></script><script src="resa-simu.js?v=nom1912"></script><script src="legal-site.js?v=acan1912"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
-<link rel="stylesheet" href="ecrin-vivant.css?v=avis1812"><script src="ecrin-vivant.js?v=mel1712"></script>
+<link rel="stylesheet" href="ecrin-vivant.css?v=vis1912"><script src="ecrin-vivant.js?v=vis1912"></script>
 <script src="carte-cadeau-site.js?v=ruban1612"></script>
-<script src="designs-site.js?v=num1712"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<script src="designs-site.js?v=bul1912"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
-<script src="hero-format.js?v=65"></script><script src="fermeture-site.js?v=3"></script>
-<script src="couleur-libre.js?v=1811"></script>
+<script src="hero-format.js?v=66"></script><script src="fermeture-site.js?v=3"></script>
+<script src="couleur-libre.js?v=1912"></script>
 <script src="decor-site.js?v=0212p"></script><!-- 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio -->
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */

@@ -178,27 +178,32 @@
       if (f < .002) { Object.assign(br, b); dessine(); return; } dessine(true); ressort = requestAnimationFrame(pas); };
     ressort = requestAnimationFrame(pas); };
 
-  const ouvre = async (neuve) => { const L = deco(), c = cible(); if (!L || !c) return;
+  /* 19/12 (Marie : « quand elle met la photo, il faut que ça lui propose de bouger la photo, de l'agrandir ») :
+     ouvre(neuve, apres) dit si l'écran s'est ouvert (false = son en-tête n'a pas de case photo) ;
+     « apres » est appelé quand sa photo a changé (« C'est bon » ou « Enlever »), pour redessiner la rangée « Ta photo » de Personnaliser. */
+  let apres = null;
+  const ouvre = async (neuve, fin) => { const L = deco(), c = cible(); if (!L || !c || ouvert()) return false;
     const e = L.etat(), cd = e.cadrage;
     const fw = c.el.clientWidth || 1, fh = c.el.clientHeight || 1; Fs = { w: fw, h: fh, d: forme(c.el, fw, fh) };
     let src = neuve || "";
-    if (!src) { if (c.vide || (cd && cd.sans)) { fichierSite(); return; } src = L.une(); }
-    const t = await charge(src); if (!t) { dit("Oups, cette photo n'a pas marché : essaie une autre"); return; }
+    if (!src) { if (c.vide || (cd && cd.sans)) { fichierSite(); return true; } src = L.une(); }
+    const t = await charge(src); if (!t) { dit("Oups, cette photo n'a pas marché : essaie une autre"); return true; }
     br = neuve ? { src, s: 1, cx: .5, cy: .5, neuve: true } : Object.assign({ src, s: 1, cx: .5, cy: .5 }, cd && !cd.sans ? cd : {});
-    br.w = t[0]; br.h = t[1]; img.src = src;
+    br.w = t[0]; br.h = t[1]; img.src = src; apres = typeof fin === "function" ? fin : null;
     ed.classList.add("ouvert"); ed.setAttribute("aria-hidden", "false"); aide.classList.remove("cache");
     croix(false);
-    placeCadre(); dessine(); };
+    placeCadre(); dessine(); return true; };
   /* 02/12 : dans l'appli, la croix (qui ferme Personnaliser) est en haut à gauche, sur « Annuler » : elle s'efface tant que « Ta photo » est ouvert */
   const croix = vue => { try { if (parent !== window) parent.postMessage({ loginail: "croix", vue }, "*"); } catch (e) {} };
   const ferme = () => { ed.classList.remove("ouvert"); ed.setAttribute("aria-hidden", "true"); conf.classList.remove("ouvert"); croix(true); };
+  const fini = () => { const f = apres; apres = null; if (f) try { f(); } catch (e) {} };
 
-  q(".tpAnnuler").onclick = ferme;
+  q(".tpAnnuler").onclick = () => { apres = null; ferme(); };
   q(".tpOk").onclick = () => { const L = deco(); if (!L || !br) return ferme();
     const c = { s: br.s, cx: br.cx, cy: br.cy };
     if (br.neuve) { gardeSrc = br.src; try { P.choisitPhoto(br.src); } catch (e) {} }   /* la nouvelle photo devient sa photo du haut (et rejoint ses photos) */
     L.cadrage(c); try { P.signale && P.signale("photo"); } catch (e) {}
-    ferme(); dit("Ta photo est sur ton site"); };
+    ferme(); dit("Ta photo est sur ton site"); fini(); };
   zoom.oninput = () => { if (!br) return; cancelAnimationFrame(ressort); br.s = Math.max(sMin(), +zoom.value); dessine(); aide.classList.add("cache"); };
 
   /* glisser (1 doigt) et agrandir (2 doigts) — comme la maquette */
@@ -229,7 +234,7 @@
   conf.querySelector(".tpNon").onclick = () => conf.classList.remove("ouvert");
   conf.onclick = e => { if (e.target === conf) conf.classList.remove("ouvert"); };
   conf.querySelector(".tpOui").onclick = () => { const L = deco(); if (L) L.cadrage({ sans: 1 }); try { P.signale && P.signale("photo"); } catch (e) {}
-    ferme(); dit("Photo enlevée"); setTimeout(marque, 50); };
+    ferme(); dit("Photo enlevée"); setTimeout(marque, 50); fini(); };
   addEventListener("resize", () => { if (ouvert()) { placeCadre(); dessine(); } });
   addEventListener("keydown", e => { if (e.key === "Escape" && ouvert()) { conf.classList.contains("ouvert") ? conf.classList.remove("ouvert") : ferme(); } });
 

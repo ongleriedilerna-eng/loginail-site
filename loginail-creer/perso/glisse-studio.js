@@ -198,10 +198,15 @@
 
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
-  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return null; } }
   function rectEcran(part) { if (part === "charms") { const o = $("rondCh"), e2 = ecran.getBoundingClientRect(); if (o && o.offsetWidth) { const b = o.getBoundingClientRect(); return { left: b.left - e2.left, top: b.top - e2.top, width: b.width, height: b.height, rayon: "50%" }; } }
     const C = API(cur); if (!C) return null; const r = C.rect(part); if (!r) return null; const b = cur.getBoundingClientRect(), k = (b.width || 1) / cur.offsetWidth;
     return { left: b.left + r.left * k, top: b.top + r.top * k, width: r.width * k, height: r.height * k, rayon: r.rayon }; }
+  function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y);
+    try { const p = C.partie(cx, cy); if (p === "horaires" && C.carteSous) carteQ = C.carteSous(cx, cy);
+      if (p === "salon" && C.surAdresse) ongletSalon = C.surAdresse(cx, cy) ? "adresse" : "photo"; return p; } catch (e) { return null; } }
+  /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : la bulle touchée d'Infos pratiques */
+  let carteQ = "h";
+  const TITRES_H = { h: "Tes horaires", s: "Bon à savoir", a: "Avant le rendez-vous" };
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
@@ -319,7 +324,9 @@
     if (gg.mode === "edit") {
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
       if (annule || dist > 12) return;
-      const p = partieSous(e.clientX, e.clientY);
+      const q0 = carteQ, s0 = ongletSalon, p = partieSous(e.clientX, e.clientY);
+      if (p === "salon" && edition === "salon" && ongletSalon !== s0) { ouvrir("salon"); return; }   /* l'adresse touchée : son onglet */
+      if (p === "horaires" && edition === "horaires" && carteQ !== q0) { remplir("horaires"); viser(true); return; }   /* une autre bulle : sa fenêtre à elle */
       if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
     }
@@ -398,19 +405,21 @@
     return `<div class="seg${triF.par === "coul" ? " droite" : ""}" role="tablist"><button class="${triF.par === "theme" ? "on" : ""}" data-pf="theme">Par thème</button><button class="${triF.par === "coul" ? "on" : ""}" data-pf="coul">Par couleur</button><i></i></div><div class="pastilles" id="pastF">${pas.join("")}</div>`; };
   function remplirFonds(C, anime, versSel) { const r = $("rangee"), L = listesFonds(C), f0 = C.capture().f;
     fondsListe = (triF.par === "theme" ? L.theme : L.coul).filter(x => triF.par === "theme" ? (!triF.theme || x.th.includes(triF.theme)) : (!triF.coul || x.c === triF.coul));
-    const nb = Math.max(1, Math.ceil(fondsListe.length / 8));
+    const nb = Math.max(1, Math.ceil(fondsListe.length / NF));
     r.innerHTML = fondsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">Aucun fond ici</div></div>`;
-    let k0 = 0; if (versSel) { const i = fondsListe.findIndex(x => x.n === f0); if (i > 0) k0 = Math.floor(i / 8); }
+    let k0 = 0; if (versSel) { const i = fondsListe.findIndex(x => x.n === f0); if (i > 0) k0 = Math.floor(i / NF); }
     pk = k0; if (animP) { animP.stop(); animP = null; } poseP(-k0 * largP()); points(); pagesFonds();
     if (anime && !moinsAnim) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" }); }
   /* les carrés se dessinent page par page, juste avant d'arriver (des centaines de fonds animés d'un coup = trop lourd) */
   function pagesFonds() { const r = $("rangee"); if (edition !== "fond" || !r.classList.contains("f8")) return; const C = API(cur); if (!C) return;
     const f0 = C.capture().f, pg = r.querySelectorAll(".page");
     for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) { const p = pg[i]; if (p.dataset.ok || p.classList.contains("vide")) continue; p.dataset.ok = 1;
-      p.innerHTML = fondsListe.slice(i * 8, (i + 1) * 8).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
+      p.innerHTML = fondsListe.slice(i * NF, (i + 1) * NF).map(x => choix(x.n === f0, x.n, ["v-fond", C.vignetteFond(x.i)])).join(""); } }
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
-  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 30) / 4; return Math.round(162 + cel * 2); };
-  const pagesAvance = () => { pagesCharms(); pagesFonds(); };
+  /* 19/12 (Marie : « 3 par 5, les carrés plus petits ») : des pages de 15 fonds, 5 par ligne sur 3 lignes */
+  const NF = 15;
+  const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 32) / 5; return Math.round(162 + cel * 3 + 8); };
+  const pagesAvance = () => { pagesCharms(); pagesFonds(); aaAvance(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
     moi: "À propos", salon: "Ton salon" };
@@ -467,12 +476,24 @@
     /* la page change dès qu'on la pousse un peu (un cinquième de la largeur) ou d'un petit coup rapide ; jamais plus d'une page */
     const W = largP(), v = annule ? 0 : g0.suivi.vitesse()[0], depart = Math.round(-g0.p0 / W), bouge = px + depart * W;
     let sens = 0; if (Math.abs(v) > 250) sens = v < 0 ? 1 : -1; else if (Math.abs(bouge) > W * 0.2) sens = bouge < 0 ? 1 : -1;
+    if (sens && (depart + sens < 0 || depart + sens > pages() - 1) && ongletVoisin(sens)) return;
     allerP(depart + sens, v);
+  };
+  /* 19/12 nuit (Marie : « dans Forme, si on reswipe, il faut que ça aille dans Effets ; dans Effets, si on reswipe à gauche, ça va dans Forme. Pareil pour les autres ») :
+     au bout des pages, glisser encore = l'onglet d'à côté (Écriture | Couleur, Forme | Effets, Par thème | Par couleur…) */
+  function ongletVoisin(sens) { const sg = feuille.querySelector(".seg"); if (!sg) return false;
+    const bs = [...sg.querySelectorAll(":scope > button")], i = bs.findIndex(b => b.classList.contains("on")), b = bs[i + sens]; if (i < 0 || !b) return false;
+    b.click(); const r = $("rangee");
+    if (sens < 0 && r.classList.contains("pg")) { const n = pages(); if (n > 1) { if (animP) { animP.stop(); animP = null; } allerP(n - 1, null); if (edition === "ecriture") montreAa(r.querySelectorAll(".page")[pk]); } }
+    if (!moinsAnim) r.animate([{ transform: `translateX(${sens * 44}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+    return true;
   };
   $("rangee").addEventListener("pointerup", e => finP(e, false));
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  let ongletPhoto = "forme", ongletMoi = "texte", charmsListe = [], charmsVus = 0;
+  let ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", ongletVisite = "style", ongletAcces = "style", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
+  /* 19/12 soir (idée de Marie, « Je garde ») : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets), pour toutes */
+  const NOM_COULEUR = true; let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
   /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
   function vignetteForme(k, PH) { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES;
@@ -549,18 +570,46 @@
     r.insertAdjacentHTML("beforeend", l.map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`])).join("")); }
   const aideCharms = C => { const n = C.poses().length, el = $("chCompte"); if (el) el.textContent = n ? `${n} sur ${C.MAX}` : `Jusqu'à ${C.MAX}`;
     const ef = $("toutEffacer"); if (ef) ef.disabled = !n; };
+  /* 19/12 soir (Marie : « quand je change ton écriture, ça bug, ça bouge, ça fait grand, petit, ça saute ») : les « Aa » de la fenêtre
+     s'affichaient d'abord dans une écriture de secours, puis la vraie arrivait (jusqu'à 1 s plus tard sur l'iPhone) et chaque « Aa » changeait
+     de taille. Maintenant un « Aa » ne se montre qu'avec SA vraie écriture (petit fondu), celles de la page vue d'abord, puis les autres. */
+  const aaPretes = new Set();
+  const chargeAa = fam => aaPretes.has(fam) ? Promise.resolve() : Promise.race([document.fonts.load("31px " + fam, "Aa"), new Promise(ok => setTimeout(ok, 4000))])
+    .catch(() => {}).then(() => { aaPretes.add(fam); });
+  /* seules les écritures de la page vue (et de ses voisines) se dessinent : les 32 d'un coup accrochaient l'ouverture de la fenêtre */
+  let aaApres = 0;
+  function montreAa(p) { if (!p) return; p.querySelectorAll(".v-ecr span.att").forEach(s => { const f = s.dataset.f;
+    if (aaPretes.has(f)) { s.classList.remove("att"); return; }
+    chargeAa(f).then(() => { s.classList.remove("att"); s.classList.add("vient"); }); }); }
+  function aaAvance() { if (edition !== "ecriture" || performance.now() < aaApres) return; const pg = $("rangee").querySelectorAll(".page");
+    for (let i = Math.max(0, pk - 1); i <= Math.min(pg.length - 1, pk + 1); i++) montreAa(pg[i]); }
+  function reveleAa(r) { montreAa(r.querySelectorAll(".page")[pk]); setTimeout(() => { if (r.isConnected) aaAvance(); }, 720); }
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
-    feuille.style.height = `calc(${HAUTEURS[part] || 296}px + var(--sb))`;
+    feuille.style.height = (part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos") ? `calc(${Math.round(Math.min(560, ecran.clientHeight * 0.6))}px + var(--sb))`
+      : (part === "visite" && ongletVisite === "etapes") || (part === "acces" && ongletAcces === "infos") ? `calc(${Math.round(Math.min(600, ecran.clientHeight * 0.7))}px + var(--sb))`
+      : part === "salon" && ongletSalon === "adresse" ? `calc(420px + var(--sb))`
+      : `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0) + (part === "real" ? -12 : part === "presta" ? 44 : 0)}px + var(--sb))`;
     feuille.dataset.part = part;
     r.className = "rangee";
     $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
     if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    if (part === "visite") $("fSeg").innerHTML = `<div class="seg${ongletVisite === "etapes" ? " droite" : ""}" role="tablist"><button class="${ongletVisite === "style" ? "on" : ""}" data-vi="style">Le style</button><button class="${ongletVisite === "etapes" ? "on" : ""}" data-vi="etapes">Tes étapes</button><i></i></div>`;
+    if (part === "acces") $("fSeg").innerHTML = `<div class="seg${ongletAcces === "infos" ? " droite" : ""}" role="tablist"><button class="${ongletAcces === "style" ? "on" : ""}" data-ac="style">Le style</button><button class="${ongletAcces === "infos" ? "on" : ""}" data-ac="infos">Tes infos</button><i></i></div>`;
+    if (part === "salon") $("fSeg").innerHTML = `<div class="seg${ongletSalon === "adresse" ? " droite" : ""}" role="tablist"><button class="${ongletSalon === "photo" ? "on" : ""}" data-sa="photo">Ta photo</button><button class="${ongletSalon === "adresse" ? "on" : ""}" data-sa="adresse">Ton adresse</button><i></i></div>`;
+    if (part === "presta") $("fSeg").innerHTML = `<div class="seg${ongletPresta === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletPresta === "style" ? "on" : ""}" data-pr="style">Tes prestations</button><button class="${ongletPresta === "photos" ? "on" : ""}" data-pr="photos">Tes photos</button><i></i></div>`;
+    if (part === "real") $("fSeg").innerHTML = `<div class="seg${ongletReal === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletReal === "style" ? "on" : ""}" data-r="style">Tes réalisations</button><button class="${ongletReal === "photos" ? "on" : ""}" data-r="photos">Tes photos</button><i></i></div>`;
+    if (part === "ecriture" && NOM_COULEUR) { $("fSeg").innerHTML = `<div class="seg${ongletEcr === "couleur" ? " droite" : ""}" role="tablist"><button class="${ongletEcr === "ecriture" ? "on" : ""}" data-e="ecriture">Écriture</button><button class="${ongletEcr === "couleur" ? "on" : ""}" data-e="couleur">Couleur</button><i></i></div>`;
+      if (ongletEcr === "couleur") $("fAide").textContent = "Les premières vont avec ton site"; }
     let h = "", fPlus = "";
     try {
-      if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
-        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
+      if (part === "ecriture" && NOM_COULEUR && ongletEcr === "couleur") { r.classList.add("pg"); const h0 = C.nomLibre().toLowerCase(), d0 = C.nomDefaut();
+        /* 19/12 nuit (Marie : « exactement comme l'écriture, sauf que les ronds, ça soit des carrés » ; les points des pages à la même hauteur) */
+        h = enPages([choix(!h0, "", ["v-ecr v-nomauto", `<span style="color:${esc(d0)}">Aa</span>`], "D'origine")].concat(C.nomCouleurs().map(hx => choix(hx === h0, hx, ["v-ecr v-carre", "", ` style="background:${esc(hx)}"`], "\u00a0"))), 8); }
+      else if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
+        aaApres = performance.now() + 700;
+        h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
         h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
       else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
@@ -576,10 +625,27 @@
         const l = FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : [];
         h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
         fPlus = '<button class="btn-plein" id="autrePhoto"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer de photo</button>'; }   /* 17/12 (Marie : « le bouton changer de photo, il se voit pas assez ») */
-      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part);
+      /* 19/12 nuit (Marie : « tes réalisations et tes photos, comme écriture couleur et forme effet ») : 2 onglets ; Tes photos = en ajouter, en enlever */
+      else if (part === "presta" && ongletPresta === "photos") { r.classList.add("texte"); $("fAide").textContent = C.design("presta") === "photos" ? "Touche une photo pour la changer" : "Tes photos se voient avec le style « Avec photos »";
+        h = `<div id="rpTab" class="pp">${grillePresta(C)}</div>`; }
+      else if (part === "real" && ongletReal === "photos") { r.classList.add("texte"); $("fAide").textContent = "Touche la croix pour enlever une photo";
+        h = `<div id="rpTab">${grilleReal(C)}</div>`; }
+      /* 19/12 nuit (Marie : « on met le 1, le 2, le 3… des trucs en plus si elle a besoin ») : des étapes toutes prêtes qu'elle allume, et la sienne */
+      else if (part === "visite" && ongletVisite === "etapes") { r.classList.add("texte"); $("fAide").textContent = "Les 3 premières restent ; allume celles que tu veux en plus";
+        const l = C.visitePlus ? C.visitePlus() : [], tous = ETAPES.concat(l.filter(x => !ETAPES.includes(x)));
+        h = `<div id="etTab" class="tab-defile">${tous.map(x => interr(x, l.includes(x), `data-et="${esc(x)}"`)).join("")}
+          <div class="et-ajout"><input id="etNouv" type="text" maxlength="110" autocomplete="off" placeholder="Écris ta propre étape" aria-label="Ta propre étape"><button type="button" id="etPlus">Ajouter</button></div></div>`;
+        fPlus = '<button class="btn-plein" id="okVisite">Enregistrer</button>'; }
+      /* 19/12 nuit (Marie : « on ou off pour chaque truc, genre pour le parking ») : chaque info s'allume, avec un texte proposé qu'elle peut changer */
+      else if (part === "acces" && ongletAcces === "infos") { r.classList.add("texte"); $("fAide").textContent = "Allume ce que tes clientes doivent savoir";
+        const o = C.acces ? C.acces() : { a: {} }, A = o.a || {};
+        h = `<div id="etTab" class="tab-defile">${INFOS_ACCES.map(([k, t, ex]) => `<div class="ac-l${A[k] ? " on" : ""}" data-k="${k}">${interr(t, !!A[k], `data-ack="${k}"`)}<input type="text" maxlength="120" autocomplete="off" data-acv="${k}" value="${esc(A[k] || "")}" placeholder="${esc(typeof ex === "function" ? ex(o.nom) : ex)}" aria-label="${esc(t)}"></div>`).join("")}</div>`;
+        fPlus = '<button class="btn-plein" id="okAcces">Enregistrer</button>'; }
+      else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
+        if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
-        if (part === "real") { $("fAide").textContent = "Monte la fenêtre pour voir tes photos"; }
-        if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
+        if (part === "real") { $("fAide").textContent = "Comment tes photos s'affichent"; }
+        if (part === "real" && false) fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
@@ -588,7 +654,14 @@
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
-        else h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`; }
+        else { h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`;
+          fPlus = '<button class="btn-plein" id="okMoi">Enregistrer</button>'; } }   /* 19/12 soir (Marie : « un petit bouton en bas, bleu, pour enregistrer À propos ») */
+      else if (part === "salon" && ongletSalon === "adresse") { r.classList.add("texte"); const A = C.adresse ? C.adresse() : {}; adrChoix = null;
+        $("fAide").textContent = "Tape ta rue, puis choisis-la dans la liste";
+        h = `<input id="adrRue" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="N° et rue, ville" aria-label="Ton adresse" value="${esc([A.rue, [A.cp, A.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "))}">
+          <div id="adrSug" role="listbox"></div>
+          <button class="adr-sw${A.cache ? " on" : ""}" id="adrCache" type="button" aria-pressed="${A.cache ? "true" : "false"}"><span><b>Sur rendez-vous</b>Je reçois chez moi : le site montre seulement la ville et le quartier</span><i></i></button>`;
+        fPlus = '<button class="btn-plein" id="okAdr">Enregistrer</button>'; }
       else if (part === "salon") { r.classList.add("texte"); const ph = C.photoSalon ? C.photoSalon() : "";
         h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
@@ -599,6 +672,8 @@
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
     $("fPlus").innerHTML = fPlus;
+    { const t = r.querySelector(".tab-defile, #rpTab"); if (t) { const fp = $("fPlus"), bas = feuille.getBoundingClientRect().bottom - (fp.firstElementChild ? fp.offsetHeight + (parseFloat(getComputedStyle(feuille).paddingBottom) || 0) + 6 : 0);
+      t.style.maxHeight = Math.max(160, bas - t.getBoundingClientRect().top - 14) + "px"; } }
     /* D328 : Tes réalisations, en grand ou non */
     if (part === "real") { realBase = feuille.offsetHeight; if (realG) { feuille.classList.add("real-flex", "real-grand"); feuille.style.height = realHautG() + "px"; $("fAide").textContent = "Comment tes photos s'affichent"; realPhotos(); } }
     else { realG = false; feuille.classList.remove("real-flex", "real-grand"); }
@@ -612,6 +687,7 @@
     points();
     if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
     else if (s && part === "fond") montrer(r, s);
+    if (part === "ecriture" && !(NOM_COULEUR && ongletEcr === "couleur")) reveleAa(r);   /* 19/12 soir : après allerP, pour connaître la page vue */
   }
   const clicSeg = e => {
     const th = e.target.closest("#themes .pas"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }
@@ -628,7 +704,13 @@
       if (ongletCh === "theme" && catCh === "poses" && !C.poses().length) catCh = "tous";
       $("fSeg").innerHTML = ongletsCharms(C); remplirCharms(C); const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
+    if (o && o.dataset.e && o.dataset.e !== ongletEcr) { ongletEcr = o.dataset.e; remplir("ecriture"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
+    if (o && o.dataset.vi && o.dataset.vi !== ongletVisite) { ongletVisite = o.dataset.vi; ouvrir("visite"); return; }
+    if (o && o.dataset.ac && o.dataset.ac !== ongletAcces) { ongletAcces = o.dataset.ac; ouvrir("acces"); return; }
+    if (o && o.dataset.sa && o.dataset.sa !== ongletSalon) { ongletSalon = o.dataset.sa; ouvrir("salon"); return; }
+    if (o && o.dataset.pr && o.dataset.pr !== ongletPresta) { ongletPresta = o.dataset.pr; ouvrir("presta"); return; }
+    if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
   };
   $("fSeg").addEventListener("click", clicSeg);
@@ -704,6 +786,13 @@
     if (moinsAnim) { realHauteur(h); return fini(); }
     animRe = Ressort({ de: feuille.offsetHeight, vers: h, v: v || 0, reponse: 0.36, amort: 1, prec: 0.5, maj: realHauteur, fin: fini }); }
   const ICX = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+  const grilleReal = C => { const l = C && C.photosReal ? C.photosReal() : [];
+    return `<div class="rp-grille"><button class="rp plus" id="rpPlus"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter</button>`
+      + l.map(x => `<div class="rp" data-i="${x.i}"><img src="${esc(x.url)}" alt="" draggable="false" decoding="async"><button class="x" aria-label="Enlever cette photo">${ICX}</button></div>`).join("") + `</div>`; };
+  const ICPH = '<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const grillePresta = C => { const l = C && C.famillesPhotos ? C.famillesPhotos() : [];
+    return `<div class="rp-grille">` + l.map(x => `<div class="ppc"><div class="rp${x.ph ? "" : " plus"}" data-f="${esc(x.nom)}">${x.ph ? `<img src="${esc(x.ph)}" alt="" draggable="false" decoding="async"><button class="x" aria-label="Enlever cette photo">${ICX}</button>` : ICPH + "Photo"}</div><span class="lib">${esc(x.nom)}</span></div>`).join("") + `</div>`; };
+  const majPhotosReal = () => { const t = $("rpTab"); if (t && edition === "real") { const C = API(cur); t.innerHTML = grilleReal(C); } else realPhotos(); };
   function realPhotos() { let b = $("realPhotos"); if (!b) { b = document.createElement("div"); b.id = "realPhotos"; $("fPlus").insertAdjacentElement("beforebegin", b); }
     const C = API(cur), l = C && C.photosReal ? C.photosReal() : [];
     b.innerHTML = `<h5>Tes photos<span>${l.length}</span></h5><div class="rp-grille"><button class="rp plus" id="rpPlus"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter</button>`
@@ -713,14 +802,48 @@
     $("annuleTxt").textContent = txt; a._fn = fn; a.classList.add("on"); clearTimeout(annuleT); annuleT = setTimeout(() => { a.classList.remove("on"); a._fn = null; }, 4000); }
   ecran.addEventListener("click", async e => {
     if (e.target.closest("#annuleBtn")) { const a = $("annule"), fn = a._fn; a._fn = null; a.classList.remove("on"); clearTimeout(annuleT); if (fn) await fn(); return; }
-    const x = e.target.closest("#realPhotos .x"); if (x) { const c = x.closest(".rp"), i = +c.dataset.i, C = API(cur); if (!C || c._part) return; c._part = 1;
+    const pp = e.target.closest("#rpTab.pp .rp"); if (pp) { const nom = pp.dataset.f, C = API(cur); if (!C || pp._part) return;
+      if (e.target.closest(".x")) { pp._part = 1; const avant = C.photoFamilleBrute(nom); await C.photoFamille(nom, ""); change = true; if (edition === "presta") remplir("presta"); retouche(); ailleurs(X => X.photoFamille && X.photoFamille(nom, ""), 600);
+        annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.photoFamille(nom, avant); change = true; if (edition === "presta") remplir("presta"); retouche(); ailleurs(X => X.photoFamille && X.photoFamille(nom, avant), 600); });
+        return; }
+      quoiPhoto = "fam:" + nom; $("fichier").multiple = false; $("fichier").click(); return; }
+    const x = e.target.closest("#realPhotos .x, #rpTab .x"); if (x) { const c = x.closest(".rp"), i = +c.dataset.i, C = API(cur); if (!C || c._part) return; c._part = 1;
       const part = () => new Promise(ok => { if (moinsAnim) return ok(); c.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.6)" }], { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = ok; });
-      await part(); const ok = await C.enlevePhoto(i); if (!ok) { c._part = 0; realPhotos(); return; }
-      change = true; realPhotos(); retouche(); ailleurs(X => X.enlevePhoto && X.enlevePhoto(i), 600);
-      annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.remetPhoto(); change = true; if (edition === "real") realPhotos(); retouche(); ailleurs(X => X.remetPhoto && X.remetPhoto(), 600); });
+      await part(); const ok = await C.enlevePhoto(i); if (!ok) { c._part = 0; majPhotosReal(); return; }
+      change = true; majPhotosReal(); retouche(); ailleurs(X => X.enlevePhoto && X.enlevePhoto(i), 600);
+      annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.remetPhoto(); change = true; if (edition === "real") majPhotosReal(); retouche(); ailleurs(X => X.remetPhoto && X.remetPhoto(), 600); });
       return; }
     if (e.target.closest("#rpPlus")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   function fermer(v) { allerQ(0, v); }
+  /* 19/12 nuit : Première visite et Comment venir */
+  const ETAPES = ["J’arrive 5 minutes en avance.", "Je viens les ongles propres, sans vernis.", "J’apporte une photo des ongles que je veux.", "Je préviens au moins 48 h avant si je ne peux pas venir.", "Je règle sur place, en carte ou en espèces."];
+  const INFOS_ACCES = [["garer", "Se garer", "Parking gratuit devant le salon."], ["etage", "Étage", "Rez-de-chaussée, porte de droite."], ["sonner", "Sonner", n => `Sonnez à « ${n || "mon nom"} ».`], ["repere", "Repère", "En face de la pharmacie."]];
+  const interr = (txt, on, att) => `<button type="button" class="adr-sw it-sw${on ? " on" : ""}" ${att} aria-pressed="${on ? "true" : "false"}"><span><b>${esc(txt)}</b></span><i></i></button>`;
+  function ajouteEtape() { const i = $("etNouv"), v = i && i.value.trim().replace(/\s+/g, " "); if (!v) return; const t = $("etTab");
+    const deja = [...t.querySelectorAll("[data-et]")].find(b => b.dataset.et === v);
+    if (deja) { deja.classList.add("on"); deja.setAttribute("aria-pressed", "true"); }
+    else t.querySelector(".et-ajout").insertAdjacentHTML("beforebegin", interr(v, true, `data-et="${esc(v)}"`));
+    i.value = ""; }
+  /* 19/12 nuit : son adresse (la même recherche gratuite de l'État que la création du site) */
+  const GEO = "https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=5&q=";
+  const enAdr = f => { const p = f.properties || {}, c = (f.geometry || {}).coordinates || []; return { rue: p.name || "", cp: p.postcode || "", ville: p.city || "", pos: c.length > 1 ? { latitude: +c[1], longitude: +c[0] } : null }; };
+  const chercheAdr = async (q, n) => { if (q.trim().length < 4) return []; try { const r = await fetch(GEO.replace("limit=5", "limit=" + (n || 5)) + encodeURIComponent(q.trim())); const j = await r.json(); return (j.features || []).map(enAdr).filter(a => a.rue && a.ville); } catch (e) { return []; } };
+  $("rangee").addEventListener("click", e => {   /* dans la fenêtre (pas dans le bas) : l'interrupteur et la liste des adresses */
+    if (e.target.closest("#adrCache")) { e.stopPropagation(); const b = $("adrCache"), on = !b.classList.contains("on"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); return; }
+    const it = e.target.closest(".it-sw"); if (it) { e.stopPropagation(); const on = !it.classList.contains("on"); it.classList.toggle("on", on); it.setAttribute("aria-pressed", on);
+      const l = it.closest(".ac-l"); if (l) { l.classList.toggle("on", on); const i = l.querySelector("input"); if (on && i) { if (!i.value.trim()) i.value = i.placeholder; } } return; }
+    if (e.target.closest("#etPlus")) { e.stopPropagation(); ajouteEtape(); return; }
+    const sg = e.target.closest("#adrSug button"); if (sg) { e.stopPropagation(); adrChoix = JSON.parse(sg.dataset.o); $("adrRue").value = sg.textContent; $("adrSug").innerHTML = ""; } }, true);
+  feuille.addEventListener("input", e => { if (e.target.id !== "adrRue") return; adrChoix = null; clearTimeout(tAdr); const q = e.target.value;
+    tAdr = setTimeout(async () => { const l = await chercheAdr(q), s = $("adrSug"); if (!s || $("adrRue").value !== q) return;
+      s.innerHTML = l.slice(0, 4).map(a => `<button type="button" role="option" data-o="${esc(JSON.stringify(a))}">${esc(a.rue + ", " + a.cp + " " + a.ville)}</button>`).join(""); }, 260); });
+  async function okAdresse() { const C = API(cur), i = $("adrRue"); if (!C || !i) return; const A = C.adresse(), cache = $("adrCache").classList.contains("on");
+    const avant = [A.rue, [A.cp, A.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "); let o = adrChoix;
+    if (!o && i.value.trim() === avant) o = { rue: A.rue, cp: A.cp, ville: A.ville, pos: null };   /* seulement « Sur rendez-vous » qui change */
+    if (!o) { const l = await chercheAdr(i.value, 1); o = l[0]; }
+    if (!o) { bulle("Je ne trouve pas cette adresse : choisis-la dans la liste"); return; }
+    o = Object.assign({}, o, { cache }); i.blur(); await C.metAdresse(o); ailleurs(X => X.metAdresse && X.metAdresse(o), 400);
+    change = true; retouche(); bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); }
   /* 17/12 (Marie : « quand on enlève tous les charms, comment je fais si je veux en rajouter ? ») : son site sans aucun charm = un bouton en bas */
   /* 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier que tu peux déplacer sur les menus ») : le rond Charms.
      Touché = « Tes charms » ; tenu et glissé = il suit le doigt (là où on l'a attrapé) ; lâché = il file vers le bord le plus proche avec l'élan, et y reste (même la fois d'après).
@@ -763,7 +886,7 @@
   let gf = null;
   $("fTete").addEventListener("pointerdown", function (e) {
     if (e.target.closest(".ferme, .seg")) return;
-    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: edition === "real" && q >= 0.999 }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
+    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: false }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
     if (animRe) { animRe.stop(); animRe = null; gf.h0 = feuille.offsetHeight; }
     try { this.setPointerCapture(e.pointerId); } catch (_) {}
   });
@@ -801,7 +924,8 @@
   $("rangee").addEventListener("click", e => {
     const b = e.target.closest(".choix"); if (!b) return;
     const v = b.dataset.v, C = API(cur); if (!C) return; change = true;
-    if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
+    if (edition === "ecriture" && NOM_COULEUR && ongletEcr === "couleur") { C.nomCouleur(v); marquer(v); retouche(); }
+    else if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
     /* 15/12 nuit (Marie : « quand on clique sur arche, en grand, carré… ça met grave du temps ») : le choix se pose d'abord sur SON site,
@@ -812,7 +936,7 @@
     else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
       C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
     else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
-      C.metDesign(part, v).then(() => { viser(true); ailleurs(X => X.metDesign(part, v).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
+      const q = part === "horaires" ? carteQ : ""; C.metDesign(part, v, q).then(() => { viser(true); ailleurs(X => X.metDesign(part, v, q).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
     else if (edition === "charms") {
       const avant = C.poses().length; C.charm(v); const po = C.poses();
       if (po.length === avant && !po.includes(v) && avant >= C.MAX) bulle("Tu as déjà " + C.MAX + " charms");
@@ -857,13 +981,28 @@
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */
     if (e.target.closest("#toutEffacer")) { const C = API(cur); if (!C || !C.poses().length) return; C.toutEnlever(); change = true;
       marquer([]); aideCharms(C); retouche(); bulle("Charms effacés"); if (catCh === "poses") remplirCharms(C); setTimeout(() => viser(true), 60); return; }
+    if (e.target.closest("#okMoi")) { const t = $("texteMoi"); if (t) { clearTimeout(tTexte); const v = t.value, C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); t.blur(); }
+      bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
+    if (e.target.closest("#okAdr")) { okAdresse(); return; }
+    if (e.target.closest("#okVisite")) { const C = API(cur); if (!C) return; const ni = $("etNouv"); if (ni && ni.value.trim()) ajouteEtape();
+      const l = [...feuille.querySelectorAll("[data-et].on")].map(b => b.dataset.et); C.metVisitePlus(l); ailleurs(X => X.metVisitePlus && X.metVisitePlus(l), 400);
+      change = true; retouche(); bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
+    if (e.target.closest("#okAcces")) { const C = API(cur); if (!C) return; const o = C.acces(), A = Object.assign({}, o.a || {});
+      INFOS_ACCES.forEach(([k]) => { const b = feuille.querySelector(`[data-ack="${k}"]`), v = (feuille.querySelector(`[data-acv="${k}"]`) || {}).value || ""; if (b && b.classList.contains("on") && v.trim()) A[k] = v.trim(); else delete A[k]; });
+      C.metAcces(A); ailleurs(X => X.metAcces && X.metAcces(A), 400); change = true; retouche();
+      bulle(Object.keys(A).length ? "C'est enregistré" : "Comment venir est caché"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoSalon")) { quoiPhoto = "salon"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
     const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return; change = true;
     const C = API(cur); if (!C) return;
     /* 15/12 soir : ses réalisations, sa photo d'À propos, la photo du salon (son site se redessine, ses charms restent) */
+    if (quoiPhoto.startsWith("fam:")) { const nom = quoiPhoto.slice(4); quoiPhoto = "";
+      if (!(await C.photoFamille(nom, f))) { bulle("Cette photo ne s'ouvre pas"); return; }
+      bulle("Photo changée"); retouche(); if (edition === "presta") remplir("presta");
+      cal.forEach((c, k) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X && X.photoFamille) X.photoFamille(nom, f).catch(() => {}); }, 600 + k * 600); });
+      setTimeout(() => viser(true), 300); return; }
     if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
       const n = await C.ajoute(quoi, f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
       bulle(quoi === "real" ? (n > 1 ? n + " photos ajoutées" : "Photo ajoutée") : quoi === "moi" ? "Ta photo est changée" : "La photo du salon est changée");
@@ -941,7 +1080,7 @@
     setTimeout(() => { a.style.opacity = 0; }, 3200); }
 
   /* ---------- la visite de la 1re fois ---------- */
-  const ETAPES = [
+  const VISITE_ETAPES = [
     { part: "photo", t: "Glisse pour changer de style", p: "Tout ton site change d’un coup. Ta photo reste.", geste: "glisse" },
     { part: "ecriture", t: "Ton écriture", p: "Touche le nom de ton salon pour changer d’écriture." },
     { part: "photo", t: "Ta photo", p: "Touche-la pour changer sa forme ou en mettre une autre." },
@@ -960,7 +1099,7 @@
       '<div class="v-bulle"><h2></h2><p></p></div><div class="v-bas"></div><button class="v-passer">Passer</button>';
     ecran.appendChild(V);
     const trou = V.querySelector(".v-trou"), caches = V.querySelectorAll(".v-cache"), doigt = V.querySelector(".v-doigt"), bul = V.querySelector(".v-bulle");
-    const etapes = ETAPES.filter(e => e.part === "fond" || e.part === "tout" || rectEcran(e.part)); let n = -1, boucle = [];
+    const etapes = VISITE_ETAPES.filter(e => e.part === "fond" || e.part === "tout" || rectEcran(e.part)); let n = -1, boucle = [];
     const vers = (el, r) => { el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
     function arreter() { boucle.forEach(clearTimeout); boucle = []; doigt.getAnimations().forEach(a => a.cancel()); if (anim) { anim.stop(); anim = null; } if (d) { d = 0; rendreD(); setTimeout(() => majNom(idx, false), 450); } }   /* le nom revient à « Ton style » même si son fondu était en route */
     function geste(e, r) {
@@ -1066,6 +1205,7 @@
   /* ---------- départ ---------- */
   window.__etat = () => ({ d, ov, attente: !!attenteG, selCh: !!selCh, anim: !!anim || !!animV || !!animO,g: g ? g.mode : null, gch: g ? !!g.ch : null, gl: g ? !!g.tLong : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
   window.__glisse = { styles, API, get cur() { return cur; }, get next() { return next; }, get prev() { return prev; } };
+  window.__glisse.retouche = () => { change = true; };   /* 19/12 : perso/glisse-photo.js (placer sa photo) compte comme un changement */
   $("points").innerHTML = styles.map(() => "<i></i>").join("");
   envoie({ loginail: "croix", vue: false });   /* l'appli cache son propre « ‹ » : le nôtre est en haut à gauche */
   couches(); rendreD(); rendreQ();
