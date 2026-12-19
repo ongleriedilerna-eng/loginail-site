@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#EEF6FD">
+<meta name="theme-color" content="var(--a-clair)">
 <title>Personnaliser mon site · Loginail</title>
-<link rel="stylesheet" href="perso/glisse-plus.css?v=trois1512b"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
+<link rel="stylesheet" href="perso/glisse-plus.css?v=fav1812"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
 <!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
      Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
      élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
@@ -17,19 +17,24 @@
 @font-face{font-family:'General Sans';src:url(../loginail-site/polices/GeneralSans-700.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Jost';src:url(polices/Jost-400-latin.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Jost';src:url(polices/Jost-500-latin.woff2) format('woff2');font-weight:500;font-display:swap}
-:root{--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root{--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  /* 17/12 (Marie : « le bouton C'est enregistré, il ne faut pas qu'il soit bleu ; si mon application est rose, il faut qu'il soit rose ») :
+     les couleurs de l'écran = celles de SON appli (l'appli les donne : &ap=couleur.foncé.clair.gris) ; sans rien, le bleu nuit de Ciel.
+     --a-acc = sa couleur (boutons pleins, coches, « C'est enregistré ») ; --a-fonce = les textes et les icônes */
+  --a-acc:#1C2B4B;--a-fonce:#1C2B4B;--a-clair:#EEF6FD;--a-doux:#5B6785;--a-pale:color-mix(in srgb,var(--a-fonce) 4%,#fff);--a-trait:color-mix(in srgb,var(--a-fonce) 16%,#fff)}
+.rond,.ferme,.btn-clair{color:var(--a-fonce)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#EEF6FD}
-body{font-family:Jost,system-ui,sans-serif;color:#1C2B4B;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--a-clair)}
+body{font-family:Jost,system-ui,sans-serif;color:var(--a-fonce);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-#ecran{position:fixed;inset:0;overflow:hidden;background:#EEF6FD}
+#ecran{position:fixed;inset:0;overflow:hidden;background:var(--a-clair)}
 
 /* son site : 3 calques (le style d'avant, celui qu'on voit, celui d'après) ; le doigt découpe le suivant par-dessus */
 #scene{position:absolute;inset:0;transform-origin:50% 0;overflow:hidden;touch-action:none;will-change:transform;z-index:1;background:#F6F3EF}
 .calque{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#F6F3EF}
 #vitre{position:absolute;inset:0;z-index:8}
 #bord{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.95);box-shadow:0 0 22px 6px rgba(255,255,255,.55);z-index:9;opacity:0;pointer-events:none}
-#attente{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#EEF6FD;color:#5B6785;font-size:15px;transition:opacity .22s;pointer-events:none}
+#attente{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:var(--a-clair);color:var(--a-doux);font-size:15px;transition:opacity .22s;pointer-events:none}
 #attente.parti{opacity:0}
 
 /* boutons en verre de l'appli */
@@ -38,7 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rond{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s;position:relative}
 .rond::before{content:"";position:absolute;inset:-4px}
 .rond:active{transform:scale(.92)}
-.valider{background:#1C2B4B;box-shadow:0 4px 16px rgba(28,43,75,.3)}
+.valider{background:var(--a-acc);box-shadow:0 4px 16px rgba(28,43,75,.3)}
 .rond svg{width:20px;height:20px}
 #haut{position:absolute;left:0;right:0;top:calc(var(--sa) + 8px);height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:20;pointer-events:none}
 #haut>*{pointer-events:auto}
@@ -47,17 +52,51 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #nomLook{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:14.5px;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #points{display:flex;gap:4px}
 #points i{width:5px;height:5px;border-radius:3px;background:rgba(28,43,75,.25);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
-#points i.on{width:14px;background:#1C2B4B}
+#points i.on{width:14px;background:var(--a-acc)}
+/* 19/12 : le style demandé arrive (il finit de se préparer) : son nom respire doucement */
+#milieu.arrive #nomLook{animation:glArrive .9s ease-in-out infinite}
+@keyframes glArrive{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){#milieu.arrive #nomLook{animation:none;opacity:.6}}
+/* 19/12 (Marie : « faut le démontrer ») : « Tes charms bougent » = la démonstration (doigts fantômes) + une petite carte en bas avec OK */
+#demoCh{position:absolute;inset:0;z-index:24;pointer-events:none;overflow:hidden}
+.doigtDemo{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.55);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.95),0 6px 18px rgba(28,43,75,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0}
+#aideCh{position:absolute;left:50%;bottom:calc(var(--sb) + 18px);z-index:26;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:24px;
+  background:rgba(255,255,255,.94);box-shadow:0 10px 30px rgba(28,43,75,.22);width:max-content;max-width:calc(100% - 28px);
+  transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .34s cubic-bezier(.2,.9,.25,1.12),opacity .2s}
+#aideCh.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#aideCh p{margin:0;font-size:13.5px;line-height:1.3;color:var(--a-fonce)}#aideCh p span{display:block;color:var(--a-doux)}
+#aideOk{flex:none;height:38px;padding:0 18px;border-radius:19px;background:var(--a-acc);color:#fff;font-weight:500;font-size:15px;transition:transform .12s}
+#aideOk:active{transform:scale(.94)}
+.rondCh.cache{opacity:0!important;pointer-events:none}
+#ecran.edite #aideCh{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#aideCh{transition:opacity .2s}}
 
 /* la fenêtre du bas */
 .feuille{position:absolute;left:0;right:0;bottom:0;z-index:30;border-radius:30px 30px 0 0;padding-bottom:var(--sb);height:calc(296px + var(--sb));
-  background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
-  box-shadow:0 -1px 0 rgba(255,255,255,.8) inset,0 -10px 40px rgba(28,43,75,.16);transform:translateY(110%);will-change:transform;touch-action:none}
+  background:#fff;
+  box-shadow:0 -10px 40px rgba(28,43,75,.16);transform:translateY(110%);will-change:transform;touch-action:none}
+/* 16/12 soir (Marie : « quand je clique sur un endroit à modifier, c'est pas assez fluide ») : pendant que la fenêtre monte, le téléphone ne
+   redessine plus rien : fenêtre blanche (plus de verre flou qui se recalculait à chaque image), coins arrondis posés une fois, ombre à part
+   (seule son opacité bouge), les deux styles d'à côté cachés, les boutons du haut sans verre. Seuls le site (rapetissé) et la fenêtre bougent. */
+#ombre{position:absolute;inset:0;transform-origin:50% 0;border-radius:40px;box-shadow:0 26px 60px rgba(28,43,75,.28);opacity:0;will-change:transform,opacity;pointer-events:none;z-index:0}
+#ecran.edite #scene{border-radius:40px}
+#ecran.edite .calque:not(.vu){visibility:hidden!important}
+#ecran.edite .verre{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.95)}
+/* 16/12 soir : À propos (son texte) et Le salon (sa photo) */
+.rangee.texte{display:block;overflow:visible;touch-action:auto;padding:12px 20px 12px}
+#texteMoi{display:block;width:100%;height:150px;resize:none;border:0;border-radius:18px;padding:14px 16px;background:var(--a-pale);box-shadow:inset 0 0 0 1px var(--a-trait);
+  font:400 16px/1.45 Jost,system-ui,sans-serif;color:var(--a-fonce);-webkit-user-select:text;user-select:text;touch-action:pan-y;outline:none;transition:box-shadow .15s}
+#texteMoi:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
+#texteMoi::placeholder{color:var(--a-doux)}
+.ph-salon{height:170px;border-radius:20px;background:var(--a-pale) center/cover no-repeat;box-shadow:0 1px 3px rgba(28,43,75,.12)}
+.ph-salon.vide{display:flex;align-items:center;justify-content:center;color:var(--a-doux);font-size:15px}
+.btn-clair .ph-rond{width:28px;height:28px;border-radius:50%;object-fit:cover;margin-left:-6px}
 .poignee{width:38px;height:5px;border-radius:3px;background:rgba(28,43,75,.2);margin:8px auto 0}
 .f-tete{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 2px 22px;touch-action:none}
 .f-titre{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
-.f-aide{font-size:13.5px;color:#5B6785;padding:0 22px;margin-top:2px;min-height:18px}
-.ferme{width:32px;height:32px;border-radius:50%;background:#EEF6FD;display:flex;align-items:center;justify-content:center;transition:transform .12s;position:relative}
+.f-aide{font-size:13.5px;color:var(--a-doux);padding:0 22px;margin-top:2px;min-height:18px}
+.ferme{width:32px;height:32px;border-radius:50%;background:var(--a-clair);display:flex;align-items:center;justify-content:center;transition:transform .12s;position:relative}
 .ferme::before{content:"";position:absolute;inset:-6px}
 .ferme:active{transform:scale(.9)}
 .ferme svg{width:14px;height:14px}
@@ -67,20 +106,20 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .choix{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;scroll-snap-align:start;transition:transform .14s cubic-bezier(.2,.8,.2,1)}
 .choix:active{transform:scale(.93)}
 .vis{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(28,43,75,.1);overflow:hidden;transition:box-shadow .2s}
-.choix.sel .vis{box-shadow:0 0 0 2.5px #1C2B4B}
-.lib{font-size:12px;color:#5B6785;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
-.choix.sel .lib{color:#1C2B4B;font-weight:500}
-.coche{position:absolute;top:-5px;right:-5px;width:21px;height:21px;border-radius:50%;background:#1C2B4B;display:flex;align-items:center;justify-content:center;
+.choix.sel .vis{box-shadow:0 0 0 2.5px var(--a-acc)}
+.lib{font-size:12px;color:var(--a-doux);white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.choix.sel .lib{color:var(--a-fonce);font-weight:500}
+.coche{position:absolute;top:-5px;right:-5px;width:21px;height:21px;border-radius:50%;background:var(--a-acc);display:flex;align-items:center;justify-content:center;
   transform:scale(0);transition:transform .28s cubic-bezier(.3,1.5,.5,1);box-shadow:0 0 0 2px #fff;z-index:2}
 .coche svg{width:11px;height:11px}
 .choix.sel .coche{transform:scale(1)}
-.v-ecr{width:78px;height:78px;font-size:31px;color:#1C2B4B;white-space:nowrap}
-.v-fond{width:64px;height:112px;background:#EEF6FD}
+.v-ecr{width:78px;height:78px;font-size:31px;color:var(--a-fonce);white-space:nowrap}
+.v-fond{width:64px;height:112px;background:var(--a-clair)}
 .v-fond .f100{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important;margin:0!important}
 .v-fond .f100 .tuile{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important}
 .v-fond *,.v-fond *::before,.v-fond *::after{animation-play-state:paused!important}
 .v-coul{width:56px;height:56px;border-radius:50%}
-.v-forme{width:66px;height:100px;background:#EEF6FD}
+.v-forme{width:66px;height:100px;background:var(--a-clair)}
 .v-charm{width:66px;height:66px}
 .v-charm img{width:48px;height:48px;object-fit:contain}
 .rangee.deux .choix{gap:0}
@@ -89,14 +128,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   box-shadow:0 1px 3px rgba(28,43,75,.1);transition:transform .12s;width:calc(100% - 40px)}
 .btn-clair:active{transform:scale(.97)}
 .mini{position:absolute;inset:8px 9px;border-radius:9px;background:#fff;overflow:hidden}
-.mini b{position:absolute;background:#B7C6DE}
-.mini i{position:absolute;left:12%;right:12%;bottom:9%;height:20%;border-radius:5px;background:#DCE6F3}
+.mini b{position:absolute;background:var(--a-trait)}
+.mini i{position:absolute;left:12%;right:12%;bottom:9%;height:20%;border-radius:5px;background:var(--a-trait)}
 
 /* petit message « c'est fait » */
 .bulle{position:absolute;left:50%;top:44%;z-index:60;display:flex;align-items:center;gap:10px;padding:14px 20px 14px 14px;border-radius:22px;
   background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(28,43,75,.22);
   font-weight:500;font-size:16px;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;white-space:nowrap}
-.bulle .ok{width:30px;height:30px;border-radius:50%;background:#1C2B4B;display:flex;align-items:center;justify-content:center}
+.bulle .ok{width:30px;height:30px;border-radius:50%;background:var(--a-acc);display:flex;align-items:center;justify-content:center}
 .bulle .ok svg{width:15px;height:15px}
 
 @media (prefers-reduced-transparency:reduce){.verre,.feuille,.bulle{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -109,19 +148,21 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 #question{position:absolute;left:10px;right:10px;bottom:calc(var(--sb) + 10px);z-index:71;transform:translateY(130%);will-change:transform}
 #question .q-boite{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border-radius:28px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(28,43,75,.25)}
 #question h3{margin:0;font-family:"General Sans",Jost,sans-serif;font-weight:700;font-size:19px;letter-spacing:-.01em}
-#question p{margin:6px 0 16px;color:#5B6785;font-size:14.5px}
+#question p{margin:6px 0 16px;color:var(--a-doux);font-size:14.5px}
 #question button{display:block;width:100%;height:52px;border-radius:26px;font-weight:500;font-size:16.5px;transition:transform .12s}
 #question button:active{transform:scale(.97)}
-#qGarder{background:#1C2B4B;color:#fff}
-#qJeter{margin-top:8px;color:#B3261E;background:#F3F5F9}
-#qReste{margin-top:8px;height:44px!important;font-size:15px!important}
+#qJeter{color:#B3261E;background:#F3F5F9}
+#qReste{margin-top:8px;background:#1C2B4B;color:#fff}
 @media (prefers-reduced-transparency:reduce){#question .q-boite{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body ontouchstart="">
+<script>/* 17/12 : la couleur de son appli (&ap=B9707F.291418.F7EEF0.7B656A = sa couleur, foncé, clair, gris) */
+(function(){var a=(new URLSearchParams(location.search).get("ap")||"").split(".");if(a.length===4&&a.every(function(x){return /^[0-9a-f]{6}$/i.test(x)})){var s=document.documentElement.style;s.setProperty("--a-acc","#"+a[0]);s.setProperty("--a-fonce","#"+a[1]);s.setProperty("--a-clair","#"+a[2]);s.setProperty("--a-doux","#"+a[3]);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#"+a[2]}})()</script>
 <script>/* 15/12 nuit (Marie : « beaucoup trop bas ») : l'appli donne la hauteur de l'heure et de la batterie (&sa=) et nous laisse tout l'écran ; le haut remonte juste dessous */
 (function(){var s=new URLSearchParams(location.search).get("sa");if(/^\d{1,3}$/.test(s||"")){document.documentElement.style.setProperty("--sa",s+"px");document.documentElement.classList.add("sa")}})()</script>
 <div id="ecran">
+  <div id="ombre"></div>
   <div id="scene">
     <iframe class="calque" id="c0" title="Ton site" tabindex="-1"></iframe>
     <iframe class="calque" id="c1" title="Ton site, un autre style" tabindex="-1"></iframe>
@@ -134,15 +175,19 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
      Même adresse que URL_CALQUE (perso/glisse-studio.js), qui voit c0._charge et ne la recharge pas. */
   (function(){try{var s=new URLSearchParams(location.search).get("src")||"",c=document.getElementById("c0");c._charge=true;c.src="glisse-calque.html?vrai=1&appli=1"+(s?"&src="+encodeURIComponent(s):"")}catch(e){}})()</script>
   <div id="haut">
-    <button class="rond verre" id="retour" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="#1C2B4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="rond verre" id="retour" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="milieu" class="verre"><div id="nomLook">Ton style</div><div id="points"></div></div>
     <button class="rond valider" id="fini" aria-label="J'ai fini"><svg viewBox="0 0 20 20"><path d="M4.6 10.4 8.3 14l7.1-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
+  <!-- 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier ») : le rond Charms, toujours là, qu'on pose où on veut -->
+  <div id="demoCh" aria-hidden="true"></div>
+  <div id="aideCh" role="status"><p>Glisse un charm pour le bouger<span>2 doigts pour l'agrandir ou le tourner</span></p><button id="aideOk">OK</button></div>
+  <div class="rondCh" id="rondCh" role="button" tabindex="0" aria-label="Tes charms"><span class="in"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.8" r="2.3"/><path d="M14 7.1v2.4"/><path d="M14 24.2s-8.2-4.7-8.2-10.3a4.4 4.4 0 0 1 8.2-2.3 4.4 4.4 0 0 1 8.2 2.3c0 5.6-8.2 10.3-8.2 10.3z"/></svg></span></div>
   <div class="feuille" id="feuille" role="dialog" aria-labelledby="fTitre">
     <div class="poignee"></div>
-    <div class="f-tete" id="fTete"><div class="f-titre"><span id="fTitre">Ton écriture</span></div>
-      <button class="ferme" id="fFerme" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="#1C2B4B" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="f-tete" id="fTete"><div class="f-titre"><span id="fTitre">Ton écriture</span></div><div class="f-seg-tete" id="fSegTete"></div>
+      <button class="ferme" id="fFerme" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div class="f-aide" id="fAide"></div>
     <div class="f-seg" id="fSeg"></div>
     <div class="rangee" id="rangee"></div>
@@ -151,7 +196,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
   </div>
   <input type="file" id="fichier" accept="image/*" hidden>
   <div id="voile"></div>
-  <div id="question" role="alertdialog" aria-modal="true" aria-labelledby="qTitre"><div class="q-boite"><h3 id="qTitre">Garder tes changements ?</h3><p>Ton site sera mis à jour.</p><button id="qGarder">Garder</button><button id="qJeter">Ne pas garder</button><button id="qReste">Continuer à modifier</button></div></div>
+  <div id="question" role="alertdialog" aria-modal="true" aria-labelledby="qTitre"><div class="q-boite"><h3 id="qTitre">Abandonner tes changements ?</h3><p>Pour les garder, touche le rond ✓ en haut.</p><button id="qJeter">Abandonner</button><button id="qReste">Continuer à modifier</button></div></div>
   <div class="bulle" id="bulle"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.6 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="bulleTxt">C'est enregistré</span></div>
 </div>
 <script src="perso/looks-marie.js?v=1512n"></script>
@@ -161,6 +206,8 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script src="../idees/creer-dans-appli-2611/formes-photo.js?v=3011c"></script>
 <script src="../idees/creer-dans-appli-2611/emoji-bijoux.js?v=2811c"></script>
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
-<script src="perso/glisse-studio.js?v=trois1512b"></script>
+<script src="perso/teintes-fonds.js?v=1712"></script>
+<script src="../idees/charms-couleurs.js?v=1812"></script>
+<script src="perso/glisse-studio.js?v=un1912"></script>
 </body>
 </html>

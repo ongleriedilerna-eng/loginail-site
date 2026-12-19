@@ -9,15 +9,15 @@
 /* Forme | Effets */
 .f-seg{padding:10px 20px 0;display:flex;flex-direction:column;gap:10px}
 .f-seg:empty{display:none}
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;border-radius:17px;background:#EEF6FD;padding:2px}
-.seg button{position:relative;z-index:1;font-size:14px;font-weight:500;color:#5B6785;border-radius:15px;transition:color .2s}
-.seg button.on{color:#1C2B4B}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:34px;border-radius:17px;background:var(--a-clair);padding:2px}
+.seg button{position:relative;z-index:1;font-size:14px;font-weight:500;color:var(--a-doux);border-radius:15px;transition:color .2s}
+.seg button.on{color:var(--a-fonce)}
 .seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.14);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .seg.droite i{transform:translateX(100%)}
 .interr{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 6px 0 14px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.1);font-size:14.5px;font-weight:500;width:100%}
 .interr i{position:relative;width:48px;height:28px;border-radius:14px;background:#D5DCE8;transition:background .2s}
 .interr i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
-.interr.on i{background:#1C2B4B}
+.interr.on i{background:var(--a-acc)}
 .interr.on i::after{transform:translateX(20px)}
 
 /* les pages de 8 */
@@ -34,12 +34,12 @@
 .pdots{display:flex;justify-content:center;align-items:center;gap:6px;height:14px}
 .pdots:empty{height:0}
 .pdots i{width:6px;height:6px;border-radius:3px;background:rgba(28,43,75,.2);transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
-.pdots i.on{width:16px;background:#1C2B4B}
+.pdots i.on{width:16px;background:var(--a-acc)}
 
 /* effets et formes de la photo */
 .v-eff{width:100%;height:54px}
 .v-eff .bjI{transform:scale(.92)}
-.v-forme2{width:100%;height:60px;background:#EEF6FD}
+.v-forme2{width:100%;height:60px;background:var(--a-clair)}
 .v-forme2 svg{display:block}
 .ph-mini{position:absolute;left:10px;right:10px;top:6px;bottom:6px;border-radius:5px;background-size:cover;background-position:50% 30%}
 .ph-carte{position:absolute;left:14%;right:14%;bottom:7px;height:28%;border-radius:5px;background:#fff;box-shadow:0 1px 3px rgba(28,43,75,.18)}
@@ -48,7 +48,7 @@
 .rangee.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 20px 12px;overflow:visible}
 .rangee.trois .choix{min-width:0}
 .rangee.trois .lib{max-width:100%}
-.v-design{width:100%;height:112px;background:#EEF6FD}
+.v-design{width:100%;height:112px;background:var(--a-clair)}
 .v-design .mini{overflow:hidden}
 
 /* tous les charms : une grille qui descend */
@@ -56,3 +56,132 @@
   touch-action:pan-y;scroll-snap-type:none;overscroll-behavior:contain;padding:12px 20px 18px}
 .rangee.grille .v-charm{width:100%;height:auto;aspect-ratio:1}
 .rangee.grille .v-charm img{width:80%;height:80%}
+
+/* ===== 17/12 · retours de Marie ===== */
+/* les charms : une rangée de thèmes (chacun son petit charm), puis des pages de 7 × 5 qu'on glisse */
+.themes{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;margin:0 -20px;padding:2px 16px 2px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.themes::-webkit-scrollbar{display:none}
+.theme{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:4px;scroll-snap-align:start;transition:transform .14s cubic-bezier(.2,.8,.2,1)}
+.theme:active{transform:scale(.93)}
+.th-rond{width:44px;height:44px;border-radius:50%;background:var(--a-pale);color:var(--a-doux);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--a-trait);transition:box-shadow .2s}
+.th-rond img{width:32px;height:32px;object-fit:contain}
+.th-nom{font-size:11px;line-height:13px;color:var(--a-doux);max-width:62px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme.on .th-rond{box-shadow:inset 0 0 0 2.5px var(--a-acc)}
+.theme.on .th-nom{color:var(--a-fonce);font-weight:500}
+.feuille[data-part=charms] .f-aide{display:none}
+.feuille[data-part=charms] .f-seg{padding-top:8px}
+.rangee.pg.ch7{padding:12px 0 6px}
+.rangee.pg.ch7 .page{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0 18px}   /* 17/12 soir : 6 × 4 */
+.rangee.pg.ch7 .page.vide{display:flex;align-items:center;justify-content:center;min-height:160px;color:var(--a-doux);font-size:14.5px}
+.ch7 .v-charm{width:100%;height:auto;aspect-ratio:1;border-radius:15px}
+.ch7 .v-charm img{width:84%;height:84%}
+.ch7 .choix.sel .vis{box-shadow:0 0 0 2px var(--a-acc)}
+.ch7 .coche{width:17px;height:17px;top:-4px;right:-4px}
+.ch7 .coche svg{width:9px;height:9px}
+/* 17/12 soir : les points des charms (fenêtre de 9) ; ceux du bord, plus petits */
+.pdots i{transition:width .3s cubic-bezier(.2,.8,.2,1),height .3s,background .3s}
+.pdots i.moyen{width:5px;height:5px}
+.pdots i.petit{width:3.5px;height:3.5px}
+/* 17/12 soir : les ronds de couleur des charms */
+.th-coul i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ch-bas{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 20px}
+#chCompte{font-size:13.5px;color:var(--a-doux)}
+.btn-lien{height:44px;padding:0 4px;font-size:14.5px;font-weight:500;color:#B3261E;transition:opacity .15s}
+.btn-lien:disabled{opacity:.35}
+.btn-lien:active{opacity:.6}
+/* « Changer de photo » bien visible : plein, dans la couleur de son appli */
+.btn-plein{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 20px 0;height:48px;width:calc(100% - 40px);border-radius:24px;background:var(--a-acc);color:#fff;
+  font-weight:500;font-size:15.5px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--a-acc) 60%,transparent);transition:transform .12s}
+.btn-plein:active{transform:scale(.97)}
+/* À propos : sa photo à replacer au doigt */
+.cadreMoi{margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14);touch-action:none;cursor:grab}
+.cadreMoi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+/* 17/12 (D328) : le rond Charms qu'on déplace ; caché quand une fenêtre du bas est ouverte */
+.rondCh{position:absolute;left:0;top:0;z-index:20;width:56px;height:56px;border-radius:50%;background:var(--a-fonce);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(28,43,75,.32),0 0 0 2px rgba(255,255,255,.9);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;will-change:transform}
+.rondCh.on{opacity:1;visibility:visible;transition:opacity .2s}
+.rondCh .in{display:flex;transition:transform .12s cubic-bezier(.2,.8,.2,1)}
+.rondCh.appui .in{transform:scale(.88)}
+#ecran.edite .rondCh{opacity:0;pointer-events:none}
+
+/* 17/12 (D328) : « Ton fond » trié par thème ou par couleur ; pastilles qui glissent ; carrés arrondis 4 × 2 par page */
+.feuille[data-part=fond] .f-aide{display:none}
+.pastilles{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin:0 -20px;padding:2px 20px;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain}
+.pastilles::-webkit-scrollbar{display:none}
+.pas{flex:none;display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;background:var(--a-clair);color:var(--a-fonce);font-size:14px;font-weight:500;white-space:nowrap;
+  transition:background-color .18s,color .18s,transform .12s cubic-bezier(.2,.8,.2,1)}
+.pas:active{transform:scale(.94)}
+.pas.on{background:var(--a-fonce);color:#fff}
+.pas i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(28,43,75,.18)}
+.pas.on i{box-shadow:0 0 0 1.5px #fff}
+.rangee.pg.f8 .page{gap:10px}
+.rangee.pg.f8 .page.vide{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--a-doux);font-size:14.5px}
+.f8 .vis.v-fond{width:100%;height:auto;aspect-ratio:1;border-radius:18px}
+@media (prefers-reduced-motion:reduce){.pas,.pdots i{transition:none}}
+
+/* 17/12 (D328) : Tes réalisations en grand, « Tes photos » */
+.feuille.real-flex{display:flex;flex-direction:column}
+.feuille.real-flex>*{flex:none}
+#realPhotos{display:none}
+.feuille.real-grand #realPhotos{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px calc(var(--sb) + 20px)}
+.feuille.real-grand #fPlus{display:none}
+#realPhotos h5{margin:6px 2px 10px;font:700 17px/22px 'General Sans',Jost,sans-serif;letter-spacing:-.01em;color:var(--a-fonce)}
+#realPhotos h5 span{font:500 14px Jost,sans-serif;color:var(--a-doux);margin-left:6px}
+.rp-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--a-clair);transition:transform .12s cubic-bezier(.2,.8,.2,1)}
+.rp img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.rp .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(28,43,75,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
+.rp .x::before{content:"";position:absolute;inset:-8px}
+.rp.plus{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:var(--a-fonce);font-size:13.5px;font-weight:500;border:1.5px dashed var(--a-trait);background:#fff}
+.rp.plus:active{transform:scale(.95)}
+/* « Photo enlevée » + Annuler, 4 secondes */
+.annule{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 18px);z-index:61;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:22px;white-space:nowrap;
+  box-shadow:0 8px 28px rgba(28,43,75,.22);font-size:15px;font-weight:500;color:var(--a-fonce);transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.annule.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.annule button{height:36px;padding:0 16px;border-radius:18px;background:var(--a-acc);color:#fff;font:inherit;font-size:14.5px}
+
+/* 17/12 soir (Marie : « l'ouverture est trop grande, du coup on voit l'écran trop petit ») : la fenêtre des charms moins haute ;
+   le compte à gauche, les points au milieu, « Tout effacer » à droite, sur une seule ligne */
+.feuille[data-part=charms] .f-seg{padding-top:4px;gap:6px}
+.rangee.pg.ch7{padding:6px 0 6px}
+.feuille[data-part=charms] .pdots{height:40px}
+.feuille[data-part=charms] .f-plus{position:relative;margin-top:-40px;padding:0;pointer-events:none}
+.feuille[data-part=charms] .ch-bas{height:40px}
+.feuille[data-part=charms] .ch-bas>*{pointer-events:auto}
+
+/* 17/12 soir (Marie : « les termes trop grands », puis « il faudrait qu'on mette la même taille que Apple, tout simplement ») :
+   le sélecteur à deux choix d'Apple = 32 px de haut, texte 13 px (le choisi un peu plus gras) ; les pastilles à la même hauteur ;
+   la zone de toucher reste de 44 px (règle Apple), invisible */
+.feuille[data-part=charms] .seg,.feuille[data-part=fond] .seg{height:32px;border-radius:16px}
+.feuille[data-part=charms] .seg button,.feuille[data-part=fond] .seg button{font-size:13px;border-radius:14px}
+.feuille[data-part=charms] .seg button.on,.feuille[data-part=fond] .seg button.on{font-weight:600}
+.feuille[data-part=charms] .seg i,.feuille[data-part=fond] .seg i{border-radius:14px}
+.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{gap:8px}
+.feuille[data-part=charms] .pastilles,.feuille[data-part=fond] .pastilles{gap:6px;padding-top:6px;padding-bottom:6px;margin-top:-6px;margin-bottom:-6px}
+.feuille[data-part=charms] .pas,.feuille[data-part=fond] .pas{position:relative;height:32px;padding:0 12px;gap:6px;font-size:13px;border-radius:16px}
+.feuille[data-part=charms] .pas::before,.feuille[data-part=fond] .pas::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;bottom:-6px}
+.feuille[data-part=charms] .pas i,.feuille[data-part=fond] .pas i{width:14px;height:14px}
+
+/* 17/12 soir (Marie : « encore trop haut, on voit pas assez » + « par thème, il faut que ce soit joli, comme par couleur ») */
+.f-seg-tete:empty{display:none}
+.feuille[data-part=charms] .f-titre,.feuille[data-part=fond] .f-titre{display:none}
+.feuille[data-part=charms] .f-tete,.feuille[data-part=fond] .f-tete{padding:8px 18px 0 20px;gap:12px}
+.feuille[data-part=charms] .f-seg-tete,.feuille[data-part=fond] .f-seg-tete{flex:1;min-width:0}
+.feuille[data-part=charms] .f-seg,.feuille[data-part=fond] .f-seg{padding-top:10px}
+.pas .ico{flex:none;width:22px;height:22px;margin-left:-6px;border-radius:50%;object-fit:contain;position:relative;overflow:hidden}
+img.ico{background:transparent}
+span.ico{box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+span.ico .f100,span.ico .tuile{position:absolute;inset:0;width:100%;height:100%}
+span.ico *{animation:none!important}
+.pas.on span.ico{box-shadow:0 0 0 1.5px #fff}
+/* 18/12 (Marie : « si je reste appuyée sur un charm, faut que ça le mette dans favoris ») : le petit cœur des favoris (en bas à gauche ; la coche reste en haut à droite) */
+.ch7 .choix{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ch7 .choix.fav::after{content:"";position:absolute;left:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;pointer-events:none;
+ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 17.2S2.6 12.6 2.6 7.4A3.9 3.9 0 0 1 10 5.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z' fill='%23E5487B'/%3E%3C/svg%3E") center/11px no-repeat;
+ box-shadow:0 1px 4px rgba(28,43,75,.22);animation:favPop .34s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes favPop{from{transform:scale(0)}to{transform:scale(1)}}
+.pas .ico.coeur{display:grid;place-items:center;background:#fff;color:#E5487B}
+.pas .ico.coeur svg{width:13px;height:13px}
+@media (prefers-reduced-motion:reduce){.ch7 .choix.fav::after{animation:none}}

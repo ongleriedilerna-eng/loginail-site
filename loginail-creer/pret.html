@@ -1875,7 +1875,7 @@ html.edition .hent,html.edition .hent *{animation-duration:1ms!important;animati
 .hent.he-loge,.hent.he-loge .kick,.hent.he-loge .note{color:#F6EBDD}
 </style>
 <script src="prestations-detail.js?v=centimes0912"></script>
-<script src="midi-resa.js?v=pause1512"></script>
+<script src="midi-resa.js?v=places1712"></script><script src="prochaines-places.js?v=places1712"></script>
 <style id="retours2511">/* 25/11 (Marie) : retours sur le site des salons */
 /* 1. sur ordinateur, plus de faux téléphone noir ni d'étiquette « C2 Version choisie » : le site prend toute la hauteur */
 @media (min-width:700px){
@@ -1916,7 +1916,9 @@ html:not(.ch-placer) .ch-couche .charm.eveille{pointer-events:auto!important}
 </head>
 <body>
 <div class="bandeau"><b>Votre site est prêt</b>Essayez tout ce que vous voulez : univers, couleur, fond, détails. Puis « C’est parfait ».</div>
-<script>/* 07/11 : le coffre (comptes) seulement pendant la création, pas sur les sites d’exemple */if(!/[?&]public/.test(location.search))document.write('<script src="vendor/supabase.js"><\/script>')</script>
+<script>/* 07/11 : le coffre (comptes) seulement pendant la création, pas sur les sites d’exemple */
+/* 19/12 (Marie : « Personnaliser, c'est très lent ») : pas non plus dans les 3 calques de Personnaliser (glisse-calque.html) : on n'y crée pas de compte, et ce fichier de 110 Ko retardait son site */
+if(!/[?&]public/.test(location.search)&&!(function(){try{return parent!==window&&/glisse-calque\.html$/.test(parent.location.pathname)}catch(e){return false}})())document.write('<script src="vendor/supabase.js"><\/script>')</script>
 <div class="rangee">
   <div class="col vis" data-col="p2"><div class="code"><b>C2</b>Version choisie</div><div class="tel" data-pf="c"><div class="ecran n1 p2 m1 r2 b3 h1 lisible dpa c-noir apercu" data-d="plein"></div><div class="act" id="act"><div class="a-voile" data-ferme></div><div class="fe" id="fe">
   <div class="poi"></div><button class="x" aria-label="Fermer" data-ferme>×</button>
@@ -2294,7 +2296,8 @@ else{
      (de faux prix ne s'affichent jamais devant ses clientes : prix affichés = vrais prix) */
   const prestaEx=!BR.prestations.length&&!location.search.includes("public");
   const PRS=prestaEx?[{nom:"Pose gel",prix:45,duree:90},{nom:"Remplissage",prix:35,duree:75},{nom:"Semi-permanent mains",prix:30,duree:45}]:BR.prestations;
-  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}});
+  /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
+  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>!(PRS[x.i]&&PRS[x.i].cachee===true));
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni","Uñas esculpidas","Nagelmodellage"],["f_semi","Semi-permanent","Gel polish","Semipermanente","Semipermanente","Gel-Lack"],["f_remp","Remplissages","Infills","Refill","Rellenos","Auffüllen"],["f_depo","Déposes","Removals","Rimozioni","Retirados","Ablösen"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure","Manicura y pedicura","Maniküre & Pediküre"],["f_art","Options","Extras","Extra","Extras","Extras"],["f_autre","Et aussi","Also","Inoltre","Y también","Außerdem"]];
   FAMILLES.forEach(([k,fr,en,it,es,de])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it;L.es[k]=es;L.de[k]=de});
   /* 23/11 (D109-D110) : les « petits plus » (chrome, strass, nail art…) ont leur famille, même règle que l'appli (LOGI_PRESTA.estPlus) */
@@ -2348,7 +2351,7 @@ else{
     Object.assign(L.it,{avisG:s?"recensioni "+s:"recensioni",avis:s?"Recensioni "+s:"Recensioni"});
     Object.assign(L.es,{avisG:s?"reseñas de "+s:"reseñas",avis:s?"Reseñas de "+s:"Reseñas"});Object.assign(L.de,{avisG:s?s+"-Bewertungen":"Bewertungen",avis:s?s+"-Bewertungen":"Bewertungen"})}
   Object.assign(DPLEIN,{nom:nomCourt(BR.nom,BR.ville),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
-    presta:familles(items),prestaEx,prestaVide:!BR.prestations.length,avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
+    presta:familles(items),prestaEx,prestaVide:!BR.prestations.some(p=>p&&p.cachee!==true),avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
     horaires:(BR.horaires||Array(7).fill(null)).map(h=>h?[heure(h.d),heure(h.f)]:null),   /* 14/12 (pause souple, sql/62) : la pause du midi bouge selon les rendez-vous, on n'écrit plus « 12 h – 14 h » : seulement l'ouverture */
     rue:BR.rue,cp:`${BR.cp} ${BR.ville}`.trim(),tel:BR.telephone||"",insta:BR.insta||(APERCU?"@votre.instagram":null),instaEx:!BR.insta&&APERCU,
     gps:BR.position?`${BR.position.latitude},${BR.position.longitude}`:"",
@@ -3536,11 +3539,11 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=titres1612"></script><script src="resa-simu.js?v=acannul1612"></script><script src="legal-site.js?v=acannul1612"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=titres1612"></script><script src="resa-simu.js?v=acan1912"></script><script src="legal-site.js?v=acan1912"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
-<link rel="stylesheet" href="ecrin-vivant.css?v=dz1212"><script src="ecrin-vivant.js?v=titres1612"></script>
-<script src="carte-cadeau-site.js?v=cc1412p"></script>
-<script src="designs-site.js?v=dz1512t"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<link rel="stylesheet" href="ecrin-vivant.css?v=avis1812"><script src="ecrin-vivant.js?v=mel1712"></script>
+<script src="carte-cadeau-site.js?v=ruban1612"></script>
+<script src="designs-site.js?v=num1712"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
 <script src="hero-format.js?v=65"></script><script src="fermeture-site.js?v=3"></script>
 <script src="couleur-libre.js?v=1811"></script>

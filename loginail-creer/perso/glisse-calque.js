@@ -42,15 +42,19 @@
 .lm-btn{visibility:hidden!important}
 /* 15/12 nuit (Marie : « un rond bizarre qui apparaît dans À propos ») : le bouton menu rond du site flottait en haut à droite, sous la coche */
 .lm-btn{display:none!important}
-.glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:5px;box-shadow:0 0 0 10px rgba(28,43,75,.22)!important}
+/* 17/12 (Marie : « il y a le trait blanc, après un trait noir, et après mon site ; faut qu'on l'enlève […] il est tout autour ») : la partie touchée avait un trait blanc DÉCOLLÉ
+   de 5 px + une ombre bleu-noir de 10 px qui remplissait l'espace entre les deux (= le trait noir, tout autour). Maintenant : trait blanc seul, à 3 px (l'espace garde la couleur du site) ; aucune ombre, aucun trait foncé. */
+.glVise{outline:3px solid rgba(255,255,255,.95)!important;outline-offset:3px;box-shadow:none!important}
 h1.glVise{border-radius:14px}
 .lgn-sticker.glVise{outline:none!important;box-shadow:none!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255,255,255,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22))!important}
-@keyframes glClin{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(28,43,75,0)}35%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 11px rgba(28,43,75,.22)}}
+@keyframes glClin{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(28,43,75,0)}35%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 4px rgba(28,43,75,0)}}
 @keyframes glClinC{0%,100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}35%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,.95))}}
 .glClin{animation:glClin .9s cubic-bezier(.2,.8,.2,1)!important}
 h1.glClin{border-radius:14px}
 .lgn-sticker.glClin{animation:glClinC .9s cubic-bezier(.2,.8,.2,1)!important}
-@media (prefers-reduced-motion:reduce){.glClin,.lgn-sticker.glClin{animation-duration:1.4s!important}}`;
+@media (prefers-reduced-motion:reduce){.glClin,.lgn-sticker.glClin{animation-duration:1.4s!important}}
+/* 16/12 soir : pendant que la fenêtre du bas monte ou descend, ce qui bouge dans son site attend (le téléphone n'a que le site à rapetisser) */
+html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state:paused!important}`;
 
   const vu = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < (P.W.innerHeight || 9999); };
   /* les parties de son site, dans l'ordre où on les cherche sous le doigt (le plus petit d'abord) */
@@ -67,8 +71,10 @@ h1.glClin{border-radius:14px}
     if (part === "presta") return [sec("e-presta")].filter(vu);
     /* 15/12 nuit (Marie : « on peut le faire pour tout ») : 3 looks aussi pour ces parties (designs-site.js, TROIS) */
     if (["avis", "visite", "horaires", "acces", "insta"].includes(part)) return [sec("e-" + part)].filter(vu);
-    if (part === "moi") { const s = sec("e-moi"); return [(s && s.querySelector(".moi-q img")) || s].filter(vu); }
-    if (part === "salon") { const s = sec("e-salon"); return s ? [...s.querySelectorAll("img")].filter(vu) : []; }
+    /* 16/12 soir (Marie : « quand je clique sur À propos, je devrais pouvoir écrire le texte » ; « dans le salon, juste modifier la photo ») :
+       toute la partie se touche, et ouvre sa fenêtre en bas (plus les photos de l'iPhone d'un coup) */
+    if (part === "moi") return [sec("e-moi")].filter(vu);
+    if (part === "salon") return [sec("e-salon")].filter(vu);
     return []; };
   const ORDRE = ["charms", "ecriture", "couleur", "photo", "cadeau", "moi", "salon", "real", "presta", "carte", "avis", "visite", "horaires", "acces", "insta"];
   /* 15/12 nuit (Marie : « quand je clique sur Première visite, faut pas que ça me demande de changer le fond ; le fond, que quand je touche
@@ -81,7 +87,7 @@ h1.glClin{border-radius:14px}
     if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
       return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
     return false; };
-  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
+  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta", "moi", "salon"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
     if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
     return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
@@ -90,6 +96,7 @@ h1.glClin{border-radius:14px}
     return { left, top, width: right - left, height: bottom - top, rayon: P.W.getComputedStyle(el).borderRadius }; };
   C.vise = part => { const D = P.D; if (!D) return; D.querySelectorAll(".glVise").forEach(x => x.classList.remove("glVise"));
     if (part && part !== "fond") C.elems(part).forEach(x => x.classList.add("glVise")); };
+  C.pause = on => { try { P.D.documentElement.classList.toggle("glPause", !!on); } catch (e) {} };
   C.clin = part => C.elems(part).forEach(el => { el.classList.remove("glClin"); void el.offsetWidth; el.classList.add("glClin"); setTimeout(() => el.classList.remove("glClin"), 950); });
 
   /* ---- un style = un look (même format que looks-marie.js : f p co v nc bl lb c pos et) ---- */
@@ -99,15 +106,36 @@ h1.glClin{border-radius:14px}
     return { f: P.etat.fond || "", p: P.etat.police, co: P.etat.couleur, v: P.etat.vif, nc: P.etat.nomc, bl: P.etat.blocs, lb: Object.assign({}, P.libre), c: P.poses(), pos, et }; };
   let jeton = 0;
   /* poser un style tout entier (en arrière-plan : vite, sans rideau ni charms un par un) */
+  /* 17/12 (Marie : « les looks Piercings marine, Gelée rose… ça met grave du temps à ce que je les swipe ») : poser un look prenait 1,5 à 4 s
+     (0,74 s de pauses fixes + l'image du fond téléchargée au dernier moment), et tant que le style d'après n'est pas prêt, le doigt ne peut pas glisser.
+     Maintenant : les images (fond, charms, écriture) se téléchargent à l'avance, même pendant un glissé (ça ne ralentit rien) ;
+     le travail lourd (redessiner le site) attend que le glissé soit fini (C.attendre, donné par glisse-studio.js), puis se fait sans pause fixe. */
+  const image = () => new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 60); });   /* une image d'écran (au plus 60 ms si le calque n'est pas redessiné) */
+  const feu = async () => { await image(); const t0 = Date.now(); while (C.attendre && C.attendre() && Date.now() - t0 < 3000) await pause(24); };   /* feu vert : plus rien ne bouge à l'écran */
+  const fondPose = async () => { const t0 = Date.now(); while (P._attente > 0 && Date.now() - t0 < 1600) await pause(16); };
+  const tires = new Map();
+  const tire = u => { if (!u) return Promise.resolve(); if (tires.has(u)) return tires.get(u);
+    const pr = new Promise(ok => { const im = new Image(); im.decoding = "async"; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(ok); im.onerror = ok; setTimeout(ok, 1500); im.src = u; });
+    tires.set(u, pr); return pr; };
+  const urlFond = n => { const x = P.fonds().find(f => f[0] === n), u = x && ((x[1] || "").match(/url\((['"]?)([^'")]+)['"]?\)/) || [])[2];
+    return u && !/^data:/.test(u) ? new URL(u, P.D.baseURI).href : ""; };
+  /* charger À L'AVANCE ce dont un look a besoin (image du fond, charms, écriture) : rien ne s'affiche, ça remplit seulement le cache */
+  C.prechauffe = L => { try { if (!L) return Promise.resolve();
+    (L.c || []).slice(0, P.MAX).forEach(n => tire(new URL("../loginail-site/charms/" + n + ".webp", P.D.baseURI).href));
+    if (L.p && P.D.fonts) { const fam = P.famille(L.p); if (fam) P.D.fonts.load("32px " + fam).catch(() => {}); }
+    return tire(urlFond(L.f)); } catch (e) { return Promise.resolve(); } };
   C.applique = async L => { const j = ++jeton, vieux = () => j !== jeton;
     C.pretStyle = false;
+    await C.prechauffe(L); if (vieux()) return false;   /* l'image du fond arrive (déjà là si préchauffée) */
+    await feu(); if (vieux()) return false;
     P.poses().forEach(n => P.charm(n)); while (P.nbEtoiles()) P.enleveEtoiles();
-    P.fond(L.f || ""); await pause(260); if (vieux()) return false;
+    P.fond(L.f || ""); await fondPose(); if (vieux()) return false;
     if (L.co) { P.etat.vif = L.v || P.etat.vif; P.couleur(L.co, true); if (L.v) P.vif(L.v); } else if (!L.f || !P.assortir()) { P.couleur("noir", true); P.vif("noirb"); }
     if (L.nc) P.nomc(L.nc); if (L.bl) P.blocs(L.bl);
     P.effaceLibre(); if (L.lb) Object.entries(L.lb).forEach(([q, v]) => { if (v) P.couleurLibre(q, v); });
+    await feu(); if (vieux()) return false;   /* le travail est coupé en petits morceaux */
     if (L.p) P.police(L.p);
-    await pause(60); if (vieux()) return false;
+    await feu(); if (vieux()) return false;
     const ok = P.charmsTous(), box = boite();
     for (const c of (L.c || []).filter(x => ok.includes(x)).slice(0, P.MAX)) { if (vieux()) return false; P.charm(c);
       const im = P.D.querySelector(`.lgn-sticker[data-n="${c}"]`), xy = L.pos && L.pos[c];
@@ -116,21 +144,27 @@ h1.glClin{border-radius:14px}
     const et = L.et || []; for (let i = 0; i < et.length; i += 3) P.etoiles();
     [...P.D.querySelectorAll(".lgn-etoile")].forEach((x, i) => { const s = et[i]; if (!s) return x.remove(); x.style.left = box.clientWidth * s[0] / 100 + "px"; x.style.top = box.clientHeight * s[1] / 100 + "px"; x._s = s[2]; x.style.width = x.style.height = s[2] + "px"; });
     try { box.scrollTop = 0; } catch (e) {}
-    await pause(420); if (vieux()) return false;
+    /* l'écriture DU LOOK chargée (préchauffée : en général déjà là ; plafond 0,4 s) puis deux images : le style est dessiné quand on le dévoile */
+    try { const fam = L.p && P.D.fonts && P.famille(L.p); if (fam) await Promise.race([P.D.fonts.load("32px " + fam), pause(400)]); } catch (e) {}
+    await image(); await image(); if (vieux()) return false;
     try { P.ajusteBouton && P.ajusteBouton(999); } catch (e) {}
+    suitBouton();   /* 17/12 : les prestations prennent la couleur du bouton de ce style */
     C.pretStyle = true; return true; };
 
   /* ---- les choix d'une partie ---- */
   C.ECRITURES = ["manuscrite", "chic", "pinup", "bonbon", "seventies", "y2k", "gothique", "calligraphie", "feminine", "feutre"];   /* D127, dans cet ordre */
   /* 15/12 soir (Marie : « il faut qu'on puisse voir huit écritures, 4 en haut, 4 en bas, et on swipe ») : après les 10 de D127, les 27 choisies par Marie le 28/11 (ecritures-27.html) */
-  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe"].filter(k => !C.ECRITURES.includes(k)));
+  C.ECRITURES = C.ECRITURES.concat(["retro", "parisienne", "bulle", "doudou", "affiche", "guimauve", "pixel", "graffiti", "couture", "dentelle", "gourmande", "pinceau", "monstre", "litteraire", "imperiale", "ballet", "rochester", "molle", "gothiquenoir", "broderie", "griffe", "elegante"].filter(k => !C.ECRITURES.includes(k)));   /* 17/12 (D328) : + Élégante (Italiana) = 32, 4 pages pleines de 8 */
   C.polices = () => { const noms = {}; try { P.polices().forEach(([k, n]) => noms[k] = n); } catch (e) {}
     const l = C.ECRITURES.filter(k => noms[k]); if (P.etat.police && !l.includes(P.etat.police) && noms[P.etat.police]) l.unshift(P.etat.police);   /* la sienne d'avant reste proposée, en premier (D127) */
     return l.map(k => [k, noms[k], P.famille(k)]); };
-  C.police = k => { P.police(k); };
+  /* 17/12 (Marie : « quand je change l'écriture, ça fait un bug où ça saute ») : changer d'écriture ne reconstruit pas son site ; la copie figée
+     posée par-dessus (le « rideau ») ne servait à rien ici, et c'est elle qui sautait (sa grande photo disparaissait le temps de se redessiner).
+     Maintenant : l'écriture est d'abord chargée, puis posée d'un coup sur le vrai site, la taille du nom réglée dans la même image. */
+  C.police = k => (P.policeDouce ? P.policeDouce(k) : P.police(k));
   C.fonds = () => P.fonds();
   C.vignetteFond = i => { try { return P.vignetteFond(i); } catch (e) { return ""; } };
-  C.fond = n => { P.fond(n, true); };   /* les couleurs suivent le fond (D124) */
+  C.fond = n => { P.fond(n, true); [150, 450, 900, 1500].forEach(t => setTimeout(suitBouton, t)); };   /* les couleurs suivent le fond (D124) ; 17/12 : le bas du site suit aussi le nouveau bouton */
   /* « Ta couleur » : les couleurs du bouton qui vont avec son fond (sa couleur dominante, son accent et les couleurs de son dessin) */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
@@ -142,13 +176,45 @@ h1.glClin{border-radius:14px}
     cibles.forEach(c => { const v = vifs.reduce((m, x) => dist(x[1], c) < dist(m[1], c) ? x : m); ajoute(v[0]); });
     ["noirb", "bordeauxb", "framboiseb", "chocob", "marineb", "sapinb"].forEach(k => l.length < 6 && ajoute(k));
     return l.slice(0, 7).map(k => [k, (vifs.find(v => v[0] === k) || [k, "#1E1C1B"])[1]]); };
-  C.couleur = k => { P.vif(k); };
+  /* 17/12 (Marie : « ta couleur, pour le bouton, il faut aussi que ça change la couleur de mes prestations ») : la couleur d'accent du bas du site
+     (prestations, cases, numéros…) vient du bouton Réserver, mais n'était lue qu'au 1er dessin du site ; on la relit dès que le bouton a changé */
+  const suitBouton = () => { try { const D = P.D, W = P.W, ec = D.querySelector(".ecran:not([data-rideau])"); if (!ec) return;
+      const b = ec.querySelector(".hent [data-res],.hent .he-btn"); if (!b) return; const bg = W.getComputedStyle(b).backgroundColor, m = bg.match(/[\d.]+/g) || [];
+      if (m.length < 3 || (m.length > 3 && +m[3] < .6)) return;   /* bouton « en verre » : on garde l'accent d'avant */
+      if (ec.style.getPropertyValue("--e-acc") === bg) return;
+      ec.style.setProperty("--e-acc", bg); if (W.LGN_DESIGNS && W.LGN_DESIGNS.teinte) W.LGN_DESIGNS.teinte(ec); } catch (e) {} };
+  C.couleur = k => { P.vif(k); [16, 120, 400].forEach(t => setTimeout(suitBouton, t)); };
   C.charmsChoix = () => { const tous = P.charmsTous(), l = []; const ajoute = n => { if (tous.includes(n) && !l.includes(n)) l.push(n); };
     P.poses().forEach(ajoute); (window.LOOKS_MARIE || parent.LOOKS_MARIE || []).forEach(L => (L.c || []).forEach(ajoute)); (P.POP || []).forEach(ajoute);
     return l.slice(0, 80); };
   /* 15/12 soir (Marie : « je veux que ça ouvre tous les charms ») : les siens et ceux des looks d'abord, puis TOUS les autres */
   C.charmsTout = () => { const l = C.charmsChoix(), s = new Set(l); P.charmsTous().forEach(n => { if (!s.has(n)) { s.add(n); l.push(n); } }); return l; };
   C.poses = () => P.poses();
+  /* 17/12 (Marie : trier les charms, tout effacer, les déplacer au doigt) */
+  C.familles = () => window.CH_FAMS || [];
+  C.cats = () => window.CH_CAT || {};   /* 18/12 : le thème de chaque charm (pour ranger « Tous » thème par thème) */
+  C.charmsDe = f => P.charmsDe(f);
+  C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
+  C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
+  C.charmSous = (x, y) => { const l = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
+    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 6; if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
+    return -1; };
+  /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
+  C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;
+    C._pris = { el, l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, f: el.style.filter, z: el.style.zIndex };
+    el.style.transition = "transform .22s cubic-bezier(.3,1.5,.5,1),filter .22s"; el.style.transform = "scale(1.22)";
+    el.style.filter = "drop-shadow(0 16px 14px rgba(0,0,0,.32))"; el.style.zIndex = 9001; C.rebase(); return true; };
+  /* 18/12 (Marie : « l'agrandir, le rétrécir, le tourner, avec mes mains ») : deux doigts = pincer (taille) et tourner (penche), le charm grandit autour de son centre */
+  C.rebase = () => { const p = C._pris; if (!p) return; p.l = parseFloat(p.el.style.left) || 0; p.t = parseFloat(p.el.style.top) || 0; p.s0 = p.el._s || p.el.offsetWidth || 74; p.r0 = p.el._r || 0; };
+  C.pince = (k, da, dx, dy) => { const p = C._pris, b = boite(); if (!p || !b) return; const el = p.el, s = Math.max(28, Math.min(260, p.s0 * (k || 1)));
+    el._s = Math.round(s); el._r = Math.round(p.r0 + (da || 0)); el.style.width = el.style.height = el._s + "px"; el.style.rotate = el._r + "deg";
+    const l = p.l - (s - p.s0) / 2 + dx, t = p.t - (s - p.s0) / 2 + dy;
+    el.style.left = Math.max(-s / 2, Math.min(b.clientWidth - s / 2, l)) + "px"; el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, t)) + "px"; };
+  C.bouge = (dx, dy) => { const p = C._pris, b = boite(); if (!p || !b) return; const s = p.el.offsetWidth || 60;
+    p.el.style.left = Math.max(-s / 2, Math.min(b.clientWidth - s / 2, p.l + dx)) + "px";
+    p.el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, p.t + dy)) + "px"; };
+  C.lache = () => { const p = C._pris; C._pris = null; if (!p) return; p.el.style.transform = ""; p.el.style.filter = p.f; p.el.style.zIndex = p.z || 9000;
+    setTimeout(() => { if (!C._pris || C._pris.el !== p.el) p.el.style.transition = ""; }, 260); };
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
   C.entete = () => P.etat.entete;
@@ -183,6 +249,12 @@ h1.glClin{border-radius:14px}
     if (d) { const deja = P.etat.entete === "cadre"; if (!deja) changeEntete("cadre", vite); if (L) { if (deja) L.forme(k, d); else setTimeout(() => L.forme(k, d), 60); } return; }
     if (L) try { L.forme("", ""); } catch (e) {}
     if (P.etat.entete !== k) changeEntete(k, vite); };
+  C.photoSalon = () => { try { const im = P.D.querySelector(".defile > .sec.e-salon img"); return im ? (im.currentSrc || im.src || "").replace(/#salon$/, "") : ""; } catch (e) { return ""; } };
+  C.photoMoi = () => evalW("BR.quiPhoto||''") || "";
+  /* 17/12 (Marie : « dans À propos, il faut que je puisse replacer ma photo ») : sa photo telle qu'on la voit sur le site, et sa place (BR.quiPos) */
+  C.vueMoi = () => { try { const im = P.D.querySelector(".defile > .sec.e-moi .moi-q img"); if (!im) return null;
+      return { src: im.currentSrc || im.src, w: im.clientWidth, h: im.clientHeight, pos: evalW("BR.quiPos||''") || "50% 50%" }; } catch (e) { return null; } };
+  C.posMoi = p => { evalW(`BR.quiPos=${JSON.stringify(p)}`); try { P.W.ecrinPosMoi && P.W.ecrinPosMoi(); } catch (e) {} };
   C.photoUne = () => { try { return (P.photoUne && P.photoUne()) || ""; } catch (e) { return ""; } };
 
   /* ---- ses charms gardés pendant que son site se redessine (designs, photos) ---- */
@@ -192,7 +264,7 @@ h1.glClin{border-radius:14px}
 
   /* ---- les designs de « Mes prestations » et « Mes réalisations » (designs-site.js, D264 · D265 · D271) ---- */
   C.design = part => { const c = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.choix()) || {}; if (part === "presta") return c.p; if (part === "real") return c.r;
-    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; return T[part] ? (T[part].includes(d[part]) ? d[part] : T[part][0]) : ""; };
+    const T = (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.TROIS) || {}, d = evalW("(typeof BR!=='undefined'&&BR&&BR.designs)||{}") || {}; const dv = P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.alias ? P.W.LGN_DESIGNS.alias(part, d[part]) : d[part]; return T[part] ? (T[part].includes(dv) ? dv : T[part][0]) : ""; };
   const TROIS_SEC = { carte: ".hent .he-txt,.he-txt", avis: ".defile > .sec.e-avis", visite: ".defile > .sec.e-visite", horaires: ".defile > .sec.e-horaires", acces: ".defile > .sec.e-acces", insta: ".defile > .sec.e-insta" };
   /* 15/12 nuit (Marie : « quand on change tes prestations, faut pas que ça revienne en haut, faut que ça reste dans mes prestations ») :
      le site se redessine, et la partie reste EXACTEMENT où elle était à l'écran (même image, puis recalée pendant que les photos arrivent) */
@@ -224,9 +296,35 @@ h1.glClin{border-radius:14px}
     await garde(() => resteSur(cls, () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
     return L.length; };
 
+  /* ---- 17/12 (D328) : « Tes photos » de la fenêtre Tes réalisations en grand : la liste, en enlever une, la remettre (« Annuler ») ----
+     la photo du haut (BR.principale) et celle du salon (BR.salon) ne sont pas proposées : on ne les enlève jamais par erreur */
+  const redessinePhotos = () => garde(() => resteSur("e-real", () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
+  C.photosReal = () => { try { return JSON.parse(evalW("JSON.stringify((BR.photos||[]).map((p,i)=>({i,url:p&&p.url})).filter(x=>x.url&&x.i!==(BR.principale||0)&&x.i!==BR.salon))") || "[]"); } catch (e) { return []; } };
+  C.enlevePhoto = async i => { const ok = evalW(`(()=>{const i=${+i},p=(BR.photos||[])[i];if(!p||i===(BR.principale||0)||i===BR.salon)return 0;window.__photoEnlevee={i,p,pr:BR.principale,sa:BR.salon};BR.photos.splice(i,1);if(BR.principale>i)BR.principale--;if(BR.salon!=null&&BR.salon>i)BR.salon--;return 1})()`);
+    if (ok) await redessinePhotos(); return !!ok; };
+  C.remetPhoto = async () => { const ok = evalW("(()=>{const t=window.__photoEnlevee;if(!t)return 0;BR.photos.splice(t.i,0,t.p);BR.principale=t.pr;BR.salon=t.sa;window.__photoEnlevee=null;return 1})()");
+    if (ok) await redessinePhotos(); return !!ok; };
+
+  /* ---- 16/12 soir : son texte « À propos » (BR.presentation, le même que « À propos de moi » dans l'appli), changé sous ses yeux ---- */
+  C.texteMoi = () => evalW("BR.presentation||''") || "";
+  C.metTexte = txt => { const tx = String(txt || "").replace(/\s+/g, " ").trim();
+    evalW(`BR.presentation=${JSON.stringify(String(txt || "").trim())}`);
+    /* la même coupe que le site (pret.html) : ce qui tient en 220 signes, phrase par phrase ; le reste dans « Lire la suite » */
+    let c = tx; if (tx.length > 220) { c = ""; for (const ph of tx.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [tx]) { if (c && (c + ph).length > 220) break; c += ph; } c = c.trim(); }
+    const suite = tx.slice(c.length).trim(), vide = "Ici, votre présentation en quelques mots.";
+    try { const L = P.W.L; ["fr", "en", "it", "es", "de"].forEach(l => { if (L && L[l]) { L[l].bio = c || vide; L[l].bioSuite = suite; } }); } catch (e) {}
+    const s = P.D && P.D.querySelector(".defile > .sec.e-moi"); if (!s) return;
+    const tape = s.querySelector(".tape");
+    if (tape) { tape.dataset.txt = c || vide; const sp = tape.querySelector("span"); if (sp) sp.textContent = c || vide; }
+    else { const p = [...s.querySelectorAll("p")].find(x => !x.closest(".moi-q,.suite-bio,details")); if (p) p.textContent = c || vide; }
+    let d = s.querySelector(".suite-bio");
+    if (d) { const p = d.querySelector("p"); if (p) p.textContent = suite; d.style.display = suite ? "" : "none"; } };
+
   /* ---- la couleur de la carte cadeau (BR.cadeauCouleur, carte + boutons, texte clair ou foncé) ---- */
   C.cadeauOn = () => evalW("BR.cadeauCouleur||''") || "";
   C.cadeau = h => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.peintCarte(h); };
+  /* 16/12 soir (Marie : « par rapport à toutes les couleurs qu'il y a dans le salon ») : les couleurs de SON site (carte-cadeau-site.js), la 1re = celle de la carte sans choix */
+  C.cadeauCouleurs = () => { try { return (P.W.LGN_CADEAU && P.W.LGN_CADEAU.palette()) || []; } catch (e) { return []; } };
 
   /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
   const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };
@@ -245,6 +343,9 @@ h1.glClin{border-radius:14px}
       if(box)Object.assign(BR,{style:box._st>3?1:box._st,epure:box._st===4,coffin:box._st===5,arrondi:box._st===6,couleur:box._c,mode:box._m});
       Object.assign(BR,window.__pzEtat?__pzEtat():{},${JSON.stringify(plus)});
       try{localStorage.setItem("loginail-brouillon",JSON.stringify(BR));return true}catch(e){return "plein"}})()`); };
+  /* 17/12 (Marie : « plus de place sur ce téléphone ») : la mémoire de la page est pleine (trop de photos écrites en texte) →
+     son site, tel qu'il est à l'écran, part QUAND MÊME à l'appli, qui range ses photos dans le coffre (photos-coffre.js de l'appli) */
+  C.brouillon = () => { try { const t = evalW("JSON.stringify(BR)"); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
 
   /* ---- départ ---- */
   const fr = document.getElementById("site");
@@ -263,6 +364,8 @@ h1.glClin{border-radius:14px}
         if (ecritureOk() && charmsOk() && calme()) { if (++bon >= 2) break; } else bon = 0; }
       C.attente = { ms: Math.round(performance.now() - t0), ecriture: ecritureOk(), charms: charmsOk(), calme: calme() };   /* pour les essais */
       if (charmsAttente) { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(charmsAttente); } catch (e) {} } }
+    /* 19/12 : le pilote part avant la fin du chargement (perso-pilote.js, P.VITE) : on montre son site quand ses images sont là (0,9 s au plus) */
+    try { if (P.D.readyState !== "complete") await Promise.race([new Promise(r => P.W.addEventListener("load", r, { once: true })), pause(900)]); } catch (e) {}
     try { const b = boite(); if (b) b.scrollTop = 0; } catch (e) {}
     C.pretStyle = true;
     return C; });
