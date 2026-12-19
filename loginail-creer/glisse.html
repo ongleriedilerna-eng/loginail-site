@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="var(--a-clair)">
 <title>Personnaliser mon site · Loginail</title>
-<link rel="stylesheet" href="perso/glisse-plus.css?v=fd1912"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
+<link rel="stylesheet" href="perso/glisse-plus.css?v=fam1912"><!-- 15/12 soir (Marie) : pages de 8, effets, formes de photo, tous les charms, réalisations, prestations, carte cadeau -->
 <!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
      Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
      élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
@@ -89,6 +89,17 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   font:400 16px/1.45 Jost,system-ui,sans-serif;color:var(--a-fonce);-webkit-user-select:text;user-select:text;touch-action:pan-y;outline:none;transition:box-shadow .15s}
 #texteMoi:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
 #texteMoi::placeholder{color:var(--a-doux)}
+/* 19/12 nuit : Ton adresse (le salon) */
+#adrRue{display:block;width:100%;height:50px;border:0;border-radius:16px;padding:0 16px;background:var(--a-pale);box-shadow:inset 0 0 0 1px var(--a-trait);font:400 16px Jost,system-ui,sans-serif;color:var(--a-fonce);outline:none;-webkit-user-select:text;user-select:text}
+#adrRue:focus{box-shadow:inset 0 0 0 2px var(--a-acc)}
+#adrSug{display:flex;flex-direction:column;margin:6px 0 0}
+#adrSug button{text-align:left;padding:11px 6px;font:400 15px/1.3 Jost,system-ui,sans-serif;color:var(--a-fonce);border-bottom:1px solid var(--a-trait)}
+#adrSug button:active{background:var(--a-pale)}
+.adr-sw{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 2px;text-align:left}
+.adr-sw span{flex:1;font-size:13px;line-height:1.35;color:var(--a-doux)}.adr-sw b{display:block;font-weight:500;font-size:15.5px;color:var(--a-fonce)}
+.adr-sw i{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:rgba(28,43,75,.16);transition:background .2s}
+.adr-sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.adr-sw.on i{background:#34c759}.adr-sw.on i::after{transform:translateX(20px)}
 .ph-salon{height:170px;border-radius:20px;background:var(--a-pale) center/cover no-repeat;box-shadow:0 1px 3px rgba(28,43,75,.12)}
 .ph-salon.vide{display:flex;align-items:center;justify-content:center;color:var(--a-doux);font-size:15px}
 .btn-clair .ph-rond{width:28px;height:28px;border-radius:50%;object-fit:cover;margin-left:-6px}
@@ -210,7 +221,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
 <script src="perso/teintes-fonds.js?v=1712"></script>
 <script src="../idees/charms-couleurs.js?v=1812"></script>
-<script src="perso/glisse-studio.js?v=ong1912"></script>
+<script src="perso/glisse-studio.js?v=fam1912"></script>
 <script src="perso/glisse-photo.js?v=1912b"></script><!-- 19/12 (Marie) : placer et agrandir sa photo du haut -->
 </body>
 </html>

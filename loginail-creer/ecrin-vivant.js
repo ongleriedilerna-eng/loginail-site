@@ -46,7 +46,13 @@
       t.innerHTML = `${sur ? `<small>${sur[0]}</small>` : ""}<span class="e-tt">${sur && sur[1] ? sur[1] : brut}</span>`; });
     /* prestations : une photo de ses réalisations sur chaque catégorie, le trait entre nom et prix, les lignes qui tombent à l'ouverture */
     const ph = [...ecran.querySelectorAll(".e-real img")].map(i => i.currentSrc || i.src).filter(Boolean);
-    ecran.querySelectorAll(".e-presta .tir-h").forEach((h, i) => { if (!ph.length || h.querySelector(".e-vi")) return; const im = document.createElement("img"); im.className = "e-vi"; im.alt = ""; im.loading = "lazy"; im.src = ph[(i + 1) % ph.length]; h.prepend(im); });
+    /* 19/12 nuit (Marie : « mes prestations : tes prestations et tes photos ») : elle choisit la photo de chaque famille (BR.photosFam, par nom),
+       ou aucune ("") ; sinon une de ses réalisations comme avant */
+    const PF = (typeof BR !== "undefined" && BR && BR.photosFam) || {};
+    let FAMS = []; try { FAMS = D.presta.map(p => L.fr[p.cat] || p.cat); } catch (e) {}
+    ecran.querySelectorAll(".e-presta .tir-h").forEach((h, i) => { const v = PF[FAMS[i]], src = typeof v === "string" ? v : ph.length ? ph[(i + 1) % ph.length] : ""; let im = h.querySelector(".e-vi");
+      h.classList.toggle("e-sph", !src); if (!src) { if (im) im.remove(); return; }
+      if (!im) { im = document.createElement("img"); im.className = "e-vi"; im.alt = ""; im.loading = "lazy"; h.prepend(im); } if (im.getAttribute("src") !== src) im.src = src; });
     ecran.querySelectorAll(".e-presta .pk-t").forEach(t => { if (t.querySelector(".x-trait")) return; const pp = t.querySelector(".pp"); if (pp) { const tr = document.createElement("i"); tr.className = "x-trait"; pp.before(tr); } });
     ecran.querySelectorAll(".e-presta .tir").forEach(tir => { if (tir._eMO) return; tir._eMO = new MutationObserver(() => { if (!tir.classList.contains("ouv")) return;
       tir.querySelectorAll(".pk-c").forEach((c, i) => { c.style.setProperty("--k", i); c.classList.remove("x-tombe"); void c.offsetWidth; c.classList.add("x-tombe"); }); }); tir._eMO.observe(tir, { attributes: true, attributeFilter: ["class"] }); });

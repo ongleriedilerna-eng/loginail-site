@@ -307,6 +307,27 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   /* ---- 17/12 (D328) : « Tes photos » de la fenêtre Tes réalisations en grand : la liste, en enlever une, la remettre (« Annuler ») ----
      la photo du haut (BR.principale) et celle du salon (BR.salon) ne sont pas proposées : on ne les enlève jamais par erreur */
   const redessinePhotos = () => garde(() => resteSur("e-real", () => { if (window.PHOTOS_SITE) window.PHOTOS_SITE.redessine(); else redessine(); }));
+  /* 19/12 nuit (Marie : « mes prestations : tes prestations et tes photos ») : la photo de chaque famille de son menu (Ongles, Options…),
+     rangée par nom dans BR.photosFam (ecrin-vivant.js la pose) ; "" = pas de photo, rien = une de ses réalisations (comme avant) */
+  C.famillesPhotos = () => { try { const noms = JSON.parse(evalW("JSON.stringify((D.presta||[]).map(p=>L.fr[p.cat]||p.cat))") || "[]");
+      const hs = [...P.D.querySelectorAll(".defile .e-presta .tir-h")]; return noms.map((nom, i) => { const im = hs[i] && hs[i].querySelector(".e-vi"); return { nom, ph: im ? im.getAttribute("src") || "" : "" }; }); } catch (e) { return []; } };
+  C.photoFamilleBrute = nom => { try { return JSON.parse(evalW(`JSON.stringify(((BR.photosFam||{})[${JSON.stringify(String(nom))}]))`) || "null"); } catch (e) { return null; } };
+  C.photoFamille = async (nom, val) => { const u = val && typeof val !== "string" ? await enImage(val[0]) : val; if (val && typeof val !== "string" && !u) return 0;
+    evalW(`(()=>{const f=Object.assign({},BR.photosFam||{}),n=${JSON.stringify(String(nom))},u=${JSON.stringify(u == null ? null : u)};if(u===null)delete f[n];else f[n]=u;BR.photosFam=f})()`);
+    await garde(() => resteSur("e-presta", () => redessine())); return 1; };
+  /* 19/12 nuit (Marie : « quand tu cliques sur Sur rendez-vous, Marseille, qu'elle puisse changer son adresse ») */
+  C.surAdresse = (x, y) => { try { const e = P.D.querySelector(".defile > .sec.e-salon .leg, .defile > .sec.e-salon .leg2"); if (!e) return false;
+      const r = e.getBoundingClientRect(); return r.width > 0 && x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 16 && y <= r.bottom + 16; } catch (e) { return false; } };
+  C.adresse = () => { try { return JSON.parse(evalW("JSON.stringify({rue:BR.rue||'',cp:BR.cp||'',ville:BR.ville||'',cache:!!BR.adresseCachee,pos:BR.position||null})")); } catch (e) { return { rue: "", cp: "", ville: "", cache: false, pos: null }; } };
+  /* même calcul que pret.html au chargement (rue, ville, plan ; « Sur rendez-vous » = seulement la ville et un quartier) */
+  C.metAdresse = async o => { evalW(`(()=>{const o=${JSON.stringify(o)};BR.rue=o.rue;BR.cp=o.cp;BR.ville=o.ville;if(o.pos)BR.position=o.pos;BR.adresseCachee=!!o.cache;
+      const T=DPLEIN;T.ville=BR.ville;T.rue=BR.rue;T.cp=(BR.cp+" "+BR.ville).trim();T.gps=BR.position?BR.position.latitude+","+BR.position.longitude:"";delete T.cache;
+      if(BR.adresseCachee){T.rue="Sur rendez-vous";T.cp=BR.ville||"";T.cache=true;const P0=BR.position;
+        if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
+          const an=(h%360)*Math.PI/180,m=200+(h>>>9)%150,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
+          T.gps=r3(la+m*Math.cos(an)/111320)+","+r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}}
+      D=DPLEIN})()`);
+    await garde(() => resteSur("e-salon", () => redessine())); return 1; };
   C.photosReal = () => { try { return JSON.parse(evalW("JSON.stringify((BR.photos||[]).map((p,i)=>({i,url:p&&p.url})).filter(x=>x.url&&x.i!==(BR.principale||0)&&x.i!==BR.salon))") || "[]"); } catch (e) { return []; } };
   C.enlevePhoto = async i => { const ok = evalW(`(()=>{const i=${+i},p=(BR.photos||[])[i];if(!p||i===(BR.principale||0)||i===BR.salon)return 0;window.__photoEnlevee={i,p,pr:BR.principale,sa:BR.salon};BR.photos.splice(i,1);if(BR.principale>i)BR.principale--;if(BR.salon!=null&&BR.salon>i)BR.salon--;return 1})()`);
     if (ok) await redessinePhotos(); return !!ok; };

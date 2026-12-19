@@ -185,3 +185,5 @@ span.ico *{animation:none!important}
 .pas .ico.coeur{display:grid;place-items:center;background:#fff;color:#E5487B}
 .pas .ico.coeur svg{width:13px;height:13px}
 @media (prefers-reduced-motion:reduce){.ch7 .choix.fav::after{animation:none}}
+#rpTab{padding:2px 0 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}   /* 19/12 nuit : l'onglet « Tes photos » de Tes réalisations */
+.ppc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.ppc .rp{width:100%}.ppc .lib{max-width:100%;font-size:12px;text-align:center}

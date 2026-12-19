@@ -200,7 +200,8 @@
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
   function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y);
-    try { const p = C.partie(cx, cy); if (p === "horaires" && C.carteSous) carteQ = C.carteSous(cx, cy); return p; } catch (e) { return null; } }
+    try { const p = C.partie(cx, cy); if (p === "horaires" && C.carteSous) carteQ = C.carteSous(cx, cy);
+      if (p === "salon" && C.surAdresse) ongletSalon = C.surAdresse(cx, cy) ? "adresse" : "photo"; return p; } catch (e) { return null; } }
   /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : la bulle touchée d'Infos pratiques */
   let carteQ = "h";
   const TITRES_H = { h: "Tes horaires", s: "Bon à savoir", a: "Avant le rendez-vous" };
@@ -321,7 +322,8 @@
     if (gg.mode === "edit") {
       /* site en petit : toucher une autre partie la change, toucher la même partie (ou le vide) referme */
       if (annule || dist > 12) return;
-      const q0 = carteQ, p = partieSous(e.clientX, e.clientY);
+      const q0 = carteQ, s0 = ongletSalon, p = partieSous(e.clientX, e.clientY);
+      if (p === "salon" && edition === "salon" && ongletSalon !== s0) { ouvrir("salon"); return; }   /* l'adresse touchée : son onglet */
       if (p === "horaires" && edition === "horaires" && carteQ !== q0) { remplir("horaires"); viser(true); return; }   /* une autre bulle : sa fenêtre à elle */
       if (!p || p === edition) fermer(0); else ouvrir(p);
       return;
@@ -487,7 +489,7 @@
   $("rangee").addEventListener("pointerup", e => finP(e, false));
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  let ongletPhoto = "forme", ongletMoi = "texte", charmsListe = [], charmsVus = 0;
+  let ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
   /* 19/12 soir (idée de Marie, « Je garde ») : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets), pour toutes */
   const NOM_COULEUR = true; let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
@@ -583,11 +585,16 @@
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
-    feuille.style.height = `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0)}px + var(--sb))`;
+    feuille.style.height = (part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos") ? `calc(${Math.round(Math.min(560, ecran.clientHeight * 0.6))}px + var(--sb))`
+      : part === "salon" && ongletSalon === "adresse" ? `calc(420px + var(--sb))`
+      : `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0) + (part === "real" ? -12 : part === "presta" ? 44 : 0)}px + var(--sb))`;
     feuille.dataset.part = part;
     r.className = "rangee";
     $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
     if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    if (part === "salon") $("fSeg").innerHTML = `<div class="seg${ongletSalon === "adresse" ? " droite" : ""}" role="tablist"><button class="${ongletSalon === "photo" ? "on" : ""}" data-sa="photo">Ta photo</button><button class="${ongletSalon === "adresse" ? "on" : ""}" data-sa="adresse">Ton adresse</button><i></i></div>`;
+    if (part === "presta") $("fSeg").innerHTML = `<div class="seg${ongletPresta === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletPresta === "style" ? "on" : ""}" data-pr="style">Tes prestations</button><button class="${ongletPresta === "photos" ? "on" : ""}" data-pr="photos">Tes photos</button><i></i></div>`;
+    if (part === "real") $("fSeg").innerHTML = `<div class="seg${ongletReal === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletReal === "style" ? "on" : ""}" data-r="style">Tes réalisations</button><button class="${ongletReal === "photos" ? "on" : ""}" data-r="photos">Tes photos</button><i></i></div>`;
     if (part === "ecriture" && NOM_COULEUR) { $("fSeg").innerHTML = `<div class="seg${ongletEcr === "couleur" ? " droite" : ""}" role="tablist"><button class="${ongletEcr === "ecriture" ? "on" : ""}" data-e="ecriture">Écriture</button><button class="${ongletEcr === "couleur" ? "on" : ""}" data-e="couleur">Couleur</button><i></i></div>`;
       if (ongletEcr === "couleur") $("fAide").textContent = "Les premières vont avec ton site"; }
     let h = "", fPlus = "";
@@ -613,11 +620,16 @@
         const l = FP ? FP.liste.map(f => [f.k, f.nom.replace(/^\d+ · /, "")]) : [];
         h = enPages(l.map(([k, nom]) => choix(k === f0, k, ["v-forme2", vignetteForme(k, PH)], nom)), 8);
         fPlus = '<button class="btn-plein" id="autrePhoto"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer de photo</button>'; }   /* 17/12 (Marie : « le bouton changer de photo, il se voit pas assez ») */
+      /* 19/12 nuit (Marie : « tes réalisations et tes photos, comme écriture couleur et forme effet ») : 2 onglets ; Tes photos = en ajouter, en enlever */
+      else if (part === "presta" && ongletPresta === "photos") { r.classList.add("texte"); $("fAide").textContent = C.design("presta") === "photos" ? "Touche une photo pour la changer" : "Tes photos se voient avec le style « Avec photos »";
+        h = `<div id="rpTab" class="pp">${grillePresta(C)}</div>`; }
+      else if (part === "real" && ongletReal === "photos") { r.classList.add("texte"); $("fAide").textContent = "Touche la croix pour enlever une photo";
+        h = `<div id="rpTab">${grilleReal(C)}</div>`; }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
         if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
-        if (part === "real") { $("fAide").textContent = "Monte la fenêtre pour voir tes photos"; }
-        if (part === "real") fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
+        if (part === "real") { $("fAide").textContent = "Comment tes photos s'affichent"; }
+        if (part === "real" && false) fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
@@ -628,6 +640,12 @@
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
         else { h = `<textarea id="texteMoi" rows="5" maxlength="900" placeholder="Par exemple : Passionnée par les ongles, je vous accueille dans mon salon…" aria-label="Ton texte À propos">${esc(C.texteMoi ? C.texteMoi() : "")}</textarea>`;
           fPlus = '<button class="btn-plein" id="okMoi">Enregistrer</button>'; } }   /* 19/12 soir (Marie : « un petit bouton en bas, bleu, pour enregistrer À propos ») */
+      else if (part === "salon" && ongletSalon === "adresse") { r.classList.add("texte"); const A = C.adresse ? C.adresse() : {}; adrChoix = null;
+        $("fAide").textContent = "Tape ta rue, puis choisis-la dans la liste";
+        h = `<input id="adrRue" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="N° et rue, ville" aria-label="Ton adresse" value="${esc([A.rue, [A.cp, A.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "))}">
+          <div id="adrSug" role="listbox"></div>
+          <button class="adr-sw${A.cache ? " on" : ""}" id="adrCache" type="button" aria-pressed="${A.cache ? "true" : "false"}"><span><b>Sur rendez-vous</b>Je reçois chez moi : le site montre seulement la ville et le quartier</span><i></i></button>`;
+        fPlus = '<button class="btn-plein" id="okAdr">Enregistrer</button>'; }
       else if (part === "salon") { r.classList.add("texte"); const ph = C.photoSalon ? C.photoSalon() : "";
         h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
@@ -637,6 +655,8 @@
       else if (part === "fond") { r.classList.add("pg", "f8"); $("fSeg").innerHTML = barreFonds(C); $("fAide").textContent = ""; }   /* D328 : plus de « Ajouter des charms » ici (le rond Charms est toujours là) */
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
+    if ((part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos")) { const t = $("rpTab"), sb = parseFloat(getComputedStyle(feuille).paddingBottom) || 0;
+      if (t) t.style.maxHeight = Math.max(160, feuille.getBoundingClientRect().bottom - t.getBoundingClientRect().top - 14) + "px"; }
     $("fPlus").innerHTML = fPlus;
     /* D328 : Tes réalisations, en grand ou non */
     if (part === "real") { realBase = feuille.offsetHeight; if (realG) { feuille.classList.add("real-flex", "real-grand"); feuille.style.height = realHautG() + "px"; $("fAide").textContent = "Comment tes photos s'affichent"; realPhotos(); } }
@@ -670,6 +690,9 @@
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
     if (o && o.dataset.e && o.dataset.e !== ongletEcr) { ongletEcr = o.dataset.e; remplir("ecriture"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
+    if (o && o.dataset.sa && o.dataset.sa !== ongletSalon) { ongletSalon = o.dataset.sa; ouvrir("salon"); return; }
+    if (o && o.dataset.pr && o.dataset.pr !== ongletPresta) { ongletPresta = o.dataset.pr; ouvrir("presta"); return; }
+    if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
   };
   $("fSeg").addEventListener("click", clicSeg);
@@ -745,6 +768,13 @@
     if (moinsAnim) { realHauteur(h); return fini(); }
     animRe = Ressort({ de: feuille.offsetHeight, vers: h, v: v || 0, reponse: 0.36, amort: 1, prec: 0.5, maj: realHauteur, fin: fini }); }
   const ICX = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+  const grilleReal = C => { const l = C && C.photosReal ? C.photosReal() : [];
+    return `<div class="rp-grille"><button class="rp plus" id="rpPlus"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter</button>`
+      + l.map(x => `<div class="rp" data-i="${x.i}"><img src="${esc(x.url)}" alt="" draggable="false" decoding="async"><button class="x" aria-label="Enlever cette photo">${ICX}</button></div>`).join("") + `</div>`; };
+  const ICPH = '<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const grillePresta = C => { const l = C && C.famillesPhotos ? C.famillesPhotos() : [];
+    return `<div class="rp-grille">` + l.map(x => `<div class="ppc"><div class="rp${x.ph ? "" : " plus"}" data-f="${esc(x.nom)}">${x.ph ? `<img src="${esc(x.ph)}" alt="" draggable="false" decoding="async"><button class="x" aria-label="Enlever cette photo">${ICX}</button>` : ICPH + "Photo"}</div><span class="lib">${esc(x.nom)}</span></div>`).join("") + `</div>`; };
+  const majPhotosReal = () => { const t = $("rpTab"); if (t && edition === "real") { const C = API(cur); t.innerHTML = grilleReal(C); } else realPhotos(); };
   function realPhotos() { let b = $("realPhotos"); if (!b) { b = document.createElement("div"); b.id = "realPhotos"; $("fPlus").insertAdjacentElement("beforebegin", b); }
     const C = API(cur), l = C && C.photosReal ? C.photosReal() : [];
     b.innerHTML = `<h5>Tes photos<span>${l.length}</span></h5><div class="rp-grille"><button class="rp plus" id="rpPlus"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter</button>`
@@ -754,14 +784,36 @@
     $("annuleTxt").textContent = txt; a._fn = fn; a.classList.add("on"); clearTimeout(annuleT); annuleT = setTimeout(() => { a.classList.remove("on"); a._fn = null; }, 4000); }
   ecran.addEventListener("click", async e => {
     if (e.target.closest("#annuleBtn")) { const a = $("annule"), fn = a._fn; a._fn = null; a.classList.remove("on"); clearTimeout(annuleT); if (fn) await fn(); return; }
-    const x = e.target.closest("#realPhotos .x"); if (x) { const c = x.closest(".rp"), i = +c.dataset.i, C = API(cur); if (!C || c._part) return; c._part = 1;
+    const pp = e.target.closest("#rpTab.pp .rp"); if (pp) { const nom = pp.dataset.f, C = API(cur); if (!C || pp._part) return;
+      if (e.target.closest(".x")) { pp._part = 1; const avant = C.photoFamilleBrute(nom); await C.photoFamille(nom, ""); change = true; if (edition === "presta") remplir("presta"); retouche(); ailleurs(X => X.photoFamille && X.photoFamille(nom, ""), 600);
+        annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.photoFamille(nom, avant); change = true; if (edition === "presta") remplir("presta"); retouche(); ailleurs(X => X.photoFamille && X.photoFamille(nom, avant), 600); });
+        return; }
+      quoiPhoto = "fam:" + nom; $("fichier").multiple = false; $("fichier").click(); return; }
+    const x = e.target.closest("#realPhotos .x, #rpTab .x"); if (x) { const c = x.closest(".rp"), i = +c.dataset.i, C = API(cur); if (!C || c._part) return; c._part = 1;
       const part = () => new Promise(ok => { if (moinsAnim) return ok(); c.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.6)" }], { duration: 200, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = ok; });
-      await part(); const ok = await C.enlevePhoto(i); if (!ok) { c._part = 0; realPhotos(); return; }
-      change = true; realPhotos(); retouche(); ailleurs(X => X.enlevePhoto && X.enlevePhoto(i), 600);
-      annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.remetPhoto(); change = true; if (edition === "real") realPhotos(); retouche(); ailleurs(X => X.remetPhoto && X.remetPhoto(), 600); });
+      await part(); const ok = await C.enlevePhoto(i); if (!ok) { c._part = 0; majPhotosReal(); return; }
+      change = true; majPhotosReal(); retouche(); ailleurs(X => X.enlevePhoto && X.enlevePhoto(i), 600);
+      annulable("Photo enlevée", async () => { const C2 = API(cur); if (!C2) return; await C2.remetPhoto(); change = true; if (edition === "real") majPhotosReal(); retouche(); ailleurs(X => X.remetPhoto && X.remetPhoto(), 600); });
       return; }
     if (e.target.closest("#rpPlus")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   function fermer(v) { allerQ(0, v); }
+  /* 19/12 nuit : son adresse (la même recherche gratuite de l'État que la création du site) */
+  const GEO = "https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=5&q=";
+  const enAdr = f => { const p = f.properties || {}, c = (f.geometry || {}).coordinates || []; return { rue: p.name || "", cp: p.postcode || "", ville: p.city || "", pos: c.length > 1 ? { latitude: +c[1], longitude: +c[0] } : null }; };
+  const chercheAdr = async (q, n) => { if (q.trim().length < 4) return []; try { const r = await fetch(GEO.replace("limit=5", "limit=" + (n || 5)) + encodeURIComponent(q.trim())); const j = await r.json(); return (j.features || []).map(enAdr).filter(a => a.rue && a.ville); } catch (e) { return []; } };
+  $("rangee").addEventListener("click", e => {   /* dans la fenêtre (pas dans le bas) : l'interrupteur et la liste des adresses */
+    if (e.target.closest("#adrCache")) { e.stopPropagation(); const b = $("adrCache"), on = !b.classList.contains("on"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); return; }
+    const sg = e.target.closest("#adrSug button"); if (sg) { e.stopPropagation(); adrChoix = JSON.parse(sg.dataset.o); $("adrRue").value = sg.textContent; $("adrSug").innerHTML = ""; } }, true);
+  feuille.addEventListener("input", e => { if (e.target.id !== "adrRue") return; adrChoix = null; clearTimeout(tAdr); const q = e.target.value;
+    tAdr = setTimeout(async () => { const l = await chercheAdr(q), s = $("adrSug"); if (!s || $("adrRue").value !== q) return;
+      s.innerHTML = l.slice(0, 4).map(a => `<button type="button" role="option" data-o="${esc(JSON.stringify(a))}">${esc(a.rue + ", " + a.cp + " " + a.ville)}</button>`).join(""); }, 260); });
+  async function okAdresse() { const C = API(cur), i = $("adrRue"); if (!C || !i) return; const A = C.adresse(), cache = $("adrCache").classList.contains("on");
+    const avant = [A.rue, [A.cp, A.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "); let o = adrChoix;
+    if (!o && i.value.trim() === avant) o = { rue: A.rue, cp: A.cp, ville: A.ville, pos: null };   /* seulement « Sur rendez-vous » qui change */
+    if (!o) { const l = await chercheAdr(i.value, 1); o = l[0]; }
+    if (!o) { bulle("Je ne trouve pas cette adresse : choisis-la dans la liste"); return; }
+    o = Object.assign({}, o, { cache }); i.blur(); await C.metAdresse(o); ailleurs(X => X.metAdresse && X.metAdresse(o), 400);
+    change = true; retouche(); bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); }
   /* 17/12 (Marie : « quand on enlève tous les charms, comment je fais si je veux en rajouter ? ») : son site sans aucun charm = un bouton en bas */
   /* 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier que tu peux déplacer sur les menus ») : le rond Charms.
      Touché = « Tes charms » ; tenu et glissé = il suit le doigt (là où on l'a attrapé) ; lâché = il file vers le bord le plus proche avec l'élan, et y reste (même la fois d'après).
@@ -804,7 +856,7 @@
   let gf = null;
   $("fTete").addEventListener("pointerdown", function (e) {
     if (e.target.closest(".ferme, .seg")) return;
-    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: edition === "real" && q >= 0.999 }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
+    gf = { id: e.pointerId, y0: e.clientY, q0: q, suivi: Suivi(), h0: feuille.offsetHeight, real: false }; if (animQ) { animQ.stop(); animQ = null; } geoQ = null; geoQ = geoEdition();
     if (animRe) { animRe.stop(); animRe = null; gf.h0 = feuille.offsetHeight; }
     try { this.setPointerCapture(e.pointerId); } catch (_) {}
   });
@@ -902,12 +954,18 @@
     if (e.target.closest("#okMoi")) { const t = $("texteMoi"); if (t) { clearTimeout(tTexte); const v = t.value, C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); t.blur(); }
       bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
+    if (e.target.closest("#okAdr")) { okAdresse(); return; }
     if (e.target.closest("#photoSalon")) { quoiPhoto = "salon"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {
     const f = [...(e.target.files || [])]; e.target.value = ""; if (!f.length) return; change = true;
     const C = API(cur); if (!C) return;
     /* 15/12 soir : ses réalisations, sa photo d'À propos, la photo du salon (son site se redessine, ses charms restent) */
+    if (quoiPhoto.startsWith("fam:")) { const nom = quoiPhoto.slice(4); quoiPhoto = "";
+      if (!(await C.photoFamille(nom, f))) { bulle("Cette photo ne s'ouvre pas"); return; }
+      bulle("Photo changée"); retouche(); if (edition === "presta") remplir("presta");
+      cal.forEach((c, k) => { if (c !== cur) setTimeout(() => { const X = API(c); if (X && X.photoFamille) X.photoFamille(nom, f).catch(() => {}); }, 600 + k * 600); });
+      setTimeout(() => viser(true), 300); return; }
     if (quoiPhoto) { const quoi = quoiPhoto; quoiPhoto = "";
       const n = await C.ajoute(quoi, f); if (!n) { bulle("Cette photo ne s'ouvre pas"); return; }
       bulle(quoi === "real" ? (n > 1 ? n + " photos ajoutées" : "Photo ajoutée") : quoi === "moi" ? "Ta photo est changée" : "La photo du salon est changée");
