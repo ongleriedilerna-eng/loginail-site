@@ -2081,6 +2081,11 @@ const BR=(()=>{try{
   if(SLUG){const x=new XMLHttpRequest();x.open("POST","https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/lire_site",false);
     x.setRequestHeader("apikey","sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq");x.setRequestHeader("Content-Type","application/json");
     x.send(JSON.stringify({s:SLUG}));let b=null;try{b=JSON.parse(x.responseText)}catch(e){}
+    /* 19/12 nuit (Marie : « tu utilises mon site loginail.fr/dilerna, juste tu remplaces Dilerna par Ton salon ») : la vitrine de l'appli (Mon site sans site).
+       ?vitrine=Ton salon : le nom du salon devient « Ton salon » partout (sauf dans les adresses de photos), rien ne se touche, la page défile toute seule */
+    const VIT=(new URLSearchParams(location.search).get("vitrine")||"").slice(0,40);
+    if(VIT&&b&&b.nom){const re=new RegExp(String(b.nom).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),re2=/dilerna/gi,net=v=>typeof v==="string"?(/^(https?:|data:)/.test(v)?v:v.replace(re,VIT).replace(re2,VIT)):Array.isArray(v)?v.map(net):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,net(x)])):v;
+      b=net(b);b.nom=VIT;b.insta="";document.documentElement.classList.add("vitrine");}
     if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;logiNomsBruts(b.prestations);return logiPropre(b)}
     document.title="Site introuvable";}
   if(EXEMPLE){const x=new XMLHttpRequest();x.open("GET","exemple-"+EXEMPLE.replace(/[^a-z0-9-]/g,"")+".json",false);x.send();
@@ -3617,5 +3622,12 @@ var rq=(location.search.match(/[?&]r=([^&#]*)/)||[])[1],r=(rq?decodeURIComponent
 var compte=function(q){try{fetch("https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/compte_visite",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq","Content-Type":"application/json"},body:JSON.stringify({s:S,src:src,q:q})}).catch(function(){})}catch(e){}};
 compte("visite");var deja=false;document.addEventListener("click",function(e){if(!deja&&e.target.closest&&e.target.closest("[data-res]")){deja=true;compte("reserver")}},true);})();</script>
 <script src="vernis-photo-site.js?v=vp0512"></script>
+<script>/* 19/12 nuit : la vitrine de l'appli (?vitrine=…) : rien ne se touche, la page descend doucement puis remonte, en boucle */
+(function(){var h=document.documentElement;if(!h.classList.contains("vitrine"))return;
+var st=document.createElement("style");st.textContent="html.vitrine,html.vitrine *{pointer-events:none!important;scrollbar-width:none}html.vitrine ::-webkit-scrollbar{display:none}";document.head.appendChild(st);
+var se,tour=function(){se=document.querySelector(".defile")||document.scrollingElement||h;var bas=Math.max(0,se.scrollHeight-innerHeight),y=0,t0=0,v=bas/Math.max(9000,bas*9);
+  var pas=function(t){if(!t0)t0=t;y=Math.min(bas,(t-t0)*v);se.scrollTop=y;if(y<bas)requestAnimationFrame(pas);else setTimeout(function(){se.style.scrollBehavior="smooth";se.scrollTop=0;setTimeout(function(){se.style.scrollBehavior="";tour()},2600)},1800)};
+  requestAnimationFrame(pas)};
+addEventListener("load",function(){setTimeout(tour,1800)});})();</script>
 </body>
 </html>
