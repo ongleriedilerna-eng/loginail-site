@@ -74,7 +74,9 @@
          et l'interrupteur ne les voit pas : ici, seuls ceux du studio se voient. */
       const st = D.createElement("style"); st.textContent = ".lgn-st{display:none!important}.pret,.langues,.indiceD{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*:focus,*:focus-visible{outline:none!important}*{-webkit-tap-highlight-color:transparent}.lgn-sticker{outline:none!important}"; D.head.appendChild(st);
       renomme(D);
-      if (!W.F100) { const s = D.createElement("script"); s.src = "../loginail-site/fonds-100.js?v=1511"; D.head.appendChild(s); await new Promise(r => { W.addEventListener("f100", r, { once: true }); setTimeout(r, 4000); }); }
+      /* 19/12 : parti avant la fin du chargement (P.VITE) : si le site a déjà demandé fonds-100.js, on attend celui-là (pas de 2e copie) */
+      if (!W.F100) { if (!D.querySelector('script[src*="fonds-100.js"]')) { const s = D.createElement("script"); s.src = "../loginail-site/fonds-100.js?v=1511"; D.head.appendChild(s); }
+        await new Promise(r => { if (W.F100) return r(); W.addEventListener("f100", r, { once: true }); const t0 = Date.now(), v = () => W.F100 || Date.now() - t0 > 4000 ? r() : setTimeout(v, 30); v(); }); }
       /* 17/11 soir (Marie : « on doit mettre toutes les en-têtes ») : les 23 nouvelles en-têtes gardées (D21, D22),
          code de maquette idees/entetes-nouvelles/, injectées dans son site comme dans la maquette des en-têtes */
       /* 18/11 (Produit) : les nouvelles en-têtes sont maintenant DANS le site (pret.html charge entetes/entetes-plus*.js) */
@@ -87,7 +89,7 @@
       await attends(P.VITE ? 30 : 250); copieStyles();   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : Personnaliser (glisse.html) n'attend plus 0,25 s pour rien */
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
-      P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(200);
+      P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
       clique('#pzPol [data-p="affiche"]'); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
       [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "affiche") clique('#pzPol [data-p="affiche"]'); }, t));
@@ -98,6 +100,11 @@
       P.pret = true; ok(P); signale("pret");
     };
     iframe.addEventListener("load", go, { once: true });
+    /* 19/12 (Marie : « Personnaliser, c'est très lent ») : dans le nouvel écran (P.VITE, glisse.html), on n'attend plus que TOUTES les images et
+       écritures de son site soient arrivées (≈ 0,7 s mesurée) : on commence dès que la page est lue, les images finissent d'arriver pendant ce temps
+       (glisse-calque.js attend quand même la fin du chargement, 0,9 s au plus, avant de la montrer). L'ancien studio ne change pas. */
+    if (P.VITE) { const lu = () => { if (parti) return; try { const w = iframe.contentWindow, d = iframe.contentDocument;
+        if (d && w && /pret\.html/.test(w.location.href) && d.readyState !== "loading" && d.body) return go(); } catch (e) {} setTimeout(lu, 25); }; lu(); }
     /* son site a déjà fini de charger avant que cette page soit prête : on continue tout de suite */
     try { if (deja && iframe.contentDocument && iframe.contentDocument.readyState === "complete" && iframe.contentWindow.location.href !== "about:blank") go(); } catch (e) {}
   });

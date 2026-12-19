@@ -54,6 +54,8 @@
     if (t) { s.dataset.copie = 1; const c = document.createElement("style"); c.textContent = t; document.head.appendChild(c); } }); }
 
   P.branche = iframe => new Promise(ok => {
+    /* ⚠️ 19/12 : la copie de production (loginail-creer/perso/perso-pilote.js) a DÉJÀ beaucoup changé (02/12, 16/12, 19/12 : avec P.VITE elle part
+       dès que la page est lue, sans attendre les images ; fonds-100.js pas chargé deux fois). À REPORTER ici avant de relancer la fabrique. */
     iframe.src = P.src();
     iframe.addEventListener("load", async () => {
       const W = P.W = iframe.contentWindow, D = P.D = iframe.contentDocument; W.__pzFixe = 1; W.F100_AUSSI = 1;

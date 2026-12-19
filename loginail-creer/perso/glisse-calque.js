@@ -364,6 +364,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
         if (ecritureOk() && charmsOk() && calme()) { if (++bon >= 2) break; } else bon = 0; }
       C.attente = { ms: Math.round(performance.now() - t0), ecriture: ecritureOk(), charms: charmsOk(), calme: calme() };   /* pour les essais */
       if (charmsAttente) { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(charmsAttente); } catch (e) {} } }
+    /* 19/12 : le pilote part avant la fin du chargement (perso-pilote.js, P.VITE) : on montre son site quand ses images sont là (0,9 s au plus) */
+    try { if (P.D.readyState !== "complete") await Promise.race([new Promise(r => P.W.addEventListener("load", r, { once: true })), pause(900)]); } catch (e) {}
     try { const b = boite(); if (b) b.scrollTop = 0; } catch (e) {}
     C.pretStyle = true;
     return C; });

@@ -1916,7 +1916,9 @@ html:not(.ch-placer) .ch-couche .charm.eveille{pointer-events:auto!important}
 </head>
 <body>
 <div class="bandeau"><b>Votre site est prêt</b>Essayez tout ce que vous voulez : univers, couleur, fond, détails. Puis « C’est parfait ».</div>
-<script>/* 07/11 : le coffre (comptes) seulement pendant la création, pas sur les sites d’exemple */if(!/[?&]public/.test(location.search))document.write('<script src="vendor/supabase.js"><\/script>')</script>
+<script>/* 07/11 : le coffre (comptes) seulement pendant la création, pas sur les sites d’exemple */
+/* 19/12 (Marie : « Personnaliser, c'est très lent ») : pas non plus dans les 3 calques de Personnaliser (glisse-calque.html) : on n'y crée pas de compte, et ce fichier de 110 Ko retardait son site */
+if(!/[?&]public/.test(location.search)&&!(function(){try{return parent!==window&&/glisse-calque\.html$/.test(parent.location.pathname)}catch(e){return false}})())document.write('<script src="vendor/supabase.js"><\/script>')</script>
 <div class="rangee">
   <div class="col vis" data-col="p2"><div class="code"><b>C2</b>Version choisie</div><div class="tel" data-pf="c"><div class="ecran n1 p2 m1 r2 b3 h1 lisible dpa c-noir apercu" data-d="plein"></div><div class="act" id="act"><div class="a-voile" data-ferme></div><div class="fe" id="fe">
   <div class="poi"></div><button class="x" aria-label="Fermer" data-ferme>×</button>
