@@ -880,8 +880,8 @@
       <p class="petit id-p">Les réservations en ligne sont réservées aux clientes du salon.</p>${champNum}
       <button class="go" id="idgo">CONTINUER</button><p class="petit ierr" style="color:#A04A4A"></p>`;
     else if (ident === 2) rf.innerHTML = x + `<button class="ret" data-id-ret>‹ Retour</button><div class="kick id-k">PREMIER RENDEZ-VOUS</div><h2>Vous êtes nouvelle ?</h2>
-      <p class="petit id-p">${salon} prend les nouvelles clientes sur demande. Laissez votre prénom : la réponse arrive par message sur votre téléphone.</p>
-      <span class="rs-lab">Prénom</span><input class="champ" id="ipre" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}">${champNum}
+      <p class="petit id-p">${salon} prend les nouvelles clientes sur demande. Laissez votre nom : la réponse arrive par message sur votre téléphone.</p>
+      <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="ipre" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="inom" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>${champNum}
       <button class="go" id="iddem">DEMANDER UN RENDEZ-VOUS</button><p class="petit ierr" style="color:#A04A4A"></p>`;
     else rf.innerHTML = x + `<div class="ok"></div><h2 style="margin-top:14px">C’est envoyé, ${esc(R.prenom || "")}</h2>
       <p class="petit" style="font-size:14px;color:#5d554e">${salon} vous répond par message.</p><button class="go" data-id-fin>J’AI COMPRIS</button>`;
@@ -890,7 +890,7 @@
   rf.addEventListener("click", ev => {
     const t = ev.target.closest && ev.target.closest("button"); if (!t || !ident || t.disabled) return;
     const z = rf.querySelector(".ierr"), num = () => ((rf.querySelector("#inum") || {}).value || "").trim(), dit = m => { if (z) z.textContent = m; };
-    if (t.hasAttribute("data-id-ret")) { R.tel = num(); R.prenom = ((rf.querySelector("#ipre") || {}).value || "").trim(); ident = 1; return dessine(); }
+    if (t.hasAttribute("data-id-ret")) { R.tel = num(); R.prenom = ((rf.querySelector("#ipre") || {}).value || "").trim(); R.nomC = ((rf.querySelector("#inom") || {}).value || "").trim(); ident = 1; return dessine(); }
     if (t.hasAttribute("data-id-fin")) { ident = 0; R = {}; etape = 1; jourChoisi = null; return ferme(); }
     if (t.id === "idgo") { const n = num(), lab = t.textContent; R.tel = n; t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
       rpc("numero_connu", { s: window.LOGI_SLUG, p_tel: n })
@@ -900,12 +900,14 @@
             return dit(m === "trop" ? "Trop d’essais en peu de temps. Réessayez dans un moment, ou appelez le salon." : "Vérifiez votre numéro : il a 10 chiffres (exemple : 06 12 34 56 78)."); }
           ident = 0; dessine(); });   /* serveur pas encore à jour, ou réseau : on continue ; le serveur revérifie à la fin (reservee_clientes) */
       return; }
-    if (t.id === "iddem") { const p = ((rf.querySelector("#ipre") || {}).value || "").trim(), n = num(), lab = t.textContent; R.prenom = p; R.tel = n;
+    if (t.id === "iddem") { const p = ((rf.querySelector("#ipre") || {}).value || "").trim(), nom = ((rf.querySelector("#inom") || {}).value || "").trim(), n = num(), lab = t.textContent; R.prenom = p; R.nomC = nom; R.tel = n;
+      /* 19/12 (Marie, sql/78) : prénom + nom, comme à l'étape « Vos coordonnées » ; on dit ce qui manque, sans griser le bouton */
+      if (!p || !nom) { const c = rf.querySelector(p ? "#inom" : "#ipre"); if (c) c.focus(); return dit(!p && !nom ? "Écrivez votre prénom et votre nom." : !p ? "Écrivez votre prénom." : "Écrivez votre nom."); }
       t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
-      rpc("demander_rdv", { s: window.LOGI_SLUG, p_prenom: p, p_tel: n })
+      rpc("demander_rdv", { s: window.LOGI_SLUG, p_prenom: p, p_nom: nom, p_tel: n })
         .then(r => { if (r === "trop") throw new Error("trop"); if (r === "connue") { garde(n); ident = 0; return dessine(); } ident = 3; dessine(); })
         .catch(e => { const m = String(e.message || ""); t.disabled = false; t.textContent = lab;
-          dit(m === "trop" ? "Le salon a reçu beaucoup de demandes aujourd’hui. Réessayez demain, ou appelez-le." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : "Ça n’a pas marché. Réessayez, ou appelez le salon."); });
+          dit(m === "trop" ? "Le salon a reçu beaucoup de demandes aujourd’hui. Réessayez demain, ou appelez-le." : m === "coordonnees" ? "Vérifiez votre prénom, votre nom et votre téléphone." : "Ça n’a pas marché. Réessayez, ou appelez le salon."); });
       return; }
   });
   { const st = document.createElement("style"); st.textContent = `.rs .id-p{font-size:14.5px;line-height:1.45;color:#5d554e;margin:2px 4px 8px;text-align:center}
