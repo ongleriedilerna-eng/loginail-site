@@ -7,8 +7,7 @@
    · Toucher une partie = la fenêtre du bas pour cette partie seulement (nom → écriture, photo → forme + « Changer de photo »,
      bouton Réserver → couleur, un charm → charms, ailleurs → fond) ; le site rapetisse au-dessus ; toucher la même partie ou le vide referme.
    · « J'ai fini » (coche bleu nuit) et Retour enregistrent comme le studio d'avant (perso-vrai.js) et renvoient le site à l'appli.
-   · 15/12 soir (Marie : « on enlève tout […] juste elle clique dessus, ça ouvre, point final ») : plus de visite foncée la 1re fois,
-     plus de bulle « Glisse pour changer de style » ni de démonstration du glissé : l'écran s'ouvre, c'est tout. */
+   · La 1re fois (par compte : l'appli passe &vu=1 quand elle l'a déjà vue) : la visite foncée en 6 étapes, comme la visite de l'appli (D176). */
 (function () {
   "use strict";
   /* ---------- ressort façon Apple (amortissement + réponse), interruptible, qui garde la vitesse ---------- */
@@ -200,6 +199,9 @@
   /* ---------- toucher une partie ---------- */
   function versCalque(x, y) { const r = cur.getBoundingClientRect(), k = cur.offsetWidth / (r.width || 1); return [(x - r.left) * k, (y - r.top) * k, r, k]; }
   function partieSous(x, y) { const C = API(cur); if (!C) return null; const [cx, cy] = versCalque(x, y); try { return C.partie(cx, cy); } catch (e) { return null; } }
+  function rectEcran(part) { if (part === "charms") { const o = $("rondCh"), e2 = ecran.getBoundingClientRect(); if (o && o.offsetWidth) { const b = o.getBoundingClientRect(); return { left: b.left - e2.left, top: b.top - e2.top, width: b.width, height: b.height, rayon: "50%" }; } }
+    const C = API(cur); if (!C) return null; const r = C.rect(part); if (!r) return null; const b = cur.getBoundingClientRect(), k = (b.width || 1) / cur.offsetWidth;
+    return { left: b.left + r.left * k, top: b.top + r.top * k, width: r.width * k, height: r.height * k, rayon: r.rayon }; }
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
@@ -914,6 +916,116 @@
   $("qReste").addEventListener("click", () => question(false));
   $("voile").addEventListener("click", () => question(false));
 
+  /* ---------- aide, les fois d'après : on montre le geste ---------- */
+  let aideVue = false; const minuteur = [];
+  function cacherAide() { aideVue = true; minuteur.forEach(clearTimeout); $("aide").style.opacity = 0; }
+  function clignoter() { ["ecriture", "photo", "couleur", "charms"].forEach((p, i) => minuteur.push(setTimeout(() => { if (aideVue || edition) return; const C = API(cur); if (C) try { C.clin(p); } catch (e) {} }, i * 420))); }
+  function montrerAide() {
+    if (aideVue) return;
+    $("aide").style.opacity = 1;
+    if (!moinsAnim) minuteur.push(setTimeout(() => {
+      if (aideVue || next._pour !== idx + 1) return;
+      anim = Ressort({ de: 0, vers: -largeur() * 0.24, reponse: 0.55, amort: 1, prec: 0.5, maj: x => { d = x; rendreD(); },
+        fin: () => { anim = null; if (aideVue) return; anim = Ressort({ de: d, vers: 0, reponse: 0.5, amort: 1, prec: 0.4, maj: x => { d = x; rendreD(); }, fin: () => { anim = null; } }); } });
+    }, 600));
+    minuteur.push(setTimeout(() => { if (aideVue) return; flou($("aide"), () => { $("aide").textContent = "Touche une partie pour la changer"; }); clignoter(); }, 3200));
+    minuteur.push(setTimeout(() => { if (!aideVue) $("aide").style.opacity = 0; }, 6800));
+  }
+
+  /* ---------- la visite de la 1re fois ---------- */
+  const ETAPES = [
+    { part: "photo", t: "Glisse pour changer de style", p: "Tout ton site change d’un coup. Ta photo reste.", geste: "glisse" },
+    { part: "ecriture", t: "Ton écriture", p: "Touche le nom de ton salon pour changer d’écriture." },
+    { part: "photo", t: "Ta photo", p: "Touche-la pour changer sa forme ou en mettre une autre." },
+    { part: "couleur", t: "Ta couleur", p: "Touche le bouton pour changer de couleur." },
+    { part: "charms", t: "Tes charms", p: "Touche ce rond pour en poser. Avec 2 doigts, agrandis-les, rétrécis-les ou tourne-les." },
+    { part: "fond", t: "Ton fond", p: "Touche le fond, n’importe où, pour le changer." }
+  ];
+  const CLE_VUE = "lgnPersoVisiteVue";
+  const dejaVue = () => { if (Q.has("premiere")) return false; if (Q.get("vu") === "1") return true; try { return !!localStorage.getItem(CLE_VUE); } catch (e) { return false; } };
+  const noteVue = () => { try { localStorage.setItem(CLE_VUE, "1"); } catch (e) {} envoie({ loginail: "visite-perso-vue" }); };
+  function visite() {
+    const V = document.createElement("div"); V.id = "visite";
+    V.innerHTML = '<div class="v-trou"></div><div class="v-cache"></div><div class="v-cache"></div><div class="v-doigt"></div>' +
+      '<div class="v-bulle"><h2></h2><p></p></div><div class="v-bas"></div><button class="v-passer">Passer</button>';
+    ecran.appendChild(V);
+    const trou = V.querySelector(".v-trou"), caches = V.querySelectorAll(".v-cache"), doigt = V.querySelector(".v-doigt"), bul = V.querySelector(".v-bulle");
+    const etapes = ETAPES.filter(e => e.part === "fond" || rectEcran(e.part)); let n = -1, boucle = [];
+    const vers = (el, r) => { el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
+    function arreter() { boucle.forEach(clearTimeout); boucle = []; doigt.getAnimations().forEach(a => a.cancel()); if (anim) { anim.stop(); anim = null; } if (d) { d = 0; rendreD(); setTimeout(() => majNom(idx, false), 450); } }   /* le nom revient à « Ton style » même si son fondu était en route */
+    function geste(e, r) {
+      if (moinsAnim) return;
+      const W = largeur(), cy = r.top + r.height / 2;
+      if (e.geste === "glisse") {
+        /* le doigt glisse et le site change vraiment sous lui, puis revient */
+        const un = () => {
+          doigt.animate([{ left: (W - 50) + "px", top: cy + "px", opacity: 0 }, { left: (W - 50) + "px", top: cy + "px", opacity: 1, offset: .12 },
+            { left: (W * 0.45) + "px", top: cy + "px", opacity: 1, offset: .62 }, { left: (W * 0.45) + "px", top: cy + "px", opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+          boucle.push(setTimeout(() => {
+            anim = Ressort({ de: 0, vers: -W * 0.55, reponse: 0.5, amort: 1, prec: 0.5, maj: x => { d = x; rendreD(); },
+              fin: () => { anim = null; boucle.push(setTimeout(() => { anim = Ressort({ de: d, vers: 0, reponse: 0.45, amort: 1, prec: 0.4, maj: x => { d = x; rendreD(); }, fin: () => { anim = null; } }); }, 350)); } });
+          }, 200));
+          boucle.push(setTimeout(un, 2700));
+        };
+        un();
+      } else {
+        /* le doigt vient toucher la partie */
+        let x = r.left + r.width / 2, y = Math.min(cy, r.top + 60);
+        if (e.part === "fond") {
+          /* le doigt va sur du fond bien visible : sous la carte s'il y a la place, sinon à côté de la photo */
+          const cb = rectEcran("carte"), pb = rectEcran("photo");
+          if (cb && ecran.clientHeight - (cb.top + cb.height) > 150) { x = largeur() * 0.5; y = cb.top + cb.height + 40; }
+          else if (pb) { x = Math.max(18, pb.left / 2); y = pb.top + pb.height * 0.75; }
+          else { x = largeur() * 0.5; y = ecran.clientHeight * 0.85; }
+        }
+        const un2 = () => {
+          doigt.animate([{ left: x + "px", top: y + "px", opacity: 0, transform: "scale(1.4)" }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .3 },
+            { left: x + "px", top: y + "px", opacity: 1, transform: "scale(.78)", offset: .45 }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .6 },
+            { left: x + "px", top: y + "px", opacity: 0, transform: "scale(1)" }], { duration: 1400, easing: "ease-out", fill: "forwards" });
+          boucle.push(setTimeout(un2, 2000));
+        };
+        boucle.push(setTimeout(un2, 350));
+      }
+    }
+    function etape(k) {
+      arreter(); n = k;
+      const e = etapes[k], H = ecran.clientHeight, W = largeur(), m = 8; let r;
+      if (e.part === "fond") {
+        /* le fond : tout s'éclaire, sauf la photo et la carte */
+        r = { left: 0, top: 0, width: W, height: H };
+        vers(trou, r); trou.style.borderRadius = "0px";
+        ["photo", "carte"].forEach((p, i) => { const b = rectEcran(p); if (!b) { caches[i].style.opacity = 0; return; } vers(caches[i], b); caches[i].style.borderRadius = b.rayon || "0px"; caches[i].style.opacity = 1; });
+      } else {
+        caches.forEach(c => { c.style.opacity = 0; });
+        r = rectEcran(e.part) || { left: W * .2, top: H * .3, width: W * .6, height: 60 };
+        vers(trou, { left: r.left - m, top: r.top - m, width: r.width + 2 * m, height: r.height + 2 * m });
+        trou.style.borderRadius = e.part === "charms" ? "50%" : "24px";
+      }
+      bul.querySelector("h2").textContent = e.t; bul.querySelector("p").textContent = e.p;
+      bul.classList.remove("entre"); void bul.offsetWidth; bul.classList.add("entre");
+      /* la phrase sous la partie, ou au-dessus s'il n'y a pas la place */
+      const bh = bul.offsetHeight, bas = 70; let y;
+      if (e.part === "fond") { const c = rectEcran("carte"); y = c ? c.top + (c.height - bh) / 2 : H * 0.4; }
+      else {
+        const dessous = H - (r.top + r.height + m + 22) - bh - bas, dessus = r.top - m - 22 - bh - 12;
+        y = (dessous >= 0 || dessous >= dessus) ? r.top + r.height + m + 22 : r.top - m - bh - 22;
+        /* 19/12 nuit : petit iPhone, ni dessus ni dessous n'ont la place = la phrase se pose dans le bas de la partie (son ombre la rend lisible) */
+        if (dessous < 0 && dessus < 0) y = r.top + r.height - bh - 34;
+      }
+      y = Math.max(64, Math.min(y, H - bh - bas));   /* jamais sous « Passer », jamais sur « 1 sur 6 » */
+      bul.style.top = y + "px";
+      V.querySelector(".v-bas").innerHTML = '<b style="font-weight:500;color:#fff">' + (k + 1) + " sur " + etapes.length + "</b><br>" + (k === etapes.length - 1 ? "Touche pour commencer" : "Touche pour continuer");
+      geste(e, r);
+    }
+    function finir() { arreter(); V.classList.remove("on"); noteVue(); setTimeout(() => V.remove(), 380); }
+    V.addEventListener("click", ev => {
+      if (ev.target.closest(".v-passer") || n >= etapes.length - 1) { finir(); return; }
+      etape(n + 1);
+    });
+    V.addEventListener("pointerdown", ev => ev.stopPropagation());
+    requestAnimationFrame(() => { V.classList.add("on"); etape(0); });
+  }
+
   /* ---------- les écritures et les vignettes de fond du site, recopiées une fois ici ---------- */
   function copieStyles(C) {
     const D = C.D(); if (!D || document.getElementById("glStyles")) return; let t = "";
@@ -954,6 +1066,8 @@
       window.__temps.voisin = performance.now();
       /* le 3e calque (il servira au style d'après le suivant) */
       auCalme(() => charge(prev).then(() => { window.__temps.trois = performance.now(); if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })); }); });
+    /* 19/12 nuit (Marie : « on avait fait un truc, de base, avec un fond noir ») : la visite foncée de la 1re fois revient */
+    if (!dejaVue()) { aideVue = true; setTimeout(visite, 350); }
   });
   addEventListener("resize", () => { rendreD(); rendreQ(); if ($("rangee").classList.contains("pg")) allerP(pk, null); });
 })();

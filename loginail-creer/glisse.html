@@ -10,7 +10,7 @@
 <!-- 15/12 · D293 (Marie : « je veux simple, fluide à 100 % », « j'aime trop le A », « Oui, je garde » ; puis « code le, c'est bon, et mets en ligne »).
      Le nouvel écran Personnaliser : SON vrai site en plein écran ; on glisse à gauche / à droite = tout le style change d'un coup (ressort, élan,
      élastique, on rattrape en plein vol) ; on touche une partie = une fenêtre en bas pour cette partie seulement ; en haut : retour rond,
-     nom du style au milieu, coche ronde bleu nuit « J'ai fini ». 15/12 soir (Marie) : plus de visite ni d'aide, l'écran s'ouvre, c'est tout.
+     nom du style au milieu, coche ronde bleu nuit « J'ai fini ». La 1re fois : la visite foncée en 6 étapes.
      Maquette qui fait foi : maquettes/perso-glisse-1412/a.html (dépôt Loginail). Réglé avec apple-design + gestures.
      Remplace, depuis l'appli, le studio d'avant (personnaliser.html?studio, qui reste là, inchangé). -->
 <style>
@@ -71,6 +71,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rondCh.cache{opacity:0!important;pointer-events:none}
 #ecran.edite #aideCh{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#aideCh{transition:opacity .2s}}
+#aide{position:absolute;left:50%;top:calc(var(--sa) + 60px);transform:translateX(-50%);z-index:21;padding:11px 18px;border-radius:20px;font-size:15px;font-weight:500;
+  white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s}
 
 /* la fenêtre du bas */
 .feuille{position:absolute;left:0;right:0;bottom:0;z-index:30;border-radius:30px 30px 0 0;padding-bottom:var(--sb);height:calc(296px + var(--sb));
@@ -138,6 +140,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .bulle .ok{width:30px;height:30px;border-radius:50%;background:var(--a-acc);display:flex;align-items:center;justify-content:center}
 .bulle .ok svg{width:15px;height:15px}
 
+/* la visite de la 1re fois : tout foncé sauf la partie expliquée (comme la visite de l'appli, D176) */
+#visite{position:absolute;inset:0;z-index:70;opacity:0;transition:opacity .35s;cursor:pointer;touch-action:none}
+#visite.on{opacity:1}
+.v-trou{position:absolute;border-radius:24px;box-shadow:0 0 0 1400px rgba(24,20,20,.76);pointer-events:none;transition:left .45s cubic-bezier(.3,.8,.2,1),top .45s cubic-bezier(.3,.8,.2,1),width .45s cubic-bezier(.3,.8,.2,1),height .45s cubic-bezier(.3,.8,.2,1),border-radius .45s}
+.v-cache{position:absolute;background:rgba(24,20,20,.76);opacity:0;transition:opacity .35s;pointer-events:none}
+.v-bulle{position:absolute;left:24px;right:24px;isolation:isolate;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);transition:top .45s cubic-bezier(.3,.8,.2,1);pointer-events:none}
+.v-bulle::before,.v-bas::before{content:'';position:absolute;inset:-30px -20px;z-index:-1;background:radial-gradient(closest-side,rgba(20,16,16,.78),rgba(20,16,16,.5) 60%,rgba(20,16,16,0));pointer-events:none}
+.v-bas{isolation:isolate}
+.v-bulle h2{font-family:'General Sans',Jost,sans-serif;font-weight:700;font-size:23px;line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.v-bulle p{font-size:15.5px;line-height:1.4;margin:6px 0 0;opacity:.92;text-wrap:balance}
+.v-bulle.entre h2,.v-bulle.entre p{animation:ventre .4s cubic-bezier(.2,.8,.2,1) both}.v-bulle.entre p{animation-delay:.06s}
+@keyframes ventre{from{opacity:0;transform:translateY(10px)}}
+.v-doigt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.38);border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:0;pointer-events:none}
+.v-bas{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 18px);text-align:center;color:rgba(255,255,255,.78);font-size:14px;pointer-events:none}
+.v-passer{position:absolute;top:calc(var(--sa) + 10px);right:14px;height:40px;padding:0 18px;border-radius:20px;color:#fff;font-size:15px;font-weight:500;background:#2B2626;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+@media (max-height:640px){.v-bulle h2{font-size:19px}.v-bulle p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.v-bulle.entre h2,.v-bulle.entre p{animation:none}.v-trou{transition:none}}
 @media (prefers-reduced-transparency:reduce){.verre,.feuille,.bulle{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* 15/12 nuit : le haut sous l'heure (quand l'appli nous donne tout l'écran) ; « C'est enregistré » en haut */
 html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
@@ -179,6 +198,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
     <div id="milieu" class="verre"><div id="nomLook">Ton style</div><div id="points"></div></div>
     <button class="rond valider" id="fini" aria-label="J'ai fini"><svg viewBox="0 0 20 20"><path d="M4.6 10.4 8.3 14l7.1-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <div id="aide" class="verre">Glisse pour changer de style</div>
 
   <!-- 17/12 (D328, Marie : « un rond qui peut se déplacer […] comme le panier ») : le rond Charms, toujours là, qu'on pose où on veut -->
   <div id="demoCh" aria-hidden="true"></div>
@@ -208,6 +228,6 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
 <script src="perso/teintes-fonds.js?v=1712"></script>
 <script src="../idees/charms-couleurs.js?v=1812"></script>
-<script src="perso/glisse-studio.js?v=un1912"></script>
+<script src="perso/glisse-studio.js?v=vis1912c"></script>
 </body>
 </html>
