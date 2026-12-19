@@ -3628,6 +3628,16 @@ var st=document.createElement("style");st.textContent="html.vitrine,html.vitrine
 var se,tour=function(){se=document.querySelector(".defile")||document.scrollingElement||h;var bas=Math.max(0,se.scrollHeight-innerHeight),y=0,t0=0,v=bas/Math.max(9000,bas*9);
   var pas=function(t){if(!t0)t0=t;y=Math.min(bas,(t-t0)*v);se.scrollTop=y;if(y<bas)requestAnimationFrame(pas);else setTimeout(function(){se.style.scrollBehavior="smooth";se.scrollTop=0;setTimeout(function(){se.style.scrollBehavior="";tour()},2600)},1800)};
   requestAnimationFrame(pas)};
-addEventListener("load",function(){setTimeout(tour,1800)});})();</script>
+/* 19/12 nuit : &fixe (la création dans l'appli) : la page ne bouge pas ; l'appli envoie le nom et la photo qu'elle choisit, ils remplacent « Ton salon » et la photo du haut */
+var FIXE=/[?&]fixe(&|$)/.test(location.search),VN=(new URLSearchParams(location.search).get("vitrine")||"").slice(0,40),curN=VN,curB=null,origB=null;
+if(!FIXE)addEventListener("load",function(){setTimeout(tour,1800)});
+addEventListener("message",function(m){var d=m.data&&m.data.loginailVitrine;if(!d||typeof d!=="object")return;
+  if(typeof d.nom==="string"){var nv=d.nom.replace(/[<>]/g,"").trim().slice(0,40)||VN;if(nv!==curN&&curN){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,L=[];while(n=w.nextNode())if(n.nodeValue.indexOf(curN)>=0)L.push(n);
+    L.forEach(function(n){n.nodeValue=n.nodeValue.split(curN).join(nv)});curN=nv}}
+  if(typeof d.photo==="string"){var ph=d.photo;if(ph&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+\/=]+$/i.test(ph)&&!/^https:\/\/[^\s"'()]+$/.test(ph))return;
+    var hp=document.querySelector(".he-ph");if(!hp)return;if(origB===null){origB=hp.style.backgroundImage;curB=origB}
+    var nb=ph?'url("'+ph+'")':origB;if(nb===curB)return;
+    document.querySelectorAll("[style*=background-image]").forEach(function(x){if(x.style.backgroundImage===curB)x.style.backgroundImage=nb});curB=nb}
+});})();</script>
 </body>
 </html>
