@@ -298,7 +298,7 @@
     let dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
     if (!g.mode) {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
-      else if (Math.abs(dy) > 10) { g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0;
+      else if (Math.abs(dy) > 10) { rappel(); g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0;
         if (ov) g.s0 -= sansElastique(ov, ecran.clientHeight); }   /* 19/12 : attrapé pendant un rebond */
     }
     if (g.mode === "h") { if (ov) { if (animO) animO.stop(); animO = null; ov = 0; poseOv(); } const voulu = g.d0 + dx; d = borne(voulu); rendreD(); if (!d && !anim) bordAttente(voulu); g.voulu = voulu; }
@@ -932,13 +932,21 @@
     minuteur.push(setTimeout(() => { if (!aideVue) $("aide").style.opacity = 0; }, 6800));
   }
 
+  /* 19/12 nuit (Marie : « quand elle scrolle […] réécris en mode n'oublie pas, touche partout, tout se change ») :
+     après la visite, la 1re fois qu'elle fait défiler son site, la phrase revient en haut, 3 s, une seule fois */
+  let rappelA = false;
+  function rappel() { if (!rappelA) return; rappelA = false; const a = $("aide"); if (!a) return;
+    a.style.whiteSpace = "normal"; a.style.textAlign = "center"; a.style.width = "max-content"; a.style.maxWidth = "calc(100% - 40px)";
+    a.innerHTML = "N’oublie pas : touche partout,<br>tout se change"; a.style.opacity = 1;
+    setTimeout(() => { a.style.opacity = 0; }, 3200); }
+
   /* ---------- la visite de la 1re fois ---------- */
   const ETAPES = [
     { part: "photo", t: "Glisse pour changer de style", p: "Tout ton site change d’un coup. Ta photo reste.", geste: "glisse" },
     { part: "ecriture", t: "Ton écriture", p: "Touche le nom de ton salon pour changer d’écriture." },
     { part: "photo", t: "Ta photo", p: "Touche-la pour changer sa forme ou en mettre une autre." },
     { part: "couleur", t: "Ta couleur", p: "Touche le bouton pour changer de couleur." },
-    { part: "charms", t: "Tes charms", p: "Touche ce rond pour en poser. Avec 2 doigts, agrandis-les, rétrécis-les ou tourne-les." },
+    /* 19/12 nuit (Marie : « tes charms, t'as pas besoin de le mettre, elle va cliquer dessus quoi qu'il en soit ») : plus d'étape des charms */
     { part: "fond", t: "Ton fond", p: "Touche le fond, n’importe où, pour le changer." },
     /* 19/12 nuit (Marie : « qu'elle peut changer ses prestations, qu'elle peut tout changer en cliquant dessus […] n'hésite pas à cliquer de partout ») */
     { part: "tout", t: "Touche partout, tout se change", p: "Tes prestations, tes avis, tes horaires… Fais défiler ton site et touche ce que tu veux changer." }
@@ -1037,7 +1045,7 @@
       V.querySelector(".v-bas").innerHTML = '<b style="font-weight:500;color:#fff">' + (k + 1) + " sur " + etapes.length + "</b><br>" + (k === etapes.length - 1 ? "Touche pour commencer" : "Touche pour continuer");
       geste(e, r);
     }
-    function finir() { arreter(); V.classList.remove("on"); noteVue(); setTimeout(() => V.remove(), 380); }
+    function finir() { arreter(); V.classList.remove("on"); noteVue(); rappelA = true; setTimeout(() => V.remove(), 380); }
     V.addEventListener("click", ev => {
       if (ev.target.closest(".v-passer") || n >= etapes.length - 1) { finir(); return; }
       etape(n + 1);
