@@ -489,7 +489,7 @@
   $("rangee").addEventListener("pointerup", e => finP(e, false));
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  let ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
+  let ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", ongletVisite = "style", ongletAcces = "style", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
   /* 19/12 soir (idée de Marie, « Je garde ») : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets), pour toutes */
   const NOM_COULEUR = true; let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
@@ -586,12 +586,15 @@
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
     feuille.style.height = (part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos") ? `calc(${Math.round(Math.min(560, ecran.clientHeight * 0.6))}px + var(--sb))`
+      : (part === "visite" && ongletVisite === "etapes") || (part === "acces" && ongletAcces === "infos") ? `calc(${Math.round(Math.min(600, ecran.clientHeight * 0.7))}px + var(--sb))`
       : part === "salon" && ongletSalon === "adresse" ? `calc(420px + var(--sb))`
       : `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0) + (part === "real" ? -12 : part === "presta" ? 44 : 0)}px + var(--sb))`;
     feuille.dataset.part = part;
     r.className = "rangee";
     $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
     if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    if (part === "visite") $("fSeg").innerHTML = `<div class="seg${ongletVisite === "etapes" ? " droite" : ""}" role="tablist"><button class="${ongletVisite === "style" ? "on" : ""}" data-vi="style">Le style</button><button class="${ongletVisite === "etapes" ? "on" : ""}" data-vi="etapes">Tes étapes</button><i></i></div>`;
+    if (part === "acces") $("fSeg").innerHTML = `<div class="seg${ongletAcces === "infos" ? " droite" : ""}" role="tablist"><button class="${ongletAcces === "style" ? "on" : ""}" data-ac="style">Le style</button><button class="${ongletAcces === "infos" ? "on" : ""}" data-ac="infos">Tes infos</button><i></i></div>`;
     if (part === "salon") $("fSeg").innerHTML = `<div class="seg${ongletSalon === "adresse" ? " droite" : ""}" role="tablist"><button class="${ongletSalon === "photo" ? "on" : ""}" data-sa="photo">Ta photo</button><button class="${ongletSalon === "adresse" ? "on" : ""}" data-sa="adresse">Ton adresse</button><i></i></div>`;
     if (part === "presta") $("fSeg").innerHTML = `<div class="seg${ongletPresta === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletPresta === "style" ? "on" : ""}" data-pr="style">Tes prestations</button><button class="${ongletPresta === "photos" ? "on" : ""}" data-pr="photos">Tes photos</button><i></i></div>`;
     if (part === "real") $("fSeg").innerHTML = `<div class="seg${ongletReal === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletReal === "style" ? "on" : ""}" data-r="style">Tes réalisations</button><button class="${ongletReal === "photos" ? "on" : ""}" data-r="photos">Tes photos</button><i></i></div>`;
@@ -625,6 +628,17 @@
         h = `<div id="rpTab" class="pp">${grillePresta(C)}</div>`; }
       else if (part === "real" && ongletReal === "photos") { r.classList.add("texte"); $("fAide").textContent = "Touche la croix pour enlever une photo";
         h = `<div id="rpTab">${grilleReal(C)}</div>`; }
+      /* 19/12 nuit (Marie : « on met le 1, le 2, le 3… des trucs en plus si elle a besoin ») : des étapes toutes prêtes qu'elle allume, et la sienne */
+      else if (part === "visite" && ongletVisite === "etapes") { r.classList.add("texte"); $("fAide").textContent = "Les 3 premières restent ; allume celles que tu veux en plus";
+        const l = C.visitePlus ? C.visitePlus() : [], tous = ETAPES.concat(l.filter(x => !ETAPES.includes(x)));
+        h = `<div id="etTab" class="tab-defile">${tous.map(x => interr(x, l.includes(x), `data-et="${esc(x)}"`)).join("")}
+          <div class="et-ajout"><input id="etNouv" type="text" maxlength="110" autocomplete="off" placeholder="Écris ta propre étape" aria-label="Ta propre étape"><button type="button" id="etPlus">Ajouter</button></div></div>`;
+        fPlus = '<button class="btn-plein" id="okVisite">Enregistrer</button>'; }
+      /* 19/12 nuit (Marie : « on ou off pour chaque truc, genre pour le parking ») : chaque info s'allume, avec un texte proposé qu'elle peut changer */
+      else if (part === "acces" && ongletAcces === "infos") { r.classList.add("texte"); $("fAide").textContent = "Allume ce que tes clientes doivent savoir";
+        const o = C.acces ? C.acces() : { a: {} }, A = o.a || {};
+        h = `<div id="etTab" class="tab-defile">${INFOS_ACCES.map(([k, t, ex]) => `<div class="ac-l${A[k] ? " on" : ""}" data-k="${k}">${interr(t, !!A[k], `data-ack="${k}"`)}<input type="text" maxlength="120" autocomplete="off" data-acv="${k}" value="${esc(A[k] || "")}" placeholder="${esc(typeof ex === "function" ? ex(o.nom) : ex)}" aria-label="${esc(t)}"></div>`).join("")}</div>`;
+        fPlus = '<button class="btn-plein" id="okAcces">Enregistrer</button>'; }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
         if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
         h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
@@ -655,9 +669,9 @@
       else if (part === "fond") { r.classList.add("pg", "f8"); $("fSeg").innerHTML = barreFonds(C); $("fAide").textContent = ""; }   /* D328 : plus de « Ajouter des charms » ici (le rond Charms est toujours là) */
     } catch (e) { console.warn(e); }
     r.innerHTML = h;
-    if ((part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos")) { const t = $("rpTab"), sb = parseFloat(getComputedStyle(feuille).paddingBottom) || 0;
-      if (t) t.style.maxHeight = Math.max(160, feuille.getBoundingClientRect().bottom - t.getBoundingClientRect().top - 14) + "px"; }
     $("fPlus").innerHTML = fPlus;
+    { const t = r.querySelector(".tab-defile, #rpTab"); if (t) { const fp = $("fPlus"), bas = feuille.getBoundingClientRect().bottom - (fp.firstElementChild ? fp.offsetHeight + (parseFloat(getComputedStyle(feuille).paddingBottom) || 0) + 6 : 0);
+      t.style.maxHeight = Math.max(160, bas - t.getBoundingClientRect().top - 14) + "px"; } }
     /* D328 : Tes réalisations, en grand ou non */
     if (part === "real") { realBase = feuille.offsetHeight; if (realG) { feuille.classList.add("real-flex", "real-grand"); feuille.style.height = realHautG() + "px"; $("fAide").textContent = "Comment tes photos s'affichent"; realPhotos(); } }
     else { realG = false; feuille.classList.remove("real-flex", "real-grand"); }
@@ -690,6 +704,8 @@
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
     if (o && o.dataset.e && o.dataset.e !== ongletEcr) { ongletEcr = o.dataset.e; remplir("ecriture"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
+    if (o && o.dataset.vi && o.dataset.vi !== ongletVisite) { ongletVisite = o.dataset.vi; ouvrir("visite"); return; }
+    if (o && o.dataset.ac && o.dataset.ac !== ongletAcces) { ongletAcces = o.dataset.ac; ouvrir("acces"); return; }
     if (o && o.dataset.sa && o.dataset.sa !== ongletSalon) { ongletSalon = o.dataset.sa; ouvrir("salon"); return; }
     if (o && o.dataset.pr && o.dataset.pr !== ongletPresta) { ongletPresta = o.dataset.pr; ouvrir("presta"); return; }
     if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
@@ -797,12 +813,24 @@
       return; }
     if (e.target.closest("#rpPlus")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   function fermer(v) { allerQ(0, v); }
+  /* 19/12 nuit : Première visite et Comment venir */
+  const ETAPES = ["J’arrive 5 minutes en avance.", "Je viens les ongles propres, sans vernis.", "J’apporte une photo des ongles que je veux.", "Je préviens au moins 48 h avant si je ne peux pas venir.", "Je règle sur place, en carte ou en espèces."];
+  const INFOS_ACCES = [["garer", "Se garer", "Parking gratuit devant le salon."], ["etage", "Étage", "Rez-de-chaussée, porte de droite."], ["sonner", "Sonner", n => `Sonnez à « ${n || "mon nom"} ».`], ["repere", "Repère", "En face de la pharmacie."]];
+  const interr = (txt, on, att) => `<button type="button" class="adr-sw it-sw${on ? " on" : ""}" ${att} aria-pressed="${on ? "true" : "false"}"><span><b>${esc(txt)}</b></span><i></i></button>`;
+  function ajouteEtape() { const i = $("etNouv"), v = i && i.value.trim().replace(/\s+/g, " "); if (!v) return; const t = $("etTab");
+    const deja = [...t.querySelectorAll("[data-et]")].find(b => b.dataset.et === v);
+    if (deja) { deja.classList.add("on"); deja.setAttribute("aria-pressed", "true"); }
+    else t.querySelector(".et-ajout").insertAdjacentHTML("beforebegin", interr(v, true, `data-et="${esc(v)}"`));
+    i.value = ""; }
   /* 19/12 nuit : son adresse (la même recherche gratuite de l'État que la création du site) */
   const GEO = "https://data.geopf.fr/geocodage/search?index=address&autocomplete=1&limit=5&q=";
   const enAdr = f => { const p = f.properties || {}, c = (f.geometry || {}).coordinates || []; return { rue: p.name || "", cp: p.postcode || "", ville: p.city || "", pos: c.length > 1 ? { latitude: +c[1], longitude: +c[0] } : null }; };
   const chercheAdr = async (q, n) => { if (q.trim().length < 4) return []; try { const r = await fetch(GEO.replace("limit=5", "limit=" + (n || 5)) + encodeURIComponent(q.trim())); const j = await r.json(); return (j.features || []).map(enAdr).filter(a => a.rue && a.ville); } catch (e) { return []; } };
   $("rangee").addEventListener("click", e => {   /* dans la fenêtre (pas dans le bas) : l'interrupteur et la liste des adresses */
     if (e.target.closest("#adrCache")) { e.stopPropagation(); const b = $("adrCache"), on = !b.classList.contains("on"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); return; }
+    const it = e.target.closest(".it-sw"); if (it) { e.stopPropagation(); const on = !it.classList.contains("on"); it.classList.toggle("on", on); it.setAttribute("aria-pressed", on);
+      const l = it.closest(".ac-l"); if (l) { l.classList.toggle("on", on); const i = l.querySelector("input"); if (on && i) { if (!i.value.trim()) i.value = i.placeholder; } } return; }
+    if (e.target.closest("#etPlus")) { e.stopPropagation(); ajouteEtape(); return; }
     const sg = e.target.closest("#adrSug button"); if (sg) { e.stopPropagation(); adrChoix = JSON.parse(sg.dataset.o); $("adrRue").value = sg.textContent; $("adrSug").innerHTML = ""; } }, true);
   feuille.addEventListener("input", e => { if (e.target.id !== "adrRue") return; adrChoix = null; clearTimeout(tAdr); const q = e.target.value;
     tAdr = setTimeout(async () => { const l = await chercheAdr(q), s = $("adrSug"); if (!s || $("adrRue").value !== q) return;
@@ -955,6 +983,13 @@
       bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#okAdr")) { okAdresse(); return; }
+    if (e.target.closest("#okVisite")) { const C = API(cur); if (!C) return; const ni = $("etNouv"); if (ni && ni.value.trim()) ajouteEtape();
+      const l = [...feuille.querySelectorAll("[data-et].on")].map(b => b.dataset.et); C.metVisitePlus(l); ailleurs(X => X.metVisitePlus && X.metVisitePlus(l), 400);
+      change = true; retouche(); bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
+    if (e.target.closest("#okAcces")) { const C = API(cur); if (!C) return; const o = C.acces(), A = Object.assign({}, o.a || {});
+      INFOS_ACCES.forEach(([k]) => { const b = feuille.querySelector(`[data-ack="${k}"]`), v = (feuille.querySelector(`[data-acv="${k}"]`) || {}).value || ""; if (b && b.classList.contains("on") && v.trim()) A[k] = v.trim(); else delete A[k]; });
+      C.metAcces(A); ailleurs(X => X.metAcces && X.metAcces(A), 400); change = true; retouche();
+      bulle(Object.keys(A).length ? "C'est enregistré" : "Comment venir est caché"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoSalon")) { quoiPhoto = "salon"; $("fichier").multiple = false; $("fichier").click(); return; }
     if (e.target.closest("#ajoutReal")) { quoiPhoto = "real"; $("fichier").multiple = true; $("fichier").click(); } });
   $("fichier").addEventListener("change", async e => {

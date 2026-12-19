@@ -209,3 +209,4 @@
 .ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-n small{color:#8A7D80!important}
 .ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-sv{color:#fff!important}
 .ecran.ecrin .e-presta .tir-h.e-sph{padding-left:20px!important}   /* 19/12 nuit : une famille sans photo (elle l'a enlevée) */
+.ecran.ecrin .e-visite li:nth-child(n+4){margin-left:28px!important}   /* 19/12 nuit : ses étapes en plus restent alignées sur la 3e */

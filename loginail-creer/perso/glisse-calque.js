@@ -328,6 +328,11 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
           T.gps=r3(la+m*Math.cos(an)/111320)+","+r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}}
       D=DPLEIN})()`);
     await garde(() => resteSur("e-salon", () => redessine())); return 1; };
+  /* 19/12 nuit : Première visite (ses étapes en plus) et Comment venir (ses infos, chacune allumée ou non) */
+  C.visitePlus = () => { try { return JSON.parse(evalW("JSON.stringify((BR.visite&&Array.isArray(BR.visite.plus))?BR.visite.plus:[])") || "[]"); } catch (e) { return []; } };
+  C.metVisitePlus = async l => { evalW(`(()=>{BR.visite=Object.assign({},BR.visite||{},{plus:${JSON.stringify(l)}})})()`); await garde(() => resteSur("e-visite", () => redessine())); return 1; };
+  C.acces = () => { try { return JSON.parse(evalW("JSON.stringify({a:BR.acces||{},nom:BR.nom||''})") || "{}"); } catch (e) { return { a: {}, nom: "" }; } };
+  C.metAcces = async a => { evalW(`(()=>{BR.acces=${JSON.stringify(a)}})()`); await garde(() => resteSur("e-horaires", () => redessine())); return 1; };
   C.photosReal = () => { try { return JSON.parse(evalW("JSON.stringify((BR.photos||[]).map((p,i)=>({i,url:p&&p.url})).filter(x=>x.url&&x.i!==(BR.principale||0)&&x.i!==BR.salon))") || "[]"); } catch (e) { return []; } };
   C.enlevePhoto = async i => { const ok = evalW(`(()=>{const i=${+i},p=(BR.photos||[])[i];if(!p||i===(BR.principale||0)||i===BR.salon)return 0;window.__photoEnlevee={i,p,pr:BR.principale,sa:BR.salon};BR.photos.splice(i,1);if(BR.principale>i)BR.principale--;if(BR.salon!=null&&BR.salon>i)BR.salon--;return 1})()`);
     if (ok) await redessinePhotos(); return !!ok; };
