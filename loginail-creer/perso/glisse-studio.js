@@ -472,7 +472,17 @@
     /* la page change dès qu'on la pousse un peu (un cinquième de la largeur) ou d'un petit coup rapide ; jamais plus d'une page */
     const W = largP(), v = annule ? 0 : g0.suivi.vitesse()[0], depart = Math.round(-g0.p0 / W), bouge = px + depart * W;
     let sens = 0; if (Math.abs(v) > 250) sens = v < 0 ? 1 : -1; else if (Math.abs(bouge) > W * 0.2) sens = bouge < 0 ? 1 : -1;
+    if (sens && (depart + sens < 0 || depart + sens > pages() - 1) && ongletVoisin(sens)) return;
     allerP(depart + sens, v);
+  };
+  /* 19/12 nuit (Marie : « dans Forme, si on reswipe, il faut que ça aille dans Effets ; dans Effets, si on reswipe à gauche, ça va dans Forme. Pareil pour les autres ») :
+     au bout des pages, glisser encore = l'onglet d'à côté (Écriture | Couleur, Forme | Effets, Par thème | Par couleur…) */
+  function ongletVoisin(sens) { const sg = feuille.querySelector(".seg"); if (!sg) return false;
+    const bs = [...sg.querySelectorAll(":scope > button")], i = bs.findIndex(b => b.classList.contains("on")), b = bs[i + sens]; if (i < 0 || !b) return false;
+    b.click(); const r = $("rangee");
+    if (sens < 0 && r.classList.contains("pg")) { const n = pages(); if (n > 1) { if (animP) { animP.stop(); animP = null; } allerP(n - 1, null); if (edition === "ecriture") montreAa(r.querySelectorAll(".page")[pk]); } }
+    if (!moinsAnim) r.animate([{ transform: `translateX(${sens * 44}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+    return true;
   };
   $("rangee").addEventListener("pointerup", e => finP(e, false));
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
@@ -583,7 +593,8 @@
     let h = "", fPlus = "";
     try {
       if (part === "ecriture" && NOM_COULEUR && ongletEcr === "couleur") { r.classList.add("pg"); const h0 = C.nomLibre().toLowerCase(), d0 = C.nomDefaut();
-        h = enPages([choix(!h0, "", ["v-coul v-nomauto", `<span style="color:${esc(d0)}">Aa</span>`])].concat(C.nomCouleurs().map(hx => choix(hx === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`]))), 8); }
+        /* 19/12 nuit (Marie : « exactement comme l'écriture, sauf que les ronds, ça soit des carrés » ; les points des pages à la même hauteur) */
+        h = enPages([choix(!h0, "", ["v-ecr v-nomauto", `<span style="color:${esc(d0)}">Aa</span>`], "D'origine")].concat(C.nomCouleurs().map(hx => choix(hx === h0, hx, ["v-ecr v-carre", "", ` style="background:${esc(hx)}"`], "\u00a0"))), 8); }
       else if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
         aaApres = performance.now() + 700;
         h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
