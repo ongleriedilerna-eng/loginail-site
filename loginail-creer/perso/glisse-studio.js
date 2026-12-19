@@ -926,6 +926,7 @@
   /* ---------- départ ---------- */
   window.__etat = () => ({ d, ov, attente: !!attenteG, selCh: !!selCh, anim: !!anim || !!animV || !!animO,g: g ? g.mode : null, gch: g ? !!g.ch : null, gl: g ? !!g.tLong : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
   window.__glisse = { styles, API, get cur() { return cur; }, get next() { return next; }, get prev() { return prev; } };
+  window.__glisse.retouche = () => { change = true; };   /* 19/12 : perso/glisse-photo.js (placer sa photo) compte comme un changement */
   $("points").innerHTML = styles.map(() => "<i></i>").join("");
   envoie({ loginail: "croix", vue: false });   /* l'appli cache son propre « ‹ » : le nôtre est en haut à gauche */
   couches(); rendreD(); rendreQ();
