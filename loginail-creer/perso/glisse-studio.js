@@ -471,6 +471,8 @@
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   let ongletPhoto = "forme", ongletMoi = "texte", charmsListe = [], charmsVus = 0;
+  /* 19/12 soir (idée de Marie) : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets) ; à l'essai avec ?nomcouleur */
+  const NOM_COULEUR = /[?&]nomcouleur(=|&|$)/.test(location.search); let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
   /* la forme de sa photo : SA photo découpée, comme le studio d'avant */
   function vignetteForme(k, PH) { const FP = window.FORMES_PHOTO, CE = window.CENT_ENTETES;
@@ -564,14 +566,18 @@
   function remplir(part) {
     const C = API(cur), r = $("rangee"); if (!C) return;
     $("fTitre").textContent = TITRES[part]; $("fAide").textContent = AIDES[part];
-    feuille.style.height = `calc(${HAUTEURS[part] || 296}px + var(--sb))`;
+    feuille.style.height = `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0)}px + var(--sb))`;
     feuille.dataset.part = part;
     r.className = "rangee";
     $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
     if (part === "photo") $("fSeg").firstChild.classList.toggle("droite", ongletPhoto === "effets");
+    if (part === "ecriture" && NOM_COULEUR) { $("fSeg").innerHTML = `<div class="seg${ongletEcr === "couleur" ? " droite" : ""}" role="tablist"><button class="${ongletEcr === "ecriture" ? "on" : ""}" data-e="ecriture">Écriture</button><button class="${ongletEcr === "couleur" ? "on" : ""}" data-e="couleur">Couleur</button><i></i></div>`;
+      if (ongletEcr === "couleur") $("fAide").textContent = "Les premières vont avec ton site"; }
     let h = "", fPlus = "";
     try {
-      if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
+      if (part === "ecriture" && NOM_COULEUR && ongletEcr === "couleur") { r.classList.add("pg"); const h0 = C.nomLibre().toLowerCase(), d0 = C.nomDefaut();
+        h = enPages([choix(!h0, "", ["v-coul v-nomauto", `<span style="color:${esc(d0)}">Aa</span>`])].concat(C.nomCouleurs().map(hx => choix(hx === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`]))), 8); }
+      else if (part === "ecriture") { r.classList.add("pg"); const cur0 = (C.capture() || {}).p;
         aaApres = performance.now() + 700;
         h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
@@ -625,7 +631,7 @@
     points();
     if (s && r.classList.contains("pg")) allerP([...r.querySelectorAll(".page")].indexOf(s.closest(".page")), null);
     else if (s && part === "fond") montrer(r, s);
-    if (part === "ecriture") reveleAa(r);   /* 19/12 soir : après allerP, pour connaître la page vue */
+    if (part === "ecriture" && !(NOM_COULEUR && ongletEcr === "couleur")) reveleAa(r);   /* 19/12 soir : après allerP, pour connaître la page vue */
   }
   const clicSeg = e => {
     const th = e.target.closest("#themes .pas"); if (th) { if (th.dataset.c != null) { if (+th.dataset.c === coulCh) return; coulCh = +th.dataset.c; }
@@ -642,6 +648,7 @@
       if (ongletCh === "theme" && catCh === "poses" && !C.poses().length) catCh = "tous";
       $("fSeg").innerHTML = ongletsCharms(C); remplirCharms(C); const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
+    if (o && o.dataset.e && o.dataset.e !== ongletEcr) { ongletEcr = o.dataset.e; remplir("ecriture"); rendreQ(); return; }
     if (o && o.dataset.m && o.dataset.m !== ongletMoi) { ongletMoi = o.dataset.m; remplir("moi"); rendreQ(); return; }
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
   };
@@ -815,7 +822,8 @@
   $("rangee").addEventListener("click", e => {
     const b = e.target.closest(".choix"); if (!b) return;
     const v = b.dataset.v, C = API(cur); if (!C) return; change = true;
-    if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
+    if (edition === "ecriture" && NOM_COULEUR && ongletEcr === "couleur") { C.nomCouleur(v); marquer(v); retouche(); }
+    else if (edition === "ecriture") { C.police(v); marquer(v); retouche(); }
     else if (edition === "fond") { C.fond(v); marquer(v); retouche(); }
     else if (edition === "couleur") { C.couleur(v); marquer(v); retouche(); }
     /* 15/12 nuit (Marie : « quand on clique sur arche, en grand, carré… ça met grave du temps ») : le choix se pose d'abord sur SON site,

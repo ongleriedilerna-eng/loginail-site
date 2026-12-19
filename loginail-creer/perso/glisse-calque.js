@@ -326,6 +326,18 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   /* 16/12 soir (Marie : « par rapport à toutes les couleurs qu'il y a dans le salon ») : les couleurs de SON site (carte-cadeau-site.js), la 1re = celle de la carte sans choix */
   C.cadeauCouleurs = () => { try { return (P.W.LGN_CADEAU && P.W.LGN_CADEAU.palette()) || []; } catch (e) { return []; } };
 
+  /* 19/12 soir (idée de Marie : « Ton écriture » = écriture ET couleur) : la couleur de son nom ; "" = celle de son site */
+  C.nomLibre = () => (P.libre && P.libre.nm) || "";
+  C.nomCouleur = h => { if (!P.libre.nm) C._nomDefaut = C.nomDefaut(); if (h) P.couleurLibre("nm", h); else P.effaceLibre("nm"); };
+  C.nomDefaut = () => { try { const D = P.D, n = D.querySelector(".ecran .hent h1, .ecran .hf-nom, .ecran h1"); if (!n) return "#1E1C1B";
+      if (!P.libre.nm) return (C._nomDefaut = P.W.getComputedStyle(n).color); } catch (e) {} return C._nomDefaut || "#1E1C1B"; };
+  C.nomCouleurs = () => { const l = [];
+    const ajoute = h => { h = String(h || "").toLowerCase(); if (/^#[0-9a-f]{6}$/.test(h) && !l.includes(h)) l.push(h); };
+    try { C.cadeauCouleurs().forEach(ajoute); } catch (e) {}
+    try { C.vingt().slice(0, 6).forEach(x => ajoute(x[2])); } catch (e) {}   /* les couleurs de son site d'abord */
+    ["#1e1c1b", "#ffffff", "#5a3a2e", "#7a1f2b", "#c9a24b", "#d9467a", "#e8a0b4", "#b9a7d6", "#2e3a5c", "#6f8a6a", "#c8643c", "#a3a3a3"].forEach(ajoute);
+    return l.slice(0, 15); };
+
   /* ---- 20 couleurs (les leurs d'abord), en hexadécimal pour la carte cadeau ---- */
   const hex = s => { const x = rgb(s); return "#" + x.map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join(""); };
   C.vingt = () => { const l = C.couleurs().map(x => x[0]); P.vifs().forEach(v => { if (v[0] !== "blancb" && v[1] && !l.includes(v[0]) && l.length < 20) l.push(v[0]); });
