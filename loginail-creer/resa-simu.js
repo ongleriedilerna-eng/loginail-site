@@ -44,6 +44,13 @@
   const estPlus = p => !!(K && K.estPlus && K.estPlus(p));
   /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
   const vis = p => !!p && p.cachee !== true;
+  /* 20/12 (Marie, D356) : « Par taille ». Chaque taille est une VRAIE prestation de la liste (tailleDe = le nom de la prestation, taille = « M »),
+     avec son prix et sa durée : le serveur la vérifie comme les autres (sql/31). Les listes n'en montrent jamais ; la prestation touchée
+     ouvre « Quelle longueur ? » (étape 1.2), puis la taille choisie est réservée comme une prestation normale. */
+  const enfant = p => !!(p && p.tailleDe);
+  const tailles = i => { const m = BR.prestations[i]; if (!m || enfant(m)) return [];
+    const ordre = Array.isArray(m.tailles) ? m.tailles.map(t => t && t.n) : [], o = p => { const k = ordre.indexOf(p.taille); return k < 0 ? 99 : k; };
+    return BR.prestations.map((p, k) => [p, k]).filter(([p]) => enfant(p) && vis(p) && p.tailleDe === m.nom).sort((a, b) => o(a[0]) - o(b[0]) || a[1] - b[1]).map(([, k]) => k); };
   /* 20/12 (Marie : « dans "Votre prestation", mets en premier les prestations que la prothésiste fait le plus ») : l'appli de la pro range
      dans le site l'ORDRE de ses prestations les plus faites ces 3 derniers mois (BR.populaires : des noms, jamais de chiffres) ;
      « Votre prestation » et « Une option avec ça ? » suivent cet ordre ; une prestation pas encore demandée garde sa place de la liste, après. */
@@ -519,10 +526,18 @@
     const pas = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
     if (etape === 1) rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Votre prestation</h2>` +
       (preplus != null && BR.prestations[preplus] ? `<p class="avec">Avec « ${esc(BR.prestations[preplus].nom)} » : choisissez d’abord votre prestation.</p>` : "") +
-      parPop(BR.prestations.map((p, i) => i)).map(i => { const p = BR.prestations[i]; return !vis(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`; }).join("");
+      parPop(BR.prestations.map((p, i) => i)).map(i => { const p = BR.prestations[i]; return !vis(p) || enfant(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`; }).join("");
     /* 23/11 (D109) : « Et avec ça ? » : les 4 premiers petits plus de sa liste, « Voir les X autres », le total collé en bas */
     /* 20/12 (Marie : « en carré comme ça j'ai peur que les options y en ai trop ») : des LIGNES (nom, prix, rond coché) au lieu des cases sur 2 colonnes,
        les 4 plus demandées d'abord (parPop), « Voir les X autres » ; dès 9 options, une recherche dans la liste ouverte. Maquette : tel/options-2012.html */
+    /* 20/12 (D356) : « Quelle longueur ? » : une ligne par taille (comme les options), une seule, obligatoire */
+    if (etape === 1.2) { const m = BR.prestations[R.tl] || {}, L = tailles(R.tl);
+      if (R.tk == null && L.includes(R.i)) R.tk = R.i;
+      rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Quelle longueur ?</h2><p class="avec">Pour votre ${esc(m.nom)}</p>
+        <div class="ac tl-l">${L.map(k => { const p = BR.prestations[k];
+          return `<button type="button" class="ac-c" data-tlc="${k}" aria-pressed="false"><span class="ac-nm">${esc(p.taille || p.nom)}</span><small>${esc(K.meta(p))}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("")}</div>
+        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-tlok>CONTINUER</button></div>`;
+      majTaille(); rf.scrollTop = 0; return; }
     if (etape === 1.5) { const I = parPop(BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i]))), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
         <div class="ac${ouvert ? " tout" : ""}">${I.length > 8 ? `<input class="ac-q" type="search" placeholder="Chercher : chrome, strass…" aria-label="Chercher une option" autocomplete="off" enterkeyhint="search">` : ""}${I.map((i, k) => { const p = BR.prestations[i];
@@ -629,6 +644,12 @@
     montePlan();
   }
   const montant = n => `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
+  function majTaille() {
+    rf.querySelectorAll(".ac-c[data-tlc]").forEach(b => { const on = +b.dataset.tlc === R.tk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const p = BR.prestations[R.tk], tot = rf.querySelector(".ac-tot"), ok = rf.querySelector("[data-tlok]");
+    if (tot) tot.innerHTML = p ? `<span>${esc(duree(+p.duree || 60))} · ${esc(p.nom)}</span><b>${esc(K.prix(p))}</b>` : `<span>Touchez votre longueur</span>`;
+    if (ok) ok.disabled = !p;
+  }
   function majPlus() {
     rf.querySelectorAll(".ac-c[data-ac]").forEach(b => { const i = +b.dataset.ac, p = BR.prestations[i], on = i in R.plus, n = R.plus[i] || 1;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
@@ -705,6 +726,7 @@
     preplus = null;
     if (i >= 0 && !vis(BR.prestations[i])) { /* cachée : on ne l'ouvre pas */ }
     else if (i >= 0 && estPlus(BR.prestations[i]) && aBase()) { R = {}; preplus = i; jourChoisi = null; etape = 1; }   /* un petit plus touché : d'abord la prestation */
+    else if (i >= 0 && tailles(i).length) { R = { tl: i, direct: true }; jourChoisi = null; etape = 1.2; }   /* D356 : d'abord sa longueur */
     else if (i >= 0) { choisir(BR.prestations[i], i); R.direct = true; jourChoisi = null; apresPresta(); }
     else if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; }   /* « Réserver » tout court : elle n'a rien choisi */
     await Promise.all([chargeOcc(), relisMois(), REEL ? lireCarte() : null]);
@@ -755,6 +777,9 @@
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "trop" ? "Trop d’essais. Appelez le salon." : m === "recommencer" ? "Touchez encore une fois pour recommencer." : "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; });
       return; }
     if (t.hasAttribute("data-ret")) {
+      /* D356 : depuis « Quelle longueur ? », retour à la liste (ou au site) ; depuis les options ou le jour, retour à la longueur (gardée) */
+      if (etape === 1.2) { const d = R.direct; R = {}; etape = 1; jourChoisi = null; return d ? ferme() : dessine(); }
+      if (R.tl != null && (etape === 1.5 || (etape === 2 && !R.offre))) { etape = 1.2; return dessine(); }
       if (etape === 2 && R.offre) { etape = 1.5; return dessine(); }   /* ses petits plus sont gardés */
       if (R.direct && (etape === 2 || etape === 1.5)) { R = {}; etape = 1; jourChoisi = null; return ferme(); }   /* retour = le site, là où elle a touché */
       if (etape === 1.5) { etape = 1; return dessine(); }
@@ -768,6 +793,9 @@
       calcule(); return majPlus(); }
     if (t.hasAttribute("data-acv")) { rf.querySelector(".ac").classList.add("tout"); return; }
     if (t.hasAttribute("data-acok")) { jourChoisi = null; etape = 2; return dessine(); }
+    if (t.dataset.tlc != null) { R.tk = +t.dataset.tlc; return majTaille(); }
+    if (t.hasAttribute("data-tlok")) { const k = R.tk, p = BR.prestations[k]; if (!p || !tailles(R.tl).includes(k)) return;
+      const tl = R.tl, d = R.direct; choisir(p, k); R.tl = tl; R.tk = k; if (d) R.direct = true; jourChoisi = null; apresPresta(); return dessine(); }
     /* 18/11 · liste d'attente */
     if (t.hasAttribute("data-att")) { att = 1; return dessine(); }
     if (t.hasAttribute("data-tout")) { if (place) place.tout = true; return dessine(); }
@@ -783,6 +811,7 @@
           t.disabled = false; t.textContent = "ME PRÉVENIR";
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : /^(trop|plein)$/.test(m) ? "La liste d’attente est pleine pour l’instant. Appelez le salon." : "Ça n’a pas marché. Réessayez, ou appelez le salon."; });
       return; }
+    if (t.dataset.p && vis(BR.prestations[+t.dataset.p]) && tailles(+t.dataset.p).length) { R = { tl: +t.dataset.p }; jourChoisi = null; etape = 1.2; return dessine(); }
     if (t.dataset.p && vis(BR.prestations[+t.dataset.p])) { const p = BR.prestations[+t.dataset.p]; choisir(p, +t.dataset.p); jourChoisi = null; apresPresta(); return dessine(); }
     /* 17/12 (D327) : les prochaines places */
     if (t.dataset.pt) { const d = window.LOGI_PLACES.deCle(t.dataset.pk); jourChoisi = jourDe(d); moisV = moisDe(d); return prendHeure(+t.dataset.pt); }
