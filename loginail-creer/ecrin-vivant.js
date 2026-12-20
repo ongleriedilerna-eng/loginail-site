@@ -116,9 +116,18 @@
       teinte();
       const hent = DF.querySelector(".hent,[data-s='accueil']"), hor = ecran.querySelector(".e-horaires");
       let at = false; const maj = () => { at = false; const top = DF.getBoundingClientRect().top, h = DF.clientHeight;
-        const passe = hent ? hent.getBoundingClientRect().bottom - top < 60 : DF.scrollTop > 500, auxH = hor && hor.getBoundingClientRect().top - top < h * .75 && hor.getBoundingClientRect().bottom - top > 0;
+        /* 20/12 (Marie : « peu importe l'écran, dans Safari la cliente doit TOUJOURS voir Réserver un créneau » ; la note Google
+           ajoutée en haut poussait le bouton du haut sous l'écran) : la pilule s'affiche dès que le bouton du haut n'est pas
+           entièrement visible (sous l'écran au départ, ou déjà passé), sur tous les téléphones et toutes les en-têtes. */
+        const vu = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top - top >= 0 && r.bottom - top <= h - 4; };
+        /* … et elle ne se cache aux Horaires que si LEUR bouton Réserver est vraiment à l'écran (avant : dès que le bas des horaires
+           dépassait, la pilule disparaissait aussi en bas de page, Instagram, mentions légales, sans aucun bouton visible) */
+        const passe = !vu(btn), auxH = hor ? [...hor.querySelectorAll("[data-res]")].some(vu) : false;
         const on = passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on"); if (on && !p.classList.contains("x-on")) teinte(); p.classList.toggle("x-on", on); };
-      DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj(); }
+      DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj();
+      /* l'en-tête arrive en glissant et les écritures/photos finissent de charger : on revérifie un peu après, et quand l'écran change de taille
+         (barre de Safari qui se replie, téléphone tourné) */
+      [400, 1200, 2500].forEach(t => setTimeout(maj, t)); addEventListener("resize", () => requestAnimationFrame(maj), sig); }
   }
   /* 16/12 (Marie : « l'écriture des titres est coupée » ; « quand on change l'écriture, féminine, feutre, rétro, il faut que ça change le reste ») :
      les grands titres (Mes prestations, Mes réalisations, Avis Google…) prennent TOUJOURS l'écriture du nom, même quand on la change dans
