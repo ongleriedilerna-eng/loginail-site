@@ -498,7 +498,7 @@
   $("rangee").addEventListener("pointerup", e => finP(e, false));
   $("rangee").addEventListener("pointercancel", e => finP(e, true));
   $("rangee").addEventListener("click", e => { if (performance.now() - glisseP < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  let ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", ongletVisite = "style", ongletAcces = "style", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
+  let ongletAvis = "style", ongletPhoto = "forme", ongletMoi = "texte", ongletReal = "style", ongletPresta = "style", ongletSalon = "photo", ongletVisite = "style", ongletAcces = "style", adrChoix = null, tAdr = 0, charmsListe = [], charmsVus = 0;
   /* 19/12 soir (idée de Marie, « Je garde ») : « Ton écriture » en deux onglets, Écriture | Couleur (comme Forme | Effets), pour toutes */
   const NOM_COULEUR = true; let ongletEcr = "ecriture";
   const effetVis = (k, ic) => { const EB = window.EMOJI_BIJOUX; let x = ""; try { x = EB && EB.ic(k, ic); } catch (e) {} return x || `<span style="font-size:30px">${ic}</span>`; };
@@ -511,11 +511,12 @@
   const DESSINS = {
     photos: '<b style="left:10%;right:10%;top:12%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:40%;height:22%;border-radius:5px"></b><b style="left:10%;right:10%;top:68%;height:22%;border-radius:5px"></b>',
     couleur: '<b style="left:8%;right:8%;top:8%;height:84%;border-radius:8px;opacity:.45"></b><b style="left:16%;right:16%;top:18%;height:16%;border-radius:4px;background:#fff"></b><b style="left:16%;right:16%;top:42%;height:16%;border-radius:4px;background:#fff"></b><b style="left:16%;right:16%;top:66%;height:16%;border-radius:4px;background:#fff"></b><b style="right:20%;width:14%;top:22%;height:8%;border-radius:4px"></b><b style="right:20%;width:14%;top:46%;height:8%;border-radius:4px"></b><b style="right:20%;width:14%;top:70%;height:8%;border-radius:4px"></b>',
-    duree: '<b style="left:8%;right:8%;top:8%;height:84%;border-radius:8px;opacity:.45"></b><b style="left:16%;right:16%;top:16%;height:20%;border-radius:4px;background:#fff"></b><b style="left:16%;right:16%;top:40%;height:20%;border-radius:4px;background:#fff"></b><b style="left:16%;right:16%;top:64%;height:20%;border-radius:4px;background:#fff"></b><b style="left:22%;width:34%;top:28%;height:3px;border-radius:2px"></b><b style="left:22%;width:18%;top:52%;height:3px;border-radius:2px"></b><b style="left:22%;width:26%;top:76%;height:3px;border-radius:2px"></b>',
+    /* 20/12 (D351) : Les familles qui s'ouvrent : 3 bandes, la 2e ouverte (2 lignes blanches) */
+    familles: '<b style="left:8%;right:8%;top:8%;height:16%;border-radius:6px;opacity:.45"></b><b style="right:12%;width:10%;top:12%;height:8%;border-radius:50%;background:#fff"></b><b style="left:8%;right:8%;top:28%;height:42%;border-radius:6px;opacity:.3"></b><b style="left:14%;right:14%;top:44%;height:10%;border-radius:3px;background:#fff"></b><b style="left:14%;right:14%;top:57%;height:10%;border-radius:3px;background:#fff"></b><b style="left:8%;right:8%;top:74%;height:16%;border-radius:6px;opacity:.6"></b><b style="right:12%;width:10%;top:78%;height:8%;border-radius:50%;background:#fff"></b>',
     carrousel: '<b style="left:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b><b style="left:24%;width:52%;top:16%;height:68%;border-radius:7px"></b><b style="right:-14%;width:30%;top:24%;height:52%;border-radius:6px;opacity:.6"></b>',
     mur: '<b style="left:-6%;width:20%;top:14%;height:34%;border-radius:4px"></b><b style="left:18%;width:20%;top:14%;height:34%;border-radius:4px"></b><b style="left:42%;width:20%;top:14%;height:34%;border-radius:4px"></b><b style="left:66%;width:20%;top:14%;height:34%;border-radius:4px"></b><b style="left:90%;width:20%;top:14%;height:34%;border-radius:4px"></b><b style="left:-16%;width:20%;top:54%;height:34%;border-radius:4px"></b><b style="left:8%;width:20%;top:54%;height:34%;border-radius:4px"></b><b style="left:32%;width:20%;top:54%;height:34%;border-radius:4px"></b><b style="left:56%;width:20%;top:54%;height:34%;border-radius:4px"></b><b style="left:80%;width:20%;top:54%;height:34%;border-radius:4px"></b>',
     stories: '<b style="left:14%;right:14%;top:8%;height:84%;border-radius:8px"></b><b style="left:20%;width:18%;top:13%;height:2px;background:#fff"></b><b style="left:41%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b><b style="left:62%;width:18%;top:13%;height:2px;background:#fff;opacity:.6"></b>' };
-  const NOMS_DESIGNS = { presta: [["photos", "Avec photos"], ["couleur", "Le menu en couleur"], ["duree", "La durée en barre"]], real: [["carrousel", "Le carrousel"], ["mur", "Le mur"], ["stories", "Les stories"]] };
+  const NOMS_DESIGNS = { presta: [["photos", "Avec photos"], ["couleur", "Le menu en couleur"], ["familles", "Les familles"]], real: [["carrousel", "Le carrousel"], ["mur", "Le mur"], ["stories", "Les stories"]] };
   /* 15/12 nuit (Marie : « on peut le faire pour tout […] on lui en proposera 3 à chaque fois ») : 6 parties de plus, 3 looks chacune (le 1er = son site d'aujourd'hui) */
   const TROIS = {"carte": [["carte", "La carte"], ["sans", "Sans fond"], ["cadre", "Le cadre"]], "avis": [["defile", "Le défilé"], ["pile", "La pile"], ["eventail", "L’éventail"]], "visite": [["cartes", "Les cases"], ["frise", "Côte à côte"], ["nus", "Sans cases"]], "horaires": [["bulles", "Les bulles"], ["couleurs", "Les couleurs"], ["blocs", "Les blocs"]], "acces": [["cartes", "Les bandes"], ["carres", "Les carrés"], ["sans", "Sans fond"]], "insta": [["defile", "Le défilé"], ["grille", "La grille"], ["profil", "Le profil"]]};
   Object.assign(NOMS_DESIGNS, TROIS);
@@ -598,7 +599,7 @@
     feuille.style.height = (part === "real" && ongletReal === "photos") || (part === "presta" && ongletPresta === "photos") ? `calc(${Math.round(Math.min(560, ecran.clientHeight * 0.6))}px + var(--sb))`
       : (part === "visite" && ongletVisite === "etapes") || (part === "acces" && ongletAcces === "infos") ? `calc(${Math.round(Math.min(600, ecran.clientHeight * 0.7))}px + var(--sb))`
       : part === "salon" && ongletSalon === "adresse" ? `calc(420px + var(--sb))`
-      : `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0) + (part === "real" ? -12 : part === "presta" ? 44 : 0)}px + var(--sb))`;
+      : `calc(${(HAUTEURS[part] || 296) + (part === "ecriture" && NOM_COULEUR ? 44 : 0) + (part === "real" ? -12 : part === "presta" || part === "avis" ? 44 : 0)}px + var(--sb))`;
     feuille.dataset.part = part;
     r.className = "rangee";
     $("fSeg").innerHTML = part === "photo" ? `<div class="seg" role="tablist"><button class="${ongletPhoto === "forme" ? "on" : ""}" data-o="forme">Forme</button><button class="${ongletPhoto === "effets" ? "on" : ""}" data-o="effets">Effets</button><i></i></div>` : "";
@@ -606,6 +607,8 @@
     if (part === "visite") $("fSeg").innerHTML = `<div class="seg${ongletVisite === "etapes" ? " droite" : ""}" role="tablist"><button class="${ongletVisite === "style" ? "on" : ""}" data-vi="style">Le style</button><button class="${ongletVisite === "etapes" ? "on" : ""}" data-vi="etapes">Tes étapes</button><i></i></div>`;
     if (part === "acces") $("fSeg").innerHTML = `<div class="seg${ongletAcces === "infos" ? " droite" : ""}" role="tablist"><button class="${ongletAcces === "style" ? "on" : ""}" data-ac="style">Le style</button><button class="${ongletAcces === "infos" ? "on" : ""}" data-ac="infos">Tes infos</button><i></i></div>`;
     if (part === "salon") $("fSeg").innerHTML = `<div class="seg${ongletSalon === "adresse" ? " droite" : ""}" role="tablist"><button class="${ongletSalon === "photo" ? "on" : ""}" data-sa="photo">Ta photo</button><button class="${ongletSalon === "adresse" ? "on" : ""}" data-sa="adresse">Ton adresse</button><i></i></div>`;
+    /* 20/12 (D350, Marie : « pour l'avis Google, c'est bon ») : Avis = « Le style | La couleur », comme « Forme | Effets » */
+    if (part === "avis") $("fSeg").innerHTML = `<div class="seg${ongletAvis === "couleur" ? " droite" : ""}" role="tablist"><button class="${ongletAvis === "style" ? "on" : ""}" data-av="style">Le style</button><button class="${ongletAvis === "couleur" ? "on" : ""}" data-av="couleur">La couleur</button><i></i></div>`;
     if (part === "presta") $("fSeg").innerHTML = `<div class="seg${ongletPresta === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletPresta === "style" ? "on" : ""}" data-pr="style">Tes prestations</button><button class="${ongletPresta === "photos" ? "on" : ""}" data-pr="photos">Tes photos</button><i></i></div>`;
     if (part === "real") $("fSeg").innerHTML = `<div class="seg${ongletReal === "photos" ? " droite" : ""}" role="tablist"><button class="${ongletReal === "style" ? "on" : ""}" data-r="style">Tes réalisations</button><button class="${ongletReal === "photos" ? "on" : ""}" data-r="photos">Tes photos</button><i></i></div>`;
     if (part === "ecriture" && NOM_COULEUR) { $("fSeg").innerHTML = `<div class="seg${ongletEcr === "couleur" ? " droite" : ""}" role="tablist"><button class="${ongletEcr === "ecriture" ? "on" : ""}" data-e="ecriture">Écriture</button><button class="${ongletEcr === "couleur" ? "on" : ""}" data-e="couleur">Couleur</button><i></i></div>`;
@@ -656,6 +659,11 @@
         const o = C.acces ? C.acces() : { a: {} }, A = o.a || {};
         h = `<div id="etTab" class="tab-defile">${INFOS_ACCES.map(([k, t, ex]) => `<div class="ac-l${A[k] ? " on" : ""}" data-k="${k}">${interr(t, !!A[k], `data-ack="${k}"`)}<input type="text" maxlength="120" autocomplete="off" data-acv="${k}" value="${esc(A[k] || "")}" placeholder="${esc(typeof ex === "function" ? ex(o.nom) : ex)}" aria-label="${esc(t)}"></div>`).join("")}</div>`;
         fPlus = '<button class="btn-plein" id="okAcces">Enregistrer</button>'; }
+      /* La couleur des cartes : le blanc d'origine, les pastels de son site, puis les foncées ; coche + contour sur la sienne */
+      else if (part === "avis" && ongletAvis === "couleur") { r.classList.add("pg", "av10"); $("fAide").textContent = "La couleur de tes cartes d'avis";
+        const h0 = C.avisCouleur ? C.avisCouleur() : "", l = C.avisCouleurs ? C.avisCouleurs() : [""];
+        if (h0 && !l.includes(h0)) l.splice(1, 0, h0);
+        h = enPages(l.slice(0, 10).map(hx => choix(hx === h0, hx, ["v-carre v-avc", "", ` style="background:${esc(hx || "#fff")}"`], "")), 10); }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
         if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
         /* 20/12 (D355, Marie : « les trois sont trop similaires ») : pour la bulle Horaires, « La liste » et « En grand » (Bon à savoir et Avant le rdv gardent les leurs) */
@@ -733,6 +741,7 @@
     if (o && o.dataset.vi && o.dataset.vi !== ongletVisite) { ongletVisite = o.dataset.vi; ouvrir("visite"); return; }
     if (o && o.dataset.ac && o.dataset.ac !== ongletAcces) { ongletAcces = o.dataset.ac; ouvrir("acces"); return; }
     if (o && o.dataset.sa && o.dataset.sa !== ongletSalon) { ongletSalon = o.dataset.sa; ouvrir("salon"); return; }
+    if (o && o.dataset.av && o.dataset.av !== ongletAvis) { ongletAvis = o.dataset.av; remplir("avis"); rendreQ(); return; }
     if (o && o.dataset.pr && o.dataset.pr !== ongletPresta) { ongletPresta = o.dataset.pr; ouvrir("presta"); return; }
     if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
@@ -1001,6 +1010,7 @@
       C.effet(v, on); ailleurs(X => X.effet(v, on)); }
     else if (edition === "photo") { if (b.classList.contains("sel")) return; marquer(v); const FP = window.FORMES_PHOTO, d = /^c\d+$/.test(v) && FP ? FP.clip(v) : "";
       C.formePhoto(v, d, true); ailleurs(X => X.formePhoto(v, d)); }
+    else if (edition === "avis" && ongletAvis === "couleur") { if (b.classList.contains("sel")) return; marquer(v); C.metAvisCouleur(v); ailleurs(X => X.metAvisCouleur && X.metAvisCouleur(v)); }
     else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
       const q = part === "horaires" ? carteQ : ""; C.metDesign(part, v, q).then(() => { viser(true); ailleurs(X => X.metDesign(part, v, q).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
     else if (edition === "charms") {
