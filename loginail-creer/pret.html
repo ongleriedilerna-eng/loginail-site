@@ -2350,21 +2350,13 @@ else{
     const parts = s.split(/\s+[-–—|·•:]\s+|\s*\|\s*/).map(x => x.trim()).filter(Boolean);
     return parts.length < 2 ? s : parts.find(p => !generique(p)) || parts[0];
   };
-  /* 20/12 (Marie : « l'écriture de mon salon est encore en majuscule ») : un nom tout en capitales (comme Google l'écrit : « DILERNA »)
-     s'affiche avec seulement la 1re lettre en majuscule (« Dilerna », « Nails by Sophie »), pour tous les salons (D348) ; un nom déjà écrit en minuscules ne bouge pas.
-     Petits mots en minuscules (by, de, la…) ; 2-3 lettres sans voyelle (ML, BB) restent en capitales */
-  const nomJoli = n => { const s = String(n || ""); if (!/\p{Lu}/u.test(s) || /\p{Ll}/u.test(s)) return s;
-    const PETITS = /^(by|de|des|du|d|la|le|les|l|et|en|au|aux|sur|chez|a|à|of|and|the)$/i;
-    return s.split(/(\s+|[-'’&])/).map((w, i) => { if (!/\p{L}/u.test(w)) return w; const l = w.toLowerCase();
-      if (i > 0 && PETITS.test(l)) return l; if (w.length <= 3 && !/[AEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/.test(w)) return w;
-      return l.charAt(0).toUpperCase() + l.slice(1); }).join(""); };
   const APERCU=!location.search.includes("public");
   /* 23/11 (Marie) : avis lus sur Booksy ou Planity → on écrit « avis Booksy », jamais « avis Google » (ce serait faux) */
   if(BR.sourceAvis&&BR.sourceAvis!=="Google"){const s=/^(Booksy|Planity)$/.test(BR.sourceAvis)?BR.sourceAvis:"";   /* son propre site : « avis » tout court */
     Object.assign(L.fr,{avisG:s?"avis "+s:"avis",avis:s?"Avis "+s:"Avis"});Object.assign(L.en,{avisG:s?s+" reviews":"reviews",avis:s?s+" reviews":"Reviews"});
     Object.assign(L.it,{avisG:s?"recensioni "+s:"recensioni",avis:s?"Recensioni "+s:"Recensioni"});
     Object.assign(L.es,{avisG:s?"reseñas de "+s:"reseñas",avis:s?"Reseñas de "+s:"Reseñas"});Object.assign(L.de,{avisG:s?s+"-Bewertungen":"Bewertungen",avis:s?s+"-Bewertungen":"Bewertungen"})}
-  Object.assign(DPLEIN,{nom:nomJoli(nomCourt(BR.nom,BR.ville)),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
+  Object.assign(DPLEIN,{nom:nomCourt(BR.nom,BR.ville),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
     presta:familles(items),prestaEx,prestaVide:!BR.prestations.some(p=>p&&p.cachee!==true),avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
     horaires:(BR.horaires||Array(7).fill(null)).map(h=>h?[heure(h.d),heure(h.f)]:null),   /* 14/12 (pause souple, sql/62) : la pause du midi bouge selon les rendez-vous, on n'écrit plus « 12 h – 14 h » : seulement l'ouverture */
     rue:BR.rue,cp:`${BR.cp} ${BR.ville}`.trim(),tel:BR.telephone||"",insta:BR.insta||(APERCU?"@votre.instagram":null),instaEx:!BR.insta&&APERCU,
