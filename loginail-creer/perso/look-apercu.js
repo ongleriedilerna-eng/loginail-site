@@ -34,6 +34,8 @@
     }
     try { C.pause && C.pause(false); } catch (e) {}
     envoie({ loginail: "look-vivant", ms: Math.round(performance.now() - t0) });
+    /* 20/12 : la vignette de « Mon look » dans l'appli (&mini=1) : une fois arrivée, plus rien ne bouge (comme les images des looks tout prêts ; le téléphone ne se fatigue pas) */
+    if (Q.has("mini")) setTimeout(() => { try { C.pause && C.pause(true); } catch (e) {} }, 1800);
     return C;
   };
   pret = go();

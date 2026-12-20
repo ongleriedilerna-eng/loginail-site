@@ -204,7 +204,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
   C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
   C.charmSous = (x, y) => { const l = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
-    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 6; if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
+    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 12;   /* 20/12 : 12 px autour (avant 6) : le pouce touche souvent juste à côté */ if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
     return -1; };
   /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
   C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;
@@ -290,6 +290,12 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
 
+  /* ---- 20/12 (D350) : la couleur des cartes d'avis (BR.designs.avis_c ; "" = d'origine, blanc) ---- */
+  C.avisCouleurs = () => { try { return (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.avisCouleurs && P.W.LGN_DESIGNS.avisCouleurs()) || []; } catch (e) { return []; } };
+  C.avisCouleur = () => { const h = String(evalW("(BR.designs&&BR.designs.avis_c)||''") || "").toLowerCase(); return /^#[0-9a-f]{6}$/.test(h) ? h : ""; };
+  C.metAvisCouleur = h => { evalW(`(()=>{const d=Object.assign({},BR.designs||{});const h=${JSON.stringify(h || "")};if(h)d.avis_c=h;else delete d.avis_c;BR.designs=d})()`);
+    try { P.W.LGN_DESIGNS.trois(); } catch (e) {} };
+
   /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
   const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
     im.onload = () => { const m = 1200, k = Math.min(1, m / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
@@ -348,6 +354,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     const suite = tx.slice(c.length).trim(), vide = "Ici, votre présentation en quelques mots.";
     try { const L = P.W.L; ["fr", "en", "it", "es", "de"].forEach(l => { if (L && L[l]) { L[l].bio = c || vide; L[l].bioSuite = suite; } }); } catch (e) {}
     const s = P.D && P.D.querySelector(".defile > .sec.e-moi"); if (!s) return;
+    /* 20/12 : le prénom (ou « Léa et Inès ») écrit sur sa photo suit son nouveau texte */
+    try { const q = s.querySelector(".moi-q > div"); if (q && P.W.etiquetteMoi) q.innerHTML = P.W.etiquetteMoi(String(txt || "").trim()); } catch (e) {}
     const tape = s.querySelector(".tape");
     if (tape) { tape.dataset.txt = c || vide; const sp = tape.querySelector("span"); if (sp) sp.textContent = c || vide; }
     else { const p = [...s.querySelectorAll("p")].find(x => !x.closest(".moi-q,.suite-bio,details")); if (p) p.textContent = c || vide; }

@@ -19,6 +19,10 @@
 .interr i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
 .interr.on i{background:var(--a-acc)}
 .interr.on i::after{transform:translateX(20px)}
+/* 20/12 : « Étoiles qui brillent » en bas de Effets, à la place (et à la hauteur) de « Changer de photo » : la grille ne bouge pas */
+#fPlus>.interr{margin:4px 20px 0;width:calc(100% - 40px);height:48px;border-radius:24px;padding:0 10px 0 18px}
+/* … et les points + le bas restent calés en bas : Forme et Effets ont le bas pile au même endroit */
+.feuille[data-part=photo] #pdots{margin-top:auto}
 
 /* les pages de 8 */
 /* 15/12 nuit : les pages sont posées côte à côte et glissées par le doigt (glisse-studio.js), plus par le défilement du navigateur */
@@ -95,6 +99,7 @@
 .btn-plein:active{transform:scale(.97)}
 /* À propos : sa photo à replacer au doigt */
 .cadreMoi{margin:4px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14);touch-action:none;cursor:grab}
+.videMoi{display:flex;align-items:center;justify-content:center;width:150px;height:176px;padding:0;border:1.5px dashed currentColor;background:transparent;color:inherit;opacity:.55;box-shadow:none;cursor:pointer;font:inherit}
 .cadreMoi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 /* 17/12 (D328) : le rond Charms qu'on déplace ; caché quand une fenêtre du bas est ouverte */
 .rondCh{position:absolute;left:0;top:0;z-index:20;width:56px;height:56px;border-radius:50%;background:var(--a-fonce);display:flex;align-items:center;justify-content:center;
@@ -187,3 +192,8 @@ span.ico *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ch7 .choix.fav::after{animation:none}}
 #rpTab{padding:2px 0 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}   /* 19/12 nuit : l'onglet « Tes photos » de Tes réalisations */
 .ppc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.ppc .rp{width:100%}.ppc .lib{max-width:100%;font-size:12px;text-align:center}
+/* 20/12 (D350) : Avis › La couleur : 10 carrés sur une page (5 × 2), coche + contour sur le choix ; le 1er = « D'origine » (blanc) */
+.rangee.pg.av10 .page{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px}
+.rangee.pg.av10 .v-avc{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.rangee.pg.av10 .choix.sel .v-avc{box-shadow:inset 0 0 0 1px rgba(28,43,75,.12),0 0 0 2.5px var(--a-acc)}
+.rangee.pg.av10 .lib{font-size:11.5px;white-space:nowrap}

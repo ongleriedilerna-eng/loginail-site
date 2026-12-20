@@ -1874,7 +1874,7 @@ html.edition .hent,html.edition .hent *{animation-duration:1ms!important;animati
 /* nuit : le texte posé sur une couleur fixe reste lisible */
 .hent.he-loge,.hent.he-loge .kick,.hent.he-loge .note{color:#F6EBDD}
 </style>
-<script src="prestations-detail.js?v=centimes0912"></script>
+<script src="prestations-detail.js?v=tl2012"></script>
 <script src="midi-resa.js?v=places1712"></script><script src="prochaines-places.js?v=places1712"></script>
 <style id="retours2511">/* 25/11 (Marie) : retours sur le site des salons */
 /* 1. sur ordinateur, plus de faux téléphone noir ni d'étiquette « C2 Version choisie » : le site prend toute la hauteur */
@@ -2303,7 +2303,7 @@ else{
   const prestaEx=!BR.prestations.length&&!location.search.includes("public");
   const PRS=prestaEx?[{nom:"Pose gel",prix:45,duree:90},{nom:"Remplissage",prix:35,duree:75},{nom:"Semi-permanent mains",prix:30,duree:45}]:BR.prestations;
   /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
-  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>!(PRS[x.i]&&PRS[x.i].cachee===true));
+  const items=PRS.map((p,i)=>{["fr","en","it","es","de"].forEach(l=>L[l]["p"+i]=p.nom);return {k:"p"+i,i,p:euros(p.prix),d:p.duree?duree(p.duree):"",ph:p.photo||""}}).filter(x=>!(PRS[x.i]&&(PRS[x.i].cachee===true||PRS[x.i].tailleDe)));   /* 20/12 (D356) : les tailles (XS, S…) ne sont pas des lignes : « Quelle longueur ? » en réservant */
   const FAMILLES=[["f_pose","Poses","Nail sets","Ricostruzioni","Uñas esculpidas","Nagelmodellage"],["f_semi","Semi-permanent","Gel polish","Semipermanente","Semipermanente","Gel-Lack"],["f_remp","Remplissages","Infills","Refill","Rellenos","Auffüllen"],["f_depo","Déposes","Removals","Rimozioni","Retirados","Ablösen"],["f_manu","Manucure & pédicure","Manicure & pedicure","Manicure e pedicure","Manicura y pedicura","Maniküre & Pediküre"],["f_art","Options","Extras","Extra","Extras","Extras"],["f_autre","Et aussi","Also","Inoltre","Y también","Außerdem"]];
   FAMILLES.forEach(([k,fr,en,it,es,de])=>{L.fr[k]=fr;L.en[k]=en;L.it[k]=it;L.es[k]=es;L.de[k]=de});
   /* 23/11 (D109-D110) : les « petits plus » (chrome, strass, nail art…) ont leur famille, même règle que l'appli (LOGI_PRESTA.estPlus) */
@@ -3251,8 +3251,10 @@ function nouvellesParties(ecran){
   const nouvelle=(apres,txt,html)=>{const s=document.createElement("div");s.className="sec np";s.append(titre(apres,txt));s.insertAdjacentHTML("beforeend",html);apres.after(s);return s};
   /* Qui je suis : la photo au-dessus de la présentation */
   const ap=ecran.querySelector('[data-s="apropos"]');
-  if(ap&&BR.quiPhoto){const prenom=((BR.presentation||"").match(/c['’]est ([A-ZÀ-Ý][\wÀ-ÿ-]+)/)||[])[1]||"";
-    ap.insertAdjacentHTML("afterend",`<div class="moi-q"><img src="${BR.quiPhoto}" alt=""><div>${prenom?`<b>${prenom}</b>`:""}<span>Prothésiste ongulaire${BR.ville?" · "+BR.ville:""}</span></div></div>`)}
+  /* 20/12 (Marie : « une photo de nous ») : « Nous, c'est Léa et Inès » = les 2 prénoms, et « Prothésistes ongulaires » */
+  window.etiquetteMoi=pres=>{pres=pres||"";const prenom=(pres.match(/c['’]est ([A-ZÀ-Ý][\wÀ-ÿ-]+(?:(?:, | et | & )[A-ZÀ-Ý][\wÀ-ÿ-]+)*)/)||[])[1]||"",plus=/^\s*nous\b/i.test(pres)||/ et | & |, /.test(prenom);
+    return `${prenom?`<b>${prenom}</b>`:""}<span>Prothésiste${plus?"s":""} ongulaire${plus?"s":""}${BR.ville?" · "+BR.ville:""}</span>`};   /* Personnaliser la redit quand le texte change */
+  if(ap&&BR.quiPhoto)ap.insertAdjacentHTML("afterend",`<div class="moi-q"><img src="${BR.quiPhoto}" alt=""><div>${window.etiquetteMoi(BR.presentation)}</div></div>`)
   /* Avant votre rendez-vous : après « Première visite ? » */
   const vis=ecran.querySelector(".visite")?.closest(".sec");const liste=BR.avantRdv||AVANT_RDV;
   if(vis&&liste.length)nouvelle(vis,"Avant votre rendez-vous",`<ul class="avant">${liste.map((x,i)=>`<li><i>${i+1}</i><span>${x}</span></li>`).join("")}</ul>`);
@@ -3548,13 +3550,13 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=ecr1912"></script><script src="resa-simu.js?v=tel2012"></script><script src="legal-site.js?v=acan1912"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=tel2012b"></script><script src="legal-site.js?v=acan1912"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
-<link rel="stylesheet" href="ecrin-vivant.css?v=vis1912"><script src="ecrin-vivant.js?v=vis1912"></script>
+<link rel="stylesheet" href="ecrin-vivant.css?v=apr2012"><script src="ecrin-vivant.js?v=vis1912"></script>
 <script src="carte-cadeau-site.js?v=ruban1612"></script>
-<script src="designs-site.js?v=bul1912"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<script src="designs-site.js?v=pa2012b"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
-<script src="hero-format.js?v=66"></script><script src="fermeture-site.js?v=3"></script>
+<script src="hero-format.js?v=67"></script><script src="fermeture-site.js?v=3"></script>
 <script src="couleur-libre.js?v=1912"></script>
 <script src="decor-site.js?v=0212p"></script><!-- 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio -->
 <script>
