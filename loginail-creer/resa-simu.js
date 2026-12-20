@@ -511,7 +511,7 @@
     const blocMot = () => `<span class="rs-lab">Un mot pour la prothésiste <small>(facultatif)</small></span><textarea class="champ og-mot" id="rmot" rows="3" maxlength="300" aria-label="Un mot pour la prothésiste" placeholder="Ex. : je me ronge les ongles, j’aimerais arrêter">${esc(R.mot || "")}</textarea>`;
     const blocPhoto = () => R.photo
       ? `<div class="rph on"><img src="${R.photo}" alt=""><span><b>Votre photo est jointe</b><small>Seule la prothésiste la verra.</small></span><button class="rph-x" data-ph-x aria-label="Retirer la photo">×</button></div>`
-      : `<label class="rph"><input type="file" accept="image/*" id="rphf" hidden><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Vous avez un modèle en photo ?</b><small>Facultatif. La prothésiste le voit avant votre venue.</small></span></label>`;
+      : `<label class="rph"><input type="file" accept="image/*" id="rphf" hidden><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Votre modèle ou vos ongles en photo ?</b><small>Facultatif. Ça aide la prothésiste à voir ce que vous voulez, ou l’état de vos ongles.</small></span></label>`;
     const detail = () => R.ordre && R.ordre.length ? [[R.p, 1]].concat(R.ordre.map(i => [BR.prestations[i], R.plus[i]]))
       .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+p.prix * n)}</b></div>`).join("")
       + `<div class="rs-t"><span>Total · ${duree(R.duree)}</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>` : "";
@@ -603,11 +603,11 @@
       <p class="petit regle">${lim ? `Rendu si vous annulez avant le <b>${lim}</b>.` : "Ce rendez-vous est proche : le délai pour annuler en étant remboursée est <b>déjà passé</b>."}</p>
       <button class="go" data-carte>RÉSERVER ET PAYER ${euros(R.acompte)}</button>
       <p class="petit">Réservation avec obligation de paiement. Carte bancaire, sécurisé par Stripe.</p><p class="petit rerr" aria-live="polite" style="color:#A04A4A"></p>`;
-    } else if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}
+    } else if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
-    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo d’inspiration part avec la réservation.</span></div>` : ""}${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
+    else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo part avec la réservation.</span></div>` : ""}${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
       <button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
     else if (etape === 4 && paypal()) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>Acompte à payer</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
@@ -876,14 +876,14 @@
   rf.addEventListener("click", ev => { if (!ev.target.closest("[data-ph-x]")) return; ev.stopPropagation();
     Object.assign(R, { prenom: rf.querySelector("#rp")?.value, nomC: rf.querySelector("#rn")?.value, tel: rf.querySelector("#rt")?.value, email: rf.querySelector("#re")?.value, cgu: rf.querySelector("#rc")?.checked }); delete R.photo; dessine(); }, true);
   { const st = document.createElement("style"); st.textContent = `
-    .rs .rph{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border:1.5px dashed rgba(30,28,27,.22);border:1.5px dashed color-mix(in srgb,var(--rs) 55%,transparent);border-radius:18px;background:#fff;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+    .rs .rph{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border:1px solid rgba(30,28,27,.14);border-radius:18px;background:#fff;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .12s}
     .rs .rph input{display:none!important}
     .rs .rph:active{transform:scale(.98)}
     .rs .rph i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--rs) 12%,#fff);color:var(--rs)}
     .rs .rph span{display:flex;flex-direction:column;gap:2px;min-width:0}
     .rs .rph b{font:500 15px/1.25 Jost,sans-serif;color:#1e1c1b}
     .rs .rph small{font:400 12.5px/1.35 Jost,sans-serif;color:#6f665e}
-    .rs .rph.on{border-style:solid;border-color:color-mix(in srgb,var(--rs) 40%,transparent);cursor:default}
+    .rs .rph.on{cursor:default}
     .rs .rph.on img{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover}
     .rs .rph.on span{flex:1}
     .rs .rph-x{position:relative}.rs .rph-x::before{content:"";position:absolute;inset:-6px}
