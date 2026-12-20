@@ -487,7 +487,6 @@
     const bs = [...sg.querySelectorAll(":scope > button")], i = bs.findIndex(b => b.classList.contains("on")), b = bs[i + sens]; if (i < 0 || !b) return false;
     b.click(); const r = $("rangee");
     if (sens < 0 && r.classList.contains("pg")) { const n = pages(); if (n > 1) { if (animP) { animP.stop(); animP = null; } allerP(n - 1, null); if (edition === "ecriture") montreAa(r.querySelectorAll(".page")[pk]); } }
-    if (!moinsAnim) r.animate([{ transform: `translateX(${sens * 44}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
     return true;
   };
   $("rangee").addEventListener("pointerup", e => finP(e, false));
@@ -620,7 +619,9 @@
         h = enPages(l.slice(0, 16).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
       else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
         const on = C.effetsOn(), et = C.etoilesOn();
-        $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
+        /* 20/12 (Marie : « ça fait pas joli quand on passe ») : l'interrupteur va EN BAS, à la place de « Changer de photo » :
+           les vignettes restent pile au même endroit entre Forme et Effets (avant : elles descendaient de 52 px) */
+        fPlus = `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`;
         h = enPages(C.EFFETS.map(([k, ic, nom]) => choix(on.includes(k), k, ["v-eff", effetVis(k, ic)], nom)), 8); }
       else if (part === "photo") { r.classList.add("pg"); const f0 = C.formeOn(), PH = C.photoUne(), FP = window.FORMES_PHOTO;
         /* 16/12 soir (Marie : « en grand, ça bug, ça se met sur le côté […] En grand et sans cadre, tu peux les enlever ») : seulement les formes découpées */
@@ -653,8 +654,12 @@
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
-        if (vm) { $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`; }
-        if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
+        /* 20/12 (Marie : « pourquoi pas une photo de nous ? ») : les 2 onglets sont toujours là, même sans photo : « Ta photo » sert alors à l'ajouter */
+        $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`;
+        if (!vm && ongletMoi === "photo") { $("fAide").textContent = "Une photo de toi, ou de vous si vous êtes plusieurs";
+          h = `<button class="cadreMoi videMoi" id="videMoi" aria-label="Ajouter ta photo"><svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
+          fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter ta photo</button>`; }
+        else if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
@@ -717,10 +722,30 @@
     if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
   };
-  $("fSeg").addEventListener("click", clicSeg);
+  /* 20/12 (Marie : « quand je vais de Forme à Effets (et les autres), faut comme fait Apple, car là ça fait pas joli quand on passe ») :
+     pour TOUS les onglets (Forme | Effets, Écriture | Couleur, Par thème | Par couleur, Tes prestations | Tes photos…) :
+     le rond blanc GLISSE sous le mot touché (il part d'où il est : on peut retoucher pendant qu'il glisse), les deux mots changent de couleur
+     en même temps, et le contenu arrive en fondu, un peu du côté du mot touché. « Réduire les animations » : fondu seulement. */
+  const xRond = el => { try { return new DOMMatrixReadOnly(getComputedStyle(el).transform).m41; } catch (e) { return 0; } };
+  function avantOnglet(bt) { const sg = bt && bt.closest(".seg"); if (!sg || bt.classList.contains("on")) return null;
+    const bs = [...sg.querySelectorAll(":scope > button")], i = bs.indexOf(bt), j = bs.findIndex(b => b.classList.contains("on")); if (i < 0 || j < 0) return null;
+    const pi = sg.querySelector(":scope > i");
+    return { sens: i > j ? 1 : -1, x: pi ? xRond(pi) : null, cOn: getComputedStyle(bs[j]).color, cOff: getComputedStyle(bt).color, aide: $("fAide").textContent }; }
+  function apresOnglet(a) { const sg = [...feuille.querySelectorAll(".seg")].find(x => x.offsetParent);
+    if (sg) { const pi = sg.querySelector(":scope > i"), bs = [...sg.querySelectorAll(":scope > button")], on = bs.find(b => b.classList.contains("on"));
+      if (pi && a.x != null && !moinsAnim) { const x1 = xRond(pi); if (Math.abs(x1 - a.x) > 1) pi.animate([{ transform: `translateX(${a.x}px)` }, { transform: `translateX(${x1}px)` }], { duration: 360, easing: "cubic-bezier(.25,1,.5,1)" }); }
+      bs.forEach(b => b.animate([{ color: b === on ? a.cOff : a.cOn }, { color: getComputedStyle(b).color }], { duration: 240, easing: "ease-out" })); }
+    const els = [$("rangee"), $("fPlus"), $("realPhotos"), ...[...$("fSeg").children].filter(c => !c.classList.contains("seg"))];
+    if ($("fAide").textContent !== a.aide) els.push($("fAide"));
+    els.forEach(el => { if (!el || !el.offsetHeight) return;
+      el.animate(moinsAnim ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${a.sens * 16}px)` }, { opacity: 1, transform: "none" }],
+        { duration: moinsAnim ? 180 : 260, easing: "cubic-bezier(.2,.8,.2,1)" }); }); }
+  /* après segEnHaut (Par thème | Par couleur remonte à côté de la croix) : on mesure le rond à sa vraie place */
+  const clicOnglet = e => { const a = avantOnglet(e.target.closest && e.target.closest(".seg button")); clicSeg(e); if (a) Promise.resolve().then(() => apresOnglet(a)); };
+  $("fSeg").addEventListener("click", clicOnglet);
   /* 17/12 soir (Marie : « c'est encore trop haut, on voit pas assez ») : pour les charms et le fond, « Par thème | Par couleur »
      prend la place du titre, à côté de la croix (comme Apple dans Photos) : une ligne de moins */
-  $("fTete").addEventListener("click", clicSeg);
+  $("fTete").addEventListener("click", clicOnglet);
   const segEnHaut = () => { const haut = feuille.dataset.part === "charms" || feuille.dataset.part === "fond", sg = $("fSeg").querySelector(":scope > .seg"), t = $("fSegTete");
     if (haut && sg) t.replaceChildren(sg); else if (!haut && t.firstChild) t.replaceChildren(); };
   new MutationObserver(segEnHaut).observe($("fSeg"), { childList: true });
@@ -979,7 +1004,10 @@
   let tTexte = 0;
   $("rangee").addEventListener("input", e => { if (e.target.id !== "texteMoi") return; change = true; const v = e.target.value;
     clearTimeout(tTexte); tTexte = setTimeout(() => { const C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); }, 180); });
+  /* 20/12 : toucher le cadre vide de « Ta photo » (À propos) = ajouter sa photo, comme le bouton */
+  $("rangee").addEventListener("click", e => { if (e.target.closest("#videMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); } });
   $("fPlus").addEventListener("click", e => {
+    if (e.target.closest("#etoiles")) { clicSeg(e); return; }   /* 20/12 : « Étoiles qui brillent » est en bas */
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */
