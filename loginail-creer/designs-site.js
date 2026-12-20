@@ -649,8 +649,8 @@ html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:#fff!i
   /* les 10 couleurs proposées dans Personnaliser : le blanc d'origine, 5 pastels (ceux de son site d'abord), puis 4 foncées (celles de son site d'abord) */
   const avisCouleurs = () => { const e = document.querySelector(".ecran"), hx = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
       const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); if (v.length > 3 && v[3] < .5) return ""; return "#" + v.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, "0")).join(""); };
-    const vu = (l, h) => l.some(x => { const a = [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)), b = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 36; });
-    const P = [], F = [], mets = (L, h, n) => { if (h && /^#[0-9a-f]{6}$/.test(h) && L.length < n && !vu(L, h)) L.push(h); };
+    const vu = (l, h, k) => l.some(x => { const a = [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)), b = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < k; });
+    const P = [], F = [], mets = (L, h, n) => { if (h && /^#[0-9a-f]{6}$/.test(h) && L.length < n && !vu(L, h, n === 5 ? 30 : 36)) L.push(h); };
     let site = []; try { site = (window.LGN_CADEAU && LGN_CADEAU.palette()) || []; } catch (x) {}
     if (e) { const cs = getComputedStyle(e), tmp = document.createElement("i"); e.appendChild(tmp);
       const lit = v => { tmp.style.color = ""; tmp.style.color = v; return hx(getComputedStyle(tmp).color); };
@@ -659,7 +659,7 @@ html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:#fff!i
       tmp.remove(); }
     site.forEach(h => { if (lumC(h) > .78) mets(P, h, 5); else if (lumC(h) < .55) mets(F, h, 4); });
     /* toujours 10 : des pastels et des foncées d'ongles en réserve (une couleur trop proche d'une autre ne compte pas) */
-    ["#f6c9d6", "#e7d9f5", "#fbd9c4", "#d6ece3", "#f3ece4", "#dcebf8", "#fbefc4", "#f2dcd3"].forEach(h => mets(P, h, 5));
+    ["#f6c9d6", "#e7d9f5", "#fbd9c4", "#d6ece3", "#d9e4fb", "#fbf0c2", "#e3f1c8", "#f3ece4"].forEach(h => mets(P, h, 5));
     ["#c2577a", "#7a2e48", "#1c2b4b", "#2a2325", "#3d5a3a", "#5a3a2e", "#4b2c6b"].forEach(h => mets(F, h, 4));
     return [""].concat(P.slice(0, 5), F.slice(0, 4)); };
   /* ---------- Avis : La pile (la cliente fait glisser la carte du dessus, comme une photo) et L'éventail ---------- */
