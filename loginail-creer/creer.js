@@ -79,10 +79,13 @@ const nomCourt = (n, ville) => {
 };
 function depuisGoogle(g) {
   const m = (g.adresse || "").match(/^(.*?),\s*(\d{5})\s+([^,]+)/);
+  const avisG = (g.sourceAvis || "Google") === "Google";
   B = { ...B, source: "google", placeId: g.placeId, lienGoogle: g.lienGoogle, nom: nomCourt(g.nom, g.ville || (m ? m[3] : "")), nomGoogle: g.nom || "",
     rue: m ? m[1] : (g.adresse || "").replace(/,\s*France$/, ""), cp: m ? m[2] : "", ville: g.ville || (m ? m[3] : ""),
     telephone: g.telephone || "", position: g.position, horaires: horairesGoogle(g.horaires),
-    note: g.note, nbAvis: g.nbAvis || 0, sourceAvis: g.sourceAvis || "Google", avis: (g.avis || []).filter(a => a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })),
+    /* 20/12 (Marie) : seuls les avis Google sont gardés ; ceux de Booksy, Planity ou de son ancien site ne sont plus copiés */
+    note: avisG ? g.note : null, nbAvis: avisG ? (g.nbAvis || 0) : 0, sourceAvis: g.sourceAvis || "Google",
+    avis: avisG ? (g.avis || []).filter(a => a.texte).map(a => ({ auteur: a.auteur, note: a.note, texte: a.texte })) : [],
     photos: g.photos || [], apropos: g.apropos || null };
 }
 /* son prénom : seulement s'il revient dans au moins 2 avis (« Merci Léa ! ») ; elle le vérifie ensuite */
