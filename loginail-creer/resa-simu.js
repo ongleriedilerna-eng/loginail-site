@@ -399,7 +399,14 @@
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = pris(jour.date);
     const liste = w => { const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (w && t < w[1] && t + dur > w[0]) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
-    const w = pauseDuJour(jour.h, cle(jour.date), P, liste); jour.pause = w; return liste(w); };
+    /* 20/12 (D358, Marie : « ça me gave si j'ai des clientes à partir de 15 h et si une fille réserve pour 8 h ») : « Regrouper mes rendez-vous »
+       allumé dans l'appli (BR.regrouper) + déjà des clientes ce jour-là → seulement les heures COLLÉES à elles (finir pile quand une cliente
+       arrive, ou commencer pile quand une cliente part), même hors de la grille de 30 min. Jour vide : toutes les heures. Même règle au serveur (sql/79). */
+    const colle = w => [...new Set(P.flatMap(z => [z[0] - dur, z[1]]))]
+      .filter(t => t >= debut && t + dur <= fin && !(w && t < w[1] && t + dur > w[0]) && !(auj && t < deja) && !P.some(z => t < z[1] && t + dur > z[0])).sort((a, b) => a - b);
+    /* la pause souple se place pour laisser le plus d'heures COLLÉES possible (sinon elle pouvait prendre la seule place collée) */
+    const L = BR.regrouper === true && P.length ? colle : liste;
+    const w = pauseDuJour(jour.h, cle(jour.date), P, L); jour.pause = w; return L(w); };
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
@@ -661,7 +668,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true;
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true; BR.regrouper = b.regrouper === true;
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   /* ---------- 22/11 (D97) : l'acompte par carte ---------- */
