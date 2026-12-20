@@ -1,9 +1,9 @@
 /* 12/12 (Produit, D264 · D265 · D266 · D271) : le site des salons, des parties AU CHOIX DE LA PRO.
    Réglage rangé avec le site (sites.donnees, la même boîte que le reste) :
-     BR.designs = { presta: "photos" | "couleur" | "duree",  (un ancien « cases » enregistré = « couleur », un ancien « lignes » = « duree ») real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
+     BR.designs = { presta: "photos" | "couleur" | "familles",  (un ancien « cases » enregistré = « couleur », un ancien « lignes » ou « duree » = « familles ») real: "carrousel" | "mur" | "stories" }  (un ancien « polaroids » enregistré = « mur »)
    Rien de choisi (les sites d'avant) = « photos » et « carrousel » = le site d'aujourd'hui, inchangé.
-   Pour essayer sans rien enregistrer : ?dp=couleur|duree  ?dr=mur|stories (pages d'essai seulement).
-   · « Mes prestations » : Le menu en couleur (17/12, à la place des cases : un bloc couleur par famille, les options citées dessous) ou La durée en barre (17/12, à la place des lignes : le même menu, une petite barre montre le temps de chaque soin).
+   Pour essayer sans rien enregistrer : ?dp=couleur|familles  ?dr=mur|stories (pages d'essai seulement).
+   · « Mes prestations » : Le menu en couleur (17/12, à la place des cases : un bloc couleur par famille, les options citées dessous) ou Les familles qui s'ouvrent (20/12, D351, à la place de La durée en barre : une bande pastel par famille, fermées au départ, on en ouvre une).
    · « Mes réalisations » : Le mur qui défile (16/12, à la place des polaroïds : Marie « pas trop fan ») ou Les stories (D271).
    · « Infos pratiques » (D266, pour TOUS les sites, un seul design) : « Mes horaires » + « Bon à savoir » + « Avant votre rendez-vous »
      deviennent UNE partie, 3 bulles blanches (Horaires, Bon à savoir, Avant votre rendez-vous), à la place de « Mes horaires ».
@@ -15,9 +15,9 @@
   if (typeof monte !== "function" || typeof D === "undefined") return;
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const q = new URLSearchParams(location.search);
-  const PRESTA = ["photos", "couleur", "duree"], REAL = ["carrousel", "mur", "stories"];
+  const PRESTA = ["photos", "couleur", "familles"], REAL = ["carrousel", "mur", "stories"];
   const choix = () => { const d = (typeof BR !== "undefined" && BR && BR.designs && typeof BR.designs === "object") ? BR.designs : {};
-    const vp = x => x === "cases" ? "couleur" : x === "lignes" ? "duree" : x;
+    const vp = x => x === "cases" ? "couleur" : (x === "lignes" || x === "duree") ? "familles" : x;   /* 20/12 (D351) : « La durée en barre » remplacée */
     const p = PRESTA.includes(vp(q.get("dp"))) ? vp(q.get("dp")) : PRESTA.includes(vp(d.presta)) ? vp(d.presta) : "photos";
     const vr = x => x === "polaroids" ? "mur" : x;
     const r = REAL.includes(vr(q.get("dr"))) ? vr(q.get("dr")) : REAL.includes(vr(d.real)) ? vr(d.real) : "carrousel";
@@ -32,19 +32,19 @@
   const M = {
     fr: { pro: "Prothésiste ongulaire", opt: "En réservant, on vous proposera aussi :", des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
       fAuj: "Fermé aujourd’hui", ouv: "Ouvert", jusq: "Jusqu’à", ouvre: "Ouvre à", auj: "Aujourd’hui", fPour: "Fermé pour aujourd’hui", reouv: "Réouverture", dem: "demain", a: "à", bas: 1,
-      cache: "Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.", fermer: "Fermer", photo: "Photo" },
+      cache: "Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.", fermer: "Fermer", photo: "Photo", soin: "soin", soins: "soins" },
     en: { pro: "Nail technician", opt: "When booking, you can also add:", des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
       fAuj: "Closed today", ouv: "Open", jusq: "Until", ouvre: "Opens at", auj: "Today", fPour: "Closed for today", reouv: "Reopens", dem: "tomorrow", a: "at", bas: 0,
-      cache: "The salon is in this area. You get the exact address as soon as you book.", fermer: "Close", photo: "Photo" },
+      cache: "The salon is in this area. You get the exact address as soon as you book.", fermer: "Close", photo: "Photo", soin: "treatment", soins: "treatments" },
     it: { pro: "Onicotecnica", opt: "Prenotando, potrai aggiungere anche:", des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
       fAuj: "Chiuso oggi", ouv: "Aperto", jusq: "Fino alle", ouvre: "Apre alle", auj: "Oggi", fPour: "Chiuso per oggi", reouv: "Riapre", dem: "domani", a: "alle", bas: 1,
-      cache: "Il salone è in questa zona. L’indirizzo esatto ti viene dato appena prenoti.", fermer: "Chiudi", photo: "Foto" },
+      cache: "Il salone è in questa zona. L’indirizzo esatto ti viene dato appena prenoti.", fermer: "Chiudi", photo: "Foto", soin: "trattamento", soins: "trattamenti" },
     es: { pro: "Técnica de uñas", opt: "Al reservar, también podrás añadir:", des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
       fAuj: "Cerrado hoy", ouv: "Abierto", jusq: "Hasta las", ouvre: "Abre a las", auj: "Hoy", fPour: "Cerrado por hoy", reouv: "Reabre", dem: "mañana", a: "a las", bas: 1,
-      cache: "El salón está en esta zona. Te damos la dirección exacta al reservar.", fermer: "Cerrar", photo: "Foto" },
+      cache: "El salón está en esta zona. Te damos la dirección exacta al reservar.", fermer: "Cerrar", photo: "Foto", soin: "servicio", soins: "servicios" },
     de: { pro: "Nageldesignerin", opt: "Bei der Buchung kannst du auch hinzufügen:", des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
       fAuj: "Heute geschlossen", ouv: "Geöffnet", jusq: "Bis", ouvre: "Öffnet um", auj: "Heute", fPour: "Für heute geschlossen", reouv: "Wieder geöffnet", dem: "morgen", a: "um", bas: 0,
-      cache: "Das Studio liegt in dieser Gegend. Die genaue Adresse bekommst du bei der Buchung.", fermer: "Schließen", photo: "Foto" }
+      cache: "Das Studio liegt in dieser Gegend. Die genaue Adresse bekommst du bei der Buchung.", fermer: "Schließen", photo: "Foto", soin: "Behandlung", soins: "Behandlungen" }
   };
 
   const css = document.createElement("style"); css.id = "dz-css";
@@ -87,12 +87,33 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-mc.dz-anim.dz-vu .dz-s:active{transform:scale(.97);transition:transform .12s ease-out}
 @media (min-width:900px){.ecran .dz-mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}.ecran .dz-mc-n{grid-column:1/-1}}
 
-/* ===== Mes prestations · La durée en barre (17/12, Marie : « la durée ») : le menu en couleur + une barre par soin, longue si le soin est long ===== */
-.ecran .dz-mc .dz-br{display:flex;align-items:center;gap:8px;margin-top:7px}
-.ecran .dz-mc .dz-br i{display:block;flex:none;height:6px;border-radius:3px;background:var(--dz-cb,var(--dz-a));opacity:var(--dz-cbo,.55);transform-origin:0 50%}
-.ecran .dz-mc .dz-br small{margin:0;white-space:nowrap}
-.ecran .dz-mc.dz-anim .dz-br i{transform:scaleX(0)}
-.ecran .dz-mc.dz-anim.dz-vu .dz-br i{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 80ms + 150ms)}
+/* ===== Mes prestations · Les familles qui s'ouvrent (20/12, D351, Marie : choix « D », à la place de La durée en barre) =====
+   une grande bande pastel par famille (titre, « 3 soins », rond blanc « + ») ; toutes fermées au départ ; on en touche une = elle s'ouvre
+   (~0,35 s, le « + » tourne en « × ») et les autres se ferment ; dedans, une ligne blanche par soin (nom + prix) = la réservation */
+.ecran .dz-fa{display:flex;flex-direction:column;gap:10px}
+.ecran .dz-fa-f{border-radius:24px;background:var(--dz-fc);overflow:hidden}
+.ecran .dz-fa-t{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:18px 16px 18px 20px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.ecran .dz-fa-t span{flex:1;min-width:0;font:400 24px/1.15 var(--dz-t,"Playfair Display",serif);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.ecran .dz-fa-t small{flex:none;font:500 13px/1 Jost,system-ui,sans-serif;opacity:.7;white-space:nowrap}
+.ecran .dz-fa-t b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 4px 10px -6px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ecran .dz-fa-t b svg{display:block;width:14px;height:14px}
+.ecran .dz-fa-t:active b{transform:scale(.92)}
+.ecran .dz-fa-f.ouvert .dz-fa-t b{transform:rotate(45deg)}
+.ecran .dz-fa-f.ouvert .dz-fa-t:active b{transform:rotate(45deg) scale(.92)}
+.ecran .dz-fa-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.ecran .dz-fa-f.ouvert .dz-fa-c{grid-template-rows:1fr}
+.ecran .dz-fa-c>div{min-height:0;overflow:hidden;padding:0 10px;transition:padding-bottom .35s cubic-bezier(.2,.8,.2,1)}
+.ecran .dz-fa-f.ouvert .dz-fa-c>div{padding-bottom:10px}
+.ecran .dz-fa .dz-s{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:14px 16px;border:0;border-radius:16px;background:#fff;text-align:left;cursor:pointer;
+  font:inherit;box-shadow:0 6px 14px -12px rgba(0,0,0,.5);-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
+.ecran .dz-fa .dz-s:last-child{margin-bottom:0}
+.ecran .dz-fa .dz-s:active{transform:scale(.97)}
+.ecran .dz-fa .dz-s b{flex:1;min-width:0;font:600 15.5px/1.25 Jost,system-ui,sans-serif;overflow-wrap:anywhere}
+.ecran .dz-fa .dz-s em{flex:none;font:700 15.5px/1 Jost,system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.ecran .dz-fa .dz-s small{flex:none;font:400 13px/1.3 Jost,system-ui,sans-serif}
+.ecran .dz-fa .dz-mc-n{margin:2px 4px 0;font:400 13.5px/1.45 Jost,system-ui,sans-serif;text-align:center}
+@media (min-width:900px){.ecran .dz-fa{max-width:680px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.ecran .dz-fa-c,.ecran .dz-fa-c>div,.ecran .dz-fa-t b{transition:none}}
 
 /* ===== Mes réalisations · Le mur qui défile (16/12, Marie : « j'aime bien le mur qui défile ») =====
    2 rangées de photos qui glissent doucement, en sens contraire ; toucher une photo = la photo en grand. */
@@ -191,10 +212,17 @@ html.iph .ecran .grand>.x{top:52px!important}
         /* la barre de durée : la teinte du fond, plus soutenue (jamais grise) */
         ecran.style.setProperty("--dz-cb", `rgb(${(fd || [201, 170, 156]).map(c => Math.round(c * (fd ? .82 : .95))).join(",")})`); ecran.style.setProperty("--dz-cbo", "1"); }
       else { ecran.style.removeProperty("--dz-cb"); ecran.style.removeProperty("--dz-cbo"); }
-      [9, 12, 16, 20].forEach(k => { const x = Math.min(1, k * f / 100); ecran.style.setProperty("--dz-c" + k, `rgb(${B.map(c => Math.round(c * x + 255 * (1 - x))).join(",")})`); }); } catch (e) {}
+      [9, 12, 16, 20].forEach(k => { const x = Math.min(1, k * f / 100); ecran.style.setProperty("--dz-c" + k, `rgb(${B.map(c => Math.round(c * x + 255 * (1 - x))).join(",")})`); });
+      /* 20/12 (D351) : Les familles qui s'ouvrent : une bande pastel PAR famille (la teinte du site, puis ses voisines : rose → lilas → pêche),
+         le titre dans la même teinte, foncée */
+      const x = Math.min(1, 20 * f / 100), [h, sa, lu] = enHsl(B.map(c => c * x + 255 * (1 - x))), h0 = enHsl(B)[0];
+      [0, 34, -30, 68].forEach((d, i) => ecran.style.setProperty("--dz-f" + i, `hsl(${Math.round((h + d + 360) % 360)},${Math.round(Math.max(sa, 38))}%,${Math.round(Math.min(Math.max(lu, 86), 91))}%)`));
+      ecran.style.setProperty("--dz-fe", `hsl(${Math.round(h0)},${Math.round(Math.min(Math.max(enHsl(B)[1], 35), 58))}%,30%)`); } catch (e) {}
     let t = cs.getPropertyValue("--e-titre").trim(); if (!t) { const h1 = ecran.querySelector("h1"); if (h1) t = getComputedStyle(h1).fontFamily; }
     if (t) ecran.style.setProperty("--dz-t", t);
   };
+  function enHsl(v) { const [r, g, b] = v.map(c => c / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l * 100];
+    const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, s * 100, l * 100]; }
   const lang = ecran => (ecran._lang && M[ecran._lang]) ? ecran._lang : "fr";
   const txt = (ecran) => (typeof L !== "undefined" && L[lang(ecran)]) || {};
   const secDe = (DF, sel) => { const x = DF.querySelector(sel); return x ? x.closest(".sec") : null; };
@@ -215,8 +243,7 @@ html.iph .ecran .grand>.x{top:52px!important}
     if (!sec || sec.dataset.dz === v) return; if (v === "photos" || !D.presta || !D.presta.length) return;
     const t = txt(ecran), m = M[lang(ecran)], titre = titreDe(sec);
     [...sec.children].forEach(c => { if (c !== titre && !c.matches(".tva,.manqueP")) c.remove(); });
-    let h;
-    h = couleur(D.presta, t, m, v === "duree");
+    const h = v === "familles" ? familles(D.presta, t, m) : couleur(D.presta, t, m);
     const avant = sec.querySelector(":scope>.tva,:scope>.manqueP");
     if (avant) avant.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
     sec.dataset.dz = v; sec.classList.add("dz-sec");
@@ -224,6 +251,9 @@ html.iph .ecran .grand>.x{top:52px!important}
       encre(el, ".dz-mc-f h5,.dz-s b", "#2A2325"); encre(el, ".dz-s small", "#8A7D80"); encre(el, ".dz-s em", "#fff");
       const no = el.querySelector(".dz-mc-n"); if (no) { encre(el, ".dz-mc-n", getComputedStyle(titre || sec).color); no.style.opacity = ".75"; }
       if (!calme) { el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); } } }
+    { const el = sec.querySelector(":scope > .dz-fa"); if (el) {
+      encre(el, ".dz-fa-t span,.dz-fa-t small,.dz-fa-t b", "var(--dz-fe,#5A2A3A)"); encre(el, ".dz-s b", "#2A2325"); encre(el, ".dz-s em", "var(--dz-a)"); encre(el, ".dz-s small", "#8A7D80");
+      const no = el.querySelector(".dz-mc-n"); if (no) { encre(el, ".dz-mc-n", getComputedStyle(titre || sec).color); no.style.opacity = ".75"; } } }
   };
 
   /* 17/12 (Marie : « Mes prestations, on va prendre le menu en couleur ») : un bloc à la couleur du salon par famille,
@@ -231,21 +261,39 @@ html.iph .ecran .grand>.x{top:52px!important}
      Les options (French, Nail art…) ne sont pas une famille à part (« je veux pas qu'il y ait un option et ongle comme ça ») :
      une phrase dessous les cite, et la réservation les propose toute seule (« Une option avec ça ? »). */
   const estOpt = it => { try { return !!(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && LOGI_PRESTA.estPlus(BR.prestations[it.i])); } catch (e) { return false; } };
-  /* 17/12 (Marie : « la durée ») : la même chose + une barre sous le nom, longue si le soin est long (« 1h30 », « 45 min », « 1h ») */
-  const minutes = d => { const s = String(d || ""), h = /(\d+)\s*h/i.exec(s), mn = /(\d+)\s*min/i.exec(s), m2 = /h\s*(\d+)/i.exec(s); return (h ? +h[1] * 60 : 0) + (mn ? +mn[1] : m2 ? +m2[1] : 0); };
-  const couleur = (P, t, m, dur) => {
+  const couleur = (P, t, m) => {
     let fam = P.map(f => ({ cat: f.cat, items: f.items.filter(it => !estOpt(it)) })).filter(f => f.items.length);
     let opt = [].concat(...P.map(f => f.items.filter(estOpt)));
     if (!fam.length) { fam = P; opt = []; }
-    const teinte = [12, 20, 16], mx = Math.max(30, ...[].concat(...fam.map(f => f.items.map(it => minutes(it.d)))));
-    const barre = it => { const n = minutes(it.d); return n ? `<span class="dz-br"><i style="width:${Math.round(n / mx * 62) + 8}%"></i><small>${esc(it.d)}</small></span>` : (it.d ? `<small>${esc(it.d)}</small>` : ""); };
+    const teinte = [12, 20, 16];
     const lig = (it, j) => { let at = ""; try { if (typeof ligneTouchee === "function" && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && window.LOGI_PRESTA) at = ligneTouchee(it); } catch (e) { at = ""; }
-      return `<button type="button" class="dz-s" style="--j:${j}" data-res${at}><span class="dz-g"><b>${esc(t[it.k])}</b>${dur ? barre(it) : it.d ? `<small>${esc(it.d)}</small>` : ""}</span>`
+      return `<button type="button" class="dz-s" style="--j:${j}" data-res${at}><span class="dz-g"><b>${esc(t[it.k])}</b>${it.d ? `<small>${esc(it.d)}</small>` : ""}</span>`
         + (it.p ? `<em>${esc(it.p)}</em>` : `<small class="dz-vide">${esc(t.tarif || "")}</small>`) + `</button>`; };
     return `<div class="dz-p dz-mc">${fam.map((f, i) => `<div class="dz-mc-f" style="background:var(--dz-c${teinte[i % 3]},color-mix(in srgb,var(--dz-a) ${teinte[i % 3]}%,#fff))">`
       + (fam.length > 1 ? `<h5>${esc(t[f.cat] || "")}</h5>` : "") + f.items.map(lig).join("") + `</div>`).join("")}`
       + (opt.length ? `<p class="dz-mc-n">${esc(m.opt)} ${opt.map(it => `${esc(t[it.k])}${it.p ? ` (+${esc(String(it.p).replace(/\s*€.*/, ""))} €)` : ""}`).join(", ")}.</p>` : "") + `</div>`;
   };
+
+  /* 20/12 (D351, Marie : « Les familles qui s'ouvrent ») : une bande pastel par famille, toutes fermées ; dedans, nom + prix (sans durée).
+     Une seule famille = elle est ouverte (rien à toucher pour voir ses soins). Les options : la même phrase que le menu en couleur. */
+  const PLUS = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const familles = (P, t, m) => {
+    let fam = P.map(f => ({ cat: f.cat, items: f.items.filter(it => !estOpt(it)) })).filter(f => f.items.length);
+    let opt = [].concat(...P.map(f => f.items.filter(estOpt)));
+    if (!fam.length) { fam = P; opt = []; }
+    const un = fam.length === 1;
+    const lig = it => { let at = ""; try { if (typeof ligneTouchee === "function" && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && window.LOGI_PRESTA) at = ligneTouchee(it); } catch (e) { at = ""; }
+      return `<button type="button" class="dz-s" data-res${at}><b>${esc(t[it.k])}</b>` + (it.p ? `<em>${esc(it.p)}</em>` : `<small>${esc(t.tarif || "")}</small>`) + `</button>`; };
+    return `<div class="dz-p dz-fa">${fam.map((f, i) => `<div class="dz-fa-f${un ? " ouvert" : ""}" style="--dz-fc:var(--dz-f${i % 4},var(--dz-c16,#F6E3E8))">`
+      + `<button type="button" class="dz-fa-t" aria-expanded="${un}"><span>${esc(t[f.cat] || t.presta || "")}</span><small>${f.items.length} ${esc(f.items.length > 1 ? m.soins : m.soin)}</small><b>${PLUS}</b></button>`
+      + `<div class="dz-fa-c"${un ? "" : " inert"}><div>${f.items.map(lig).join("")}</div></div></div>`).join("")}`
+      + (opt.length ? `<p class="dz-mc-n">${esc(m.opt)} ${opt.map(it => `${esc(t[it.k])}${it.p ? ` (+${esc(String(it.p).replace(/\s*€.*/, ""))} €)` : ""}`).join(", ")}.</p>` : "") + `</div>`;
+  };
+  /* toucher une bande : elle s'ouvre, les autres se ferment ; retoucher = elle se ferme */
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-fa-t"); if (!b) return;
+    const f = b.closest(".dz-fa-f"), on = !f.classList.contains("ouvert");
+    f.parentElement.querySelectorAll(":scope > .dz-fa-f").forEach(x => { const o = x === f && on; x.classList.toggle("ouvert", o);
+      const t = x.querySelector(".dz-fa-t"), c = x.querySelector(".dz-fa-c"); if (t) t.setAttribute("aria-expanded", o); if (c) c.toggleAttribute("inert", !o); }); });
 
   /* =================== MES RÉALISATIONS =================== */
   const visible = (DF, el, f) => { if (!window.IntersectionObserver) return f(true); const io = new IntersectionObserver(es => es.forEach(x => f(x.isIntersecting)), { root: DF, threshold: .15 }); io.observe(el); };
@@ -448,10 +496,22 @@ html[data-d3-insta="une"]:not(#d3) .ig-piste img:not(:first-child){display:none!
 html[data-d3-avis="pile"]:not(#d3) .e-avis>.al,html[data-d3-avis="pile"]:not(#d3) .e-avis>.ava,
 html[data-d3-avis="eventail"]:not(#d3) .e-avis>.al,html[data-d3-avis="eventail"]:not(#d3) .e-avis>.ava{display:none!important}
 html:not(#d3) .ecran .dz-av3{margin:14px 0 18px}
-html:not(#d3) .ecran .dz-av3 .dz-c{box-sizing:border-box;background:#fff!important;border-radius:24px;box-shadow:0 16px 30px -18px rgba(0,0,0,.55);font:400 15.5px/1.5 Jost,system-ui,sans-serif;text-align:left}
-html:not(#d3) .ecran .dz-av3 .dz-c,html:not(#d3) .ecran .dz-av3 .dz-c *{color:#2A2325!important}
-html:not(#d3) .ecran .dz-av3 .dz-c .dz-et{color:#E8A93B!important;letter-spacing:2px;font-size:13px}
-html:not(#d3) .ecran .dz-av3 .dz-c small{display:block;margin-top:8px;font:500 13px/1.3 Jost,system-ui,sans-serif;color:#8A7D80!important}
+html:not(#d3) .ecran .dz-av3 .dz-c{box-sizing:border-box;background:var(--dz-avc,#fff)!important;border-radius:24px;box-shadow:0 16px 30px -18px rgba(0,0,0,.55);font:400 15.5px/1.5 Jost,system-ui,sans-serif;text-align:left}
+html:not(#d3) .ecran .dz-av3 .dz-c,html:not(#d3) .ecran .dz-av3 .dz-c *{color:var(--dz-avt,#2A2325)!important}
+html:not(#d3) .ecran .dz-av3 .dz-c .dz-et{color:var(--dz-ave,#E8A93B)!important;letter-spacing:2px;font-size:13px}
+html:not(#d3) .ecran .dz-av3 .dz-c small{display:block;margin-top:8px;font:500 13px/1.3 Jost,system-ui,sans-serif;color:var(--dz-avs,#8A7D80)!important}
+/* 20/12 (D350, Marie : « pour l'avis Google, c'est bon ») : « La couleur » des cartes d'avis (BR.designs.avis_c) ; rien de choisi = comme avant.
+   Le défilé (les cartes du site) prend aussi la couleur ; sur une couleur foncée, le texte en blanc et les étoiles en or clair. */
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis :is(.al-i,.un-carte,.ava .un){background:var(--dz-avc)!important;border:0!important;box-shadow:0 2px 4px rgba(40,22,20,.05),0 16px 30px -16px rgba(40,22,20,.3)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis .ava .un{box-shadow:none!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran:not(.ecrin):not(.s3c) .e-avis .al-i{padding:16px!important;border-radius:20px!important;margin-bottom:10px}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis :is(.al-i,.un-carte) :is(p,b,div,span:not(.et)){color:var(--dz-avt)!important;-webkit-text-fill-color:var(--dz-avt)!important;opacity:1!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis :is(.al-i,.un-carte) small{color:var(--dz-avs)!important;-webkit-text-fill-color:var(--dz-avs)!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis :is(.al-i,.un-carte) .et{color:var(--dz-ave)!important;-webkit-text-fill-color:var(--dz-ave)!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis .al-i .al-r{background:var(--dz-avr)!important;border-color:transparent!important;color:var(--dz-avt)!important;-webkit-text-fill-color:var(--dz-avt)!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis .un-carte .barre{background:var(--dz-avr)!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis .un-carte .barre i{background:var(--dz-avt)!important}
+html[data-avis-c]:not(#d3):not(#a):not(#b):not(#c) .ecran .e-avis .al-i::before{color:var(--dz-avt)!important}
 html:not(#d3) .ecran .dz-av3 .dz-c p{margin:8px 0 0;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 html:not(#d3) .ecran .dz-pile{position:relative;height:210px;margin:0 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html:not(#d3) .ecran .dz-pile .dz-c{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 22px 18px;cursor:grab;will-change:transform;
@@ -512,9 +572,35 @@ html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:non
     const vH = H.getAttribute("data-d3-horaires") || TROIS.horaires[0], okH = x => TROIS.horaires.includes(al("horaires", x)) ? al("horaires", x) : "";
     document.querySelectorAll(".dz-i > .dz-carte").forEach(c => { const q = c.classList.contains("dz-c-h") ? "h" : c.classList.contains("dz-c-s") ? "s" : "a";
       const v = okH(essai["horaires_" + q]) || okH(d["horaires_" + q]) || vH; if (c.getAttribute("data-d3h") !== v) c.setAttribute("data-d3h", v); });
+    try { avisCouleur(okC(essai.avis_c) != null ? okC(essai.avis_c) : okC(d.avis_c) || ""); } catch (x) { console.warn("designs avis couleur", x); }
     try { avis3(); } catch (x) { console.warn("designs avis", x); }
     try { post(); } catch (x) { console.warn("designs insta", x); }
   };
+  /* ---------- 20/12 (D350) : la couleur des cartes d'avis : "" = d'origine (blanc) ; une couleur foncée = texte blanc, étoiles or clair ---------- */
+  const okC = x => { const h = String(x == null ? "" : x).trim().replace(/^#?/, "#").toLowerCase(); return /^#[0-9a-f]{6}$/.test(h) ? h : x === "" || x === "blanc" ? "" : null; };
+  const lumC = h => { const v = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return (v[0] * .299 + v[1] * .587 + v[2] * .114) / 255; };
+  const avisCouleur = h => { const H = document.documentElement;
+    if (!h || h === "#ffffff") { if (H.hasAttribute("data-avis-c")) { H.removeAttribute("data-avis-c"); ["--dz-avc", "--dz-avt", "--dz-avs", "--dz-ave", "--dz-avr"].forEach(k => H.style.removeProperty(k)); } return; }
+    const fonce = lumC(h) < .55;
+    H.style.setProperty("--dz-avc", h); H.style.setProperty("--dz-avt", fonce ? "#fff" : "#2A2325"); H.style.setProperty("--dz-avs", fonce ? "rgba(255,255,255,.72)" : "rgba(42,35,37,.6)");
+    H.style.setProperty("--dz-ave", fonce ? "#F5C66B" : "#E8A93B"); H.style.setProperty("--dz-avr", fonce ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.6)");
+    H.setAttribute("data-avis-c", fonce ? "fonce" : "clair"); };
+  /* les 10 couleurs proposées dans Personnaliser : le blanc d'origine, 5 pastels (ceux de son site d'abord), puis 4 foncées (celles de son site d'abord) */
+  const avisCouleurs = () => { const e = document.querySelector(".ecran"), hx = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
+      const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); if (v.length > 3 && v[3] < .5) return ""; return "#" + v.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, "0")).join(""); };
+    const vu = (l, h) => l.some(x => { const a = [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)), b = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 36; });
+    const P = [], F = [], mets = (L, h, n) => { if (h && /^#[0-9a-f]{6}$/.test(h) && L.length < n && !vu(L, h)) L.push(h); };
+    let site = []; try { site = (window.LGN_CADEAU && LGN_CADEAU.palette()) || []; } catch (x) {}
+    if (e) { const cs = getComputedStyle(e), tmp = document.createElement("i"); e.appendChild(tmp);
+      const lit = v => { tmp.style.color = ""; tmp.style.color = v; return hx(getComputedStyle(tmp).color); };
+      ["--dz-f0", "--dz-f1", "--dz-c20", "--dz-f2"].forEach(k => mets(P, lit(cs.getPropertyValue(k).trim()), 5));
+      [cs.getPropertyValue("--dz-a").trim(), cs.getPropertyValue("--dz-fe").trim()].forEach(v => { const h = lit(v); if (h && lumC(h) < .55) mets(F, h, 4); });
+      tmp.remove(); }
+    site.forEach(h => { if (lumC(h) > .78) mets(P, h, 5); else if (lumC(h) < .55) mets(F, h, 4); });
+    /* toujours 10 : des pastels et des foncées d'ongles en réserve (une couleur trop proche d'une autre ne compte pas) */
+    ["#f6c9d6", "#e7d9f5", "#fbd9c4", "#d6ece3", "#f3ece4", "#dcebf8", "#fbefc4", "#f2dcd3"].forEach(h => mets(P, h, 5));
+    ["#c2577a", "#7a2e48", "#1c2b4b", "#2a2325", "#3d5a3a", "#5a3a2e", "#4b2c6b"].forEach(h => mets(F, h, 4));
+    return [""].concat(P.slice(0, 5), F.slice(0, 4)); };
   /* ---------- Avis : La pile (la cliente fait glisser la carte du dessus, comme une photo) et L'éventail ---------- */
   const ET = "★★★★★";
   const carteAvis = (a, r) => `<div class="dz-c"${r != null ? ` data-r="${r}"` : ""}><span class="dz-et" aria-hidden="true">${ET}</span><p>« ${esc(a.t)} »</p><small>${esc(a.n || "")}</small></div>`;
@@ -530,7 +616,7 @@ html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:non
       const bt = sec.querySelector(":scope > a.bouton"); if (bt) bt.insertAdjacentHTML("beforebegin", h); else sec.insertAdjacentHTML("beforeend", h);
       el = sec.querySelector(":scope > .dz-av3");
       const tc = getComputedStyle(sec.querySelector(":scope > .e-titre") || sec).color; el.querySelectorAll(".dz-pts i").forEach(i => i.style.setProperty("background", tc, "important"));
-      encre(el, ".dz-c p", "#2A2325"); encre(el, ".dz-c small", "#8A7D80"); encre(el, ".dz-c .dz-et", "#E8A93B");
+      encre(el, ".dz-c p", "var(--dz-avt,#2A2325)"); encre(el, ".dz-c small", "var(--dz-avs,#8A7D80)"); encre(el, ".dz-c .dz-et", "var(--dz-ave,#E8A93B)");
       if (v === "pile") pile(el); else eventail(el); }); };
   const pile = el => { const Z = el.querySelector(".dz-pile"), C = [...Z.children], B = [...el.querySelectorAll(".dz-pts button")], n = C.length; let h = 0;
     /* la pile a la hauteur de l'avis le plus long (pas de grand vide sous un avis court) */
@@ -602,7 +688,7 @@ html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:non
       el.classList.add("dz-anim"); visible(DF, el, x => { if (x) el.classList.add("dz-vu"); }); setTimeout(() => el.classList.add("dz-vu"), 2500); }); };
   const pose0 = pose;
   /* 17/12 : teinte = recalcule seulement les couleurs (Personnaliser, quand elle change la couleur du bouton) */
-  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al, teinte: couleurs };
+  window.LGN_DESIGNS = { pose: e => { pose0(e); try { trois(); } catch (x) { console.warn("designs trois", x); } }, choix, PRESTA, REAL, TROIS, trois, alias: al, teinte: couleurs, avisCouleurs };
   const lance = e => { const P = window.LGN_DESIGNS.pose; P(e); [60, 760, 1500].forEach(t => setTimeout(() => P(e), t)); };
   const avant = monte; monte = function (ecran) { const r = avant.apply(this, arguments); try { lance(ecran); } catch (err) { console.warn(err); } return r; };
   document.querySelectorAll(".ecran").forEach(e => { if (e.querySelector(".defile .sec")) lance(e); });

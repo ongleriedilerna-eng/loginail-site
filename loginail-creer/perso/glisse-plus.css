@@ -191,3 +191,8 @@ span.ico *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ch7 .choix.fav::after{animation:none}}
 #rpTab{padding:2px 0 10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}   /* 19/12 nuit : l'onglet « Tes photos » de Tes réalisations */
 .ppc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.ppc .rp{width:100%}.ppc .lib{max-width:100%;font-size:12px;text-align:center}
+/* 20/12 (D350) : Avis › La couleur : 10 carrés sur une page (5 × 2), coche + contour sur le choix ; le 1er = « D'origine » (blanc) */
+.rangee.pg.av10 .page{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px}
+.rangee.pg.av10 .v-avc{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.rangee.pg.av10 .choix.sel .v-avc{box-shadow:inset 0 0 0 1px rgba(28,43,75,.12),0 0 0 2.5px var(--a-acc)}
+.rangee.pg.av10 .lib{font-size:11.5px;white-space:nowrap}

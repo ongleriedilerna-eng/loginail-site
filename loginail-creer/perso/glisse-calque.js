@@ -290,6 +290,12 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
 
+  /* ---- 20/12 (D350) : la couleur des cartes d'avis (BR.designs.avis_c ; "" = d'origine, blanc) ---- */
+  C.avisCouleurs = () => { try { return (P.W.LGN_DESIGNS && P.W.LGN_DESIGNS.avisCouleurs && P.W.LGN_DESIGNS.avisCouleurs()) || []; } catch (e) { return []; } };
+  C.avisCouleur = () => { const h = String(evalW("(BR.designs&&BR.designs.avis_c)||''") || "").toLowerCase(); return /^#[0-9a-f]{6}$/.test(h) ? h : ""; };
+  C.metAvisCouleur = h => { evalW(`(()=>{const d=Object.assign({},BR.designs||{});const h=${JSON.stringify(h || "")};if(h)d.avis_c=h;else delete d.avis_c;BR.designs=d})()`);
+    try { P.W.LGN_DESIGNS.trois(); } catch (e) {} };
+
   /* ---- ses photos de l'iPhone : réalisations (plusieurs, juste après la photo du haut), sa photo d'« À propos », la photo du salon (comme photos-site.js) ---- */
   const enImage = fi => new Promise(ok => { const r = new FileReader(); r.onerror = () => ok(null); r.onload = () => { const im = new Image(); im.onerror = () => ok(null);
     im.onload = () => { const m = 1200, k = Math.min(1, m / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
