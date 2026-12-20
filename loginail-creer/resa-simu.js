@@ -253,7 +253,7 @@
   .rs .ac-c.on{background:color-mix(in srgb,var(--rs) 7%,#fff);border-color:rgba(30,28,27,.08);color:#1E1C1B}
   .rs .ac-c.on small{color:#6B625C}
   .rs .ac-c.on .ac-nm{font-weight:500}
-.rs .dm-adr{margin-top:14px;text-align:left}.rs .dm-ret{min-height:1.4em;margin:8px 2px 0;text-align:left;line-height:1.4}.rs .dm-ret.dm-non,.rs .ac-tot .dm-non{color:#A04A4A}.rs .rdv .rdv-dm{display:block;margin-top:3px}   /* 20/12 (D359) : à domicile */
+.rs .dm-adr{margin-top:14px;text-align:left}.rs .dm-ret{min-height:1.4em;margin:8px 2px 0;text-align:left;line-height:1.4}.rs .dm-ret.dm-non,.rs .ac-tot .dm-non{color:#A04A4A}.rs .rdv .rdv-dm{display:block;margin-top:3px}   /* 20/12 (D360) : à domicile */
   .rs .ac-c .ac-ok{position:static;flex:none;box-sizing:border-box;width:24px;height:24px;opacity:1;transform:none;border:1.5px solid rgba(30,28,27,.22);background:transparent;color:#F6F3EF}
   .rs .ac-c.on .ac-ok{border-color:var(--rs);background:var(--rs)}
   .rs .ac-c .ac-n{position:static;flex:none}
@@ -563,7 +563,7 @@
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
       if (att !== 2 && numOk) { const c = rf.querySelector("#at"); if (c) { c.value = numOk; c.readOnly = true; } }
       rf.scrollTop = 0; return; }
-    /* 20/12 (D359, sql/80) : « Où ? » : au salon ou chez elle, seulement si la pro a allumé « Je me déplace à domicile » (Mon site › Adresse) */
+    /* 20/12 (D360, sql/80) : « Où ? » : au salon ou chez elle, seulement si la pro a allumé « Je me déplace à domicile » (Mon site › Adresse) */
     if (etape === 2 && domOn() && !R.ou) etape = 1.8;
     if (etape === 1.8) { const D = BR.domicile || {}, fr = +D.frais || 0;
       rf.innerHTML = tete + carte() + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Où ?</h2><p class="avec">${esc(BR.nom || "Le salon")} se déplace chez vous jusqu’à ${esc(String(+D.km || 15))} km</p>
@@ -659,7 +659,7 @@
     montePlan();
   }
   const montant = n => `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
-  /* ---------- 20/12 (D359, sql/80) : à domicile ----------
+  /* ---------- 20/12 (D360, sql/80) : à domicile ----------
      La page ne connaît JAMAIS la position du salon (adresse cachée, sql/54) : le serveur répond seulement « 4 km, c'est bon ».
      « Chez moi » n'apparaît que si le serveur sait répondre (sql/80 lancé, position du salon enregistrée par l'appli). */
   let domOk = null, ouGeo = null, ouT = 0, ouN = 0;
