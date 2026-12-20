@@ -424,7 +424,7 @@
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
     moi: "À propos", salon: "Ton salon" };
   const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
-    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les couleurs de ton site",
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les premières vont avec ton site",
     carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent", moi: "Quelques mots sur toi", salon: "La photo de ton salon" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
   const HAUTEURS = { ecriture: 300, couleur: 262, fond: 362, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
@@ -614,8 +614,13 @@
         h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
       else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
         if (!l.length) l = C.vingt().map(x => x[2]);   /* site d'avant (sans la palette) : les 20 couleurs d'avant */
-        const h0 = String(C.cadeauOn()).toLowerCase() || l[0]; if (h0 && !l.includes(h0)) l.unshift(h0);
-        h = enPages(l.slice(0, 16).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+        const h0 = String(C.cadeauOn() || l[0] || "").toLowerCase(); if (h0 && !l.includes(h0)) l.unshift(h0);
+        /* 20/12 (Marie : « ta carte cadeau, on pourrait y mettre plus de couleur que ça ») : après les couleurs de SON site (8 au plus),
+           des couleurs vives de vernis, sur 3 pages de 8 */
+        l = l.map(x => String(x).toLowerCase()).filter((x, i, t) => t.indexOf(x) === i).slice(0, 8);
+        ["#d6246e", "#f27fb2", "#c8102e", "#ff6f5e", "#f28c28", "#f2c230", "#3fbf9a", "#1f6b4f", "#1fb5c4", "#2f5bd3",
+         "#1c2b4b", "#a98bd8", "#6b3fa0", "#7a1f2b", "#c9a24b", "#1e1c1b"].forEach(x => { if (!l.includes(x)) l.push(x); });
+        h = enPages(l.slice(0, 24).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
       else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
         const on = C.effetsOn(), et = C.etoilesOn();
         $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
@@ -720,6 +725,28 @@
   const segEnHaut = () => { const haut = feuille.dataset.part === "charms" || feuille.dataset.part === "fond", sg = $("fSeg").querySelector(":scope > .seg"), t = $("fSegTete");
     if (haut && sg) t.replaceChildren(sg); else if (!haut && t.firstChild) t.replaceChildren(); };
   new MutationObserver(segEnHaut).observe($("fSeg"), { childList: true });
+  /* 20/12 (Marie : « Ton salon, faut aussi qu'elle puisse glisser son pouce et que ça fasse ta photo et ton adresse ») :
+     dans toute fenêtre à DEUX onglets (Ta photo | Ton adresse, Le style | Tes infos…), le pouce qui glisse de côté change d'onglet,
+     comme si on touchait l'autre. Vers la gauche = l'onglet de droite. Pas sur les fenêtres à pages (elles glissent déjà),
+     ni sur une case à remplir ou une rangée qui défile de côté. */
+  (() => { let g = null, sansClic = 0;
+    feuille.addEventListener("click", e => { if (performance.now() < sansClic) { e.stopPropagation(); e.preventDefault(); } }, true);
+    const deuxOnglets = () => { const s = $("fSeg").querySelector(":scope > .seg") || $("fSegTete").querySelector(".seg");
+      const b = s ? [...s.querySelectorAll(":scope > button")] : []; return b.length === 2 ? b : null; };
+    const defileCote = el => { for (let n = el; n && n !== feuille; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+    feuille.addEventListener("pointerdown", e => { g = null; if (e.button) return;
+      if ($("rangee").classList.contains("pg") || e.target.closest("input, textarea, select, [contenteditable], #adrSug, #fTete")) return;
+      if (defileCote(e.target) || !deuxOnglets()) return;
+      g = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
+    feuille.addEventListener("pointercancel", () => { g = null; });
+    feuille.addEventListener("pointerup", e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = performance.now() - g.t; g = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 900) return;
+      const b = deuxOnglets(); if (!b) return; const vise = dx < 0 ? b[1] : b[0]; if (vise.classList.contains("on")) return;
+      vise.click(); sansClic = performance.now() + 400;   /* le doigt levé sur un bouton (« Sur rendez-vous ») ne doit pas aussi le toucher */
+      const r = $("rangee"); if (moinsAnim || !r.animate) return;
+      r.animate([{ transform: `translateX(${dx < 0 ? 28 : -28}px)`, opacity: .35 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+  })();
   new MutationObserver(segEnHaut).observe(feuille, { attributes: true, attributeFilter: ["data-part"] });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
