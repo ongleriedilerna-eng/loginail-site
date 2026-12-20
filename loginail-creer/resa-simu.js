@@ -818,6 +818,20 @@
     cible.scrollIntoView({ block: "center", behavior: doux ? "auto" : "smooth" }); };
   rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago,#idgo,#iddem"); if (!b || b.disabled) return;
     const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+  /* 20/12 (Marie) : le numéro se range tout seul par 2 chiffres, « 06 12 34 56 78 » (et « +33 6 12 34 56 78 »), pendant qu'elle tape.
+     Le curseur reste après le même chiffre ; effacer juste après un espace efface le chiffre d'avant. Le serveur ne garde que les chiffres (num9). */
+  const enPaires = v => { const d = v.replace(/\D/g, ""), paires = s => s.replace(/(\d{2})(?=\d)/g, "$1 ");
+    if (!/^\s*\+/.test(v)) return paires(d);
+    return d.startsWith("33") && d.length > 2 ? `+33 ${d.charAt(2)}${d.length > 3 ? " " + paires(d.slice(3)) : ""}` : "+" + d; };
+  rf.addEventListener("beforeinput", e => { const c = e.target; if (c && /^(inum|rt|at)$/.test(c.id)) c._chiffres = c.value.replace(/\D/g, ""); }, true);
+  rf.addEventListener("input", e => { const c = e.target; if (!c || !/^(inum|rt|at)$/.test(c.id) || c.readOnly) return;
+    let v = c.value, pos = c.selectionStart ?? v.length;
+    const avant = c._chiffres || "", maintenant = v.replace(/\D/g, "");
+    if (/^delete/.test(e.inputType || "") && maintenant === avant && pos > 0) {   /* elle a effacé un espace : on efface le chiffre d'avant */
+      const k = v.slice(0, pos).search(/\d\D*$/); if (k >= 0) { v = v.slice(0, k) + v.slice(k + 1); pos = k; } }
+    const n = v.slice(0, pos).replace(/\D/g, "").length, f = enPaires(v);
+    let p = 0, vus = 0; while (p < f.length && vus < n) { if (/\d/.test(f[p])) vus++; p++; }
+    if (f !== c.value) { c.value = f; try { c.setSelectionRange(p, p); } catch (x) {} } }, true);
   /* pendant qu'elle corrige : seulement le champ en rouge (la phrase change, puis s'en va quand c'est bon) ; le champ suivant attend le prochain toucher */
   rf.addEventListener("input", () => { const f = rf.querySelector("[aria-invalid]"); if (f && rf.querySelector(".rs-err")) { const pb = manque(f); if (!pb) montreManque(null); else if (pb.m !== rf.querySelector(".rs-err").textContent) montreManque(pb, false); }
     if (!rf.querySelector("#rgo")) return;
