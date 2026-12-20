@@ -418,6 +418,8 @@
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
   /* 19/12 (Marie : « 3 par 5, les carrés plus petits ») : des pages de 15 fonds, 5 par ligne sur 3 lignes */
   const NF = 15;
+  /* 20/12 (Marie : « pour toutes les couleurs, faudrait qu'on fasse le même carré que ton écriture ») : Ta couleur et Ta carte cadeau
+     = les mêmes carrés que la couleur de « Ton écriture » (plus de ronds) */
   const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 32) / 5; return Math.round(162 + cel * 3 + 8); };
   const pagesAvance = () => { pagesCharms(); pagesFonds(); aaAvance(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
@@ -427,7 +429,7 @@
     real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les premières vont avec ton site",
     carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent", moi: "Quelques mots sur toi", salon: "La photo de ton salon" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
-  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 362, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
+  const HAUTEURS = { ecriture: 300, couleur: 300, fond: 362, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 300, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
   /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
@@ -611,7 +613,7 @@
         aaApres = performance.now() + 700;
         h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
-        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
+        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-ecr v-carre", "", ` style="background:${esc(bg)}"`], "\u00a0")), 8); }
       else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
         if (!l.length) l = C.vingt().map(x => x[2]);   /* site d'avant (sans la palette) : les 20 couleurs d'avant */
         const h0 = String(C.cadeauOn() || l[0] || "").toLowerCase(); if (h0 && !l.includes(h0)) l.unshift(h0);
@@ -620,7 +622,7 @@
         l = l.map(x => String(x).toLowerCase()).filter((x, i, t) => t.indexOf(x) === i).slice(0, 8);
         ["#d6246e", "#f27fb2", "#c8102e", "#ff6f5e", "#f28c28", "#f2c230", "#3fbf9a", "#1f6b4f", "#1fb5c4", "#2f5bd3",
          "#1c2b4b", "#a98bd8", "#6b3fa0", "#7a1f2b", "#c9a24b", "#1e1c1b"].forEach(x => { if (!l.includes(x)) l.push(x); });
-        h = enPages(l.slice(0, 24).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+        h = enPages(l.slice(0, 24).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-ecr v-carre", "", ` style="background:${esc(hx)}"`], "\u00a0")), 8); }
       else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
         const on = C.effetsOn(), et = C.etoilesOn();
         $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
