@@ -207,6 +207,8 @@
   /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : la bulle touchée d'Infos pratiques */
   let carteQ = "h";
   const TITRES_H = { h: "Tes horaires", s: "Bon à savoir", a: "Avant le rendez-vous" };
+  const NOMS_H = [["bulles", "Les bulles"], ["couleurs", "La liste"], ["blocs", "En grand"]];
+  const DESSINS_H = { couleurs: "<b style=\"left:10%;right:10%;top:7%;bottom:7%;border-radius:9px;opacity:.32\"></b><b style=\"left:20%;width:26%;top:17%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"right:20%;width:22%;top:17%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"left:20%;width:26%;top:29%;height:5%;border-radius:3px;background:var(--a-fonce);opacity:.9\"></b><b style=\"right:20%;width:22%;top:29%;height:5%;border-radius:3px;background:var(--a-fonce);opacity:.9\"></b><b style=\"left:20%;width:26%;top:41%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:41%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:53%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:53%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:65%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:65%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:77%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"right:20%;width:22%;top:77%;height:5%;border-radius:3px;opacity:.35\"></b>", blocs: "<b style=\"left:10%;right:10%;top:7%;bottom:7%;border-radius:9px;background:var(--a-fonce)\"></b><b style=\"left:19%;width:5%;top:17%;height:5%;border-radius:50%;background:#3FD18A\"></b><b style=\"left:27%;width:20%;top:17%;height:5%;border-radius:3px;background:#fff;opacity:.85\"></b><b style=\"left:19%;width:62%;top:31%;height:12%;border-radius:4px;background:#fff\"></b><b style=\"left:19%;width:40%;top:47%;height:12%;border-radius:4px;background:#fff\"></b><b style=\"left:19%;width:58%;top:64%;height:5%;border-radius:3px;background:#fff;opacity:.6\"></b><b style=\"left:19%;width:29%;top:76%;height:9%;border-radius:9px;box-shadow:0 0 0 1.5px #fff inset;background:transparent\"></b><b style=\"right:19%;width:29%;top:76%;height:9%;border-radius:9px;background:#fff\"></b>" };
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
@@ -422,16 +424,18 @@
   /* 17/12 soir : la fenêtre du fond à la taille des carrés (en petit téléphone, plus de vide en bas) */
   /* 19/12 (Marie : « 3 par 5, les carrés plus petits ») : des pages de 15 fonds, 5 par ligne sur 3 lignes */
   const NF = 15;
+  /* 20/12 (Marie : « pour toutes les couleurs, faudrait qu'on fasse le même carré que ton écriture ») : Ta couleur et Ta carte cadeau
+     = les mêmes carrés que la couleur de « Ton écriture » (plus de ronds) */
   const hautFond = () => { const W = feuille.clientWidth || innerWidth, cel = (W - 40 - 32) / 5; return Math.round(162 + cel * 3 + 8); };
   const pagesAvance = () => { pagesCharms(); pagesFonds(); aaAvance(); };
   const TITRES = { ecriture: "Ton écriture", fond: "Ton fond", couleur: "Ta couleur", photo: "Ta photo", charms: "Tes charms", real: "Tes réalisations", presta: "Tes prestations", cadeau: "Ta carte cadeau",
     carte: "Ton carré Réserver", avis: "Tes avis", visite: "Première visite", horaires: "Infos pratiques", acces: "Comment venir", insta: "Ton Instagram",
     moi: "À propos", salon: "Ton salon" };
   const AIDES = { ecriture: "Glisse pour en voir d'autres", fond: "Les couleurs suivent ton fond", couleur: "Les premières vont avec ton fond", photo: "", charms: "Touche pour en ajouter ou en enlever",
-    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les couleurs de ton site",
+    real: "Comment tes photos s'affichent", presta: "Comment tes prestations s'affichent", cadeau: "Les premières vont avec ton site",
     carte: "Comment il s'affiche", avis: "Comment tes avis s'affichent", visite: "Comment ça s'affiche", horaires: "Comment ça s'affiche", acces: "Comment ça s'affiche", insta: "Comment tes photos s'affichent", moi: "Quelques mots sur toi", salon: "La photo de ton salon" };
   /* 15/12 soir : chaque fenêtre a la hauteur de ce qu'elle montre (le site rapetisse d'autant au-dessus) */
-  const HAUTEURS = { ecriture: 300, couleur: 262, fond: 362, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 262, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
+  const HAUTEURS = { ecriture: 300, couleur: 300, fond: 362, photo: 432, charms: 450, real: 316, presta: 256, cadeau: 300, carte: 256, avis: 256, visite: 256, horaires: 256, acces: 256, insta: 256, moi: 400, salon: 336 };
   const imgCharm = n => `../loginail-site/charms-mini/${encodeURIComponent(n)}.webp`;
   /* 15/12 soir (Marie : « 8 écritures, 4 en haut, 4 en bas, on swipe à gauche, à droite » ; « pour les couleurs, le même délire ») : des PAGES de 8 */
   /* 15/12 nuit (Marie : « quand je swipe, ça me mette directement les 4 autres ; là je vois encore les autres carrés ») : les pages ne défilent
@@ -489,7 +493,6 @@
     const bs = [...sg.querySelectorAll(":scope > button")], i = bs.findIndex(b => b.classList.contains("on")), b = bs[i + sens]; if (i < 0 || !b) return false;
     b.click(); const r = $("rangee");
     if (sens < 0 && r.classList.contains("pg")) { const n = pages(); if (n > 1) { if (animP) { animP.stop(); animP = null; } allerP(n - 1, null); if (edition === "ecriture") montreAa(r.querySelectorAll(".page")[pk]); } }
-    if (!moinsAnim) r.animate([{ transform: `translateX(${sens * 44}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
     return true;
   };
   $("rangee").addEventListener("pointerup", e => finP(e, false));
@@ -616,14 +619,21 @@
         aaApres = performance.now() + 700;
         h = enPages(C.polices().map(([k, nom, fam]) => choix(k === cur0, k, ["v-ecr", `<span class="att" data-f="${esc(fam)}" style="font-family:${esc(fam)}">Aa</span>`], nom)), 8); }
       else if (part === "couleur") { r.classList.add("pg"); const v0 = C.capture().v;
-        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-coul", "", ` style="background:${esc(bg)}"`])), 8); }
+        h = enPages(C.vingt().map(([k, bg]) => choix(k === v0, k, ["v-ecr v-carre", "", ` style="background:${esc(bg)}"`], "\u00a0")), 8); }
       else if (part === "cadeau") { r.classList.add("pg"); let l = C.cadeauCouleurs ? C.cadeauCouleurs() : [];
         if (!l.length) l = C.vingt().map(x => x[2]);   /* site d'avant (sans la palette) : les 20 couleurs d'avant */
-        const h0 = String(C.cadeauOn()).toLowerCase() || l[0]; if (h0 && !l.includes(h0)) l.unshift(h0);
-        h = enPages(l.slice(0, 16).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-coul", "", ` style="background:${esc(hx)}"`])), 8); }
+        const h0 = String(C.cadeauOn() || l[0] || "").toLowerCase(); if (h0 && !l.includes(h0)) l.unshift(h0);
+        /* 20/12 (Marie : « ta carte cadeau, on pourrait y mettre plus de couleur que ça ») : après les couleurs de SON site (8 au plus),
+           des couleurs vives de vernis, sur 3 pages de 8 */
+        l = l.map(x => String(x).toLowerCase()).filter((x, i, t) => t.indexOf(x) === i).slice(0, 8);
+        ["#d6246e", "#f27fb2", "#c8102e", "#ff6f5e", "#f28c28", "#f2c230", "#3fbf9a", "#1f6b4f", "#1fb5c4", "#2f5bd3",
+         "#1c2b4b", "#a98bd8", "#6b3fa0", "#7a1f2b", "#c9a24b", "#1e1c1b"].forEach(x => { if (!l.includes(x)) l.push(x); });
+        h = enPages(l.slice(0, 24).map(hx => choix(hx.toLowerCase() === h0, hx, ["v-ecr v-carre", "", ` style="background:${esc(hx)}"`], "\u00a0")), 8); }
       else if (part === "photo" && ongletPhoto === "effets") { r.classList.add("pg");
         const on = C.effetsOn(), et = C.etoilesOn();
-        $("fSeg").insertAdjacentHTML("beforeend", `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`);
+        /* 20/12 (Marie : « ça fait pas joli quand on passe ») : l'interrupteur va EN BAS, à la place de « Changer de photo » :
+           les vignettes restent pile au même endroit entre Forme et Effets (avant : elles descendaient de 52 px) */
+        fPlus = `<button class="interr${et ? " on" : ""}" id="etoiles" role="switch" aria-checked="${et}"><span>Étoiles qui brillent</span><i></i></button>`;
         h = enPages(C.EFFETS.map(([k, ic, nom]) => choix(on.includes(k), k, ["v-eff", effetVis(k, ic)], nom)), 8); }
       else if (part === "photo") { r.classList.add("pg"); const f0 = C.formeOn(), PH = C.photoUne(), FP = window.FORMES_PHOTO;
         /* 16/12 soir (Marie : « en grand, ça bug, ça se met sur le côté […] En grand et sans cadre, tu peux les enlever ») : seulement les formes découpées */
@@ -648,16 +658,23 @@
         fPlus = '<button class="btn-plein" id="okAcces">Enregistrer</button>'; }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
         if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
+        /* 20/12 (D355, Marie : « les trois sont trop similaires ») : pour la bulle Horaires, « La liste » et « En grand » (Bon à savoir et Avant le rdv gardent les leurs) */
+        const hH = part === "horaires" && carteQ === "h";
         /* 20/12 (Marie) : pour la bulle « Avant votre rendez-vous », le 2e style est « Le petit mot » (feuille écrite à la main) */
         const mot = (k, nom) => part === "horaires" && carteQ === "a" && k === "couleurs" ? ["mot", "Le petit mot"] : [k, nom];
-        h = NOMS_DESIGNS[part].map(([k, nom]) => { const [kd, nm] = mot(k, nom); return choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + kd : kd]}</span>`], nm); }).join("");
+        h = (hH ? NOMS_H : NOMS_DESIGNS[part]).map(([k, nom]) => { const [kd, nm] = hH ? [k, nom] : mot(k, nom);
+          return choix(k === d0, k, ["v-design", `<span class="mini">${(hH && DESSINS_H[k]) || DESSINS[TROIS[part] ? part + ":" + kd : kd]}</span>`], nm); }).join("");
         if (part === "real") { $("fAide").textContent = "Comment tes photos s'affichent"; }
         if (part === "real" && false) fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
-        if (vm) { $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`; }
-        if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
+        /* 20/12 (Marie : « pourquoi pas une photo de nous ? ») : les 2 onglets sont toujours là, même sans photo : « Ta photo » sert alors à l'ajouter */
+        $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`;
+        if (!vm && ongletMoi === "photo") { $("fAide").textContent = "Une photo de toi, ou de vous si vous êtes plusieurs";
+          h = `<button class="cadreMoi videMoi" id="videMoi" aria-label="Ajouter ta photo"><svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
+          fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter ta photo</button>`; }
+        else if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
@@ -720,13 +737,55 @@
     if (o && o.dataset.r && o.dataset.r !== ongletReal) { ongletReal = o.dataset.r; ouvrir("real"); return; }   /* la fenêtre prend sa hauteur en glissant */
     const sw = e.target.closest("#etoiles"); if (sw) { const C = API(cur); if (!C) return; const on = !sw.classList.contains("on"); C.etoiles(on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on); retouche(); }
   };
-  $("fSeg").addEventListener("click", clicSeg);
+  /* 20/12 (Marie : « quand je vais de Forme à Effets (et les autres), faut comme fait Apple, car là ça fait pas joli quand on passe ») :
+     pour TOUS les onglets (Forme | Effets, Écriture | Couleur, Par thème | Par couleur, Tes prestations | Tes photos…) :
+     le rond blanc GLISSE sous le mot touché (il part d'où il est : on peut retoucher pendant qu'il glisse), les deux mots changent de couleur
+     en même temps, et le contenu arrive en fondu, un peu du côté du mot touché. « Réduire les animations » : fondu seulement. */
+  const xRond = el => { try { return new DOMMatrixReadOnly(getComputedStyle(el).transform).m41; } catch (e) { return 0; } };
+  function avantOnglet(bt) { const sg = bt && bt.closest(".seg"); if (!sg || bt.classList.contains("on")) return null;
+    const bs = [...sg.querySelectorAll(":scope > button")], i = bs.indexOf(bt), j = bs.findIndex(b => b.classList.contains("on")); if (i < 0 || j < 0) return null;
+    const pi = sg.querySelector(":scope > i");
+    return { sens: i > j ? 1 : -1, x: pi ? xRond(pi) : null, cOn: getComputedStyle(bs[j]).color, cOff: getComputedStyle(bt).color, aide: $("fAide").textContent }; }
+  function apresOnglet(a) { const sg = [...feuille.querySelectorAll(".seg")].find(x => x.offsetParent);
+    if (sg) { const pi = sg.querySelector(":scope > i"), bs = [...sg.querySelectorAll(":scope > button")], on = bs.find(b => b.classList.contains("on"));
+      if (pi && a.x != null && !moinsAnim) { const x1 = xRond(pi); if (Math.abs(x1 - a.x) > 1) pi.animate([{ transform: `translateX(${a.x}px)` }, { transform: `translateX(${x1}px)` }], { duration: 360, easing: "cubic-bezier(.25,1,.5,1)" }); }
+      bs.forEach(b => b.animate([{ color: b === on ? a.cOff : a.cOn }, { color: getComputedStyle(b).color }], { duration: 240, easing: "ease-out" })); }
+    const els = [$("rangee"), $("fPlus"), $("realPhotos"), ...[...$("fSeg").children].filter(c => !c.classList.contains("seg"))];
+    if ($("fAide").textContent !== a.aide) els.push($("fAide"));
+    els.forEach(el => { if (!el || !el.offsetHeight) return;
+      el.animate(moinsAnim ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${a.sens * 16}px)` }, { opacity: 1, transform: "none" }],
+        { duration: moinsAnim ? 180 : 260, easing: "cubic-bezier(.2,.8,.2,1)" }); }); }
+  /* après segEnHaut (Par thème | Par couleur remonte à côté de la croix) : on mesure le rond à sa vraie place */
+  const clicOnglet = e => { const a = avantOnglet(e.target.closest && e.target.closest(".seg button")); clicSeg(e); if (a) Promise.resolve().then(() => apresOnglet(a)); };
+  $("fSeg").addEventListener("click", clicOnglet);
   /* 17/12 soir (Marie : « c'est encore trop haut, on voit pas assez ») : pour les charms et le fond, « Par thème | Par couleur »
      prend la place du titre, à côté de la croix (comme Apple dans Photos) : une ligne de moins */
-  $("fTete").addEventListener("click", clicSeg);
+  $("fTete").addEventListener("click", clicOnglet);
   const segEnHaut = () => { const haut = feuille.dataset.part === "charms" || feuille.dataset.part === "fond", sg = $("fSeg").querySelector(":scope > .seg"), t = $("fSegTete");
     if (haut && sg) t.replaceChildren(sg); else if (!haut && t.firstChild) t.replaceChildren(); };
   new MutationObserver(segEnHaut).observe($("fSeg"), { childList: true });
+  /* 20/12 (Marie : « Ton salon, faut aussi qu'elle puisse glisser son pouce et que ça fasse ta photo et ton adresse ») :
+     dans toute fenêtre à DEUX onglets (Ta photo | Ton adresse, Le style | Tes infos…), le pouce qui glisse de côté change d'onglet,
+     comme si on touchait l'autre (même mouvement). Vers la gauche = l'onglet de droite. Pas sur les fenêtres à pages (elles glissent déjà),
+     ni sur une case à remplir ou une rangée qui défile de côté. */
+  (() => { let g = null, sansClic = 0;
+    feuille.addEventListener("click", e => { if (performance.now() < sansClic) { e.stopPropagation(); e.preventDefault(); } }, true);
+    const deuxOnglets = () => { const s = $("fSeg").querySelector(":scope > .seg") || $("fSegTete").querySelector(".seg");
+      const b = s ? [...s.querySelectorAll(":scope > button")] : []; return b.length === 2 ? b : null; };
+    const defileCote = el => { for (let n = el; n && n !== feuille; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+    feuille.addEventListener("pointerdown", e => { g = null; if (e.button) return;
+      if ($("rangee").classList.contains("pg") || e.target.closest("input, textarea, select, [contenteditable], #adrSug, #fTete")) return;
+      if (defileCote(e.target) || !deuxOnglets()) return;
+      g = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
+    feuille.addEventListener("pointercancel", () => { g = null; });
+    feuille.addEventListener("pointerup", e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = performance.now() - g.t; g = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 900) return;
+      const b = deuxOnglets(); if (!b) return; const vise = dx < 0 ? b[1] : b[0]; if (vise.classList.contains("on")) return;
+      vise.click(); sansClic = performance.now() + 400;   /* le doigt levé sur un bouton (« Sur rendez-vous ») ne doit pas aussi le toucher */
+      /* le contenu arrive déjà de côté (changement d'onglet « comme Apple », 20/12) : pas de 2e mouvement ici */
+    });
+  })();
   new MutationObserver(segEnHaut).observe(feuille, { attributes: true, attributeFilter: ["data-part"] });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
   function marquer(v) { $("rangee").querySelectorAll(".choix").forEach(b => b.classList.toggle("sel", Array.isArray(v) ? v.includes(b.dataset.v) : b.dataset.v === String(v))); }
@@ -982,7 +1041,10 @@
   let tTexte = 0;
   $("rangee").addEventListener("input", e => { if (e.target.id !== "texteMoi") return; change = true; const v = e.target.value;
     clearTimeout(tTexte); tTexte = setTimeout(() => { const C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); }, 180); });
+  /* 20/12 : toucher le cadre vide de « Ta photo » (À propos) = ajouter sa photo, comme le bouton */
+  $("rangee").addEventListener("click", e => { if (e.target.closest("#videMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); } });
   $("fPlus").addEventListener("click", e => {
+    if (e.target.closest("#etoiles")) { clicSeg(e); return; }   /* 20/12 : « Étoiles qui brillent » est en bas */
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */

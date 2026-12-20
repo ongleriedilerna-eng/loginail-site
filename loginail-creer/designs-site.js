@@ -152,6 +152,7 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-jrs button.x{background:transparent;color:#B9AEB1;text-decoration:line-through}
 .ecran .dz-i .dz-jrs button.auj{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--dz-a)}
 .ecran .dz-i .dz-jrs button.on{background:var(--dz-a);color:#fff;text-decoration:none}
+.ecran .dz-i .dz-hl,.ecran .dz-i .dz-hg{display:none}
 .ecran .dz-i .dz-jh{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:13px 16px;border-radius:16px;background:color-mix(in srgb,var(--dz-a) 8%,#fff);font:500 15px/1.35 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-jh span:first-child{flex:none;color:#7A6D70}
 .ecran .dz-i .dz-jh span:last-child{min-width:0;text-align:right}
@@ -313,6 +314,39 @@ html.iph .ecran .grand>.x{top:52px!important}
     const ensuite = pl.find(p => hn < p[0]); if (ensuite) return { ok: 0, b: `${m.ouvre} ${hh(ensuite[0])}`, s: `${m.auj} · ${t.h ? t.h(...h) : ""}` };
     return { ok: 0, b: m.fPour, s: proch ? `${m.reouv} ${proch}` : "" };
   };
+  /* 20/12 (D355, Marie : « les trois sont trop similaires » ; « garde le 2 et 3 ») : 2 looks nouveaux pour la bulle Horaires.
+     « La liste » (data-d3h="couleurs") : 7 lignes jour / heures sur la teinte douce. « En grand » (data-d3h="blocs") : une grosse phrase qui suit l'heure
+     (etat()) + une phrase pour la semaine, sur la couleur foncée du salon. Les deux sont posés dans la bulle et montrés par le CSS (changer de look = instantané). */
+  const HG = {
+    fr: { jusq: h => `Jusqu’à ${h} aujourd’hui`, fer: "Fermé", tous: "Tous les jours", du: (a, b) => `Du ${a} au ${b}`, de: (x, y) => `de ${x} à ${y}`, et: "et", dp: " : ", bas: 1 },
+    en: { jusq: h => `Until ${h} today`, fer: "Closed", tous: "Every day", du: (a, b) => `${a} to ${b}`, de: (x, y) => `from ${x} to ${y}`, et: "and", dp: ": ", bas: 0 },
+    it: { jusq: h => `Fino alle ${h} oggi`, fer: "Chiuso", tous: "Tutti i giorni", du: (a, b) => `Dal ${a} al ${b}`, de: (x, y) => `dalle ${x} alle ${y}`, et: "e", dp: ": ", bas: 1 },
+    es: { jusq: h => `Hasta las ${h} hoy`, fer: "Cerrado", tous: "Todos los días", du: (a, b) => `De ${a} a ${b}`, de: (x, y) => `de ${x} a ${y}`, et: "y", dp: ": ", bas: 1 },
+    de: { jusq: h => `Heute bis ${h}`, fer: "Geschlossen", tous: "Täglich", du: (a, b) => `${a} bis ${b}`, de: (x, y) => `von ${x} bis ${y}`, et: "und", dp: ": ", bas: 0 } };
+  const listeH = t => { const H = D.horaires || [], j = typeof auj === "number" ? auj : (new Date().getDay() + 6) % 7, fe = t.ferme || "Fermé", jr = t.jours || [];
+    const hs = h => !h ? `<span>${esc(fe)}</span>` : (h.length > 2 && h[2] != null && t.h
+      ? `<span>${esc(t.h(h[0], h[2]))}</span><span>${esc(t.h(h[3], h[1]))}</span>` : `<span>${esc(t.h ? t.h(h[0], h[1]) : "")}</span>`);
+    return `<div class="dz-hl">${jr.map((x, i) => `<div class="dz-hl-j${H[i] ? "" : " x"}${i === j ? " auj" : ""}"><span>${esc(x)}</span><div>${hs(H[i])}</div></div>`).join("")}</div>`; };
+  const grandH = (t, m, e, g) => { const H = D.horaires || [], jr = t.jours || [], j = typeof auj === "number" ? auj : (new Date().getDay() + 6) % 7, h = H[j], hn = new Date().getHours() + new Date().getMinutes() / 60;
+    const hh = x => (t.hh ? t.hh(x) : x + "h"), bas = s => g.bas ? String(s).toLowerCase() : String(s);
+    /* la grosse phrase : ouverte → « Jusqu'à 19h aujourd'hui » (fin de la plage en cours) ; sinon celle d'etat() (« Ouvre à 9h », « Fermé aujourd'hui ») */
+    let gros = e.b, fin = null; if (e.ok && h) { const pl = h.length > 2 && h[2] != null ? [[h[0], h[2]], [h[3], h[1]]] : [[h[0], h[1]]], p = pl.find(p => hn >= p[0] && hn < p[1]); if (p) fin = p[1]; }
+    if (e.ok && fin != null) gros = g.jusq(hh(fin));
+    const sous = !e.ok && !/^\D*\d/.test(e.b) && e.s ? e.s : "";   /* fermé pour la journée : « Réouverture demain à 9h » dessous */
+    /* la semaine en une phrase : les jours ouverts + les heures les plus fréquentes, les autres jours entre parenthèses */
+    const cle = x => JSON.stringify(x), ouv = H.map((x, i) => x ? i : -1).filter(i => i >= 0 && i < 7);
+    let phr = "";
+    if (ouv.length) {
+      const n = {}; ouv.forEach(i => { n[cle(H[i])] = (n[cle(H[i])] || 0) + 1; }); const k0 = Object.keys(n).sort((a, b) => n[b] - n[a])[0], h0 = JSON.parse(k0);
+      const suite = ouv.every((x, k) => !k || x === ouv[k - 1] + 1);
+      const liste = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} ${g.et} ${a[a.length - 1]}`;
+      const jours = ouv.length === 7 ? g.tous : ouv.length === 1 ? jr[ouv[0]] : suite && ouv.length > 2 ? g.du(bas(jr[ouv[0]]), bas(jr[ouv[ouv.length - 1]])) : liste(ouv.map((i, k) => k ? bas(jr[i]) : jr[i]));
+      const heures = h0.length > 2 && h0[2] != null ? `${g.de(hh(h0[0]), hh(h0[2]))} ${g.et} ${g.de(hh(h0[3]), hh(h0[1]))}` : g.de(hh(h0[0]), hh(h0[1]));
+      const autres = ouv.filter(i => cle(H[i]) !== k0).map(i => `${bas(jr[i])}${g.dp}${t.h ? t.h(...H[i]) : ""}`);
+      phr = `${jours}, ${heures}${autres.length ? ` (${autres.join(", ")})` : ""}.`;
+    }
+    return `<div class="dz-hg"><div class="dz-hg-e${e.ok ? " ok" : ""}"><i></i>${esc(e.ok ? m.ouv : g.fer)}</div><p class="dz-hg-g">${esc(gros)}</p>`
+      + (sous ? `<p class="dz-hg-s">${esc(sous)}</p>` : "") + (phr ? `<p class="dz-hg-p">${esc(phr)}</p>` : "") + `</div>`; };
   /* La semaine : 7 ronds, on touche un jour (pareil dans les 3 looks ; « Le tableau » abandonné le 16/12 : « trop de choses ») */
   const semaine = t => { const H = D.horaires || [], j = typeof auj === "number" ? auj : (new Date().getDay() + 6) % 7, fe = t.ferme || "Fermé";
     const hs = i => H[i] ? (t.h ? t.h(...H[i]) : "") : fe, jr = t.jours || [];
@@ -338,7 +372,7 @@ html.iph .ecran .grand>.x{top:52px!important}
     const salonVu = [...DF.querySelectorAll(":scope>.sec")].some(s => s.querySelector(".cadre,.cadre2,.sal-tx,.sal-dg,.sal-rd,.salc2"));
     const adr = D.cache ? `<p class="dz-adr">${esc(m.cache)}</p>` : (!salonVu && D.rue ? `<p class="dz-adr">${esc(D.rue)}, ${esc(D.cp || "")}</p>` : "");
     const b1 = `<div class="dz-carte dz-c-h"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
-      + semaine(t) + adr
+      + semaine(t) + listeH(t) + grandH(t, m, e, HG[lang(ecran)] || HG.fr) + adr
       + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
     /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
     let l = []; try { l = typeof savoirListe === "function" ? savoirListe(t) : []; } catch (x) { l = []; }
@@ -514,6 +548,33 @@ html:not(#d3) .ecran .dz-prof .dz-pf-g{display:grid;grid-template-columns:repeat
 html:not(#d3) .ecran .dz-prof .dz-pf-g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eee}
 html:not(#d3) .ecran .dz-prof.dz-anim .dz-pf-g img{opacity:0;transform:scale(.92)}
 html:not(#d3) .ecran .dz-prof.dz-anim.dz-vu .dz-pf-g img{opacity:1;transform:none;transition:opacity .45s ease-out calc(var(--j) * 70ms),transform .6s cubic-bezier(.2,.8,.2,1) calc(var(--j) * 70ms)}
+/* 20/12 (D355) : bulle Horaires « La liste » (couleurs) et « En grand » (blocs) ; « Les bulles » ne change pas */
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-sem,html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-etat,
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-sem,html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-etat{display:none!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"]{padding:18px 18px 16px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] h4{margin:0 0 6px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-hl{display:block}
+html:not(#d3) .dz-i .dz-hl-j{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--dz-a) 16%,transparent);font:500 15px/1.3 Jost,system-ui,sans-serif;color:#2A2325}
+html:not(#d3) .dz-i .dz-hl-j:last-child{border-bottom:0}
+html:not(#d3) .dz-i .dz-hl-j>span{flex:none}
+html:not(#d3) .dz-i .dz-hl-j>div{min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums}
+html:not(#d3) .dz-i .dz-hl-j.x{color:#A8979B}
+html:not(#d3) .dz-i .dz-hl-j.auj{color:var(--dz-a);font-weight:700}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-btns a:not(.plein){background:#fff!important;border-color:#fff!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"]{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important;color:#fff!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] h4{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:.8;margin:0 0 12px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-hg{display:block;color:#fff}
+html:not(#d3) .dz-i .dz-hg-e{display:flex;align-items:center;gap:9px;font:600 15px/1.3 Jost,system-ui,sans-serif}
+html:not(#d3) .dz-i .dz-hg-e i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);flex:none}
+html:not(#d3) .dz-i .dz-hg-e.ok i{background:#3FD18A;box-shadow:0 0 0 4px rgba(63,209,138,.25)}
+html:not(#d3) .dz-i .dz-hg-g{margin:10px 0 8px;font:400 36px/1.08 var(--dz-t,"Playfair Display",serif);color:#fff;-webkit-text-fill-color:#fff;overflow-wrap:break-word}
+html:not(#d3) .dz-i .dz-hg-s{margin:0 0 8px;font:500 15px/1.4 Jost,system-ui,sans-serif;opacity:.9}
+html:not(#d3) .dz-i .dz-hg-p{margin:0;font:500 15px/1.45 Jost,system-ui,sans-serif;opacity:.85}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-adr{color:rgba(255,255,255,.8)!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns{margin-top:16px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a{border-color:#fff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:#fff!important;color:color-mix(in srgb,var(--dz-a) 82%,#000)!important;-webkit-text-fill-color:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
+@media (max-width:340px){html:not(#d3) .dz-i .dz-hg-g{font-size:31px}}
 @media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-pile .dz-c,html:not(#d3) .ecran .dz-ev .dz-c{transition:opacity .2s}}`;
   /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
   const ALIAS = { avis: { liste: "eventail", une: "pile", ruban: "eventail" }, insta: { une: "profil", post: "profil" }, horaires: { lignes: "blocs", defile: "couleurs" } }, al = (p, v) => (ALIAS[p] && ALIAS[p][v]) || v;

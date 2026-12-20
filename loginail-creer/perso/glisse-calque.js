@@ -348,6 +348,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     const suite = tx.slice(c.length).trim(), vide = "Ici, votre présentation en quelques mots.";
     try { const L = P.W.L; ["fr", "en", "it", "es", "de"].forEach(l => { if (L && L[l]) { L[l].bio = c || vide; L[l].bioSuite = suite; } }); } catch (e) {}
     const s = P.D && P.D.querySelector(".defile > .sec.e-moi"); if (!s) return;
+    /* 20/12 : le prénom (ou « Léa et Inès ») écrit sur sa photo suit son nouveau texte */
+    try { const q = s.querySelector(".moi-q > div"); if (q && P.W.etiquetteMoi) q.innerHTML = P.W.etiquetteMoi(String(txt || "").trim()); } catch (e) {}
     const tape = s.querySelector(".tape");
     if (tape) { tape.dataset.txt = c || vide; const sp = tape.querySelector("span"); if (sp) sp.textContent = c || vide; }
     else { const p = [...s.querySelectorAll("p")].find(x => !x.closest(".moi-q,.suite-bio,details")); if (p) p.textContent = c || vide; }
