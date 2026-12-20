@@ -19,6 +19,10 @@
 .interr i::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
 .interr.on i{background:var(--a-acc)}
 .interr.on i::after{transform:translateX(20px)}
+/* 20/12 : « Étoiles qui brillent » en bas de Effets, à la place (et à la hauteur) de « Changer de photo » : la grille ne bouge pas */
+#fPlus>.interr{margin:4px 20px 0;width:calc(100% - 40px);height:48px;border-radius:24px;padding:0 10px 0 18px}
+/* … et les points + le bas restent calés en bas : Forme et Effets ont le bas pile au même endroit */
+.feuille[data-part=photo] #pdots{margin-top:auto}
 
 /* les pages de 8 */
 /* 15/12 nuit : les pages sont posées côte à côte et glissées par le doigt (glisse-studio.js), plus par le défilement du navigateur */

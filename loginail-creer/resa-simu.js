@@ -44,6 +44,12 @@
   const estPlus = p => !!(K && K.estPlus && K.estPlus(p));
   /* 17/12 (Marie) : une prestation « Pas sur mon site » (cachee: true, interrupteur de l'appli) n'est jamais montrée ni réservable ; les places (i) ne bougent pas */
   const vis = p => !!p && p.cachee !== true;
+  /* 20/12 (Marie : « dans "Votre prestation", mets en premier les prestations que la prothésiste fait le plus ») : l'appli de la pro range
+     dans le site l'ORDRE de ses prestations les plus faites ces 3 derniers mois (BR.populaires : des noms, jamais de chiffres) ;
+     « Votre prestation » et « Une option avec ça ? » suivent cet ordre ; une prestation pas encore demandée garde sa place de la liste, après. */
+  const parPop = I => { const m = new Map(); (Array.isArray(BR.populaires) ? BR.populaires : []).forEach((n, k) => { if (typeof n === "string" && !m.has(n)) m.set(n, k); });
+    const r = i => { const n = BR.prestations[i] && BR.prestations[i].nom; return m.has(n) ? m.get(n) : 1e4 + i; };
+    return I.slice().sort((a, b) => r(a) - r(b)); };
   const aBase = () => BR.prestations.some(p => vis(p) && !estPlus(p));
   const parOngle = p => !!(K && K.parOngle && K.parOngle(p));
   const offre = p => aBase() && !estPlus(p) && !(K.estDepose && K.estDepose(p)) && BR.prestations.some(p => vis(p) && estPlus(p));
@@ -230,6 +236,25 @@
   .rs .recap .rs-l span{min-width:0;overflow-wrap:anywhere}
   .rs .recap .rs-t{font-weight:400}.rs .recap .rs-t b{font-weight:500}
   @media (prefers-reduced-motion:reduce){.rs .ac-c,.rs .ac-tot b{transition:none}.rs .ac.tout .ac-c.autre{animation:none}}
+  /* 20/12 : les options en LIGNES dans un bloc blanc (avant : des cases sur 2 colonnes, un mur dès 8 options) */
+  .rs .ac{display:flex;flex-direction:column;gap:0;margin-top:4px;border:1px solid rgba(30,28,27,.12);border-radius:18px;background:#fff;overflow:hidden}
+  .rs .ac-c{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:52px;padding:8px 12px 8px 16px;border:0;border-top:1px solid rgba(30,28,27,.08);border-radius:0;background:#fff;color:#1E1C1B;font:400 15px/1.25 Jost}
+  .rs .ac>.ac-c:first-of-type{border-top:0}
+  .rs .ac-c:active{transform:none;background:rgba(30,28,27,.04)}
+  .rs .ac-c .ac-nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  .rs .ac-c small{flex:none;margin:0;font:400 13.5px Jost;color:#6B625C}
+  .rs .ac-c.on{background:color-mix(in srgb,var(--rs) 7%,#fff);border-color:rgba(30,28,27,.08);color:#1E1C1B}
+  .rs .ac-c.on small{color:#6B625C}
+  .rs .ac-c.on .ac-nm{font-weight:500}
+  .rs .ac-c .ac-ok{position:static;flex:none;box-sizing:border-box;width:24px;height:24px;opacity:1;transform:none;border:1.5px solid rgba(30,28,27,.22);background:transparent;color:#F6F3EF}
+  .rs .ac-c.on .ac-ok{border-color:var(--rs);background:var(--rs)}
+  .rs .ac-c .ac-n{position:static;flex:none}
+  .rs .ac-c .ac-n u{background:rgba(30,28,27,.07)}
+  .rs .ac .ac-c.ac-cache,.rs .ac.tout .ac-c.ac-cache{display:none}
+  .rs .ac-q{display:none;box-sizing:border-box;width:calc(100% - 20px);height:42px;margin:10px;padding:0 12px;border:1px solid rgba(30,28,27,.14);border-radius:12px;background:#fff;font:400 16px Jost;color:#1E1C1B;outline:0}
+  .rs .ac.tout .ac-q{display:block}
+  .rs .ac-rien{margin:12px 16px;font:400 14px Jost;color:#6B625C}
+  .rs .ac-rien[hidden]{display:none}
   .rs .ok{width:64px;height:64px;border-radius:50%;background:var(--rs);margin:16px auto 0;display:grid;place-items:center}
   .rs .ok::after{content:"";width:22px;height:11px;border-left:2px solid #F6F3EF;border-bottom:2px solid #F6F3EF;transform:rotate(-45deg) translate(2px,-3px)}`;
   document.head.append(css);
@@ -494,12 +519,14 @@
     const pas = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
     if (etape === 1) rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Votre prestation</h2>` +
       (preplus != null && BR.prestations[preplus] ? `<p class="avec">Avec « ${esc(BR.prestations[preplus].nom)} » : choisissez d’abord votre prestation.</p>` : "") +
-      BR.prestations.map((p, i) => !vis(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`).join("");
+      parPop(BR.prestations.map((p, i) => i)).map(i => { const p = BR.prestations[i]; return !vis(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`; }).join("");
     /* 23/11 (D109) : « Et avec ça ? » : les 4 premiers petits plus de sa liste, « Voir les X autres », le total collé en bas */
-    if (etape === 1.5) { const I = BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i])), ouvert = I.slice(4).some(i => i in R.plus);
+    /* 20/12 (Marie : « en carré comme ça j'ai peur que les options y en ai trop ») : des LIGNES (nom, prix, rond coché) au lieu des cases sur 2 colonnes,
+       les 4 plus demandées d'abord (parPop), « Voir les X autres » ; dès 9 options, une recherche dans la liste ouverte. Maquette : tel/options-2012.html */
+    if (etape === 1.5) { const I = parPop(BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i]))), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
-        <div class="ac${ouvert ? " tout" : ""}">${I.map((i, k) => { const p = BR.prestations[i];
-          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<span><b>${esc(p.nom)}</b><small></small></span></button>`; }).join("")}</div>
+        <div class="ac${ouvert ? " tout" : ""}">${I.length > 8 ? `<input class="ac-q" type="search" placeholder="Chercher : chrome, strass…" aria-label="Chercher une option" autocomplete="off" enterkeyhint="search">` : ""}${I.map((i, k) => { const p = BR.prestations[i];
+          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><span class="ac-nm">${esc(p.nom)}</span>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<small></small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("")}<p class="ac-rien" hidden>Aucune option trouvée</p></div>
         ${I.length > 4 ? `<button class="att" data-acv><u>Voir les ${I.length - 4} autre${I.length > 5 ? "s" : ""}</u></button>` : ""}
         ${I.some(i => parOngle(BR.prestations[i])) ? `<p class="petit">« / ongle » : touchez, puis + ou − pour le nombre d’ongles.</p>` : ""}
         <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>CONTINUER</button></div>`;
@@ -842,6 +869,10 @@
     const k = +b.dataset.og, O = new Set(R.ongles || []); if (O.has(k)) O.delete(k); else { O.add(k); if (k === 0) O.delete(2); if (k === 2) O.delete(0); }
     R.ongles = [...O].sort(); rf.querySelectorAll("[data-og]").forEach(x => { const on = O.has(+x.dataset.og); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); });
   rf.addEventListener("input", ev => { if (ev.target.id === "rmot") R.mot = ev.target.value; });
+  /* 20/12 : la recherche dans les options (dès 9) */
+  rf.addEventListener("input", ev => { if (!ev.target.classList.contains("ac-q")) return; const sa = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = sa(ev.target.value.trim());
+    let n = 0; rf.querySelectorAll(".ac-c[data-ac]").forEach(b => { const ok = !q || sa(BR.prestations[+b.dataset.ac].nom).includes(q); b.classList.toggle("ac-cache", !ok); if (ok) n++; });
+    const r = rf.querySelector(".ac-rien"); if (r) r.hidden = n > 0; });
   rf.addEventListener("click", ev => { if (!ev.target.closest("[data-ph-x]")) return; ev.stopPropagation();
     Object.assign(R, { prenom: rf.querySelector("#rp")?.value, nomC: rf.querySelector("#rn")?.value, tel: rf.querySelector("#rt")?.value, email: rf.querySelector("#re")?.value, cgu: rf.querySelector("#rc")?.checked }); delete R.photo; dessine(); }, true);
   { const st = document.createElement("style"); st.textContent = `

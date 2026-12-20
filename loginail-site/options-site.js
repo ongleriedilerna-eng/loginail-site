@@ -36,7 +36,7 @@ var POLICES=[
  ["relief","Relief","'Bungee Shade'",0.7,""],
  ["pixel","Pixel","'Pixelify Sans'",0.9,""],   /* 19/12 (Marie) : Silkscreen = que des majuscules → Pixelify Sans */
  ["artdeco","Art déco","Fascinate",0.82,""],
- ["graffiti","Graffiti","'Sedgwick Ave Display'",1,""],
+ ["graffiti","Graffiti","'Knewave'",1,""],   /* 20/12 (Marie : « A · Knewave ») : Sedgwick Ave Display dessinait ses minuscules comme des majuscules (« DilERNA ») */
  ["fondue","Fondue","'Climate Crisis'",0.68,""],
  ["cinema","Cinéma","Limelight",0.82,""],
  ["feminine","Féminine","'Yeseva One'",0.86,""],
@@ -132,7 +132,7 @@ var POLICES=[
 var charge=false;
 function polices(doc){doc=doc||document;if(doc.__polOpt)return;doc.__polOpt=1;
   var g=POLICES.filter(function(p){return p[4]&&p[4].indexOf("loc:")<0}).map(function(p){return "family="+p[4]}).join("&");
-  var l=doc.createElement("link");l.rel="stylesheet";l.href=base+"polices-sites.css?v=1911";doc.head.appendChild(l);
+  var l=doc.createElement("link");l.rel="stylesheet";l.href=base+"polices-sites.css?v=kn2012";doc.head.appendChild(l);
   var st=doc.createElement("style");st.textContent=POLICES.filter(function(p){return p[4].indexOf("loc:")==0}).map(function(p){return "@font-face{font-family:"+p[2]+";font-display:swap;src:url("+base+"polices/"+p[4].slice(4)+".woff2) format('woff2')}"}).join("")
     +".pail-o{position:fixed;pointer-events:none;z-index:9999;animation:pailO 1.1s cubic-bezier(.2,.7,.3,1) forwards;filter:drop-shadow(0 0 2px rgba(255,255,255,.6))}.pail-o svg{width:100%;height:100%;display:block}"
     +"@keyframes pailO{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}15%{opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}"
