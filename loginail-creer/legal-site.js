@@ -30,6 +30,7 @@
       <h4>Pourquoi</h4><p>Pour réserver votre rendez-vous, vous envoyer la confirmation et le rappel la veille, et faire votre ticket de caisse. C’est nécessaire pour la réservation que vous demandez.</p>
       <p>Le petit SMS d’anniversaire n’est envoyé que si vous avez dit oui, et seulement après une visite au salon ces 12 derniers mois. Vous pouvez dire stop à tout moment. Aucune publicité n’est envoyée.</p>
       <p>Photo de modèle (facultative) : si vous en ajoutez une en réservant, seule la prothésiste la voit, pour préparer votre rendez-vous. Elle est effacée 30 jours après le rendez-vous.</p>
+      ${BR.domicile && BR.domicile.on === true ? `<p>Rendez-vous à domicile : si vous choisissez « Chez moi », votre adresse est gardée sur votre rendez-vous et seule la prothésiste la voit, pour venir chez vous. Pour vérifier la distance, l’adresse que vous tapez est envoyée au service public de géocodage de l’IGN (Géoplateforme), qui ne la garde pas.</p>` : ""}
       <p>Liste d’attente : si vous demandez une alerte quand une place se libère, votre prénom, votre téléphone et votre e-mail servent seulement à vous envoyer cet e-mail.</p>
       <h4>Combien de temps</h4><p>Trois ans après votre dernier rendez-vous, puis tout est effacé. Les tickets de caisse sont gardés le temps exigé par la loi. La liste d’attente est effacée dès que le jour demandé est passé.</p>
       <h4>Qui les voit</h4><p>Seulement ${salon || "la prothésiste"}. Le site et l’agenda sont gérés par Loginail, qui les garde pour elle et ne les utilise pas pour autre chose.</p>
