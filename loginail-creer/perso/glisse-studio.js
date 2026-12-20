@@ -649,8 +649,12 @@
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
-        if (vm) { $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`; }
-        if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
+        /* 20/12 (Marie : « pourquoi pas une photo de nous ? ») : les 2 onglets sont toujours là, même sans photo : « Ta photo » sert alors à l'ajouter */
+        $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`;
+        if (!vm && ongletMoi === "photo") { $("fAide").textContent = "Une photo de toi, ou de vous si vous êtes plusieurs";
+          h = `<button class="cadreMoi videMoi" id="videMoi" aria-label="Ajouter ta photo"><svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
+          fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter ta photo</button>`; }
+        else if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
@@ -975,6 +979,8 @@
   let tTexte = 0;
   $("rangee").addEventListener("input", e => { if (e.target.id !== "texteMoi") return; change = true; const v = e.target.value;
     clearTimeout(tTexte); tTexte = setTimeout(() => { const C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); }, 180); });
+  /* 20/12 : toucher le cadre vide de « Ta photo » (À propos) = ajouter sa photo, comme le bouton */
+  $("rangee").addEventListener("click", e => { if (e.target.closest("#videMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); } });
   $("fPlus").addEventListener("click", e => {
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }

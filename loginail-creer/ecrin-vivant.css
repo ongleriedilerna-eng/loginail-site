@@ -37,7 +37,7 @@
 .ecran.ecrin .e-avis .bouton{border:0!important;color:#2a1b1e!important;background:linear-gradient(180deg,#fff2d6,var(--e-dore))!important;box-shadow:0 14px 26px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)!important}
 .ecran.ecrin .e-moi .moi-q{display:block!important;position:relative;margin:0 -20px!important}
 .ecran.ecrin .e-moi .moi-q img{display:block;width:100%!important;height:340px!important;border-radius:0!important;object-fit:cover}
-.ecran.ecrin .e-moi .moi-q>div{position:absolute;left:20px;bottom:18px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.ecran.ecrin .e-moi .moi-q>div{position:absolute;left:20px;bottom:40px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .ecran.ecrin .e-moi .moi-q>div b{display:block;font:400 30px/1 var(--e-titre,serif)!important;color:#fff!important}
 .ecran.ecrin .e-moi .moi-q>div span{color:#fff!important;opacity:.9}
 .ecran.ecrin .e-moi .mots{position:relative;z-index:2;margin:-26px 4px 0!important;padding:22px 20px!important;border-radius:22px;background:var(--e-carte);box-shadow:var(--e-ombre-p)}
@@ -88,6 +88,8 @@
 .ecran.ecrin .e-moi .moi-q:after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(20,10,12,.6));pointer-events:none}
 .ecran.ecrin .e-moi .moi-q>div{z-index:2}
 .ecran.ecrin .e-moi .mots{font-size:17px!important;line-height:1.55!important}
+/* 20/12 : sans photo, la carte du texte ne monte plus sur le titre « À propos » */
+.ecran.ecrin .e-moi .ti+.mots{margin-top:6px!important}
 /* 17/12 (Marie : « À propos : l'écriture à l'intérieur, la même que celle choisie en haut, en foncé, voyante, parce qu'il y a le carré ») :
    le texte prend l'écriture du nom, en foncé de la couleur du site ; plus de mots pâles qui s'allument un par un en descendant */
 .ecran.ecrin .e-moi .mots{font-family:var(--e-titre,serif)!important;font-weight:400!important;font-size:19px!important;line-height:1.45!important;color:var(--e-fonce,#1E1C1B)!important}
