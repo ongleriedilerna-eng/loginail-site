@@ -20,6 +20,8 @@
   const rpc = (f, corps) => fetch(COFFRE + f, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
     .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || "erreur"); return j; });
   let OCC = {};
+  /* 20/12 (D353) : les heures que la pro a mises « En prio » dans son Planning (table heures_prio, sql/81) ; [Date, …] */
+  let PRIO = [];
   /* 22/11 (D97) : l'acompte payé par carte. CARTE = ce salon encaisse en ligne ; sinon, tout reste comme avant. */
   let CARTE = false, carteLue = null;
   const FONCTION = COFFRE.replace("/rest/v1/rpc/", "/functions/v1/acompte");
@@ -400,7 +402,14 @@
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = pris(jour.date);
     const liste = w => { const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (w && t < w[1] && t + dur > w[0]) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
-    const w = pauseDuJour(jour.h, cle(jour.date), P, liste); jour.pause = w; return liste(w); };
+    /* 20/12 (D358, Marie : « ça me gave si j'ai des clientes à partir de 15 h et si une fille réserve pour 8 h ») : « Regrouper mes rendez-vous »
+       allumé dans l'appli (BR.regrouper) + déjà des clientes ce jour-là → seulement les heures COLLÉES à elles (finir pile quand une cliente
+       arrive, ou commencer pile quand une cliente part), même hors de la grille de 30 min. Jour vide : toutes les heures. Même règle au serveur (sql/79). */
+    const colle = w => [...new Set(P.flatMap(z => [z[0] - dur, z[1]]))]
+      .filter(t => t >= debut && t + dur <= fin && !(w && t < w[1] && t + dur > w[0]) && !(auj && t < deja) && !P.some(z => t < z[1] && t + dur > z[0])).sort((a, b) => a - b);
+    /* la pause souple se place pour laisser le plus d'heures COLLÉES possible (sinon elle pouvait prendre la seule place collée) */
+    const L = BR.regrouper === true && P.length ? colle : liste;
+    const w = pauseDuJour(jour.h, cle(jour.date), P, L); jour.pause = w; return L(w); };
 
   /* un jour où le salon est ouvert (et, pour aujourd'hui, pas déjà fini dans moins d'une heure) */
   const ouvertJ = x => { if (!x.h || moisFerme(x.date)) return false; const m = new Date(); return x.date.toDateString() !== m.toDateString() || m.getHours() * 60 + m.getMinutes() + 60 < minutes(x.h.f); };
@@ -582,9 +591,13 @@
       /* 17/12 (D327) : LES PROCHAINES PLACES. Les 4 prochains jours où il reste une place, leurs heures dessous ; une heure touchée = « Vos coordonnées ».
          Avant : « ‹ Décembre › » et une bande de jours à faire glisser sur le côté. */
       if (vueJ === "liste") {
-        const L = prochainesPlaces(nbJ + 1), J = L.slice(0, nbJ), P = window.LOGI_PLACES;
-        if (!J.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
-        else rf.innerHTML = titre + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
+        const L = prochainesPlaces(nbJ + 1), P = window.LOGI_PLACES, HP = prioLibres(), sansP = x => ({ ...x, t: x.t.filter(t => !HP.some(h => h.k === cle(x.date) && h.t === t)) });
+        /* 20/12 (D353, Marie : « quand il y en a plusieurs, tu les mets tous en premier ») : en haut, « Conseillé par le salon », une ligne par heure ;
+           ces heures ne sont plus répétées dans leur jour (un jour qui n'a plus rien d'autre s'en va) */
+        const J = L.slice(0, nbJ).map(sansP).filter(x => x.t.length);
+        const carteP = HP.length ? `<div class="pp-jb pp-prio"><div class="pp-jn">Conseillé par le salon</div><div class="pp-h">${HP.map(h => `<button type="button" data-pk="${h.k}" data-pt="${h.t}" aria-label="${P.jourTxt(h.J.date)} à ${P.hm(h.t)}, conseillé par le salon"${R.jour === h.k && R.heure === h.t ? ' class="on"' : ""}>${P.jourTxt(h.J.date)} à <b>${P.hm(h.t)}</b></button>`).join("")}</div></div>` : "";
+        if (!J.length && !HP.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
+        else rf.innerHTML = titre + carteP + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
           + (L.length > nbJ ? `<button class="pp-autre" data-pp-suite>Voir les jours suivants</button>` : "")
           + `<button class="pp-autre" data-pp-cal>Choisir une autre date</button><button class="att" data-pp-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`;
         vuDeja = J.length; }
@@ -719,7 +732,7 @@
   }
   /* après le choix de la prestation : « Et avec ça ? » si le salon a des petits plus, sinon le jour */
   const apresPresta = () => { if (R.offre) { if (preplus != null && BR.prestations[preplus] && estPlus(BR.prestations[preplus])) { R.plus[preplus] = 1; R.ordre.push(preplus); calcule(); } etape = 1.5; } else etape = 2; preplus = null; };
-  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true;
+  async function relisMois() { if (!REEL) return; try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && typeof b === "object") { BR.moisFermes = Array.isArray(b.moisFermes) ? b.moisFermes : []; BR.moisOuverts = Array.isArray(b.moisOuverts) ? b.moisOuverts : []; BR.moisAuto = b.moisAuto !== false; BR.resaClientes = b.resaClientes === true; BR.regrouper = b.regrouper === true;
       /* 14/12 (sql/62) : la pause que la pro a posée à la main ce jour-là, et ses horaires (relus à chaque ouverture) */
       BR.pauses = b.pauses && typeof b.pauses === "object" ? b.pauses : {}; if (Array.isArray(b.horaires)) BR.horaires = window.logiPropre ? window.logiPropre(b.horaires) : b.horaires; } } catch (e) {} }
   /* ---------- 22/11 (D97) : l'acompte par carte ---------- */
@@ -762,9 +775,22 @@
     }
     ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
   }
-  async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
+  { const st = document.createElement("style"); st.textContent = `.pp-prio .pp-h{grid-template-columns:1fr!important}
+.pp-prio .pp-h button{grid-column:1/-1;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pp,#1E1C1B);font-weight:400}
+.pp-prio .pp-h button b{font-weight:500}
+.pp-prio .pp-h button.on{background:var(--pp,#1E1C1B);color:#F6F3EF;box-shadow:none}`; document.head.appendChild(st); }
+  /* 20/12 (D353) : ses heures « En prio ». Serveur pas encore à jour (sql/81 pas lancé) = aucune, la réservation marche comme avant.
+     Hors du vrai site (démo, aperçu) : window.LOGI_PRIO = ["2026-12-22T12:00", …] si la page en donne. */
+  async function chargePrio() { const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);
+    if (!REEL) { PRIO = (Array.isArray(window.LOGI_PRIO) ? window.LOGI_PRIO : []).map(x => new Date(x)).filter(d => !isNaN(d)); return; }
+    try { const l = await rpc("heures_prio_site", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); PRIO = (l || []).map(x => new Date(x.debut || x)).filter(d => !isNaN(d)); } catch (e) { PRIO = []; } }
+  /* celles qui sont encore libres pour SA prestation (même calcul que les autres heures : horaires, rendez-vous pris, pause, mois fermés) */
+  const prioLibres = () => { const vu = new Set(); return PRIO.filter(d => d > new Date()).sort((x, y) => x - y).map(d => { const j = new Date(d); j.setHours(0, 0, 0, 0);
+      return { d, k: cle(j), t: d.getHours() * 60 + d.getMinutes(), J: jourDe(j) }; })
+    .filter(x => { const id = x.k + "|" + x.t; if (vu.has(id)) return false; vu.add(id); return creneaux(x.J, R.duree).includes(x.t); }).slice(0, 6); };
+  async function chargeOcc() { const pp = chargePrio(); if (!REEL) return pp; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
-      (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
+      (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} await pp; }
   /* la prestation touchée n'est plus là, ou a changé : rien n'est enregistré, on lui remontre la liste à jour */
   async function prestaChangee() {
     const nom = R.nom;

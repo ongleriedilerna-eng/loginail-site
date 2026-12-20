@@ -2351,17 +2351,15 @@ else{
     return parts.length < 2 ? s : parts.find(p => !generique(p)) || parts[0];
   };
   const APERCU=!location.search.includes("public");
-  /* 23/11 (Marie) : avis lus sur Booksy ou Planity → on écrit « avis Booksy », jamais « avis Google » (ce serait faux) */
-  if(BR.sourceAvis&&BR.sourceAvis!=="Google"){const s=/^(Booksy|Planity)$/.test(BR.sourceAvis)?BR.sourceAvis:"";   /* son propre site : « avis » tout court */
-    Object.assign(L.fr,{avisG:s?"avis "+s:"avis",avis:s?"Avis "+s:"Avis"});Object.assign(L.en,{avisG:s?s+" reviews":"reviews",avis:s?s+" reviews":"Reviews"});
-    Object.assign(L.it,{avisG:s?"recensioni "+s:"recensioni",avis:s?"Recensioni "+s:"Recensioni"});
-    Object.assign(L.es,{avisG:s?"reseñas de "+s:"reseñas",avis:s?"Reseñas de "+s:"Reseñas"});Object.assign(L.de,{avisG:s?s+"-Bewertungen":"Bewertungen",avis:s?s+"-Bewertungen":"Bewertungen"})}
+  /* 20/12 (Marie : « plus rien de Booksy, plus rien de Planity ; on garde juste les avis Google ») : avis et note lus sur Booksy, Planity ou son ancien site
+     = copiés d'une autre plateforme, invérifiables si elle la quitte → on n'affiche plus rien (sites déjà créés compris). Seuls les avis Google restent. */
+  if(BR.sourceAvis&&BR.sourceAvis!=="Google"){BR.avis=[];BR.note=null;BR.nbAvis=0}
   Object.assign(DPLEIN,{nom:nomCourt(BR.nom,BR.ville),ville:BR.ville,note:BR.note?BR.note.toFixed(1).replace(".",","):"",nb:BR.nbAvis||0,
     presta:familles(items),prestaEx,prestaVide:!BR.prestations.some(p=>p&&p.cachee!==true),avisEx:!BR.avis.length&&APERCU,avis:BR.avis.length||!APERCU?BR.avis.map(a=>({n:a.auteur||"",t:court(a.texte)})):[{n:"Exemple · votre cliente",t:"Pose magnifique, très soignée. Je recommande !"},{n:"Exemple · votre cliente",t:"Accueil adorable et salon très propre."},{n:"Exemple · votre cliente",t:"Mes ongles ont tenu plus de trois semaines."}],
     horaires:(BR.horaires||Array(7).fill(null)).map(h=>h?[heure(h.d),heure(h.f)]:null),   /* 14/12 (pause souple, sql/62) : la pause du midi bouge selon les rendez-vous, on n'écrit plus « 12 h – 14 h » : seulement l'ouverture */
     rue:BR.rue,cp:`${BR.cp} ${BR.ville}`.trim(),tel:BR.telephone||"",insta:BR.insta||(APERCU?"@votre.instagram":null),instaEx:!BR.insta&&APERCU,
     gps:BR.position?`${BR.position.latitude},${BR.position.longitude}`:"",
-    fiche:BR.placeId?`https://search.google.com/local/writereview?placeid=${BR.placeId}`:(BR.lienGoogle||(BR.sourceAvis&&/^https:\/\//.test(BR.site||"")?BR.site:"#")),
+    fiche:BR.placeId?`https://search.google.com/local/writereview?placeid=${BR.placeId}`:(BR.lienGoogle||"#"),
     nails:BR.exempleFictif?ordre.map((k,i)=>k===BR.salon?null:"g"+i).filter(Boolean).slice(0,11):[...Array(Math.min(n,BR.source==="exemple"?11:6))].map((_,i)=>"g"+i),salon:PH.salonv?"salonv":null,
     hero:g(0),hero2:g(1),hero3:g(2),hero4:g(3),hero_sb:g(0),hero_sc:g(1),grille:!BR.insta&&APERCU?["rose","nude","prune","vanille","chocolat","cacao"]:[0,1,2,3,4,5].map(g),
     offres:[],faq:[],savoirPlus:[],tva:false});
@@ -2380,7 +2378,8 @@ else{
     if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
       const an=(h%360)*Math.PI/180,m=200+(h>>>9)%150,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
       DPLEIN.gps=`${r3(la+m*Math.cos(an)/111320)},${r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}`}}
-  if(!DPLEIN.avis.length)DPLEIN.nb=0;
+  /* 20/12 (Marie : « j'ai pas mes avis Google ») : fiche Google reliée mais aucun texte d'avis gardé → on montre quand même « 5,0 · 71 avis Google » en haut */
+  if(!DPLEIN.avis.length&&!(BR.placeId&&BR.note&&BR.nbAvis))DPLEIN.nb=0;
   D=DPLEIN;
 }
 function regleLigne(t){
@@ -3550,7 +3549,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=dom2012"></script><script src="legal-site.js?v=dom2012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=dom2012p"></script><script src="legal-site.js?v=dom2012"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=apr2012"><script src="ecrin-vivant.js?v=vis1912"></script>
 <script src="carte-cadeau-site.js?v=ruban1612"></script>

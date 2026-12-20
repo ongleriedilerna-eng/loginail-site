@@ -169,7 +169,13 @@ main{--pp:var(--noir);--pp-fond:var(--creme)}
     const maintenant = new Date(), auj = jour.date.toDateString() === maintenant.toDateString(), deja = maintenant.getHours() * 60 + maintenant.getMinutes() + 60;
     const P = OCC[cle(jour.date)] || [];
     const liste = w => { const r = []; for (let t = debut; t + dur <= fin; t += 30) { if (w && t < w[1] && t + dur > w[0]) continue; if (auj && t < deja) continue; if (P.some(z => t < z[1] && t + dur > z[0])) continue; r.push(t); } return r; };
-    return liste(pauseDuJour(h, cle(jour.date), P, liste)); };
+    /* 20/12 (D358) : « Regrouper mes rendez-vous » (BR.regrouper) : un jour où la pro a déjà des clientes, seulement les heures collées à elles
+       (la même règle que resa-simu.js et le serveur, sql/79) ; son propre rendez-vous n'est pas dans P */
+    const colle = w => [...new Set(P.flatMap(z => [z[0] - dur, z[1]]))]
+      .filter(t => t >= debut && t + dur <= fin && !(w && t < w[1] && t + dur > w[0]) && !(auj && t < deja) && !P.some(z => t < z[1] && t + dur > z[0])).sort((a, b) => a - b);
+    /* la pause souple se place pour laisser le plus d'heures COLLÉES possible (sinon elle pouvait prendre la seule place collée) */
+    const L = BR.regrouper === true && P.length ? colle : liste;
+    return L(pauseDuJour(h, cle(jour.date), P, L)); };
   /* les moments pris, SANS son propre rendez-vous (elle peut glisser de 30 min sur sa place) */
   async function charge(d) {
     if (ESSAI) { BR = ESSAI_SITE; OCC = {}; essaiOcc(d); return; }
