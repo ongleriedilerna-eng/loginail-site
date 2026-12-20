@@ -20,6 +20,8 @@
   const rpc = (f, corps) => fetch(COFFRE + f, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
     .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || "erreur"); return j; });
   let OCC = {};
+  /* 20/12 (D353) : les heures que la pro a mises « En prio » dans son Planning (table heures_prio, sql/81) ; [Date, …] */
+  let PRIO = [];
   /* 22/11 (D97) : l'acompte payé par carte. CARTE = ce salon encaisse en ligne ; sinon, tout reste comme avant. */
   let CARTE = false, carteLue = null;
   const FONCTION = COFFRE.replace("/rest/v1/rpc/", "/functions/v1/acompte");
@@ -574,9 +576,13 @@
       /* 17/12 (D327) : LES PROCHAINES PLACES. Les 4 prochains jours où il reste une place, leurs heures dessous ; une heure touchée = « Vos coordonnées ».
          Avant : « ‹ Décembre › » et une bande de jours à faire glisser sur le côté. */
       if (vueJ === "liste") {
-        const L = prochainesPlaces(nbJ + 1), J = L.slice(0, nbJ), P = window.LOGI_PLACES;
-        if (!J.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
-        else rf.innerHTML = titre + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
+        const L = prochainesPlaces(nbJ + 1), P = window.LOGI_PLACES, HP = prioLibres(), sansP = x => ({ ...x, t: x.t.filter(t => !HP.some(h => h.k === cle(x.date) && h.t === t)) });
+        /* 20/12 (D353, Marie : « quand il y en a plusieurs, tu les mets tous en premier ») : en haut, « Conseillé par le salon », une ligne par heure ;
+           ces heures ne sont plus répétées dans leur jour (un jour qui n'a plus rien d'autre s'en va) */
+        const J = L.slice(0, nbJ).map(sansP).filter(x => x.t.length);
+        const carteP = HP.length ? `<div class="pp-jb pp-prio"><div class="pp-jn">Conseillé par le salon</div><div class="pp-h">${HP.map(h => `<button type="button" data-pk="${h.k}" data-pt="${h.t}" aria-label="${P.jourTxt(h.J.date)} à ${P.hm(h.t)}, conseillé par le salon"${R.jour === h.k && R.heure === h.t ? ' class="on"' : ""}>${P.jourTxt(h.J.date)} à <b>${P.hm(h.t)}</b></button>`).join("")}</div></div>` : "";
+        if (!J.length && !HP.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
+        else rf.innerHTML = titre + carteP + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
           + (L.length > nbJ ? `<button class="pp-autre" data-pp-suite>Voir les jours suivants</button>` : "")
           + `<button class="pp-autre" data-pp-cal>Choisir une autre date</button><button class="att" data-pp-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`;
         vuDeja = J.length; }
@@ -707,9 +713,22 @@
     }
     ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
   }
-  async function chargeOcc() { if (!REEL) return; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
+  { const st = document.createElement("style"); st.textContent = `.pp-prio .pp-h{grid-template-columns:1fr!important}
+.pp-prio .pp-h button{grid-column:1/-1;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pp,#1E1C1B);font-weight:400}
+.pp-prio .pp-h button b{font-weight:500}
+.pp-prio .pp-h button.on{background:var(--pp,#1E1C1B);color:#F6F3EF;box-shadow:none}`; document.head.appendChild(st); }
+  /* 20/12 (D353) : ses heures « En prio ». Serveur pas encore à jour (sql/81 pas lancé) = aucune, la réservation marche comme avant.
+     Hors du vrai site (démo, aperçu) : window.LOGI_PRIO = ["2026-12-22T12:00", …] si la page en donne. */
+  async function chargePrio() { const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);
+    if (!REEL) { PRIO = (Array.isArray(window.LOGI_PRIO) ? window.LOGI_PRIO : []).map(x => new Date(x)).filter(d => !isNaN(d)); return; }
+    try { const l = await rpc("heures_prio_site", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); PRIO = (l || []).map(x => new Date(x.debut || x)).filter(d => !isNaN(d)); } catch (e) { PRIO = []; } }
+  /* celles qui sont encore libres pour SA prestation (même calcul que les autres heures : horaires, rendez-vous pris, pause, mois fermés) */
+  const prioLibres = () => { const vu = new Set(); return PRIO.filter(d => d > new Date()).sort((x, y) => x - y).map(d => { const j = new Date(d); j.setHours(0, 0, 0, 0);
+      return { d, k: cle(j), t: d.getHours() * 60 + d.getMinutes(), J: jourDe(j) }; })
+    .filter(x => { const id = x.k + "|" + x.t; if (vu.has(id)) return false; vu.add(id); return creneaux(x.J, R.duree).includes(x.t); }).slice(0, 6); };
+  async function chargeOcc() { const pp = chargePrio(); if (!REEL) return pp; const a = new Date(), b = new Date(); b.setDate(b.getDate() + 367);   /* 29/11 : les 12 mois d'un coup (seulement début et fin des rendez-vous) */
     try { const l = await rpc("moments_pris", { s: window.LOGI_SLUG, de: cle(a), a: cle(b) }); OCC = {};
-      (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} }
+      (l || []).forEach(m => { const d = new Date(m.debut), f = new Date(m.fin), k = cle(d); (OCC[k] = OCC[k] || []).push([d.getHours() * 60 + d.getMinutes(), f.getHours() * 60 + f.getMinutes() + (cle(f) !== k ? 1440 : 0)]); }); } catch (e) {} await pp; }
   /* la prestation touchée n'est plus là, ou a changé : rien n'est enregistré, on lui remontre la liste à jour */
   async function prestaChangee() {
     const nom = R.nom;
