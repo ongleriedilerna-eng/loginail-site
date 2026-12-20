@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ma carte cadeau</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F3EF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
+<link href="polices.css" rel="stylesheet">
+<!-- 20/12 (sql/82, Marie : « il y a des clientes qui veulent quand même l'acheter en ligne… c'est important ») :
+     la carte cadeau payée en ligne sur le site d'un salon. Cette page = le lien « Renoncer à mon achat ici » de l'e-mail :
+     achat à distance → 14 jours pour changer d'avis, et depuis le 19/06/2026 une « fonctionnalité de rétractation » en ligne
+     est obligatoire (bouton clair + accusé de réception). Remboursée seulement si la carte n'a pas encore servi.
+     Jamais en un seul clic (les boîtes mail ouvrent parfois les liens toutes seules) : il faut toucher « Confirmer ma rétractation ».
+     Le serveur revérifie tout (fonction « acompte », actions carte_lire et carte_renoncer).
+     Essai sans rien toucher : carte-cadeau.html?j=essai (&etat=fait | utilisee | tard | introuvable | presta). -->
+<style>
+:root{--noir:#1E1C1B;--creme:#F6F3EF;--gris:#7d746b;--rouge:#A04A4A}
+*{box-sizing:border-box}
+button{font-family:inherit;font-size:inherit;color:inherit}
+body{margin:0;background:#E7E2DC;font-family:Jost,sans-serif;color:var(--noir);-webkit-font-smoothing:antialiased}
+main{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--creme);padding:0 26px 40px;box-shadow:0 0 70px -24px rgba(30,28,27,.45);display:flex;flex-direction:column}
+.haut{padding:26px 0 8px;text-align:center;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:500;min-height:62px}
+.zone{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 20px}
+.zone.entre{animation:entre .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.zone.entre{animation:none}}
+h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:34px;line-height:1.08;margin:0 0 10px;text-align:center;text-wrap:balance}
+.sous{font-size:15px;line-height:1.55;font-weight:300;color:#5d554e;text-align:center;margin:0 0 22px;text-wrap:pretty}
+.cc{position:relative;overflow:hidden;aspect-ratio:1.586;width:100%;max-width:320px;margin:0 auto 22px;border-radius:18px;padding:18px 20px 16px;
+  background:var(--cc,#2A1B1E);color:var(--cc-t,#fff);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}
+.cc.fini{filter:grayscale(1);opacity:.55}
+.cc small{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.cc b{font-weight:400;font-size:46px;line-height:1;font-family:"Cormorant Garamond",serif}
+.cc b.p{font-size:26px;line-height:1.15}
+.cc span{font-size:13px;opacity:.9}
+.recap{background:#fff;border-radius:20px;padding:6px 18px;margin:0 0 22px}
+.recap div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #EFEAE4;font-size:14px}
+.recap div:last-child{border:0}
+.recap span{color:var(--gris);font-weight:300}.recap b{font-weight:400;text-align:right}
+.btn{display:block;width:100%;border:0;border-radius:30px;padding:18px 20px;background:var(--noir);color:var(--creme);font:500 12px/1.3 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.35;cursor:default}.btn[disabled]:active{transform:none}
+.petit{font-size:12.5px;line-height:1.6;color:var(--gris);text-align:center;margin:14px 0 0;font-weight:300}
+.petit a{color:inherit}
+.err{color:var(--rouge)}
+.charge{margin:auto;width:26px;height:26px;border-radius:50%;border:2px solid rgba(30,28,27,.15);border-top-color:var(--noir);animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@media (max-width:360px){main{padding:0 20px 34px}.btn{letter-spacing:.13em;padding:17px 12px}h1{font-size:30px}.cc b{font-size:40px}}
+</style>
+</head>
+<body>
+<main>
+<div class="haut" id="salon"></div>
+<div class="zone" id="z"><div class="charge" aria-label="Chargement"></div></div>
+</main>
+<script>
+(function () {
+  const FONCTION = "https://scfhaombuptmrlkdhcsl.supabase.co/functions/v1/acompte", CLE = "sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq";
+  const q = new URLSearchParams(location.search), J = q.get("j") || "", Z = document.getElementById("z");
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const euros = c => `${(c / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
+  const jour = d => new Date(String(d).length === 10 ? d + "T12:00:00" : d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  /* essai sans serveur : ?j=essai&etat=… */
+  const ESSAI = J === "essai";
+  const exemple = () => { const e = q.get("etat") || "";
+    if (e === "introuvable") return null;
+    const base = { etat: "paye", cents: 5000, presta: e === "presta" ? "Pose gel - Remplissage" : null, pour: "Léa", de: "Julien", prenom: "Julie", salon: "Nails by Drimf", telephone: "06 12 34 56 78",
+      couleur: "#C98A9B", paye_le: new Date(Date.now() - 2 * 864e5).toISOString(), numero: "0007", valable_jusqu: new Date(Date.now() + 363 * 864e5).toISOString().slice(0, 10),
+      utilisee: e === "utilisee", renoncer_jusqu: new Date(Date.now() + 12 * 864e5).toISOString(), peut_renoncer: !e || e === "presta", renonce_le: null };
+    if (e === "fait") Object.assign(base, { etat: "rembourse", renonce_le: new Date().toISOString(), peut_renoncer: false });
+    if (e === "tard") Object.assign(base, { paye_le: new Date(Date.now() - 20 * 864e5).toISOString(), renoncer_jusqu: new Date(Date.now() - 6 * 864e5).toISOString() });
+    return base; };
+  async function appelle(corps) {
+    if (ESSAI) { await new Promise(r => setTimeout(r, 500)); const e = exemple(); if (!e) throw new Error("introuvable");
+      if (corps.action === "carte_renoncer") return Object.assign(e, { etat: "rembourse", renonce_le: new Date().toISOString(), peut_renoncer: false }); return e; }
+    const r = await fetch(FONCTION, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+    const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.erreur) || "panne"); return j;
+  }
+  function couleurs(c) { const h = /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#2A1B1E", v = h.slice(1).match(/../g).map(x => parseInt(x, 16));
+    return `--cc:${h};--cc-t:${(v[0] * .299 + v[1] * .587 + v[2] * .114) / 255 > .6 ? "#1E1C1B" : "#fff"}`; }
+  const carte = (a, fini) => `<div class="cc${fini ? " fini" : ""}" style="${couleurs(a.couleur)}" role="img" aria-label="Carte cadeau ${esc(a.presta || euros(a.cents))}">
+    <small>Carte cadeau${a.numero ? " n° " + esc(a.numero) : ""}</small><b class="${a.presta ? "p" : ""}">${esc(a.presta || euros(a.cents))}</b>
+    <span>Pour ${esc(a.pour)}${a.de ? ", de la part de " + esc(a.de) : ""}</span></div>`;
+  const montre = h => { Z.classList.remove("entre"); void Z.offsetWidth; Z.innerHTML = h; Z.classList.add("entre"); };
+  const appeler = a => a.telephone ? `<a href="tel:${esc(String(a.telephone).replace(/[^\d+]/g, ""))}">${esc(a.telephone)}</a>` : "";
+  function dessine(a) {
+    document.getElementById("salon").textContent = a.salon || "";
+    if (a.salon) document.title = "Ma carte cadeau, " + a.salon;
+    const recap = `<div class="recap"><div><span>Payée le</span><b>${jour(a.paye_le)}</b></div><div><span>Montant</span><b>${euros(a.cents)}</b></div>${a.valable_jusqu ? `<div><span>Valable jusqu’au</span><b>${jour(a.valable_jusqu)}</b></div>` : ""}</div>`;
+    if (a.renonce_le) return montre(carte(a, true) + `<h1>Vous avez renoncé à cet achat</h1>
+      <p class="sous">La carte n’est plus valable. ${a.etat === "echec" ? `Le salon doit vous rendre ${euros(a.cents)} : appelez-le.` : `${euros(a.cents)} vous sont rendus sur la carte bancaire qui a payé (quelques jours selon votre banque).`} Un e-mail de confirmation vous est envoyé.</p>
+      ${a.telephone ? `<p class="petit">Une question ? ${esc(a.salon)} : ${appeler(a)}</p>` : ""}`);
+    if (a.peut_renoncer) return montre(carte(a) + `<h1>Renoncer à mon achat</h1>
+      <p class="sous">Vous pouvez changer d’avis jusqu’au ${jour(a.renoncer_jusqu)}, tant que la carte n’a pas servi. Vous êtes remboursée de ${euros(a.cents)} sur votre carte bancaire, et la carte ne sera plus valable.</p>
+      ${recap}<button class="btn" id="go">Confirmer ma rétractation</button><p class="petit" id="msg">Vous gardez votre carte ? Vous n’avez rien à faire.</p>`);
+    const pourquoi = a.utilisee ? "La carte a déjà servi : on ne peut plus renoncer à cet achat."
+      : "Le délai de 14 jours pour changer d’avis est passé : la carte reste valable jusqu’à sa date limite.";
+    montre(carte(a) + `<h1>Votre carte cadeau</h1><p class="sous">${pourquoi}</p>${recap}${a.telephone ? `<p class="petit">Une question ? ${esc(a.salon)} : ${appeler(a)}</p>` : ""}`);
+  }
+  Z.addEventListener("click", async e => {
+    const b = e.target.closest("#go"); if (!b || b.disabled) return;
+    b.disabled = true; b.textContent = "Un instant…";
+    try { dessine(await appelle({ action: "carte_renoncer", j: J, confirme: true })); }
+    catch (x) { b.disabled = false; b.textContent = "Confirmer ma rétractation";
+      const m = document.getElementById("msg"); m.className = "petit err";
+      m.textContent = x.message === "utilisee" ? "La carte a déjà servi : on ne peut plus y renoncer." : x.message === "delai" ? "Le délai de 14 jours est passé." : "Ça n’a pas marché. Réessayez dans un instant."; }
+  });
+  (async () => {
+    if (!J) return montre(`<h1>Lien incomplet</h1><p class="sous">Ouvrez le lien « Renoncer à mon achat ici » de votre e-mail.</p>`);
+    try { dessine(await appelle({ action: "carte_lire", j: J })); }
+    catch (x) { montre(`<h1>${x.message === "introuvable" ? "Ce lien ne marche pas" : "Un souci de connexion"}</h1><p class="sous">${x.message === "introuvable" ? "Vérifiez que vous avez ouvert le lien en entier depuis votre e-mail." : "Réessayez dans un instant."}</p>`); }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,8 @@
   const siret = /^\d{14}$/.test(L.siret || "") ? L.siret.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/, "$1 $2 $3 $4") : vide("SIRET");
   const med = L.mediateur ? `${esc(L.mediateur)}${L.mediateurSite ? ` — ${esc(L.mediateurSite)}` : ""}` : vide("Nom et site du médiateur");
   const ann = R.annulation.replace(" avant", "");
+  /* 20/12 (sql/82) : la carte cadeau du site, et son paiement en ligne (droit de changer d'avis : 14 jours, bouton dans l'e-mail) */
+  const CCD = BR.carteCadeau && BR.carteCadeau.on ? BR.carteCadeau : null, CCL = !!(CCD && CCD.enLigne === true);
   const PAGES = {
     ml: ["Mentions légales", `
       <h4>Qui édite ce site</h4><p>${salon ? `<b>${salon}</b><br>` : ""}${nomPro}, entrepreneure individuelle<br>${adresse}<br>${contact}<br>SIRET : ${siret}${L.tvaNon === false ? "" : "<br>TVA non applicable, article 293 B du CGI."}</p>
@@ -31,6 +33,7 @@
       <p>Le petit SMS d’anniversaire n’est envoyé que si vous avez dit oui, et seulement après une visite au salon ces 12 derniers mois. Vous pouvez dire stop à tout moment. Aucune publicité n’est envoyée.</p>
       <p>Photo de modèle (facultative) : si vous en ajoutez une en réservant, seule la prothésiste la voit, pour préparer votre rendez-vous. Elle est effacée 30 jours après le rendez-vous.</p>
       ${BR.domicile && BR.domicile.on === true ? `<p>Rendez-vous à domicile : si vous choisissez « Chez moi », votre adresse est gardée sur votre rendez-vous et seule la prothésiste la voit, pour venir chez vous. Pour vérifier la distance, l’adresse que vous tapez est envoyée au service public de géocodage de l’IGN (Géoplateforme).</p>` : ""}
+      ${CCL ? `<p>Carte cadeau achetée en ligne : votre prénom, votre nom et votre e-mail servent à vous envoyer la carte et son reçu, et à la retrouver au salon ; le prénom de la personne qui la reçoit est écrit sur la carte. Le paiement est fait par Stripe : votre numéro de carte bancaire va seulement chez Stripe, jamais au salon ni à Loginail. Ces informations sont gardées comme les tickets de caisse, le temps exigé par la loi.</p>` : ""}
       <p>Liste d’attente : si vous demandez une alerte quand une place se libère, votre prénom, votre téléphone et votre e-mail servent seulement à vous envoyer cet e-mail.</p>
       <h4>Combien de temps</h4><p>Trois ans après votre dernier rendez-vous, puis tout est effacé. Les tickets de caisse sont gardés le temps exigé par la loi. La liste d’attente est effacée dès que le jour demandé est passé.</p>
       <h4>Qui les voit</h4><p>Seulement ${salon || "la prothésiste"}. Le site et l’agenda sont gérés par Loginail, qui les garde pour elle et ne les utilise pas pour autre chose.</p>
@@ -43,6 +46,7 @@
       <h4>Les retards</h4><p>Un retard de <b>${esc(R.retard)}</b> est accepté. Au-delà, la prestation peut être raccourcie ou le rendez-vous déplacé.</p>
       ${R.autre ? `<h4>Bon à savoir</h4><p>${esc(R.autre)}</p>` : ""}
       <h4>Le droit de rétractation</h4><p>Quand vous réservez en ligne, la loi vous donne 14 jours pour changer d’avis. Si votre rendez-vous a lieu avant la fin de ces 14 jours, vous demandez que la prestation soit faite avant. Si vous changez d’avis, il faut nous le dire avant le rendez-vous.</p>
+      ${CCD ? `<h4>La carte cadeau</h4><p>Elle se commande ${CCL ? "en ligne, payée par carte bancaire (paiement sécurisé par Stripe, directement au salon), ou " : ""}par message au salon. Elle vaut sur toutes les prestations du salon, sur rendez-vous, en une ou plusieurs fois, pendant 1 an à partir de son achat : la date limite est écrite sur la carte. Une carte « prestation » sert une seule fois. Si la prestation coûte plus, la différence est à payer. Elle n’est ni remboursable, ni échangeable contre de l’argent.</p>${CCL ? `<p>Achetée en ligne, elle vous est envoyée par e-mail avec son reçu. Vous avez 14 jours pour changer d’avis, tant qu’elle n’a pas servi : touchez « Renoncer à mon achat ici » dans l’e-mail, puis « Confirmer ma rétractation ». Vous recevez un accusé de réception par e-mail, et vous êtes remboursée sur votre carte bancaire dans les 14 jours.</p>` : ""}` : ""}
       <h4>Le ticket</h4><p>À partir de 25 €, vous recevez une note (ticket) : par QR code ou par e-mail.</p>
       <h4>Un souci ?</h4><p>Contactez d’abord le salon (${contact}). ${L.mediateur ? `Si vous n’êtes pas d’accord avec sa réponse, vous pouvez faire appel gratuitement au médiateur de la consommation : ${med}.` : ""}</p>`],
     ck: ["Cookies", `
