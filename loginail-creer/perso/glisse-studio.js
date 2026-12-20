@@ -207,6 +207,8 @@
   /* 19/12 soir (Marie : « quand elle clique sur Horaires, il n'y a que Horaires qui change ») : la bulle touchée d'Infos pratiques */
   let carteQ = "h";
   const TITRES_H = { h: "Tes horaires", s: "Bon à savoir", a: "Avant le rendez-vous" };
+  const NOMS_H = [["bulles", "Les bulles"], ["couleurs", "La liste"], ["blocs", "En grand"]];
+  const DESSINS_H = { couleurs: "<b style=\"left:10%;right:10%;top:7%;bottom:7%;border-radius:9px;opacity:.32\"></b><b style=\"left:20%;width:26%;top:17%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"right:20%;width:22%;top:17%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"left:20%;width:26%;top:29%;height:5%;border-radius:3px;background:var(--a-fonce);opacity:.9\"></b><b style=\"right:20%;width:22%;top:29%;height:5%;border-radius:3px;background:var(--a-fonce);opacity:.9\"></b><b style=\"left:20%;width:26%;top:41%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:41%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:53%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:53%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:65%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"right:20%;width:22%;top:65%;height:5%;border-radius:3px;opacity:.75\"></b><b style=\"left:20%;width:26%;top:77%;height:5%;border-radius:3px;opacity:.35\"></b><b style=\"right:20%;width:22%;top:77%;height:5%;border-radius:3px;opacity:.35\"></b>", blocs: "<b style=\"left:10%;right:10%;top:7%;bottom:7%;border-radius:9px;background:var(--a-fonce)\"></b><b style=\"left:19%;width:5%;top:17%;height:5%;border-radius:50%;background:#3FD18A\"></b><b style=\"left:27%;width:20%;top:17%;height:5%;border-radius:3px;background:#fff;opacity:.85\"></b><b style=\"left:19%;width:62%;top:31%;height:12%;border-radius:4px;background:#fff\"></b><b style=\"left:19%;width:40%;top:47%;height:12%;border-radius:4px;background:#fff\"></b><b style=\"left:19%;width:58%;top:64%;height:5%;border-radius:3px;background:#fff;opacity:.6\"></b><b style=\"left:19%;width:29%;top:76%;height:9%;border-radius:9px;box-shadow:0 0 0 1.5px #fff inset;background:transparent\"></b><b style=\"right:19%;width:29%;top:76%;height:9%;border-radius:9px;background:#fff\"></b>" };
 
   /* 17/12 (Marie : « quand je reste appuyée sur un charm, normalement on doit pouvoir les bouger ») : appui long (0,32 s sans bouger)
      sur un charm de son site = il se soulève et suit le doigt, site en grand comme site en petit ; un toucher court reste « ouvrir les charms » */
@@ -652,14 +654,20 @@
         h = enPages(l.slice(0, 10).map(hx => choix(hx === h0, hx, ["v-carre v-avc", "", ` style="background:${esc(hx || "#fff")}"`], "")), 10); }
       else if (NOMS_DESIGNS[part]) { r.classList.add("trois"); const d0 = C.design(part, part === "horaires" ? carteQ : "");
         if (part === "horaires") $("fTitre").textContent = TITRES_H[carteQ] || TITRES.horaires;
-        h = NOMS_DESIGNS[part].map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
+        /* 20/12 (D355, Marie : « les trois sont trop similaires ») : pour la bulle Horaires, « La liste » et « En grand » (Bon à savoir et Avant le rdv gardent les leurs) */
+        const hH = part === "horaires" && carteQ === "h";
+        h = (hH ? NOMS_H : NOMS_DESIGNS[part]).map(([k, nom]) => choix(k === d0, k, ["v-design", `<span class="mini">${(hH && DESSINS_H[k]) || DESSINS[TROIS[part] ? part + ":" + k : k]}</span>`], nom)).join("");
         if (part === "real") { $("fAide").textContent = "Comment tes photos s'affichent"; }
         if (part === "real" && false) fPlus = '<button class="btn-clair" id="ajoutReal"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter des photos</button>'; }
       /* 16/12 soir (Marie) : À propos = écrire son texte (+ sa photo) ; Le salon = la photo et « Modifier la photo », rien d'autre */
       else if (part === "moi") { r.classList.add("texte"); const vm = C.vueMoi ? C.vueMoi() : null;
         /* 17/12 (Marie : « il faut que je puisse replacer ma photo ») : « Ton texte » | « Ta photo » ; Ta photo = elle se glisse dans son cadre */
-        if (vm) { $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`; }
-        if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
+        /* 20/12 (Marie : « pourquoi pas une photo de nous ? ») : les 2 onglets sont toujours là, même sans photo : « Ta photo » sert alors à l'ajouter */
+        $("fSeg").innerHTML = `<div class="seg${ongletMoi === "photo" ? " droite" : ""}" role="tablist"><button class="${ongletMoi === "texte" ? "on" : ""}" data-m="texte">Ton texte</button><button class="${ongletMoi === "photo" ? "on" : ""}" data-m="photo">Ta photo</button><i></i></div>`;
+        if (!vm && ongletMoi === "photo") { $("fAide").textContent = "Une photo de toi, ou de vous si vous êtes plusieurs";
+          h = `<button class="cadreMoi videMoi" id="videMoi" aria-label="Ajouter ta photo"><svg viewBox="0 0 20 20" width="34" height="34" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
+          fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter ta photo</button>`; }
+        else if (vm && ongletMoi === "photo") { $("fAide").textContent = "Glisse ta photo pour la placer";
           const hh = 176, ww = Math.round(hh * (vm.w / (vm.h || 1) || 1));
           h = `<div class="cadreMoi" id="cadreMoi" style="width:${Math.min(ww, 330)}px;height:${hh}px"><img src="${esc(vm.src)}" alt="" draggable="false" style="object-position:${esc(vm.pos)}"></div>`;
           fPlus = `<button class="btn-plein" id="photoMoi"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Changer ta photo</button>`; }
@@ -1006,6 +1014,8 @@
   let tTexte = 0;
   $("rangee").addEventListener("input", e => { if (e.target.id !== "texteMoi") return; change = true; const v = e.target.value;
     clearTimeout(tTexte); tTexte = setTimeout(() => { const C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); }, 180); });
+  /* 20/12 : toucher le cadre vide de « Ta photo » (À propos) = ajouter sa photo, comme le bouton */
+  $("rangee").addEventListener("click", e => { if (e.target.closest("#videMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); } });
   $("fPlus").addEventListener("click", e => {
     if (e.target.closest("#etoiles")) { clicSeg(e); return; }   /* 20/12 : « Étoiles qui brillent » est en bas */
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
