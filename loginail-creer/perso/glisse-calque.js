@@ -204,7 +204,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
   C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
   C.charmSous = (x, y) => { const l = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
-    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 6; if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
+    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 12;   /* 20/12 : 12 px autour (avant 6) : le pouce touche souvent juste à côté */ if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
     return -1; };
   /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
   C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;

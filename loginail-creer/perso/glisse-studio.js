@@ -297,6 +297,10 @@
       return; }
     if (!g || e.pointerId !== g.id) return;
     g.lx = e.clientX; g.ly = e.clientY;
+    /* 20/12 (Marie : « les charms bougent pas avec mon doigt quand je veux les déplacer avec mon pouce ») : le doigt posé sur un charm
+       qui glisse tout de suite le prend (avant : il fallait 0,32 s sans bouger, sinon c'était le site qui défilait). Le charm rattrape le doigt. */
+    if (g.ch != null && (!g.mode || g.mode === "edit") && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 6 && prendCharm()) {
+      g.bx = g.x0; g.by = g.y0; g.aBouge = true; const C = API(cur); if (C) C.bouge((g.lx - g.bx) * g.ch.k, (g.ly - g.by) * g.ch.k); return; }
     if (g.tLong && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 9) finLong(g);
     if (g.mode === "edit") return;
     g.suivi.ajoute(e.clientX, e.clientY);
