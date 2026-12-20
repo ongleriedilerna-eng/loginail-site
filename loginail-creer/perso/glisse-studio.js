@@ -754,7 +754,7 @@
   new MutationObserver(segEnHaut).observe($("fSeg"), { childList: true });
   /* 20/12 (Marie : « Ton salon, faut aussi qu'elle puisse glisser son pouce et que ça fasse ta photo et ton adresse ») :
      dans toute fenêtre à DEUX onglets (Ta photo | Ton adresse, Le style | Tes infos…), le pouce qui glisse de côté change d'onglet,
-     comme si on touchait l'autre. Vers la gauche = l'onglet de droite. Pas sur les fenêtres à pages (elles glissent déjà),
+     comme si on touchait l'autre (même mouvement). Vers la gauche = l'onglet de droite. Pas sur les fenêtres à pages (elles glissent déjà),
      ni sur une case à remplir ou une rangée qui défile de côté. */
   (() => { let g = null, sansClic = 0;
     feuille.addEventListener("click", e => { if (performance.now() < sansClic) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -771,8 +771,8 @@
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 900) return;
       const b = deuxOnglets(); if (!b) return; const vise = dx < 0 ? b[1] : b[0]; if (vise.classList.contains("on")) return;
       vise.click(); sansClic = performance.now() + 400;   /* le doigt levé sur un bouton (« Sur rendez-vous ») ne doit pas aussi le toucher */
-      const r = $("rangee"); if (moinsAnim || !r.animate) return;
-      r.animate([{ transform: `translateX(${dx < 0 ? 28 : -28}px)`, opacity: .35 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+      /* le contenu arrive déjà de côté (changement d'onglet « comme Apple », 20/12) : pas de 2e mouvement ici */
+    });
   })();
   new MutationObserver(segEnHaut).observe(feuille, { attributes: true, attributeFilter: ["data-part"] });
   function montrer(r, el) { const x = el.getBoundingClientRect().left - r.getBoundingClientRect().left + r.scrollLeft, w = el.offsetWidth; if (x + w > r.clientWidth - 20) r.scrollLeft = x - 20; }
