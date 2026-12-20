@@ -2378,7 +2378,8 @@ else{
     if(P0&&P0.latitude&&!P0.zone){let h=0;for(const c of String(window.LOGI_SLUG||BR.nom||"x"))h=(h*31+c.charCodeAt(0))>>>0;
       const an=(h%360)*Math.PI/180,m=200+(h>>>9)%150,r3=x=>Math.round(x*1000)/1000,la=+P0.latitude,lo=+P0.longitude;
       DPLEIN.gps=`${r3(la+m*Math.cos(an)/111320)},${r3(lo+m*Math.sin(an)/(111320*Math.cos(la*Math.PI/180)))}`}}
-  if(!DPLEIN.avis.length)DPLEIN.nb=0;
+  /* 20/12 (Marie : « j'ai pas mes avis Google ») : fiche Google reliée mais aucun texte d'avis gardé → on montre quand même « 5,0 · 71 avis Google » en haut */
+  if(!DPLEIN.avis.length&&!(BR.placeId&&BR.note&&BR.nbAvis))DPLEIN.nb=0;
   D=DPLEIN;
 }
 function regleLigne(t){
