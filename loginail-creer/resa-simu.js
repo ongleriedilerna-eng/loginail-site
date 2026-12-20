@@ -253,6 +253,7 @@
   .rs .ac-c.on{background:color-mix(in srgb,var(--rs) 7%,#fff);border-color:rgba(30,28,27,.08);color:#1E1C1B}
   .rs .ac-c.on small{color:#6B625C}
   .rs .ac-c.on .ac-nm{font-weight:500}
+.rs .dm-adr{margin-top:14px;text-align:left}.rs .dm-ret{min-height:1.4em;margin:8px 2px 0;text-align:left;line-height:1.4}.rs .dm-ret.dm-non,.rs .ac-tot .dm-non{color:#A04A4A}.rs .rdv .rdv-dm{display:block;margin-top:3px}   /* 20/12 (D359) : à domicile */
   .rs .ac-c .ac-ok{position:static;flex:none;box-sizing:border-box;width:24px;height:24px;opacity:1;transform:none;border:1.5px solid rgba(30,28,27,.22);background:transparent;color:#F6F3EF}
   .rs .ac-c.on .ac-ok{border-color:var(--rs);background:var(--rs)}
   .rs .ac-c .ac-n{position:static;flex:none}
@@ -438,12 +439,17 @@
     if (!dest) return "";
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     return ios ? `https://maps.apple.com/?daddr=${encodeURIComponent(dest)}` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`; };
-  const fin = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue;
+  const fin = () => { if (R.ou === "dom") return finDom(); const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue;
     const adr = A ? `${esc(A.rue)}<small>${esc(A.cp || "")} ${esc(A.ville || "")}</small>` : cache ? `${esc(BR.ville || "")}<small>L’adresse exacte est dans votre e-mail de confirmation.</small>` : `${esc(BR.rue)}<small>${esc(BR.cp || "")} ${esc(BR.ville || "")}</small>`;
     const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1);
     const pm = `${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}`, mx = `${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}`;
     const bas = `<div class="fin-map"></div><div class="fin-a"><b>${esc(BR.nom || "")}</b>${adr}${versGps() ? `<a class="fin-go" href="${versGps()}" target="_blank" rel="noopener">Y aller</a>` : ""}</div>`;
     return `<div class="ff">On vous attend<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + reglement() + bas; };
+  /* 20/12 (sql/80) : à domicile, pas de plan ni de « Y aller » : c'est la prothésiste qui vient */
+  const finDom = () => { const qd = R.jourTxt.charAt(0).toUpperCase() + R.jourTxt.slice(1), fr = fraisDom();
+    const pm = `${esc(R.nom)}${R.ordre && R.ordre.length ? ` + ${R.ordre.length} option${R.ordre.length > 1 ? "s" : ""}` : ""}`, mx = `${duree(R.duree)} · ${R.prix == null ? "sur devis" : esc(K.prix(R.pv))}${fr ? ` · + ${euros(fr)} de déplacement` : ""}${R.acompte ? ` · acompte ${euros(R.acompte)}` : ""}`;
+    return `<div class="ff">${esc(BR.nom || "Le salon")} vient chez vous<b>${esc(qd)} à ${hm(R.heure)}</b>pour votre ${pm}.<small>${mx}</small></div>` + reglement()
+      + `<div class="fin-a"><b>Chez vous</b>${esc(R.ouAdr || "")}${R.domOk === false ? `<small>Votre adresse n’a pas pu partir : donnez-la au salon.</small>` : ""}</div>`; };
   /* 14/12 : le règlement de la pro sous le rendez-vous. Tout vient de ce qu'elle a déjà rempli dans l'appli (Mon site › Bon à savoir,
      Acompte, retard, annulation) : rien de plus à écrire. Le « Non » compte aussi (« Pas d'animaux ») : c'est lui qui évite le « je savais pas ». */
   const HOR = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
@@ -506,7 +512,7 @@
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
     /* son rendez-vous reste en haut : la prestation, puis le jour, puis l'heure */
     const quand = q => q ? `<span class="rdv-q">${esc(q.charAt(0).toUpperCase() + q.slice(1))}</span>` : "";
-    const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span></div>` : "";
+    const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span>${R.ou === "dom" && R.ouAdr ? `<span class="rdv-dm">Chez vous, ${esc(R.ouAdr)}${fraisDom() ? ` (+ ${euros(fraisDom())} de déplacement)` : ""}</span>` : ""}</div>` : "";
     const avant = R.p && K.note(R.pv) ? `<p class="petit prix-note">${K.note(R.pv)}</p>` : "";
     /* juste avant de réserver : chaque partie et le total (seulement s'il y a des petits plus) */
     /* 10/12 (D260, Marie) : « Vous avez un modèle en photo ? », facultatif ; la prothésiste la voit dans la fiche du rendez-vous (« Son modèle »).
@@ -557,6 +563,15 @@
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
       if (att !== 2 && numOk) { const c = rf.querySelector("#at"); if (c) { c.value = numOk; c.readOnly = true; } }
       rf.scrollTop = 0; return; }
+    /* 20/12 (D359, sql/80) : « Où ? » : au salon ou chez elle, seulement si la pro a allumé « Je me déplace à domicile » (Mon site › Adresse) */
+    if (etape === 2 && domOn() && !R.ou) etape = 1.8;
+    if (etape === 1.8) { const D = BR.domicile || {}, fr = +D.frais || 0;
+      rf.innerHTML = tete + carte() + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Où ?</h2><p class="avec">${esc(BR.nom || "Le salon")} se déplace chez vous jusqu’à ${esc(String(+D.km || 15))} km</p>
+        <div class="ac"><button type="button" class="ac-c" data-dm="salon" aria-pressed="false"><span class="ac-nm">Au salon</span><small>${esc(BR.ville || "")}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+        <button type="button" class="ac-c" data-dm="dom" aria-pressed="false"><span class="ac-nm">Chez moi</span><small>${fr ? "+ " + euros(fr) + " de déplacement" : "Sans frais de déplacement"}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
+        <div class="dm-adr" hidden><span class="rs-lab">Votre adresse</span><input class="champ" id="radr" autocomplete="street-address" enterkeyhint="done" placeholder="Numéro, rue, ville" aria-label="Votre adresse" maxlength="160"><p class="petit dm-ret" aria-live="polite"></p></div>
+        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-dmok>CONTINUER</button></div>`;
+      majOu(); rf.scrollTop = 0; return; }
     if (etape === 2) {
       /* 17/12 (D327) : une nouvelle prestation (ou d'autres options, donc une autre durée) = on repart des prochaines places */
       if (vueSig !== R || vueDur !== R.duree) { vueSig = R; vueDur = R.duree; vueJ = "liste"; nbJ = 4; vuDeja = 4; ouvH = {}; scrollJ = 0; aideAtt = false; }
@@ -644,6 +659,49 @@
     montePlan();
   }
   const montant = n => `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
+  /* ---------- 20/12 (D359, sql/80) : à domicile ----------
+     La page ne connaît JAMAIS la position du salon (adresse cachée, sql/54) : le serveur répond seulement « 4 km, c'est bon ».
+     « Chez moi » n'apparaît que si le serveur sait répondre (sql/80 lancé, position du salon enregistrée par l'appli). */
+  let domOk = null, ouGeo = null, ouT = 0, ouN = 0;
+  const fraisDom = () => R.ou === "dom" ? Math.max(0, +((BR.domicile || {}).frais) || 0) : 0;
+  const domOn = () => !!(BR.domicile && BR.domicile.on === true && (REEL ? domOk === true : true));
+  const verifDom = () => { if (!REEL || domOk !== null || !(BR.domicile && BR.domicile.on === true)) return; domOk = false;
+    const P = BR.position || {}, la = +P.latitude || 46.6, lo = +P.longitude || 2.4;
+    rpc("domicile_distance", { s: window.LOGI_SLUG, p_lat: la, p_lon: lo }).then(j => { domOk = !!(j && typeof j === "object" && "km" in j); }).catch(() => {}); };
+  setTimeout(verifDom, 0);
+  const ouPret = () => R.ou === "salon" || (R.ou === "dom" && !!ouGeo && ouGeo.ok);
+  const vol = (a, b) => { const r = x => x * Math.PI / 180, h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2; return Math.max(1, Math.round(12742 * Math.asin(Math.min(1, Math.sqrt(h))))); };
+  function majOu() { const D = BR.domicile || {}, nom = BR.nom || "Le salon";
+    rf.querySelectorAll(".ac-c[data-dm]").forEach(b => { const on = b.dataset.dm === R.ou; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const z = rf.querySelector(".dm-adr"); if (z) z.hidden = R.ou !== "dom";
+    const c = rf.querySelector("#radr"); if (c && R.ouTape && !c.value) c.value = R.ouTape;
+    const r = rf.querySelector(".dm-ret"), tot = rf.querySelector(".ac-tot"), ok = rf.querySelector("[data-dmok]"), G = ouGeo;
+    if (r) { r.classList.toggle("dm-non", !!(G && !G.ok)); r.textContent = R.ou !== "dom" || !(R.ouTape || "").trim() ? "" : !G ? "On cherche votre adresse…"
+      : G.err ? G.err : G.ok ? `${G.label} : c’est bon${G.km ? `, à ${G.km} km` : ""}. ${nom} vient chez vous.` : `${G.label} : trop loin (${G.km} km). ${nom} se déplace jusqu’à ${+D.km || 15} km. Vous pouvez venir au salon.`; }
+    if (tot) tot.innerHTML = R.ou === "dom" ? (G && !G.ok && !G.err ? `<span class="dm-non">Trop loin : ${G.km} km</span><b></b>` : `<span>Chez vous${G && G.ok && G.km ? `, à ${G.km} km` : ""}</span><b>${fraisDom() ? "+ " + euros(fraisDom()) : "Sans frais"}</b>`) : R.ou === "salon" ? `<span>Au salon</span><b>${esc(BR.ville || "")}</b>` : `<span>Touchez où vous voulez votre rendez-vous</span>`;
+    if (ok) ok.disabled = !ouPret();
+    /* le message reste visible au-dessus du bas collé (petits iPhone) */
+    if (r && r.textContent && G) { const bas = rf.querySelector(".ac-bas"), lim = bas ? bas.getBoundingClientRect().top - 10 : innerHeight, d = r.getBoundingClientRect().bottom - lim; if (d > 0) rf.scrollTo({ top: rf.scrollTop + d, behavior: "smooth" }); } }
+  async function chercheAdr(q, n) {
+    let f = null; try { const j = await fetch("https://data.geopf.fr/geocodage/search?limit=1&index=address&q=" + encodeURIComponent(q)).then(r => r.json()); f = j && j.features && j.features[0]; } catch (e) {}
+    if (n !== ouN) return;
+    const P = f && f.properties || {};
+    if (!f || !(P.score > .35)) { ouGeo = { err: "Adresse introuvable : vérifiez le numéro, la rue et la ville." }; return majOu(); }
+    if (P.type === "municipality") { ouGeo = { err: `Écrivez aussi la rue (ou le lieu-dit) à ${P.city || P.label}.` }; return majOu(); }
+    const [lo, la] = f.geometry.coordinates, label = P.label;
+    let km = null, okD = true;
+    if (REEL) { try { const j = await rpc("domicile_distance", { s: window.LOGI_SLUG, p_lat: la, p_lon: lo }); if (n !== ouN) return;
+        if (!j) { ouGeo = { err: "Le salon ne se déplace plus à domicile : choisissez « Au salon »." }; return majOu(); } km = j.km; okD = !!j.ok; }
+      catch (e) { if (n !== ouN) return; ouGeo = { err: "Pas de connexion : réessayez dans un instant." }; return majOu(); } }
+    else { const S = BR.position || {}; if (S.latitude) { km = vol([+S.latitude, +S.longitude], [la, lo]); okD = km <= (+((BR.domicile || {}).km) || 15); } }
+    ouGeo = { ok: okD, km, label, la, lo }; majOu(); }
+  rf.addEventListener("input", ev => { if (ev.target.id !== "radr") return; R.ouTape = ev.target.value; ouGeo = null; const n = ++ouN; majOu(); clearTimeout(ouT);
+    const q = R.ouTape.trim(); if (q.length < 4) return; ouT = setTimeout(() => chercheAdr(q, n), 500); });
+  /* ce qui part au serveur : ce qu'elle a tapé (bâtiment, étage…), complété par le code postal et la ville trouvés s'il n'y sont pas */
+  const ouAdresse = () => { const t = (R.ouTape || "").replace(/\s+/g, " ").trim(), L = ouGeo && ouGeo.label || "", cp = (L.match(/\b\d{5}\b.*$/) || [""])[0];
+    return (/\b\d{5}\b/.test(t) || !cp ? t : `${t}, ${cp}`).slice(0, 200); };
+  const envoieDom = (debut, tel) => R.ou === "dom" && ouGeo && ouGeo.ok
+    ? rpc("domicile_rdv", { s: window.LOGI_SLUG, p_debut: debut, p_tel: tel, p_adresse: ouAdresse(), p_lat: ouGeo.la, p_lon: ouGeo.lo }).then(x => x === true).catch(() => false) : null;
   function majTaille() {
     rf.querySelectorAll(".ac-c[data-tlc]").forEach(b => { const on = +b.dataset.tlc === R.tk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     const p = BR.prestations[R.tk], tot = rf.querySelector(".ac-tot"), ok = rf.querySelector("[data-tlok]");
@@ -695,7 +753,11 @@
       if (["a_rembourser", "remb_cours", "rembourse", "echec"].includes(a.etat)) return ecranRetour("Réservation non gardée",
         `<p class="petit">${a.etat === "echec" ? "Votre remboursement n’a pas abouti : appelez le salon, il doit vous rendre votre acompte." : `Votre acompte de ${euros(a.cents / 100)} vous est rendu sur votre carte (quelques jours selon votre banque).`}</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`);
       const d = new Date(a.debut);
-      return ecranRetour("C’est réservé !", `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div><div><span>Acompte payé</span><b>${euros(a.cents / 100)} ✓</b></div></div>
+      /* 20/12 (sql/80) : elle avait choisi « Chez moi » avant de payer : l'adresse part maintenant que le rendez-vous existe */
+      let dmTxt = ""; try { const g = JSON.parse(sessionStorage.getItem("loginail-dom") || "null"); sessionStorage.removeItem("loginail-dom");
+        if (g && g.s === window.LOGI_SLUG) { const okDom = await rpc("domicile_rdv", { s: g.s, p_debut: g.debut, p_tel: g.tel, p_adresse: g.adresse, p_lat: g.la, p_lon: g.lo }).catch(() => false);
+          dmTxt = okDom === true ? `<div><span>Où</span><b>Chez vous, ${esc(g.adresse)}</b></div>` : `<div><span>Où</span><b>Votre adresse n’a pas pu partir : donnez-la au salon</b></div>`; } } catch (e) {}
+      return ecranRetour("C’est réservé !", `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div>${dmTxt}<div><span>Acompte payé</span><b>${euros(a.cents / 100)} ✓</b></div></div>
         <p class="petit">Le salon a bien reçu votre réservation. Un e-mail de confirmation vous est envoyé : il contient aussi le lien pour annuler.</p>`, true);
     }
     ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
@@ -764,7 +826,8 @@
         p_plus: R.ordre && R.ordre.length ? R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) : null })
         .then(j => {
           if (!/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) throw new Error("adresse");
-          gardeCarte(j.id); dehors(j.url); })
+          gardeCarte(j.id); if (R.ou === "dom" && ouGeo && ouGeo.ok) { try { sessionStorage.setItem("loginail-dom", JSON.stringify({ s: window.LOGI_SLUG, debut: d.toISOString(), tel: R.tel, adresse: ouAdresse(), la: ouGeo.la, lo: ouGeo.lo })); } catch (e) {} }
+          dehors(j.url); })
         .catch(async e => { const m = String(e.message || "");
           if (m === "prestation_changee") return prestaChangee();
           if (m === "pris") { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
@@ -776,6 +839,10 @@
           t.disabled = false; t.textContent = mot;
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "trop" ? "Trop d’essais. Appelez le salon." : m === "recommencer" ? "Touchez encore une fois pour recommencer." : "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; });
       return; }
+    if (t.hasAttribute("data-ret") && etape === 1.8) { R.ou = null; if (R.offre) etape = 1.5; else if (R.tl != null) etape = 1.2; else { if (R.direct) { R = {}; etape = 1; jourChoisi = null; return ferme(); } etape = 1; } return dessine(); }
+    if (t.hasAttribute("data-ret") && etape === 2 && R.ou) { etape = 1.8; return dessine(); }
+    if (t.dataset.dm) { R.ou = t.dataset.dm; majOu(); if (R.ou === "dom") { const c = rf.querySelector("#radr"); if (c && !c.value) setTimeout(() => c.focus(), 250); } return; }
+    if (t.hasAttribute("data-dmok")) { if (!ouPret()) return; R.ouAdr = R.ou === "dom" ? ouAdresse() : ""; etape = 2; return dessine(); }
     if (t.hasAttribute("data-ret")) {
       /* D356 : depuis « Quelle longueur ? », retour à la liste (ou au site) ; depuis les options ou le jour, retour à la longueur (gardée) */
       if (etape === 1.2) { const d = R.direct; R = {}; etape = 1; jourChoisi = null; return d ? ferme() : dessine(); }
@@ -833,11 +900,12 @@
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
-        .then(async id => { /* 11/12 (sql/54) : adresse cachée = le site ne connaît pas la rue ; la cliente qui vient de réserver la reçoit ici */
+        .then(async id => { const dm = envoieDom(d.toISOString(), R.tel);   /* 20/12 (sql/80) : chez elle */
+          /* 11/12 (sql/54) : adresse cachée = le site ne connaît pas la rue ; la cliente qui vient de réserver la reçoit ici */
           if (BR.adresseCachee && typeof id === "string") { try { R.adr = await rpc("adresse_rdv", { p_rdv: id }); } catch (e) {} }
           /* 19/12 (D345, sql/77) : ses ongles et son mot partent juste après, comme la photo ; si ça rate, la réservation est quand même faite */
           const og = (R.ongles && R.ongles.length) || (R.mot || "").trim() ? rpc("ongles_rdv", { s: window.LOGI_SLUG, p_debut: d.toISOString(), p_tel: R.tel, p_ongles: (R.ongles || []).map(k => ONGLES[k]), p_mot: (R.mot || "").trim().slice(0, 300) }).catch(() => false) : null;
-          if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); if (og) await og; etape = 5; dessine(); })
+          if (R.photo) R.photoOk = await envoiePhoto(d.toISOString()); if (og) await og; if (dm) R.domOk = await dm; etape = 5; dessine(); })
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           /* le salon vient d'allumer le paiement par carte */
