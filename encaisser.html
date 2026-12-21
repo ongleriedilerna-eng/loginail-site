@@ -9,13 +9,16 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="polices.css">
 <style>
+  @font-face { font-family: GS; font-weight: 700; font-display: swap; src: url(loginail-site/polices/GeneralSans-700.woff2) format('woff2') }
   * { box-sizing: border-box }
-  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #F7F2EF; color: #1E1C1B; font: 300 16px/1.55 Jost, system-ui, sans-serif }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #EEF6FD; color: #1C2B4B; font: 400 16px/1.55 Jost, system-ui, sans-serif }
   main { width: 100%; max-width: 420px; text-align: center }
-  h1 { margin: 18px 0 8px; font: 300 30px/1.2 Jost, system-ui, sans-serif }
-  p { margin: 0 0 22px; color: #5d554e }
-  .rond { width: 64px; height: 64px; margin: auto; border-radius: 50%; display: grid; place-items: center; background: #1E1C1B; color: #fff; font-size: 26px }
-  a { display: block; padding: 16px; border-radius: 999px; background: #1E1C1B; color: #fff; text-decoration: none; font-weight: 400 }
+  h1 { margin: 18px 0 8px; font: 700 28px/1.2 GS, Jost, system-ui, sans-serif; letter-spacing: -.02em }
+  p { margin: 0 0 22px; color: #4d5a75 }
+  .rond { width: 64px; height: 64px; margin: auto; border-radius: 50%; display: grid; place-items: center; background: #1C2B4B; color: #fff; font-size: 26px; animation: pop .35s cubic-bezier(.2,.9,.3,1.2) both }
+  a { display: block; padding: 16px; border-radius: 999px; background: #1C2B4B; color: #fff; text-decoration: none; font-weight: 500 }
+  @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { .rond { animation: none } }
 </style>
 </head>
 <body>
