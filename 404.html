@@ -3,6 +3,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Page introuvable · Loginail</title>
+<style>html.cherche body{visibility:hidden}</style>
+<script>
+/* 21/12 (Marie : une page d'erreur juste après « Mettre mon site en ligne ») : la page loginail.fr/nom-du-salon/ est fabriquée par un robot
+   (.github/pages-salons.mjs) que GitHub lance avec du retard, parfois plusieurs heures. En attendant, l'adresse du salon tombe ICI.
+   Si le salon est bien en ligne (on le demande au serveur), on affiche son vrai site à cette adresse, exactement comme le fera sa page ;
+   sinon la page 404 s'affiche comme avant. La clé est la clé publique, déjà écrite dans le site. */
+(function(){
+  var m=/^\/([a-z0-9-]{3,40})\/?$/.exec(location.pathname);
+  if(!m||!window.fetch||!history.replaceState)return;
+  var S=m[1],H=document.documentElement,fini=0;
+  H.className+=" cherche";   /* on ne montre pas « Page introuvable » pendant qu'on demande */
+  var montre=function(){if(fini)return;fini=1;H.className=H.className.replace(" cherche","")};
+  var garde=setTimeout(montre,6000);   /* le serveur ne répond pas : la page 404, comme avant */
+  fetch("https://scfhaombuptmrlkdhcsl.supabase.co/rest/v1/rpc/sites_en_ligne?slug=eq."+S+"&select=slug",{method:"POST",headers:{apikey:"sb_publishable_lYx1ZH0k3EFrUhZ3v0W8gw_yhGPOhbq","Content-Type":"application/json"},body:"{}"})
+  .then(function(x){if(!x.ok)throw 0;return x.json()})
+  .then(function(l){if(fini||!l||!l.length)throw 0;clearTimeout(garde);return fetch("/loginail-creer/pret.html",{credentials:"same-origin"})})
+  .then(function(x){if(!x.ok)throw 0;return x.text()})
+  .then(function(h){
+    var plus=location.search.replace(/^\?/,""),r="";
+    try{r=document.referrer&&new URL(document.referrer).hostname!==location.hostname?"&r="+encodeURIComponent(new URL(document.referrer).hostname):""}catch(e){}
+    var q="?"+plus;if(!/(^|&)public(&|=|$)/.test(plus))q="?public"+(plus?"&"+plus:"");if(!/(^|&)s=/.test(plus))q+="&s="+S;if(!/(^|&)r=/.test(plus))q+=r;
+    fini=1;history.replaceState(null,"","/"+S+"/"+q+location.hash);
+    document.open();document.write(h.replace(/<head>/i,'<head><base href="/loginail-creer/">'));document.close();
+  }).catch(montre);
+})();
+</script>
 <link rel="icon" href="/loginail-site/ciel/icone-ciel.svg">
 <style>
 /* 03/12 (D202) : titres et nom LOGINAIL en General Sans 700 (fichier fixe) ; avant (02/12, D198) : Unbounded 700 à 78 % */
