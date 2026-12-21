@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 21/12 (Marie : « Mets en ligne ») : nouvel accueil « qui flambe », au format téléphone, identité Ciel. Fabriqué par build-site.py à partir de css.css, corps.html et js.js. Anciens accueils : historique git. -->
+<!-- 21/12 (Marie : « Mets en ligne ») : nouvel accueil « qui flambe », identité Ciel. 22/12 : vraie version ordinateur (à partir de 1000 px), le code à scanner en haut. Fabriqué par build-site.py à partir de css.css, ordi.css, corps.html et js.js. Anciens accueils : historique git. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -337,22 +337,207 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .fin-p{margin-top:12px;font-size:14px;opacity:.72}
 @media (prefers-reduced-motion:reduce){.lk-n,.sms-b{transition:none}.fi-t,.fi-t.appui,.fi-t.hop,.fi-t.pris{transition:transform .15s ease-out,opacity .15s ease}}
 @media (max-width:360px){.pv{padding:38px 16px 32px}.pv.deux{padding:30px 0 0 16px;gap:11px}.pv.deux .pv-tx{padding-bottom:30px}.o-site{margin-right:12px}.pv-d{font-size:14.5px}.pv-plus{font-size:13.5px}.lk-n b{font-size:15px}.lk-n .co,.sms-b{font-size:14.5px}.st-a{font-size:9px}}
-/* sur un grand écran, en attendant la version ordinateur : la page reste au format téléphone, centrée */
-.cote{display:none}
-/* tablette et ordinateur : la page reste au format téléphone, au milieu */
-@media (min-width:700px){html{background:var(--ciel)}body{position:relative;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(28,43,75,.08),0 30px 80px rgba(28,43,75,.18)}.tete-fixe,.cookies{left:50%;right:auto;width:430px;margin-left:-215px}.bande-mots,.mur{max-width:430px}}
-/* ordinateur : à gauche la marque, à droite de quoi l'avoir sur son iPhone (le code à scanner) ; les deux restent en place pendant qu'on lit */
+/* tablette : la page reste au format téléphone, au milieu */
+@media (min-width:700px) and (max-width:999.98px){html{background:var(--ciel)}body{position:relative;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(28,43,75,.08),0 30px 80px rgba(28,43,75,.18)}.tete-fixe,.cookies{left:50%;right:auto;width:430px;margin-left:-215px}.bande-mots,.mur{max-width:430px}}
+/* le code à scanner : seulement sur ordinateur */
+.dl,.dl-t,.fin-dl{display:contents}
+.dl-qr,.dl-s{display:none}
+
+/* ---------- ORDINATEUR : une vraie page large (22/12). Mêmes textes, mêmes images, même ordre que le téléphone ---------- */
 @media (min-width:1000px){
-.cote{display:flex;position:fixed;top:0;bottom:0;width:calc(50% - 215px);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
-.cote.g{left:0}.cote.d{right:0}
-.cote-logo{width:min(240px,72%);height:auto}
-.cote-t{margin-top:30px;font-size:clamp(21px,2.25vw,33px);line-height:1.04}
-.cote-t span{opacity:.55}
-.cote-qr{width:172px;padding:15px;background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(28,43,75,.16)}
-.cote-qr svg{display:block;width:100%;height:auto}
-.cote-s{margin-top:24px;font-size:clamp(19px,1.8vw,25px);line-height:1.06}
-.cote-p{margin-top:10px;font-size:16px;line-height:1.4;color:var(--gris)}
+:root{--bord:max(48px,calc((100% - 1200px)/2));--bh:clamp(48px,6.4vw,128px)}
+body{font-size:18px}
+h2.gs{font-size:clamp(44px,4.6vw,76px)}
+
+/* le haut : le titre et le code à scanner à gauche, la statue à droite */
+.barre{padding:28px var(--bh)}
+.barre a{font-size:19px}
+.haut{--hh:clamp(540px,calc(100svh - 54px),940px);--pw:min(46vw,calc(var(--hh)*.92));display:grid;grid-template-columns:minmax(0,1fr) var(--pw);min-height:var(--hh);padding:0;text-align:left}
+.haut-ph{grid-column:2;grid-row:1;height:auto;min-height:var(--hh)}
+.haut-ph img{position:absolute;inset:0}
+.haut-ph::after{display:none}
+.haut-tx{grid-column:1;grid-row:1;align-self:center;padding:clamp(70px,11vh,104px) 36px clamp(34px,6vh,60px) var(--bh)}
+.haut h1 .h1a{font-size:clamp(18px,1.95vw,30px)}
+.haut h1 .h1b{font-size:clamp(46px,min(5.3vw,11vh),100px);margin-top:10px}
+.dl{display:flex;align-items:center;gap:clamp(18px,1.9vw,28px);margin-top:clamp(24px,4.6vh,46px)}
+.dl-qr{display:block;flex:none;width:clamp(118px,min(10.6vw,19vh),164px);padding:12px;background:#fff;border-radius:22px;box-shadow:0 18px 44px rgba(28,43,75,.16)}
+.dl-qr svg{display:block;width:100%;height:auto}
+.dl-t{display:block}
+.dl-s{display:block;font-size:clamp(20px,1.9vw,28px);line-height:1.04}
+.haut .badge{margin-top:15px}
+.haut .badge img{height:54px}
+.cond{margin-top:clamp(16px,3vh,26px);font-size:16.5px;line-height:1.45}
+.notifs{left:auto;right:calc(var(--pw) - 318px);top:auto;bottom:11%;width:372px;margin-left:0;font-size:15px}
+
+.bande-mots{max-width:none;padding:16px 0}
+.bande-mots span{font-size:16.5px}
+
+/* cherche pas, y a tout : les mots à gauche, le téléphone à droite */
+.tout{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:clamp(56px,8vw,140px);padding:92px var(--bord) 96px;text-align:left}
+.tout h2{grid-column:1;grid-row:1;align-self:end;padding:0}
+.tout-s{grid-column:1;grid-row:2;padding:0;margin-top:16px;font-size:20px}
+.tout-g{display:contents}
+.tout-mots{grid-column:1;grid-row:3;align-self:start;max-width:none;margin-top:30px;gap:4px}
+.tout-mots button{padding:11px 0 11px 18px}
+.tout-mots button::before{top:11px;bottom:11px;width:4px}
+.tout-mots b{font-size:clamp(24px,2.25vw,32px)}
+.tout-mots small{font-size:17px;margin-top:6px}
+.tel{grid-column:2;grid-row:1/4;align-self:center;width:clamp(248px,21vw,310px);padding:10px;border-radius:48px}
+.tel-e{border-radius:38px}
+.tel-e::before{top:10px;height:20px}
+
+/* les 6 affiches : deux par deux, bord à bord */
+.preuves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.affiches,.pvs{display:contents}
+.aff{height:auto;min-height:clamp(560px,78vh,740px);box-shadow:none}
+.aff-tx{padding:72px 32px 0}
+.aff h2,.pv h2,.sanscom h2{font-size:clamp(32px,3.3vw,52px)}
+.aff-d{margin-top:16px;max-width:none;font-size:19px}
+.aff-plus{font-size:16px}
+.aff.petite .aff-ph{margin:22px 0 50px}
+.pv{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:clamp(560px,78vh,740px);padding:72px 32px}
+.pv-o{width:100%;max-width:400px;margin-top:34px}
+.pv-d{margin-top:16px;font-size:18px}
+.pv-plus{margin-top:26px;font-size:16.5px}
+.lk-j{font-size:18px}
+.lk-h{font-size:86px}
+.lk-pile{margin-top:20px}
+.lk-n{padding:14px 16px 15px;border-radius:24px}
+.lk-n .ic{width:44px;height:44px;border-radius:11px}
+.lk-n b{font-size:17px}
+.lk-n i{font-size:14px}
+.lk-n .co{font-size:16px}
+.sanscom{--sh:clamp(420px,60vh,580px);grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:var(--sh);padding:0 var(--bord) 0 calc(var(--sh)*.8 + clamp(36px,6vw,110px));text-align:left}
+.sanscom img{position:absolute;left:0;top:0;width:auto;height:100%}
+.sanscom h2{margin-top:0;padding:0;font-size:clamp(40px,4.4vw,72px)}
+.sanscom-p{margin-top:18px;font-size:21px}
+.o-sms{max-width:430px}
+.sms-e .av{width:32px;height:32px;font-size:16px}
+.sms-e b{font-size:16px}
+.sms-e i{font-size:14.5px}
+.sms-b{max-width:380px;margin-top:14px;padding:13px 19px 14px;border-radius:24px;font-size:20px}
+.pv.deux{flex-direction:row;align-items:center;justify-content:center;gap:clamp(30px,4vw,64px);padding:60px 32px 0}
+.pv.deux .pv-tx{flex:none;padding-bottom:60px}
+.pv.deux h2{font-size:clamp(30px,3.1vw,48px)}
+.pv.deux .pv-plus{margin-top:14px}
+.o-site{--ws:clamp(210px,19vw,280px);align-self:flex-end;width:var(--ws);max-width:none;margin:0 0 -30px;border-radius:34px 34px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 7px #0E1830,0 0 0 8px rgba(255,255,255,.1)}
+.st-a{margin:9px auto 8px;font-size:12.5px;padding:4px 11px 5px}
+.st-v{height:calc(var(--ws)*640/393)}
+.pv.clair{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,470px);justify-content:center;align-items:center;column-gap:clamp(40px,6vw,100px);min-height:0;padding:96px var(--bord);text-align:left}
+.pv.clair h2{grid-column:1;grid-row:1;align-self:end;font-size:clamp(36px,4vw,66px)}
+.pv.clair .pv-plus{grid-column:1;grid-row:2;align-self:start;margin-top:22px;font-size:18px}
+.pv.clair .pv-o{grid-column:2;grid-row:1/3;max-width:none;margin:0}
+.fi-nom{font-size:26px}
+.fi-im{margin-top:15px}
+
+/* 3 gestes : les 3 mots à gauche, « et hop » à droite */
+.bam{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:clamp(60px,9vw,160px);padding:100px var(--bord) 100px}
+.bam-mots{grid-column:1;grid-row:1/3;max-width:none;margin:0;gap:30px}
+.bm{gap:22px}
+.bm .n{width:54px;height:54px;font-size:25px}
+.bm b{font-size:clamp(44px,4.7vw,74px)}
+.bm small{font-size:20px;margin-top:7px}
+.bam-fin{grid-column:2;grid-row:1;align-self:end;max-width:8.4em;margin:0;font-size:clamp(34px,3.5vw,54px);text-wrap:balance}
+.bam-b{grid-column:2;grid-row:2;align-self:start;max-width:none;margin:0}
+.bam .badge{margin:28px 0 0}
+
+/* les lapins : le calcul à gauche, le lapin à droite, contre le bord */
+.lapins{position:relative;display:grid;grid-template-columns:minmax(0,460px);justify-content:start;padding:92px 0 96px max(48px,calc(27% - 230px));background:linear-gradient(#A8D6F5 0,#A8D6F5 64%,var(--ciel))}
+.lapins h2{padding:0;font-size:clamp(42px,4.2vw,66px)}
+.lap-s{display:contents}
+.lap-ph{position:absolute;right:0;top:0;bottom:0;width:min(44%,620px);height:auto;margin:0}
+.lap-ph img{width:100%;height:100%;aspect-ratio:auto;object-position:100% 50%}
+/* la question passe sous le titre, avant le calcul : on lit dans l'ordre, et elle ne touche plus le lapin */
+.lap-q{position:static;margin-top:16px;text-align:center;font-size:clamp(20px,1.9vw,26px);line-height:1.08;text-wrap:balance}
+.lap-q br{display:none}
+.reglage{margin-top:30px;width:100%}
+.ligne{padding:11px 0;font-size:18.5px}
+.pas button{width:44px;height:44px;font-size:23px}
+.pas output{min-width:66px;font-size:21px}
+.perte{margin-top:30px;font-size:clamp(60px,6vw,84px)}
+.perte-mots{font-size:20px}
+.garde{margin:26px 0 0;max-width:none;padding:22px 24px 24px}
+.garde-mots{font-size:17px}
+.garde-chiffre{font-size:50px}
+
+/* le prix : les deux formules côte à côte, plus rien à toucher */
+.prix{padding:100px var(--bord) 96px}
+.pilule{display:none}
+.fo-zone{max-width:1040px;margin-top:54px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fo,.fo.on{display:block;animation:none;padding:4px clamp(24px,4vw,64px) 6px}
+.fo+.fo{border-left:1px solid rgba(200,230,252,.28)}
+.fo-prix{font-size:clamp(70px,7vw,104px)}
+.fo-cond{font-size:19px;margin-top:10px}
+.fo-et{font-size:19px}
+.fo ul{font-size:18px;gap:13px}
+.fo.plus ul{font-size:clamp(20px,1.9vw,25px);gap:16px}
+.fo-mot{font-size:18px}
+.voir-plus{font-size:18px}
+.fo-an{font-size:17px}
+.zero{margin-top:56px;max-width:none;font-size:18.5px}
+
+/* un site aussi beau que tes poses */
+.m-site{padding:100px 0 34px}
+.m-site h2{padding:0 var(--bord)}
+.m-site>p{margin-top:18px;max-width:580px;font-size:20px}
+.mur{margin-top:46px;max-width:none}
+.mur .bande{gap:18px;animation:defile3 70s linear infinite}
+.mur .bande img{width:clamp(170px,14.6vw,222px);border-radius:28px;border-width:6px}
+
+/* la campagne : le titre à gauche, les affiches à droite */
+.mag{display:grid;grid-template-columns:auto minmax(0,520px);justify-content:center;align-items:center;column-gap:clamp(48px,7vw,120px);padding:100px var(--bord);text-align:left}
+.mag h2{grid-column:1;grid-row:1;align-self:end;font-size:clamp(36px,3.9vw,62px)}
+.ig-suite{grid-column:1;grid-row:2;align-self:start;width:100%;max-width:410px;margin:36px 0 0}
+.ig-av{width:54px;height:54px}
+.ig-av img{width:40px}
+.ig-nom b{font-size:17.5px}
+.mag .ig-nom span{font-size:15px}
+.ig-suivre{font-size:15.5px;padding:10px 20px}
+.mag-g{grid-column:2;grid-row:1/3;max-width:none;margin:0;gap:8px}
+.mag-g img{border-radius:12px}
+
+/* pas une plateforme, ton appli */
+.tonappli{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:clamp(430px,64vh,620px);padding:60px var(--bord)}
+.tonappli h2{position:relative;z-index:1;padding:0;font-size:clamp(56px,6.3vw,102px)}
+.tonappli-p{padding:0;margin-top:22px;font-size:21px}
+.tonappli img{position:absolute;right:0;bottom:0;width:auto;height:100%;margin:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}
+
+/* Marie */
+.m-marie{padding:104px var(--bord)}
+.mm{max-width:1080px;display:grid;grid-template-columns:auto minmax(0,440px);justify-content:space-between;align-items:center;column-gap:56px}
+.m-marie h2{grid-column:1;grid-row:1/3;font-size:clamp(42px,4.5vw,72px)}
+.mm-t{grid-column:2;grid-row:1;margin-top:0;max-width:none;font-size:20.5px}
+.mm-c{grid-column:2;grid-row:2;margin-top:28px;padding-top:28px}
+.m-marie .q{font-size:25px}
+.m-wa{font-size:21px;padding:16px 28px 16px 22px}
+.m-marie .petit{font-size:16px}
+
+/* bon à savoir */
+.m-faq{padding:100px var(--bord)}
+.m-faq h2{margin-bottom:30px}
+.m-faq details{max-width:780px;padding:23px 0}
+.m-faq summary{font-size:20.5px}
+.m-faq details p{font-size:18px;margin-top:12px}
+
+/* la fin : le code à scanner revient */
+.fin{padding:112px 20px 112px}
+.fin h2{font-size:clamp(54px,6.4vw,100px)}
+.fin-d{margin-top:20px;font-size:20px}
+.fin-dl{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:38px}
+.fin .dl-qr{box-shadow:none}
+.fin .badge{margin-top:0}
+.fin-p{margin-top:18px;font-size:15.5px}
+.pied{padding:56px 16px 54px;font-size:15px}
+.pied-bocaux{max-width:620px}
+
+/* ce qui reste collé : le logo à gauche, le bouton à droite, en haut */
+.tete-fixe{height:66px;justify-content:flex-start;padding:0 var(--bh)}
+.tete-fixe img{height:34px}
+.colle{left:auto;right:var(--bh);top:10px;bottom:auto;z-index:46;padding:13px 24px;font-size:16px;box-shadow:none;transform:translateY(-90px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.colle.on{transform:none}
+.cookies{left:auto;right:24px;bottom:24px;width:440px;border:1px solid #E2E6ED;border-radius:18px;padding:14px 16px;box-shadow:0 14px 40px rgba(28,43,75,.16)}
 }
+@keyframes defile3{to{transform:translateX(calc(-50% - 9px))}}
 
 .cookies[hidden]{display:none}
 </style>
@@ -367,7 +552,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
     <div class="notifs" id="notifs" aria-hidden="true"></div>
     <div class="haut-tx">
       <h1 class="gs"><span class="h1a">L’appli complète dédiée aux</span><span class="h1b">prothésistes<br>ongulaires.</span></h1>
-      <a class="badge" id="telecharger" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="162" height="54"></a>
+      <div class="dl"><div class="dl-qr" role="img" aria-label="Code à scanner avec ton iPhone pour télécharger Loginail"><svg viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#1c2b4b" d="M0 0.5h7m1 0h2m2 0h1m1 0h5m4 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h2m5 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h5m2 0h1m2 0h1m-25 1h1m3 0h1m1 0h3m3 0h1m4 0h1m1 0h4m1 0h6m2 0h1m-32 1h4m2 0h2m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m3 0h2m-31 1h5m1 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h4m3 0h1m1 0h1m-32 1h1m2 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h7m1 0h1m5 0h1m-29 1h1m2 0h1m3 0h1m1 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m7 0h2m2 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-30 1h2m1 0h1m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m2 0h3m1 0h7m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h1m7 0h2m1 0h2m3 0h2m2 0h1m-29 1h4m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m1 0h3m6 0h1m1 0h5m1 0h2m1 0h1m1 0h1m3 0h3m-30 1h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m4 0h2m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h1m2 0h1m4 0h2m1 0h2m2 0h1m1 0h2m1 0h4m3 0h1m-32 1h1m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m2 0h4m3 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h4m1 0h2m1 0h1m2 0h2m1 0h4m1 0h1m1 0h2m-29 1h1m4 0h1m2 0h2m1 0h5m1 0h4m4 0h1m2 0h2m-33 1h4m1 0h2m1 0h1m3 0h1m4 0h1m3 0h1m2 0h6m1 0h2m-25 1h1m1 0h7m1 0h1m2 0h1m2 0h1m3 0h1m1 0h2m-32 1h7m1 0h2m1 0h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m4 0h3m1 0h8m1 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h2m4 0h5m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h2m3 0h3m2 0h5m-31 1h1m1 0h3m1 0h1m5 0h3m1 0h1m1 0h1m5 0h1m1 0h4m-30 1h1m5 0h1m3 0h1m1 0h1m4 0h1m2 0h5m1 0h1m-27 1h7m1 0h1m1 0h2m1 0h3m1 0h1m1 0h8m5 0h1"/></svg></div><div class="dl-t"><p class="dl-s gs">Scanne avec<br>ton iPhone.</p><a class="badge" id="telecharger" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="162" height="54"></a></div></div>
       <p class="cond">Appli gratuite, sans engagement.<br>Loginail Plus&nbsp;: 49,99&nbsp;€ par mois.</p>
     </div>
   </section>
@@ -468,7 +653,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
   <section class="lapins" id="lapins">
     <h2 class="gs">Moins de lapins.</h2>
     <div class="lap-s">
-      <p class="lap-q">Ils t’ont<br>coûté<br>combien,<br>cette<br>année&nbsp;?</p>
+      <p class="lap-q">Ils t’ont <br>coûté <br>combien, <br>cette <br>année&nbsp;?</p>
       <div class="lap-ph"><img src="loginail-site/accueil-2112/f-lapin2.jpg" alt="Une main aux ongles chromés tient un lapin chromé par les oreilles." loading="lazy" width="900" height="1235"></div>
     </div>
     <div class="reglage">
@@ -558,7 +743,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 <section class="fin" id="fin">
     <h2 class="gs"><span>Tu lis encore&nbsp;?</span><br>Télécharge.</h2>
     <p class="fin-d">L’appli est gratuite. Sans engagement.</p>
-    <a class="badge" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="162" height="54" loading="lazy"></a>
+    <div class="fin-dl"><div class="dl-qr" role="img" aria-label="Code à scanner avec ton iPhone pour télécharger Loginail"><svg viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#1c2b4b" d="M0 0.5h7m1 0h2m2 0h1m1 0h5m4 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h2m5 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h5m2 0h1m2 0h1m-25 1h1m3 0h1m1 0h3m3 0h1m4 0h1m1 0h4m1 0h6m2 0h1m-32 1h4m2 0h2m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m3 0h2m-31 1h5m1 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h4m3 0h1m1 0h1m-32 1h1m2 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h7m1 0h1m5 0h1m-29 1h1m2 0h1m3 0h1m1 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m7 0h2m2 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-30 1h2m1 0h1m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m2 0h3m1 0h7m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h1m7 0h2m1 0h2m3 0h2m2 0h1m-29 1h4m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m1 0h3m6 0h1m1 0h5m1 0h2m1 0h1m1 0h1m3 0h3m-30 1h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m4 0h2m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h1m2 0h1m4 0h2m1 0h2m2 0h1m1 0h2m1 0h4m3 0h1m-32 1h1m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m2 0h4m3 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h4m1 0h2m1 0h1m2 0h2m1 0h4m1 0h1m1 0h2m-29 1h1m4 0h1m2 0h2m1 0h5m1 0h4m4 0h1m2 0h2m-33 1h4m1 0h2m1 0h1m3 0h1m4 0h1m3 0h1m2 0h6m1 0h2m-25 1h1m1 0h7m1 0h1m2 0h1m2 0h1m3 0h1m1 0h2m-32 1h7m1 0h2m1 0h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m4 0h3m1 0h8m1 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h2m4 0h5m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h2m3 0h3m2 0h5m-31 1h1m1 0h3m1 0h1m5 0h3m1 0h1m1 0h1m5 0h1m1 0h4m-30 1h1m5 0h1m3 0h1m1 0h1m4 0h1m2 0h5m1 0h1m-27 1h7m1 0h1m1 0h2m1 0h3m1 0h1m1 0h8m5 0h1"/></svg></div><a class="badge" href="loginail-creer/telecharger.html"><img src="loginail-site/badge-app-store-fr.svg" alt="Télécharger dans l’App Store" width="162" height="54" loading="lazy"></a></div>
     <p class="fin-p">Sur iPhone.</p>
   </section>
 
@@ -566,15 +751,6 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
   <div class="pied-bocaux" id="piedBocaux"><canvas aria-label="Les lettres de Loginail en bocaux remplis de charms"></canvas><div class="pb-aide"><span class="pb-onde" aria-hidden="true"><i></i></span><span class="pb-txt">Touche un bocal, puis tourne ton téléphone</span></div></div>
   <a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Confidentialité</a> <a href="conditions-abonnement.html">Conditions d’abonnement</a> <a href="#" id="ckGerer">Cookies</a> <a href="https://app.loginail.fr/">Mon espace pro</a>
 </footer>
-<aside class="cote g">
-  <img class="cote-logo" src="loginail-site/accueil-2112/logo-pilule.png" alt="Loginail" width="616" height="293">
-  <p class="cote-t gs">Fait par une prothésiste.<br><span>Pour les prothésistes.</span></p>
-</aside>
-<aside class="cote d">
-  <div class="cote-qr" role="img" aria-label="Code à scanner avec ton iPhone pour télécharger Loginail"><svg viewBox="0 0 33 33" class="segno"><path class="qrline" stroke="#1c2b4b" d="M0 0.5h7m1 0h2m2 0h1m1 0h5m4 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m6 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h2m5 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h5m2 0h1m2 0h1m-25 1h1m3 0h1m1 0h3m3 0h1m4 0h1m1 0h4m1 0h6m2 0h1m-32 1h4m2 0h2m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m3 0h2m-31 1h5m1 0h1m1 0h1m1 0h1m4 0h3m2 0h1m1 0h4m3 0h1m1 0h1m-32 1h1m2 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h7m1 0h1m5 0h1m-29 1h1m2 0h1m3 0h1m1 0h4m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m7 0h2m2 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-30 1h2m1 0h1m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m2 0h3m1 0h7m-31 1h1m1 0h1m1 0h1m1 0h1m1 0h1m7 0h2m1 0h2m3 0h2m2 0h1m-29 1h4m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m1 0h3m6 0h1m1 0h5m1 0h2m1 0h1m1 0h1m3 0h3m-30 1h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m4 0h2m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h1m2 0h1m4 0h2m1 0h2m2 0h1m1 0h2m1 0h4m3 0h1m-32 1h1m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m2 0h4m3 0h1m1 0h2m2 0h1m-33 1h1m1 0h1m1 0h1m2 0h1m1 0h2m2 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h4m1 0h2m1 0h1m2 0h2m1 0h4m1 0h1m1 0h2m-29 1h1m4 0h1m2 0h2m1 0h5m1 0h4m4 0h1m2 0h2m-33 1h4m1 0h2m1 0h1m3 0h1m4 0h1m3 0h1m2 0h6m1 0h2m-25 1h1m1 0h7m1 0h1m2 0h1m2 0h1m3 0h1m1 0h2m-32 1h7m1 0h2m1 0h1m2 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m-32 1h1m5 0h1m4 0h3m1 0h8m1 0h1m3 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h2m4 0h5m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h2m3 0h3m2 0h5m-31 1h1m1 0h3m1 0h1m5 0h3m1 0h1m1 0h1m5 0h1m1 0h4m-30 1h1m5 0h1m3 0h1m1 0h1m4 0h1m2 0h5m1 0h1m-27 1h7m1 0h1m1 0h2m1 0h3m1 0h1m1 0h8m5 0h1"/></svg></div>
-  <p class="cote-s gs">Scanne avec<br>ton iPhone.</p>
-  <p class="cote-p">L’appli est gratuite.<br>Sans engagement.</p>
-</aside>
 <a class="colle" id="colle" href="loginail-creer/telecharger.html">Télécharger l’appli gratuite</a>
 
 <div class="cookies" id="ck" role="dialog" aria-live="polite" aria-label="Cookies" hidden>
@@ -727,6 +903,9 @@ const fini=e=>{if(!s||e.pointerId!==s.id)return;let v=e.timeStamp-s.lt>90?0:s.v,
  /* l'élan : il continue un peu, puis s'arrête */
  if(Math.abs(v)>.05&&!RM){const el=t=>{if(tenu)return;const dt=Math.min(40,Math.max(0,t-t0));t0=t;p+=v*dt;v*=Math.pow(.9965,dt);V.scrollTop=p;touche();if(Math.abs(v)>.02&&p>0&&p<bas())requestAnimationFrame(el)};requestAnimationFrame(el)}};
 V.addEventListener('pointerup',fini);V.addEventListener('pointercancel',fini)})();
+
+/* ordinateur : sur un écran large, les deux bandes qui défilent doivent faire au moins deux écrans de large, sinon on voit un trou */
+(()=>{const b=document.querySelectorAll('.bande-mots .piste,.mur .bande'),f=()=>b.forEach(p=>{let n=0;while(p.scrollWidth/2<innerWidth*1.15+60&&n++<3)p.insertAdjacentHTML('beforeend',p.innerHTML)});f();addEventListener('resize',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f)})();
 </script>
 <style>@font-face{font-family:BagelBocal;src:url(loginail-site/polices/BagelFatOne-400-latin.woff2) format("woff2");font-display:block}</style>
 <script>/* 19/11 (Marie) : les lettres-bocaux du bas de l'accueil, téléphone seulement — démarre seulement quand on approche du bas */
