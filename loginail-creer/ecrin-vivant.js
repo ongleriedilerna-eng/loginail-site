@@ -132,7 +132,9 @@
          sous l'écran sans que la page bouge → on surveille le bouton du haut (et ceux des Horaires) en continu : dès qu'il entre ou sort
          de l'écran, pour n'importe quelle raison (photo, écriture, note Google qui arrive), la pilule se met à jour. */
       try { const o = IO(() => requestAnimationFrame(maj), { threshold: [0, .5, .98, 1] }); o.observe(btn); if (hor) hor.querySelectorAll("[data-res]").forEach(x => o.observe(x)); } catch (e) {}
-      try { const ro = new ResizeObserver(() => requestAnimationFrame(maj)); ro.observe(DF.firstElementChild || DF); DF._ecrinIO.push(ro); } catch (e) {} }
+      try { const ro = new ResizeObserver(() => requestAnimationFrame(maj)); ro.observe(DF.firstElementChild || DF); DF._ecrinIO.push(ro); } catch (e) {}
+      /* le style du salon (couleur du bouton) arrive en changeant les classes de l'écran : la pilule reprend la couleur aussitôt */
+      try { const mo = new MutationObserver(() => requestAnimationFrame(maj)); mo.observe(ecran, { attributes: true, attributeFilter: ["class", "style"] }); mo.observe(btn, { attributes: true, attributeFilter: ["class", "style"] }); DF._ecrinIO.push(mo); } catch (e) {} }
   }
   /* 16/12 (Marie : « l'écriture des titres est coupée » ; « quand on change l'écriture, féminine, feutre, rétro, il faut que ça change le reste ») :
      les grands titres (Mes prestations, Mes réalisations, Avis Google…) prennent TOUJOURS l'écriture du nom, même quand on la change dans
