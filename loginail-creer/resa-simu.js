@@ -112,6 +112,7 @@
   .rs .att:active{opacity:.55}
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
+  .rs .rs-frais b{font-weight:600}.rs .rs-frais2{display:block;margin-top:2px;color:#5D554E}   /* 21/12 (D381) : la 2e ligne de la phrase d'annulation, en gris */
   .rs h2{margin:6px 0 14px;letter-spacing:-.01em;font:700 25px/1.15 LogiTitre,Jost;text-align:center}
   .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:400 15.5px Jost;color:#1E1C1B}
   .rs .pr small{display:block;font:400 12.5px Jost;color:#6B625C;margin-top:3px}
@@ -631,9 +632,12 @@
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
       <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocOngles()}${blocPhoto()}${blocMot()}
-      ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {}); return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))}. Après, ou si vous ne venez pas : <b>${esc(String(g.frais))}</b> de frais.</p>`
+      ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {});
+        /* 21/12 (D381, Marie : « phrase A ») : deux lignes ; « 48 h avant » → « 48 h à l'avance » ; la 2e ligne en gris */
+        const avance = t => esc(String(t).replace(/\s*avant\s*$/, "").replace(/ /g, "\u00a0") + "\u00a0à l’avance");
+        return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b>.<span class="rs-frais2">Annulation tardive ou absence : ${esc(String(g.frais))} de frais.</span></p>`
         /* 16/12 (D316) : avec un acompte, c'est lui qui sert de frais */
-        : g.acompte !== false && +R.acompte > 0 ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à ${esc(String(g.annulation))} : l’acompte vous est alors rendu. Après, ou si vous ne venez pas : <b>l’acompte est gardé</b>.</p>` : ""; })()}
+        : g.acompte !== false && +R.acompte > 0 ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b> (acompte rendu).<span class="rs-frais2">Annulation tardive ou absence : acompte conservé.</span></p>` : ""; })()}
       ${paypal() ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Après la réservation, l’acompte de <b>${euros(R.acompte)}</b> se paie par PayPal.</p>` : ""}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
