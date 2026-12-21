@@ -33,6 +33,9 @@ addEventListener("message", m => {
   recu = true;
   try { localStorage.setItem("loginail-brouillon", JSON.stringify(m.data.br)); } catch (e) { document.body.textContent = "Pas assez de place sur ce téléphone."; return; }
   const b = m.data.br;
+  /* 21/12 (Marie : « j'ai cliqué sur Voir, il n'est pas affiché comme il faut ») : p=voir = « Voir mon site » de l'appli : son site d'aujourd'hui,
+     comme ses clientes le voient (avant : l'appli ouvrait une vieille copie rangée chez elle, d'avant les en-têtes et les looks) */
+  if (p0 === "voir") { location.replace("loginail-creer/pret.html?v=1511m&public&appli=2"); return; }
   if (ou === "perso") {
     const f = b.arrondi ? "&arrondi=1" : b.coffin ? "&coffin=1" : b.epure ? "&epure=1" : "";
     const q = new URLSearchParams({ style: b.style || 1, couleur: b.couleur || "noir", mode: "jour", police: b.police || "elegante", paillettes: b.paillettes || "non" });
