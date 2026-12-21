@@ -96,7 +96,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 
 /* ---------- les affiches ---------- */
 .affiches{position:relative}
-.aff{--fond:var(--ciel);--txt:var(--nuit);position:sticky;top:0;height:100svh;min-height:540px;overflow:hidden;display:flex;flex-direction:column;background:var(--fond);color:var(--txt);box-shadow:0 -14px 44px rgba(12,20,40,.3)}
+.aff{--fond:var(--ciel);--txt:var(--nuit);position:relative;height:100svh;min-height:540px;overflow:hidden;display:flex;flex-direction:column;background:var(--fond);color:var(--txt);box-shadow:0 -14px 44px rgba(12,20,40,.3)}
 .aff:first-of-type{box-shadow:none}
 .aff-tx{position:relative;z-index:2;padding:74px 20px 0;text-align:center}
 .aff-q{font-weight:500;font-size:16.5px;line-height:1.3}
@@ -108,7 +108,6 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .aff-plus{margin-top:8px;font-size:14.5px;opacity:.82}
 .aff.sombre{--txt:#fff}
 .aff.sombre .aff-q{color:var(--ciel)}
-@media (max-height:520px){.aff{position:relative}}
 @media (max-width:360px){.aff-tx{padding-top:66px}.aff-q,.aff-d{font-size:15.5px}}
 
 /* ---------- 3 gestes ---------- */
