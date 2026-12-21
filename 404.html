@@ -18,7 +18,8 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;backg
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 24px 60px;position:relative}
 .k{font:500 12px Jost;letter-spacing:.2em;text-transform:uppercase;color:var(--fram)}
 h1{font:400 clamp(30px,8.6vw,46px)/1.06 Abril,serif;letter-spacing:-.015em;margin-top:10px}
-h1 em{font-style:normal;color:var(--encre);background:linear-gradient(transparent 60%,#FFE79C 60%,#FFE79C 90%,transparent 90%);border-radius:0;padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 21/12 (Marie) : plus de trait jaune sous le mot (D294) */
+h1 em{font-style:normal;color:var(--encre)}
 p{margin:12px auto 0;max-width:330px;color:var(--doux);font-size:17px}
 .btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px;margin-top:24px;border-radius:99px;background:var(--encre);color:#fff;font:500 16px Jost;text-decoration:none;box-shadow:0 18px 34px -16px rgba(28,43,75,.6);transition:transform .15s}
 .btn:active{transform:scale(.97)}
@@ -26,7 +27,7 @@ p{margin:12px auto 0;max-width:330px;color:var(--doux);font-size:17px}
 .ch{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 12px rgba(30,46,80,.22));animation:fl 6s ease-in-out infinite}
 @keyframes fl{0%,100%{translate:0 0}50%{translate:0 -9px}}
 .v{display:none}
-/* 1 · le 404 avec la cerise */
+/* 1 · le 404 avec la boule disco bleue (21/12, Marie : charms bleus) */
 body.v1 .v1,body.v2 .v2,body.v3 .v3{display:block}
 .gros{display:flex;align-items:center;justify-content:center;gap:4px;font:400 clamp(110px,34vw,170px)/1 Abril,serif;color:var(--encre);letter-spacing:-.03em}
 .gros img{width:.74em;height:.74em;object-fit:contain;animation:balance 3.2s ease-in-out infinite;transform-origin:50% 8%;filter:drop-shadow(0 14px 14px rgba(30,46,80,.25))}
@@ -55,7 +56,7 @@ body.v3 h1{font-size:clamp(40px,12vw,64px)}
 <main>
   <!-- 1 -->
   <div class="v v1">
-    <div class="gros" aria-label="404">4<img src="/loginail-site/charms-mini/cerisedisco.webp" alt="">4</div>
+    <div class="gros" aria-label="404">4<img src="/loginail-site/charms-mini/bouledisco-bleue.webp" alt="">4</div>
     <h1>Oups, cette page s’est <em>cassé un ongle.</em></h1>
     <p>Elle n’existe pas, ou elle a changé d’adresse. Rien de grave.</p>
   </div>
@@ -75,14 +76,14 @@ body.v3 h1{font-size:clamp(40px,12vw,64px)}
   </div>
   <a class="btn" href="/">Retour à l’accueil <span aria-hidden="true">→</span></a>
   <a class="lien" href="https://wa.me/33745266189">Un souci ? Écris-moi sur WhatsApp</a>
-  <img class="ch v v1" src="/loginail-site/charms-mini/noeudcerise.webp" alt="" style="width:50px;left:18px;top:8%;rotate:-12deg">
-  <img class="ch v v1" src="/loginail-site/charms-mini/perle.webp" alt="" style="width:34px;right:26px;top:16%;animation-delay:-2s">
-  <img class="ch v v2" src="/loginail-site/charms-mini/cerisedisco.webp" alt="" style="width:52px;right:16px;top:6%;rotate:12deg">
-  <img class="ch v v2" src="/loginail-site/charms-mini/saturne.webp" alt="" style="width:44px;left:14px;bottom:20%;animation-delay:-3s">
+  <img class="ch v v1" src="/loginail-site/charms-mini/papillonbleu.webp" alt="" style="width:54px;left:18px;top:8%;rotate:-12deg">
+  <img class="ch v v1" src="/loginail-site/charms-mini/etoilegelee.webp" alt="" style="width:40px;right:26px;top:16%;animation-delay:-2s">
+  <img class="ch v v2" src="/loginail-site/charms-mini/bouledisco-bleue.webp" alt="" style="width:52px;right:16px;top:6%;rotate:12deg">
+  <img class="ch v v2" src="/loginail-site/charms-mini/planeteturquoise.webp" alt="" style="width:44px;left:14px;bottom:20%;animation-delay:-3s">
 </main>
 <script>
 const v='1';document.body.classList.add('v'+(['1','2','3'].includes(v)?v:'1'));
-if(document.body.classList.contains('v3')){const P=document.querySelector('.pluie'),N=['cerisedisco','noeudcerise','perle','bouledisco','coeurchrome','etoilecristal','ceriseruban','collierperles','saturne'];
+if(document.body.classList.contains('v3')){const P=document.querySelector('.pluie'),N=['bouledisco-bleue','papillonbleu','etoilegelee','etoilebleuciel','couronnebleue','pierrelosangebleue','hippocampebleu','planeteturquoise','macaronbleu'];
   for(let i=0;i<14;i++){const im=new Image();im.src='/loginail-site/charms-mini/'+N[i%N.length]+'.webp';im.alt='';const w=30+(i*7)%26;im.style.cssText=`width:${w}px;left:${(i*23+7)%92}%;animation-duration:${7+(i*3)%6}s;animation-delay:${-(i*1.3)%9}s;opacity:.9`;P.appendChild(im)}}
 </script>
 </body></html>
