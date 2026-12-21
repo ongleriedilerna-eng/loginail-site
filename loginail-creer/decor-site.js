@@ -60,9 +60,13 @@
     h.querySelectorAll(":scope>.bjW:not(.pzh)").forEach(w => { const s = w.style, imp = (a, v) => { if (s.getPropertyValue(a) !== v) s.setProperty(a, v, "important"); };
       if (!ph) { ["left", "top", "right", "bottom"].forEach(a => imp(a, "0px")); return; }
       const a = h.getBoundingClientRect(), b = ph.getBoundingClientRect(), cs = getComputedStyle(ph);
-      imp("left", Math.round(b.left - a.left) + "px"); imp("top", Math.round(b.top - a.top) + "px"); imp("width", Math.round(b.width) + "px"); imp("height", Math.round(b.height) + "px");
+      /* 21/12 : sur un petit écran, la photo rapetisse pour que le carré « Réserver » tienne à l'écran (ecrin-vivant.js) : le calque rapetisse
+         pareil (même taille de départ que la photo, même échelle), sinon sa forme découpée ne tomberait plus sur la photo */
+      const z = ph.offsetWidth ? b.width / ph.offsetWidth : 1, pt = Math.abs(z - 1) > .01, lw0 = pt ? ph.offsetWidth : b.width;
+      imp("left", Math.round(b.left - a.left) + "px"); imp("top", Math.round(b.top - a.top) + "px"); imp("width", Math.round(lw0) + "px"); imp("height", Math.round(pt ? ph.offsetHeight : b.height) + "px");
+      if (pt) { imp("scale", z.toFixed(4)); imp("transform-origin", "0 0"); } else { s.removeProperty("scale"); s.removeProperty("transform-origin"); }
       imp("border-radius", cs.borderRadius || "0px"); if (cs.clipPath && cs.clipPath !== "none") imp("clip-path", cs.clipPath); else s.removeProperty("clip-path");
-      const fx = w.querySelector(":scope>.x-fx"), lw = Math.round(b.width); if (fx && lw && w.dataset.cxW !== String(lw)) { w.dataset.cxW = lw; fx.style.setProperty("--cx", "0px"); let a1 = 1e9, a2 = -1e9;
+      const fx = w.querySelector(":scope>.x-fx"), lw = Math.round(lw0); if (fx && lw && w.dataset.cxW !== String(lw)) { w.dataset.cxW = lw; fx.style.setProperty("--cx", "0px"); let a1 = 1e9, a2 = -1e9;
         [...fx.children].forEach(x => { const xw = x.offsetWidth; if (!xw || xw > lw * .8) return; a1 = Math.min(a1, x.offsetLeft); a2 = Math.max(a2, x.offsetLeft + xw); });
         const cx = a2 > a1 ? Math.round((lw - a1 - a2) / 2) : 0; fx.style.setProperty("--cx", Math.abs(cx) > 3 ? cx + "px" : "0px"); } });
     suisPhoto(h, ph); };
@@ -133,11 +137,12 @@
       else ["scale", "clip-path", "transform-origin"].forEach(p => el.style.removeProperty(p)); }); }
 
   /* après chaque dessin du site (pret.html l'appelle juste après avoir posé l'en-tête) */
-  const apres = () => { poseForme(); pose(); cadre(); [120, 600, 1500].forEach(t => setTimeout(() => { pose(); cadre(); }, t)); };
+  const serre = () => { try { if (window.lgnSerre) window.lgnSerre(); } catch (e) {} };   /* 21/12 : l'en-tête à la hauteur de l'écran (pret.html) */
+  const apres = () => { poseForme(); serre(); pose(); cadre(); [120, 600, 1500].forEach(t => setTimeout(() => { pose(); cadre(); }, t)); };
 
   window.LGN_DECOR = {
     /* le studio : k = numéro de la forme, d = son dessin (FORMES_PHOTO) */
-    forme(k, d) { forme = okD(d) ? String(k || "") : ""; formeD = okD(d) ? d : ""; poseForme(); setTimeout(pose, 60); setTimeout(cadre, 60); },
+    forme(k, d) { forme = okD(d) ? String(k || "") : ""; formeD = okD(d) ? d : ""; poseForme(); serre(); setTimeout(pose, 60); setTimeout(cadre, 60); },
     effets(L) { effets = [...new Set((L || []).filter(okK))]; pose(); },
     /* D171 : l'écran « Ta photo » (null = comme avant, sans recadrage) */
     cadrage(c) { cadrage = netC(c); cadre(); },

@@ -114,25 +114,39 @@
         if (m && (v.length < 4 || v[3] > .6)) { p.style.setProperty("--x-bg", cs.backgroundColor); p.style.setProperty("--x-c", cs.color); }
         else { p.style.removeProperty("--x-bg"); p.style.removeProperty("--x-c"); } };
       teinte();
-      const hent = DF.querySelector(".hent,[data-s='accueil']"), hor = ecran.querySelector(".e-horaires");
+      const hor = ecran.querySelector(".e-horaires");
+      /* 21/12 soir (Marie : « quand je descends, il y a encore le bouton Réserver un créneau […] il va falloir que les téléphones s'adaptent
+         pour que ce soit le carré avec marqué Réserver un créneau qui soit toujours là ») : UN SEUL « Réserver un créneau » à l'écran.
+         1) À l'arrivée, l'en-tête se met à la hauteur de l'écran : si le carré dépasse en bas, ce qui est posé au-dessus de lui (la photo)
+            rapetisse juste ce qu'il faut. Le carré ne change pas. Une photo seule dans son cadre est recadrée (elle garde sa largeur) ;
+            une forme (cœur, médaillon, arche, téléviseur…) rapetisse en entier, sans se déformer. Si l'écran est vraiment trop petit pour
+            garder une photo correcte, on ne touche à rien : la pilule prend le relais, comme avant.
+         2) La pilule du bas n'apparaît qu'une fois le bouton du carré sorti par le haut (avant : dès qu'il n'était plus entier, on voyait les deux). */
+      /* le calcul est dans pret.html (lgnSerre) : il passe dès le dessin du site, avant ce fichier, pour que rien ne bouge après l'arrivée */
+      const ne = performance.now(), carre = [...(btn.closest(".hent") || ecran).children].find(c => c.contains(btn)), serre = () => { try { if (window.lgnSerre) window.lgnSerre(ecran); } catch (e) {} };
+      serre();
       let at = false; const maj = () => { at = false; const top = DF.getBoundingClientRect().top, h = DF.clientHeight;
-        /* 20/12 (Marie : « peu importe l'écran, dans Safari la cliente doit TOUJOURS voir Réserver un créneau » ; la note Google
-           ajoutée en haut poussait le bouton du haut sous l'écran) : la pilule s'affiche dès que le bouton du haut n'est pas
-           entièrement visible (sous l'écran au départ, ou déjà passé), sur tous les téléphones et toutes les en-têtes. */
         const vu = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top - top >= 0 && r.bottom - top <= h - 4; };
+        /* le bouton du carré : « parti » = sorti par le haut (la cliente est descendue) ; « dessous » = encore sous l'écran, ou à peine
+           entré (écran trop petit pour que l'en-tête tienne : la pilule le remplace, comme le 20/12, et s'efface dès qu'il entre pour de bon ;
+           on attend la fin de son glissement d'arrivée) */
+        const rb = btn.getBoundingClientRect(), parti = !(rb.height > 0) || rb.bottom - top <= 12, dessous = rb.top - top > h - 30 && (DF.scrollTop > 2 || performance.now() - ne > 1300);
         /* … et elle ne se cache aux Horaires que si LEUR bouton Réserver est vraiment à l'écran (avant : dès que le bas des horaires
            dépassait, la pilule disparaissait aussi en bas de page, Instagram, mentions légales, sans aucun bouton visible) */
-        const passe = !vu(btn), auxH = hor ? [...hor.querySelectorAll("[data-res]")].some(vu) : false;
+        const passe = parti || dessous, auxH = hor ? [...hor.querySelectorAll("[data-res]")].some(vu) : false;
         const on = passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on"); if (on) teinte(); p.classList.toggle("x-on", on); };   /* 21/12 : couleur reprise à chaque fois (le style du salon peut arriver après la 1re apparition : pilule bleue sous un bouton noir) */
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj();
       /* l'en-tête arrive en glissant et les écritures/photos finissent de charger : on revérifie un peu après, et quand l'écran change de taille
          (barre de Safari qui se replie, téléphone tourné) */
-      [400, 1200, 2500].forEach(t => setTimeout(maj, t)); addEventListener("resize", () => requestAnimationFrame(maj), sig);
+      [400, 1200, 1400, 2500].forEach(t => setTimeout(() => { serre(); maj(); }, t)); addEventListener("resize", () => requestAnimationFrame(() => { serre(); maj(); }), sig);
       /* 21/12 (essai en ligne, connexion lente) : la photo du haut arrive APRÈS ces vérifications, l'en-tête grandit et pousse le bouton
          sous l'écran sans que la page bouge → on surveille le bouton du haut (et ceux des Horaires) en continu : dès qu'il entre ou sort
          de l'écran, pour n'importe quelle raison (photo, écriture, note Google qui arrive), la pilule se met à jour. */
       try { const o = IO(() => requestAnimationFrame(maj), { threshold: [0, .5, .98, 1] }); o.observe(btn); if (hor) hor.querySelectorAll("[data-res]").forEach(x => o.observe(x)); } catch (e) {}
       try { const ro = new ResizeObserver(() => requestAnimationFrame(maj)); ro.observe(DF.firstElementChild || DF); DF._ecrinIO.push(ro); } catch (e) {}
+      /* l'écriture du nom ou la note Google arrivent après coup et changent la hauteur du carré : pret.html remet l'en-tête à la bonne hauteur
+         (lgnSerre, dans la même image) ; ici on met seulement la pilule à jour */
+      try { if (carre) { const rc = new ResizeObserver(() => requestAnimationFrame(maj)); rc.observe(carre); DF._ecrinIO.push(rc); } } catch (e) {}
       /* le style du salon (couleur du bouton) arrive en changeant les classes de l'écran : la pilule reprend la couleur aussitôt */
       try { const mo = new MutationObserver(() => requestAnimationFrame(maj)); mo.observe(ecran, { attributes: true, attributeFilter: ["class", "style"] }); mo.observe(btn, { attributes: true, attributeFilter: ["class", "style"] }); DF._ecrinIO.push(mo); } catch (e) {} }
   }

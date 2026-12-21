@@ -212,3 +212,9 @@
 .ecran.ecrin:not(#a):not(#b):not(#c) .e-insta .dz-prof .dz-pf-sv{color:#fff!important}
 .ecran.ecrin .e-presta .tir-h.e-sph{padding-left:20px!important}   /* 19/12 nuit : une famille sans photo (elle l'a enlevée) */
 .ecran.ecrin .e-visite li:nth-child(n+4){margin-left:28px!important}   /* 19/12 nuit : ses étapes en plus restent alignées sur la 3e */
+/* 21/12 soir (Marie : « le carré avec marqué Réserver un créneau […] toujours là ») : en-tête « Feuille du bas », sur le VRAI site : la feuille
+   monte UNE fois à l'arrivée et reste là (avant : elle redescendait sous l'écran toutes les 8 s, le carré et son bouton disparaissaient 1 s,
+   et la pilule clignotait). Dans Personnaliser, la démonstration en boucle ne change pas. */
+html.public .ecran .hent.pzh.he-w-wfeuille .he-txt,html.vuappli .ecran .hent.pzh.he-w-wfeuille .he-txt{animation:pwFeuille1 .96s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pwFeuille1{from{translate:0 400px}to{translate:0 0}}
+@media (prefers-reduced-motion:reduce){html.public .ecran .hent.pzh.he-w-wfeuille .he-txt,html.vuappli .ecran .hent.pzh.he-w-wfeuille .he-txt{animation:none}}
