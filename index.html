@@ -199,11 +199,11 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 
 /* ---------- Marie ---------- */
 /* ---------- 0 % de commission : la main de la campagne, découpée, sur bleu nuit (entre « Cherche pas » clair et le piège) ---------- */
-.sanscom{background:#17253F;color:#fff;text-align:center;padding:0 0 54px;overflow:hidden}
+.sanscom{position:relative;background:#fff;color:var(--nuit);text-align:center;padding:0 0 52px;overflow:hidden}
 .sanscom img{width:100%;height:auto}
-.sanscom h2{margin-top:22px;padding:0 16px;font-size:clamp(29px,9.5vw,41px);text-wrap:initial;white-space:nowrap}
-.sanscom-p{margin-top:14px;font-size:17.5px;color:#DCE7F5}
-.sanscom-p b{font-weight:500;color:#fff}
+.sanscom h2{margin-top:6px;padding:0 16px;font-size:clamp(29px,9.5vw,41px);text-wrap:initial;white-space:nowrap}
+.sanscom-p{margin-top:14px;font-size:17.5px;color:var(--gris)}
+.sanscom-p b{font-weight:500;color:var(--nuit)}
 /* ---------- pas une plateforme, ton appli : entre le magazine et Marie (deux bleus nuit qui se touchaient). Le fond est celui de la photo ---------- */
 .tonappli{background:#D4EBFB;padding:56px 0 0;overflow:hidden}
 .tonappli h2{padding:0 22px;font-size:clamp(46px,15.2vw,66px);line-height:.92;text-wrap:initial;white-space:nowrap}
@@ -277,7 +277,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .pv-d{margin-top:12px;font-size:15.5px;line-height:1.34}
 .pv-plus{margin-top:15px;font-size:14.5px;line-height:1.3;opacity:.8}
 /* 1 : ton téléphone, la nuit */
-.pv.nuit:first-child{background:radial-gradient(120% 70% at 50% 50%,#22355C 0%,#17253F 70%)}
+.pv.nuit.un{background:radial-gradient(120% 70% at 50% 50%,#22355C 0%,#17253F 70%)}
 .o-verrou{text-align:center}
 .lk-j{font-weight:500;font-size:15px;line-height:1.2;opacity:.8}
 .lk-h{font-size:clamp(58px,17.6vw,70px);letter-spacing:-.02em;line-height:1;margin-top:3px}
@@ -314,16 +314,21 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .pv.deux .pv-plus{margin-top:9px}
 .o-site{flex:none;width:min(45vw,180px);margin:0 16px -30px 0;border-radius:26px 26px 0 0;overflow:hidden;background:#0E1830;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 5px #0E1830,0 0 0 6px rgba(255,255,255,.1)}
 .st-a{margin:7px auto 6px;width:max-content;max-width:94%;padding:3px 9px 4px;border-radius:999px;background:rgba(255,255,255,.12);font-size:10.5px;line-height:1.2;color:#DCE6F6;white-space:nowrap}
-.st-v{height:calc(min(45vw,180px)*640/393);overflow:hidden}
-.st-v img{width:100%;height:auto;animation:visite 20s ease-in-out infinite alternate;animation-play-state:paused;transform:translateY(calc(min(45vw,180px)*-150/393))}
-.pv.vu .st-v img{animation-play-state:running}
-@keyframes visite{0%,9%{transform:translateY(calc(min(45vw,180px)*-150/393))}91%,100%{transform:translateY(calc(-100% + min(45vw,180px)*640/393))}}
+.st-v{height:calc(min(45vw,180px)*640/393);overflow:hidden auto;overscroll-behavior-x:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;-webkit-user-select:none;user-select:none}
+.st-v::-webkit-scrollbar{display:none}
+.st-v.tire{cursor:grabbing}
+.st-v img{width:100%;height:auto;-webkit-user-drag:none;pointer-events:none}
 /* 4 : la fiche */
 .fi-nom{font-family:"General Sans",Jost,sans-serif;font-weight:700;font-size:20px;letter-spacing:-.015em;line-height:1.1;text-align:center}
-.fi-im{position:relative;margin-top:11px}
-.fi-im img{width:100%;height:auto;filter:drop-shadow(0 10px 20px rgba(28,43,75,.1))}
-.fi-c{position:absolute;left:calc(2% + var(--c)*19.2%);width:19.2%;top:calc(5% + var(--l)*57%);height:calc(57% - var(--l)*24%);background:#fff;opacity:0;pointer-events:none;transition:opacity .45s ease}
-.fi-c.la{opacity:1;transition:none}
+.fi-im{position:relative;margin-top:11px;aspect-ratio:864/460;border-radius:6.13%/11.52%;background:#fff;box-shadow:0 10px 20px rgba(28,43,75,.1);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* --i, --j : quelle case de l'image ; --c, --l : sa place du moment (colonne, ligne) */
+.fi-t{position:absolute;left:1.9965%;top:6.087%;width:19.155%;height:41.304%;border-radius:22%/19%;background:#fff url(loginail-site/accueil-2112/o-fiche.png) no-repeat;background-size:522.05% auto;background-position:calc(2.47% + var(--i)*23.694%) calc(11.523% + var(--j)*88.889%);transform:translate3d(calc(var(--c)*100%),calc(var(--l)*113.684%),0);scale:1;transition:transform .42s cubic-bezier(.2,1.2,.35,1),scale .3s cubic-bezier(.2,1.4,.4,1),opacity .3s ease,box-shadow .25s ease;cursor:grab;touch-action:pan-y}
+.fi-t.att{opacity:0;scale:.6;transition:none}
+.fi-t.appui{scale:.94;transition:transform .42s cubic-bezier(.2,1.2,.35,1),scale .12s ease-out}
+.fi-t.hop{scale:1.12;transition:scale .12s ease-out}
+/* soulevée : elle suit le doigt, sans aucun retard */
+.fi-t.pris{z-index:3;scale:1.1;cursor:grabbing;box-shadow:0 14px 24px -8px rgba(28,43,75,.34),0 0 0 1px rgba(28,43,75,.05);transition:scale .2s cubic-bezier(.2,1.4,.4,1),box-shadow .2s ease}
+.fi-t.pose{z-index:2}
 /* ---------- la fin : on télécharge ---------- */
 .fin{background:var(--nuit);color:#fff;text-align:center;padding:76px 20px 84px}
 .fin h2{font-size:clamp(36px,11.6vw,50px)}
@@ -331,7 +336,7 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .fin-d{margin-top:17px;font-size:17px}
 .fin .badge{margin-top:24px}
 .fin-p{margin-top:12px;font-size:14px;opacity:.72}
-@media (prefers-reduced-motion:reduce){.st-v img{animation:none}.lk-n,.sms-b,.fi-c{transition:none}}
+@media (prefers-reduced-motion:reduce){.lk-n,.sms-b{transition:none}.fi-t,.fi-t.appui,.fi-t.hop,.fi-t.pris{transition:transform .15s ease-out,opacity .15s ease}}
 @media (max-width:360px){.pv{padding:38px 16px 32px}.pv.deux{padding:30px 0 0 16px;gap:11px}.pv.deux .pv-tx{padding-bottom:30px}.o-site{margin-right:12px}.pv-d{font-size:14.5px}.pv-plus{font-size:13.5px}.lk-n b{font-size:15px}.lk-n .co,.sms-b{font-size:14.5px}.st-a{font-size:9px}}
 /* sur un grand écran, en attendant la version ordinateur : la page reste au format téléphone, centrée */
 .cote{display:none}
@@ -391,11 +396,20 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
     </div>
   </section>
 
-  <section class="sanscom" id="sanscom">
-    <img src="loginail-site/accueil-2112/z-zero.webp" alt="Une main aux ongles chromés pose le doigt sur une boule bleue où il est écrit : 0 % commission." width="800" height="929" loading="lazy">
-    <h2 class="gs">Sur tes poses,<br>on prend ça.</h2>
-    <p class="sanscom-p"><b>0&nbsp;% de commission.</b> Pas une goutte.</p>
-  </section>
+  <div class="preuves" id="preuves">
+    <article class="pv nuit un">
+      <h2 class="gs">Ouvert 24&nbsp;h/24.<br>Toi, non.</h2>
+      <div class="pv-o o-verrou" role="img" aria-label="Ton téléphone au réveil : trois notifications « Nouvelle réservation » de Loginail, arrivées pendant la nuit.">
+        <p class="lk-j">mercredi 16 décembre</p>
+        <p class="lk-h gs">06:52</p>
+        <div class="lk-pile">
+          <div class="lk-n" data-r="2" data-h="23:47" data-j="mardi 15 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Emma Petit · Semi-permanent mains · <span class="lk-q" data-dans="8">jeu. 24&nbsp;déc.</span> à 14h00</span></span></div>
+          <div class="lk-n" data-r="1" data-h="00:31" data-j="mercredi 16 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Inès Moreau · Pose gel - Remplissage · <span class="lk-q" data-dans="10">sam. 26&nbsp;déc.</span> à 10h30</span></span></div>
+          <div class="lk-n" data-r="0" data-h="06:52" data-j="mercredi 16 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Jade Martin · French · <span class="lk-q" data-dans="13">mar.&nbsp;29&nbsp;déc.</span> à&nbsp;17h15</span></span></div>
+        </div>
+      </div>
+      <p class="pv-plus">3 réservations pendant ta nuit. Avec Loginail Plus.</p>
+    </article>
   <div class="affiches" id="affiches">
     <article data-k="piege" class="aff petite" style="--fond:#D8E2FB">
       <div class="aff-tx">
@@ -406,19 +420,11 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
       <div class="aff-ph"><img src="loginail-site/accueil-2112/f-pince2.jpg" alt="Une machine à pince attrape une boule « 0 % de commission »." loading="lazy"></div>
     </article>
     <div class="pvs" id="pans">
-      <article class="pv nuit">
-        <h2 class="gs">Ouvert 24&nbsp;h/24.<br>Toi, non.</h2>
-        <div class="pv-o o-verrou" role="img" aria-label="Ton téléphone au réveil : trois notifications « Nouvelle réservation » de Loginail, arrivées pendant la nuit.">
-          <p class="lk-j">mercredi 16 décembre</p>
-          <p class="lk-h gs">06:52</p>
-          <div class="lk-pile">
-            <div class="lk-n" data-r="2" data-h="23:47" data-j="mardi 15 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Emma Petit · Semi-permanent mains · <span class="lk-q" data-dans="8">jeu. 24&nbsp;déc.</span> à 14h00</span></span></div>
-            <div class="lk-n" data-r="1" data-h="00:31" data-j="mercredi 16 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Inès Moreau · Pose gel - Remplissage · <span class="lk-q" data-dans="10">sam. 26&nbsp;déc.</span> à 10h30</span></span></div>
-            <div class="lk-n" data-r="0" data-h="06:52" data-j="mercredi 16 décembre"><span class="ic"></span><span class="tx"><span class="l1"><b>Nouvelle réservation</b><i>maintenant</i></span><span class="co">Jade Martin · French · <span class="lk-q" data-dans="13">mar.&nbsp;29&nbsp;déc.</span> à&nbsp;17h15</span></span></div>
-          </div>
-        </div>
-        <p class="pv-plus">3 réservations pendant ta nuit. Avec Loginail Plus.</p>
-      </article>
+      <section class="sanscom" id="sanscom">
+        <img src="loginail-site/accueil-2112/z-zero-blanc.webp" alt="Une main aux ongles chromés pose le doigt sur une boule bleue où il est écrit : 0 % commission." width="800" height="1000" loading="lazy">
+        <h2 class="gs">Sur tes poses,<br>on prend ça.</h2>
+        <p class="sanscom-p"><b>0&nbsp;% de commission.</b> Pas une goutte.</p>
+      </section>
       <article class="pv ciel">
         <h2 class="gs">Elle t’a oubliée&nbsp;?<br>Loginail, non.</h2>
         <div class="pv-o o-sms" role="img" aria-label="Le SMS que reçoit ta cliente la veille de son rendez-vous.">
@@ -435,18 +441,19 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
         </div>
         <div class="pv-o o-site">
           <p class="st-a">loginail.fr/nails-of-dalzy</p>
-          <div class="st-v"><img src="loginail-site/accueil-2112/o-site-long.jpg" alt="Le site d’un salon fait avec Loginail : son nom, sa photo, le bouton Réserver un créneau, ses prestations avec les prix et ses réalisations." width="540" height="3068" loading="lazy"></div>
+          <div class="st-v" id="siteVu"><img draggable="false" src="loginail-site/accueil-2112/o-site-long.jpg" alt="Le site d’un salon fait avec Loginail : son nom, sa photo, le bouton Réserver un créneau, ses prestations avec les prix et ses réalisations." width="540" height="3068" loading="lazy"></div>
         </div>
       </article>
       <article class="pv clair">
         <h2 class="gs">Ici, tu te<br>souviens de tout.</h2>
         <div class="pv-o o-fiche">
           <p class="fi-nom">Camille Leroy</p>
-          <div class="fi-im"><img src="loginail-site/accueil-2112/o-fiche.png" alt="La fiche de Camille dans Loginail : institutrice, ses enfants Lou et Nino, son chat Moka, son mariage, elle boit du thé, souvent en retard, forme amande, couleur nude." width="864" height="433" loading="lazy"><span class="fi-c" style="--c:0;--l:0"></span><span class="fi-c" style="--c:1;--l:0"></span><span class="fi-c" style="--c:2;--l:0"></span><span class="fi-c" style="--c:3;--l:0"></span><span class="fi-c" style="--c:4;--l:0"></span><span class="fi-c" style="--c:0;--l:1"></span><span class="fi-c" style="--c:1;--l:1"></span><span class="fi-c" style="--c:2;--l:1"></span></div>
+          <div class="fi-im" id="fiche" role="group" aria-label="La fiche de Camille dans Loginail : ce que tu sais sur elle. Institutrice, ses enfants Lou et Nino, son chat Moka, son mariage, elle boit du thé, souvent en retard, forme amande, couleur nude."><span class="fi-t" role="img" aria-label="Institutrice" style="--c:0;--l:0;--i:0;--j:0"></span><span class="fi-t" role="img" aria-label="Lou et Nino" style="--c:1;--l:0;--i:1;--j:0"></span><span class="fi-t" role="img" aria-label="Chat, Moka" style="--c:2;--l:0;--i:2;--j:0"></span><span class="fi-t" role="img" aria-label="Mariage" style="--c:3;--l:0;--i:3;--j:0"></span><span class="fi-t" role="img" aria-label="Thé" style="--c:4;--l:0;--i:4;--j:0"></span><span class="fi-t" role="img" aria-label="En retard" style="--c:0;--l:1;--i:0;--j:1"></span><span class="fi-t" role="img" aria-label="Amande" style="--c:1;--l:1;--i:1;--j:1"></span><span class="fi-t" role="img" aria-label="Nude" style="--c:2;--l:1;--i:2;--j:1"></span></div>
         </div>
-        <p class="pv-plus">Sa fiche, dans l’appli gratuite.</p>
+        <p class="pv-plus">Tu peux les déplacer du doigt.<br>Sa fiche, dans l’appli gratuite.</p>
       </article>
     </div>
+  </div>
   </div>
 
   <section class="bam" id="etapes">
@@ -643,25 +650,84 @@ if(choix==='oui')window.loginailMesure();else if(!choix)setTimeout(ouvre,1200)})
 {const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
 Jc=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],Mc=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const dans=n=>{const x=new Date();x.setDate(x.getDate()+n);return x},long=x=>J[x.getDay()]+' '+x.getDate()+' '+M[x.getMonth()];
-const lj=document.querySelector('#pans .lk-j'),N=[...document.querySelectorAll('#pans .lk-n')];
+const lj=document.querySelector('#preuves .lk-j'),N=[...document.querySelectorAll('#preuves .lk-n')];
 if(lj&&N.length){lj.textContent=long(dans(0));N.forEach((n,i)=>{n.dataset.j=long(dans(i?0:-1));const q=n.querySelector('.lk-q');if(q){let x=dans(+q.dataset.dans);if(!x.getDay())x=dans(+q.dataset.dans+1);q.textContent=Jc[x.getDay()]+' '+x.getDate()+'\u00a0'+Mc[x.getMonth()]}})}}
 /* les 4 preuves : chaque chose arrive pour de vrai, une seule fois, au moment où on la voit.
    Sans ce script (ou si on a demandé moins de mouvements), tout est déjà là, rien n'est caché. */
-(()=>{const P=document.getElementById('pans');if(!P||!('IntersectionObserver' in window))return;
+(()=>{const P=document.getElementById('preuves');if(!P||!('IntersectionObserver' in window))return;
 /* le site ne se visite que quand on le voit */
 const ioV=new IntersectionObserver(E=>E.forEach(e=>e.target.classList.toggle('vu',e.isIntersecting)),{threshold:.2});P.querySelectorAll('.pv').forEach(v=>ioV.observe(v));
 if(RM)return;
-const N=[...P.querySelectorAll('.lk-n')],H=P.querySelector('.lk-h'),J=P.querySelector('.lk-j'),B=P.querySelector('.sms-b'),C=[...P.querySelectorAll('.fi-c')];
+const N=[...P.querySelectorAll('.lk-n')],H=P.querySelector('.lk-h'),J=P.querySelector('.lk-j'),B=P.querySelector('.sms-b'),C=[...P.querySelectorAll('.fi-t')];
 /* au départ : il est 23:47, rien n'est encore arrivé */
-N.forEach(n=>n.dataset.r='x');H.textContent=N[0].dataset.h;J.textContent=N[0].dataset.j;B.classList.add('att');C.forEach(c=>c.classList.add('la'));
+N.forEach(n=>n.dataset.r='x');H.textContent=N[0].dataset.h;J.textContent=N[0].dataset.j;B.classList.add('att');C.forEach(c=>c.classList.add('att'));
 const heure=n=>{H.classList.add('tic');J.classList.add('tic');setTimeout(()=>{H.textContent=n.dataset.h;J.textContent=n.dataset.j;H.classList.remove('tic');J.classList.remove('tic')},170)};
 const jeux=new Map([
 [P.querySelector('.o-verrou'),()=>N.forEach((n,i)=>setTimeout(()=>{if(i)heure(n);N.forEach((m,k)=>{if(k<=i)m.dataset.r=i-k})},250+i*1500))],
 [P.querySelector('.o-sms'),()=>setTimeout(()=>B.classList.remove('att'),220)],
-[P.querySelector('.o-fiche'),()=>C.forEach((c,i)=>setTimeout(()=>c.classList.remove('la'),220+i*150))]]);
+[P.querySelector('.o-fiche'),()=>C.forEach((c,i)=>setTimeout(()=>c.classList.remove('att'),220+i*150))]]);
 /* on regarde nous-mêmes si la chose est à l'écran (au défilement, et toutes les 350 ms par sécurité) : rien ne peut rester caché */
 const voir=()=>{const bas=innerHeight*.85;jeux.forEach((f,el)=>{const r=el.getBoundingClientRect();if(Math.min(r.bottom,bas)-Math.max(r.top,0)>=r.height*.5){jeux.delete(el);f()}});if(!jeux.size){removeEventListener('scroll',voir);clearInterval(t)}};
 addEventListener('scroll',voir,{passive:true});const t=setInterval(voir,350);voir()})();
+/* la fiche : les 8 cases se touchent et se déplacent, comme dans l'appli (« Ce que je sais sur elle » se range du doigt).
+   Tant que le doigt est posé, la case suit le doigt sans aucun retard ; quand on lâche, elle se pose à sa place.
+   Au doigt : on glisse de côté, ou on laisse le doigt posé un instant, et la case se soulève. Glisser vers le haut ou le bas fait défiler la page, comme partout. */
+(()=>{const F=document.getElementById('fiche');if(!F||!window.PointerEvent)return;const T=[...F.querySelectorAll('.fi-t')];if(!T.length)return;
+let ordre=T.slice(),g=null;
+const place=t=>ordre.indexOf(t),pas=t=>[t.offsetWidth,t.offsetHeight*1.13684];
+/* chaque case va à sa place ; celle qu'on tient reste sous le doigt */
+const range=()=>ordre.forEach((t,s)=>{t.style.setProperty('--c',s%5);t.style.setProperty('--l',s/5|0);if(!g||g.t!==t||!g.leve){clearTimeout(t._tf);t.style.transform='';t.classList.remove('pose')}});
+const leve=()=>{if(!g||g.leve)return;clearTimeout(g.tm);const t=g.t,m=new DOMMatrixReadOnly(getComputedStyle(t).transform);
+ g.leve=true;g.x0=m.m41;g.y0=m.m42;g.px=g.x;g.py=g.y;clearTimeout(t._tf);t.classList.remove('appui','pose','hop');t.classList.add('pris');t.style.transform='translate3d('+g.x0+'px,'+g.y0+'px,0)'};
+const suit=()=>{const t=g.t,[w,h]=pas(t),el=(v,m)=>v<0?v*.3:v>m?m+(v-m)*.3:v;
+ const x=el(g.x0+g.x-g.px,4*w),y=el(g.y0+g.y-g.py,h);t.style.transform='translate3d('+x+'px,'+y+'px,0)';
+ const c=Math.max(0,Math.min(4,Math.round(x/w))),l=Math.max(0,Math.min(1,Math.round(y/h))),s=Math.min(T.length-1,l*5+c),a=place(t);
+ if(s!==a){ordre.splice(a,1);ordre.splice(s,0,t);range()}};
+const lache=ok=>{if(!g)return;const t=g.t,x=g;g=null;clearTimeout(x.tm);try{t.releasePointerCapture(x.id)}catch(e){}t.classList.remove('appui');
+ if(x.leve){const s=place(t),[w,h]=pas(t);t.classList.remove('pris');t.classList.add('pose');t.style.transform='translate3d('+(s%5)*w+'px,'+(s/5|0)*h+'px,0)';
+  clearTimeout(t._tf);t._tf=setTimeout(()=>{t.style.transform='';t.classList.remove('pose')},520)}
+ else if(ok){t.classList.add('hop');setTimeout(()=>t.classList.remove('hop'),130)}};
+F.addEventListener('pointerdown',e=>{const t=e.target.closest('.fi-t');if(!t||g||t.classList.contains('att')||(e.pointerType==='mouse'&&e.button))return;
+ g={t,id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,leve:false};try{t.setPointerCapture(e.pointerId)}catch(x){}
+ t.classList.add('appui');if(g.type==='mouse')e.preventDefault();else g.tm=setTimeout(leve,170)});
+F.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;g.x=e.clientX;g.y=e.clientY;const dx=g.x-g.sx,dy=g.y-g.sy;
+ if(!g.leve){if(g.type==='mouse'?Math.hypot(dx,dy)>3:(Math.abs(dx)>6&&Math.abs(dx)>=Math.abs(dy)))leve();else if(g.type!=='mouse'&&Math.abs(dy)>9){lache(false);return}}
+ if(g.leve)suit()});
+F.addEventListener('pointerup',e=>{if(g&&e.pointerId===g.id)lache(true)});
+F.addEventListener('pointercancel',e=>{if(g&&e.pointerId===g.id)lache(false)});
+/* une case soulevée : la page ne défile plus sous le doigt */
+F.addEventListener('touchmove',e=>{if(g&&g.leve&&e.cancelable)e.preventDefault()},{passive:false});
+F.addEventListener('contextmenu',e=>e.preventDefault())})();
+/* le site dans le téléphone : il se visite tout seul (un peu plus vite qu'avant), et on peut le faire défiler soi-même : au doigt, à la molette, ou en le tirant à la souris.
+   Dès qu'on y touche, il s'arrête ; il repart tout seul 2 secondes après, de là où on l'a laissé. */
+(()=>{const V=document.getElementById('siteVu');if(!V)return;
+const haut=()=>V.clientWidth*150/393,bas=()=>V.scrollHeight-V.clientHeight,nu=()=>performance.now();
+let pos=-1,dir=1,repos=0,tenu=false,vu=false,raf=0,avant=0,moi=-1e4,pret=false,s=null;
+const touche=d=>{repos=nu()+(d||2000)};
+const tour=t=>{raf=0;if(!vu)return;raf=requestAnimationFrame(tour);const dt=Math.min(50,t-avant);avant=t;
+ if(tenu||t<repos){pos=-1;return}
+ const b=bas(),h=Math.min(haut(),b);if(b<h+2)return;
+ if(pos<0){pos=V.scrollTop;if(pos>=b-1)dir=-1;else if(pos<=h+1)dir=1}
+ const reste=dir>0?b-pos:pos-h,fait=Math.max(0,dir>0?pos-h:b-pos);
+ /* il part doucement, il arrive doucement */
+ pos+=dir*V.clientWidth*.34*Math.max(.16,Math.min(1,(Math.min(reste,fait)+5)/44))*dt/1000;
+ if(reste<=.6){pos=dir>0?b:h;dir=-dir;repos=t+1300}
+ moi=nu();V.scrollTop=pos};
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{vu=e[0].isIntersecting;
+ if(vu&&!pret){pret=true;if(V.scrollTop<1)V.scrollTop=haut()}
+ if(vu&&!raf&&!RM){avant=nu();pos=-1;raf=requestAnimationFrame(tour)}},{threshold:.2}).observe(V);
+/* au doigt : le navigateur fait défiler tout seul (avec l'élan) ; nous, on s'arrête */
+V.addEventListener('touchstart',()=>{tenu=true},{passive:true});
+['touchend','touchcancel'].forEach(n=>V.addEventListener(n,e=>{if(!e.touches||!e.touches.length){tenu=false;touche()}},{passive:true}));
+V.addEventListener('wheel',()=>touche(),{passive:true});
+V.addEventListener('scroll',()=>{if(nu()-moi>140)touche(1600)},{passive:true});
+/* à la souris : on attrape le site et on le tire */
+V.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;e.preventDefault();tenu=true;s={id:e.pointerId,y:e.clientY,top:V.scrollTop,v:0,ly:e.clientY,lt:e.timeStamp};try{V.setPointerCapture(e.pointerId)}catch(x){}V.classList.add('tire')});
+V.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;V.scrollTop=s.top-(e.clientY-s.y);const dt=e.timeStamp-s.lt;if(dt>0){s.v=.6*s.v+.4*(s.ly-e.clientY)/dt;s.ly=e.clientY;s.lt=e.timeStamp}});
+const fini=e=>{if(!s||e.pointerId!==s.id)return;let v=e.timeStamp-s.lt>90?0:s.v,p=V.scrollTop,t0=nu();s=null;tenu=false;V.classList.remove('tire');touche();
+ /* l'élan : il continue un peu, puis s'arrête */
+ if(Math.abs(v)>.05&&!RM){const el=t=>{if(tenu)return;const dt=Math.min(40,Math.max(0,t-t0));t0=t;p+=v*dt;v*=Math.pow(.9965,dt);V.scrollTop=p;touche();if(Math.abs(v)>.02&&p>0&&p<bas())requestAnimationFrame(el)};requestAnimationFrame(el)}};
+V.addEventListener('pointerup',fini);V.addEventListener('pointercancel',fini)})();
 </script>
 <style>@font-face{font-family:BagelBocal;src:url(loginail-site/polices/BagelFatOne-400-latin.woff2) format("woff2");font-display:block}</style>
 <script>/* 19/11 (Marie) : les lettres-bocaux du bas de l'accueil, téléphone seulement — démarre seulement quand on approche du bas */
