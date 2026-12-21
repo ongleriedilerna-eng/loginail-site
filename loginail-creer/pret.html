@@ -2809,11 +2809,14 @@ function glisse(el,cible,surFin,surCote,depart){
 window.lgnSerre=function(ecran){
   const R=document.documentElement.classList;if(!(R.contains("public")||R.contains("vuappli")))return;
   const PROPS=["scale","margin-top","margin-bottom","height","min-height","max-height","flex"];
-  (ecran?[ecran]:[...document.querySelectorAll(".ecran")]).forEach(E=>{try{
+  (ecran?[ecran]:[...document.querySelectorAll(".ecran")]).forEach(E=>{let fin=null;try{
     const DF=E.querySelector(".defile"),btn=E.querySelector(".hent [data-res],.hent .he-btn"),tete=btn&&btn.closest(".hent"),carre=tete&&[...tete.children].find(c=>c.contains(btn));
     if(!DF||!tete||!carre)return;
-    /* le carré grandit après coup (la note Google, l'écriture du nom qui arrive) : on recale dans la même image, avant qu'elle s'affiche */
-    if(DF._lgnCarre!==carre&&window.ResizeObserver){if(DF._lgnRO)DF._lgnRO.disconnect();DF._lgnCarre=carre;DF._lgnRO=new ResizeObserver(()=>window.lgnSerre(E));DF._lgnRO.observe(carre)}
+    /* le carré grandit après coup (la note Google, l'écriture du nom qui arrive) : on recale à l'image suivante. On retient la taille du carré
+       après chaque calcul : si elle n'a pas changé depuis (ou si c'est notre propre réglage qui l'a fait bouger), on ne recalcule pas (pas de boucle). */
+    const cle=()=>carre.offsetWidth+"x"+carre.offsetHeight;fin=()=>{DF._lgnCle=cle()};
+    if(DF._lgnCarre!==carre&&window.ResizeObserver){if(DF._lgnRO)DF._lgnRO.disconnect();DF._lgnCarre=carre;
+      DF._lgnRO=new ResizeObserver(()=>{if(DF._lgnCarre===carre&&cle()!==DF._lgnCle)requestAnimationFrame(()=>window.lgnSerre(E))});DF._lgnRO.observe(carre)}
     if(DF.scrollTop>4||!DF.clientHeight)return;
     /* place d'un élément dans l'en-tête, sans compter son glissement d'arrivée (les mesures « à l'écran » bougent pendant 1 s) */
     const basDe=e=>{let y=e.offsetHeight,x=e;while(x&&x!==tete){y+=x.offsetTop;x=x.offsetParent}return x===tete?y:null};
@@ -2836,7 +2839,7 @@ window.lgnSerre=function(ecran){
     if(!(window.CSS&&CSS.supports&&CSS.supports("scale","1")))return ote();
     const g=(h0-but)/2;v.style.setProperty("scale",(but/h0).toFixed(4));pos("margin-top",((parseFloat(cs.marginTop)||0)-g).toFixed(1)+"px");pos("margin-bottom",((parseFloat(cs.marginBottom)||0)-g).toFixed(1)+"px");
     if(depasse()>1)ote();
-  }catch(e){}});
+  }catch(e){}finally{if(fin)try{fin()}catch(e){}}});
 };
 function monte(ecran,lang){
   const v=[...ecran.classList].find(c=>/^p\d$/.test(c)),t=L[lang];
