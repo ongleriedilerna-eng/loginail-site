@@ -123,7 +123,7 @@
         /* … et elle ne se cache aux Horaires que si LEUR bouton Réserver est vraiment à l'écran (avant : dès que le bas des horaires
            dépassait, la pilule disparaissait aussi en bas de page, Instagram, mentions légales, sans aucun bouton visible) */
         const passe = !vu(btn), auxH = hor ? [...hor.querySelectorAll("[data-res]")].some(vu) : false;
-        const on = passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on"); if (on && !p.classList.contains("x-on")) teinte(); p.classList.toggle("x-on", on); };
+        const on = passe && !auxH && !ecran.querySelector(".resbar.on,.dock.on"); if (on) teinte(); p.classList.toggle("x-on", on); };   /* 21/12 : couleur reprise à chaque fois (le style du salon peut arriver après la 1re apparition : pilule bleue sous un bouton noir) */
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj();
       /* l'en-tête arrive en glissant et les écritures/photos finissent de charger : on revérifie un peu après, et quand l'écran change de taille
          (barre de Safari qui se replie, téléphone tourné) */
