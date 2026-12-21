@@ -48,6 +48,8 @@ body.v1 .v1,body.v2 .v2,body.v3 .v3{display:block}
 @keyframes tombe{to{transform:translateY(calc(100dvh + 140px)) rotate(200deg)}}
 body.v3 main>*:not(.pluie){position:relative;z-index:1}
 body.v3 h1{font-size:clamp(40px,12vw,64px)}
+/* 21/12 (Marie) : petits iPhone (SE…) : étoiles plus petites, elles ne touchent plus les « 4 » */
+@media (max-width:360px),(max-height:620px){.ch.v1{width:30px!important;top:3%!important}}
 @media (prefers-reduced-motion:reduce){.ch,.gros img,.pluie img{animation:none}.pluie img{top:auto;bottom:10px}}
 .marque{font:700 18px/1 Abril,Jost,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important}.marque img{width:40px!important;height:auto!important;border-radius:0!important}
 </style></head>
@@ -77,7 +79,7 @@ body.v3 h1{font-size:clamp(40px,12vw,64px)}
   <a class="btn" href="/">Retour à l’accueil <span aria-hidden="true">→</span></a>
   <a class="lien" href="https://wa.me/33745266189">Un souci ? Écris-moi sur WhatsApp</a>
   <img class="ch v v1" src="/loginail-site/charms-mini/etoilebleue.webp" alt="" style="width:62px;left:18px;top:8%;rotate:-12deg">
-  <img class="ch v v1" src="/loginail-site/charms-mini/etoilegelee.webp" alt="" style="width:40px;right:26px;top:16%;animation-delay:-2s">
+  <img class="ch v v1" src="/loginail-site/charms-mini/etoilegelee.webp" alt="" style="width:40px;right:26px;top:9%;animation-delay:-2s">
   <img class="ch v v2" src="/loginail-site/charms-mini/bouledisco-bleue.webp" alt="" style="width:52px;right:16px;top:6%;rotate:12deg">
   <img class="ch v v2" src="/loginail-site/charms-mini/planeteturquoise.webp" alt="" style="width:44px;left:14px;bottom:20%;animation-delay:-3s">
 </main>
