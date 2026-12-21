@@ -127,7 +127,12 @@
       DF.addEventListener("scroll", () => { if (!at) { at = true; requestAnimationFrame(maj); setTimeout(() => { if (at) maj(); }, 120); } }, sig); maj();
       /* l'en-tête arrive en glissant et les écritures/photos finissent de charger : on revérifie un peu après, et quand l'écran change de taille
          (barre de Safari qui se replie, téléphone tourné) */
-      [400, 1200, 2500].forEach(t => setTimeout(maj, t)); addEventListener("resize", () => requestAnimationFrame(maj), sig); }
+      [400, 1200, 2500].forEach(t => setTimeout(maj, t)); addEventListener("resize", () => requestAnimationFrame(maj), sig);
+      /* 21/12 (essai en ligne, connexion lente) : la photo du haut arrive APRÈS ces vérifications, l'en-tête grandit et pousse le bouton
+         sous l'écran sans que la page bouge → on surveille le bouton du haut (et ceux des Horaires) en continu : dès qu'il entre ou sort
+         de l'écran, pour n'importe quelle raison (photo, écriture, note Google qui arrive), la pilule se met à jour. */
+      try { const o = IO(() => requestAnimationFrame(maj), { threshold: [0, .5, .98, 1] }); o.observe(btn); if (hor) hor.querySelectorAll("[data-res]").forEach(x => o.observe(x)); } catch (e) {}
+      try { const ro = new ResizeObserver(() => requestAnimationFrame(maj)); ro.observe(DF.firstElementChild || DF); DF._ecrinIO.push(ro); } catch (e) {} }
   }
   /* 16/12 (Marie : « l'écriture des titres est coupée » ; « quand on change l'écriture, féminine, feutre, rétro, il faut que ça change le reste ») :
      les grands titres (Mes prestations, Mes réalisations, Avis Google…) prennent TOUJOURS l'écriture du nom, même quand on la change dans
