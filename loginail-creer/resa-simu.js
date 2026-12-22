@@ -203,8 +203,15 @@
   /* 07/12 (Marie) : la phrase de l'e-mail de confirmation plus foncée, l'adresse en gras, pour qu'elle pense à regarder ses mails */
   .rs .petit.pmail{font-size:14px;font-weight:400;color:#3d3631}
   .rs .petit.pmail b{font-weight:600;color:#1f1a17;overflow-wrap:anywhere}
-  /* 22/12 (Marie) : Gmail range souvent ce mail dans « Promotions », et c'est le seul endroit où la cliente a son lien pour annuler */
-  .rs .petit.pspam{margin-top:6px;text-wrap:balance}
+  /* 22/12 (Marie : « il faut que ça tape à l'œil », puis « en plus fin, tout en bas ») : Gmail range souvent ce mail dans « Promotions »,
+     et c'est le seul endroit où la cliente a son lien pour annuler. Un carré plein, dans la couleur du salon (à peine foncée : les couleurs claires restent lisibles) */
+  .rs .mel{--m:var(--rs);margin:14px 0 2px;padding:15px 16px 17px;border-radius:20px;background:var(--m);color:#fff;text-align:center}
+  @supports (color:color-mix(in srgb,red,red)){.rs .mel{--m:color-mix(in srgb,var(--rs) 91%,#000)}}
+  .rs .mel p{margin:0;font:400 14.5px/1.4 Jost;overflow-wrap:anywhere}
+  .rs .mel .mel-q{margin:8px 0 1px;font:500 23px/1.25 Jost}
+  .rs .mel .mel-o{margin-bottom:9px;font-size:17px;line-height:1.6}.rs .mel-o span{white-space:nowrap}
+  .rs .mel b{padding:0 8px 1px;border-radius:8px;background:#fff;color:var(--m);font-weight:500}
+  @media (max-width:350px){.rs .mel{padding-left:10px;padding-right:10px}.rs .mel .mel-o{font-size:16px}}
   .rs .att{display:block;width:100%;margin:16px 0 0;border:0;background:none;font:400 13.5px/1.5 Jost;color:#5d554e;text-align:center;cursor:pointer}
   .rs .att u{text-decoration-color:rgba(30,28,27,.35);text-underline-offset:3px;white-space:nowrap}   /* 11/12 (Marie : « ça fait coupé ») : le lien sur sa ligne, jamais coupé */
   .rs .complet{background:#fff;border-radius:20px;padding:18px 18px 4px;margin-top:8px;text-align:center;font:400 14.5px/1.5 Jost;color:#5d554e}
@@ -285,7 +292,7 @@
     const dom0 = m[2].replace(/,/g, ".").replace(/\.+$/, ""), dom = ({ "gmail.fr": "gmail.com", "icloud.fr": "icloud.com", "gmail.co": "gmail.com" })[dom0] || dom0; if (BOITES.includes(dom)) return dom === m[2] ? "" : `${m[1]}@${dom}`;
     let mieux = "", min = 3; BOITES.forEach(b => { const e = ecart(dom, b); if (e < min) { min = e; mieux = b; } });
     return mieux ? `${m[1]}@${mieux}` : ""; };
-  const pasRecu = `<p class="petit pmail pspam">Pas reçu&nbsp;?<br>Regardez dans <b>Promotions</b> ou dans vos <b>spams</b>.</p>`;
+  const mel = a => `<div class="mel"><p>On vous envoie un e-mail ${a ? `à ${esc(a)}` : "de confirmation"}</p><p class="mel-q">Pas reçu&nbsp;?</p><p class="mel-o">Regardez dans <b>Promotions</b> <span>ou dans vos <b>spams</b></span></p><p>Votre lien pour annuler est dedans.</p></div>`;
   const mailLigne = () => R.email ? `<p class="rs-mail">La confirmation sera envoyée à <b>${esc(R.email)}</b><button data-modmail>Modifier</button></p>` : "";
   function majSugg() { const c = rf.querySelector("#re"), z = rf.querySelector(".rs-sugg"); if (!c || !z) return;
     const v = c.value.trim(), p = v.includes("@") && /[.,][a-z]{2,}$/i.test(v) ? proposeMail(v) : "";
@@ -671,7 +678,7 @@
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">${REEL && paypal() ? "Votre place est réservée" : R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${REEL && paypal() ? blocPaypal() : ""}${fin()}
-      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}${R.email ? ` Un e-mail de confirmation part à <b>${esc(R.email)}</b> : il contient aussi le lien pour annuler, si besoin.` : ""}</p>${R.email ? pasRecu : ""}` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
+      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}</p>${R.email ? mel(R.email) : ""}` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     const g = rf.querySelector("#rgo");
     if (g && aPayer()) { const m = rf.querySelector("#re"); m.placeholder = "E-mail (pour votre reçu)"; m.required = true; }
@@ -778,7 +785,7 @@
         if (g && g.s === window.LOGI_SLUG) { const okDom = await rpc("domicile_rdv", { s: g.s, p_debut: g.debut, p_tel: g.tel, p_adresse: g.adresse, p_lat: g.la, p_lon: g.lo }).catch(() => false);
           dmTxt = okDom === true ? `<div><span>Où</span><b>Chez vous, ${esc(g.adresse)}</b></div>` : `<div><span>Où</span><b>Votre adresse n’a pas pu partir : donnez-la au salon</b></div>`; } } catch (e) {}
       return ecranRetour("C’est réservé !", `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div>${dmTxt}<div><span>Acompte payé</span><b>${euros(a.cents / 100)} ✓</b></div></div>
-        <p class="petit pmail">Le salon a bien reçu votre réservation. Un e-mail de confirmation vous est envoyé : il contient aussi le lien pour annuler.</p>${pasRecu}`, true);
+        <p class="petit pmail">Le salon a bien reçu votre réservation.</p>${mel("")}`, true);
     }
     ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
   }
