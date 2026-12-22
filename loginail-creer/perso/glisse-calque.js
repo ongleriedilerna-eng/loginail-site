@@ -32,7 +32,7 @@
     if (br.libre) Object.keys(P.libre).forEach(q => { if (br.libre[q]) P.couleurLibre(q, br.libre[q]); });
     /* 16/12 : ses charms posés dès que l'en-tête est redessinée (0,15 s, avant : 0,9 s), et reposés si le site les a enlevés en finissant de se dessiner */
     if (Array.isArray(br.stickers) && br.stickers.length) { charmsAttente = br.stickers;
-      const pose = () => { try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(br.stickers); } catch (e) {} };
+      const pose = () => { if (charmsAttente !== br.stickers) return; try { if (!P.D.querySelector(".lgn-sticker")) remetCharms(br.stickers); } catch (e) {} };
       setTimeout(pose, 150); setTimeout(pose, 400); setTimeout(pose, 700); setTimeout(() => { pose(); charmsAttente = null; }, 1000); }
     return true; };
 
@@ -135,6 +135,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     C.pretStyle = false;
     await C.prechauffe(L); if (vieux()) return false;   /* l'image du fond arrive (déjà là si préchauffée) */
     await feu(); if (vieux()) return false;
+    charmsAttente = null;   /* 22/12 : un look arrivé dans la 1re seconde gardait AUSSI les charms de son look à elle (reposés par P.reprend) : l'image de « Noël » avait ceux de Cyber disco */
     P.poses().forEach(n => P.charm(n)); while (P.nbEtoiles()) P.enleveEtoiles();
     P.fond(L.f || ""); await fondPose(); if (vieux()) return false;
     if (L.co) { P.etat.vif = L.v || P.etat.vif; P.couleur(L.co, true); if (L.v) P.vif(L.v); } else if (!L.f || !P.assortir()) { P.couleur("noir", true); P.vif("noirb"); }
