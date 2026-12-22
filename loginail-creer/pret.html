@@ -2085,7 +2085,14 @@ const BR=(()=>{try{
        ?vitrine=Ton salon : le nom du salon devient « Ton salon » partout (sauf dans les adresses de photos), rien ne se touche, la page défile toute seule */
     const VIT=(new URLSearchParams(location.search).get("vitrine")||"").slice(0,40);
     if(VIT&&b&&b.nom){const re=new RegExp(String(b.nom).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),re2=/dilerna/gi,net=v=>typeof v==="string"?(/^(https?:|data:)/.test(v)?v:v.replace(re,VIT).replace(re2,VIT)):Array.isArray(v)?v.map(net):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,net(x)])):v;
-      b=net(b);b.nom=VIT;b.insta="";document.documentElement.classList.add("vitrine");}
+      b=net(b);b.nom=VIT;b.insta="";document.documentElement.classList.add("vitrine");
+      /* 22/12 (D391) : &look=Nom du look : la vitrine s'habille d'un look tout prêt, celui que la pro avait devant elle dans le défilé de « Mon site » de l'appli
+         (sinon elle choisit « Cyber disco » et la 1re chose qu'elle voit en créant son site, c'est un autre site). Le design ENTIER de chaque look est dans
+         looks-designs.json (fabriqué à partir du vrai Personnaliser par outils/essais/looks-designs.py, le même fichier que dans l'appli). Le cadrage de la photo
+         reste celui du salon montré. Look inconnu ou fichier absent : la vitrine comme avant. */
+      const LK=(new URLSearchParams(location.search).get("look")||"").slice(0,60);
+      if(LK)try{const y=new XMLHttpRequest();y.open("GET","looks-designs.json?v=2212",false);y.send();const T=y.status===200?JSON.parse(y.responseText):null,d=T&&Object.prototype.hasOwnProperty.call(T,LK)?T[LK]:null;
+        if(d&&typeof d==="object")for(const k of Object.keys(d)){if(k==="cadrage")continue;if(d[k]===null)delete b[k];else b[k]=d[k]}}catch(e){}}
     if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;logiNomsBruts(b.prestations);return logiPropre(b)}
     document.title="Site introuvable";}
   if(EXEMPLE){const x=new XMLHttpRequest();x.open("GET","exemple-"+EXEMPLE.replace(/[^a-z0-9-]/g,"")+".json",false);x.send();
