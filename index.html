@@ -183,12 +183,12 @@ h2.gs{font-size:clamp(32px,10.2vw,44px);text-wrap:balance}
 .ap-rond::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--nuit);opacity:0;animation:apOnde 1.6s ease-out infinite}
 @keyframes apOnde{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.5);opacity:0}}
 .ap-doigt.fini .ap-rond{display:none}
-.ap-tel{display:block;position:relative;margin:18px auto 0;width:212px;aspect-ratio:1179/2556;padding:0;border:6px solid var(--nuit);border-radius:34px;background:#fff;overflow:hidden;cursor:pointer;font:inherit;color:inherit;box-shadow:0 22px 44px rgba(28,43,75,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),box-shadow .35s ease}
+.ap-tel{display:block;position:relative;margin:18px auto 0;width:212px;aspect-ratio:1179/2556;padding:0;border:6px solid var(--nuit);border-radius:34px;background:#EBC4BD;overflow:hidden;cursor:pointer;font:inherit;color:inherit;box-shadow:0 22px 44px rgba(28,43,75,.2);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),box-shadow .35s ease}
 .ap-tel:focus-visible{outline:3px solid #3D6FB8;outline-offset:4px}
 .ap-tel.tient{transform:scale(.95);box-shadow:0 10px 22px rgba(28,43,75,.22);transition-duration:.18s}
 .ap-tel.pose{animation:apPose .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes apPose{0%{transform:scale(.95)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
-.ap-ecr{position:absolute;inset:0}
+.ap-ecr{position:absolute;inset:0;background:#EBC4BD url(data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAAAQBQCdASoOAB4APt1apkyopSOiMAgBEBuJagCdMoEUoVwBQXjFN65I43FRobarjN6wAP7oS8qN7RIpvnvHIHrhwnUTUqQIJHkvXrezQvbzdQu59EQyN5/Vy+dvsSCfn61vJTWZUxtjVvarMU7+XoS7teKu4IbUxr5kHKs+QQ/0pQgze9qPTKLbRLMQ+5/BqdLuL49aUDxiLhEsd3kpmjuH4Drv0CwV9lq4GZrc/mTptDLKRAOFObwyxqZXS5VKnOc2jbzlPaevytVrfG300/pCiJmGGx3V+zKNkxeK7vSvgAAA) center/cover no-repeat}
 .ap-ecr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;pointer-events:none;-webkit-user-drag:none}
 .ap-ecr img.on{opacity:1}
 .ap-sous{margin:22px auto 0;max-width:340px;padding:0 22px;color:var(--gris)}
@@ -840,15 +840,18 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SOURIS=matchMedia
 const FIN=['Celui-là est fait pour toi.','Ou celui-là.','Ou alors celui-là.','Le tien sera unique.'];
 if(SOURIS)X.textContent='Reste cliquée sur le téléphone.';
 let n=0,tient=false,minu=0,pas=0,vu=0,pret=false;
-const montre=x=>{I[n].classList.remove('on');n=(x+I.length)%I.length;I[n].classList.add('on')};
-/* dès qu'on approche, tous les sites se chargent, pour ne jamais voir un écran vide pendant que ça défile */
-const charge=()=>{if(pret)return;pret=true;I.forEach(i=>{i.loading='eager';if(i.decode)i.decode().catch(()=>{})})};
-const tourne=()=>{montre(n+1);pas++;minu=setTimeout(tourne,Math.max(70,240-pas*22))};
+/* on ne montre qu'un site déjà arrivé : jamais un écran vide, même si la connexion est lente */
+const la=i=>i.complete&&i.naturalWidth>0;
+const montre=()=>{for(let k=1;k<I.length;k++){const x=(n+k)%I.length;if(la(I[x])){I[n].classList.remove('on');n=x;I[n].classList.add('on');return}}};
+/* le 1er site se charge de loin et passe avant les autres ; les autres dès qu'on approche, ou dès qu'on appuie */
+const tire=i=>{if(i.loading!=='eager'){i.loading='eager';if(i.decode)i.decode().catch(()=>{})}};
+const charge=()=>{if(pret)return;pret=true;I.forEach(tire)};
+const tourne=()=>{montre();pas++;minu=setTimeout(tourne,Math.max(70,240-pas*22))};
 const prend=e=>{if(tient||(e&&e.button>0))return;tient=true;charge();clearTimeout(minu);T.classList.remove('pose');T.classList.add('tient');D.classList.add('fini');X.textContent='Ne lâche pas…';pas=0;tourne()};
 const fin=()=>{void T.offsetWidth;T.classList.add('pose');X.textContent=FIN[Math.min(vu++,FIN.length-1)];D.classList.remove('fini')};
 const lache=()=>{if(!tient)return;tient=false;clearTimeout(minu);T.classList.remove('tient');
- if(RM){montre(n+1);fin();return}
- const d=[90,120,160,220,300,400];let j=0;const ralentit=()=>{montre(n+1);if(j<d.length)minu=setTimeout(ralentit,d[j++]);else fin()};minu=setTimeout(ralentit,70)};
+ if(RM){montre();fin();return}
+ const d=[90,120,160,220,300,400];let j=0;const ralentit=()=>{montre();if(j<d.length)minu=setTimeout(ralentit,d[j++]);else fin()};minu=setTimeout(ralentit,70)};
 T.addEventListener('pointerdown',prend);
 ['pointerup','pointercancel','pointerleave'].forEach(v=>T.addEventListener(v,lache));
 T.addEventListener('contextmenu',e=>e.preventDefault());
@@ -856,7 +859,8 @@ T.addEventListener('click',e=>e.preventDefault());
 T.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();prend()}});
 T.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')lache()});
 T.addEventListener('blur',lache);
-if('IntersectionObserver' in window)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();charge()}},{rootMargin:'500px 0px'}).observe(T);else charge()})();
+if('IntersectionObserver' in window){const vient=(f,m)=>new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();f()}},{rootMargin:m+'px 0px'}).observe(T);
+vient(()=>{I[0].fetchPriority='high';tire(I[0])},2500);vient(charge,700)}else charge()})();
 /* les dates des preuves suivent le calendrier (rien ne vieillit) : l'écran verrouillé est celui de ce matin, la 1re réservation est arrivée hier soir,
    et les rendez-vous réservés tombent dans les jours qui viennent (jamais un dimanche). Même écriture que la vraie notification de l'appli. */
 {const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
