@@ -1111,7 +1111,7 @@
     window.__enregistre = br;
     /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh, son site, il y est plus ») : l'appli garde ce cadre à l'écran et le fait rétrécir en une carte
        (loginail-app : site-a-toi.js). On efface donc nos boutons au même moment : il ne reste que SON site. */
-    if (APPLI && br) { envoye = true; setTimeout(() => { document.documentElement.classList.add("net"); envoie({ loginail: "enregistre", br }); }, 650); }
+    if (APPLI && br) { envoye = true; setTimeout(() => { document.documentElement.classList.add("net"); envoie({ loginail: "enregistre", br, teinte: C.teinte ? C.teinte() : null }); }, 650); }
   }
   /* 15/12 nuit (Marie : « le retour […] ça met trop de temps » ; « proposer si oui ou non on veut sauvegarder, parce que ça se trouve je voulais pas ») :
      rien changé = on ferme tout de suite ; sinon « Garder tes changements ? » en bas ; puis on ferme TOUT DE SUITE (plus de bulle ni d'attente).

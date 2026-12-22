@@ -403,6 +403,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
       try{localStorage.setItem("loginail-brouillon",JSON.stringify(BR));return true}catch(e){return "plein"}})()`); };
   /* 17/12 (Marie : « plus de place sur ce téléphone ») : la mémoire de la page est pleine (trop de photos écrites en texte) →
      son site, tel qu'il est à l'écran, part QUAND MÊME à l'appli, qui range ses photos dans le coffre (photos-coffre.js de l'appli) */
+  /* 22/12 : la couleur moyenne du fond choisi (chaque fond la porte déjà, sous son image) : l'appli en remplit l'écran quand son site devient une carte */
+  C.teinte = () => { try { const t = P.D.querySelector(".f100 .tuile"), s = t && P.W.getComputedStyle(t); return s ? { c: s.backgroundColor, g: /url\(/.test(s.backgroundImage) ? "" : s.backgroundImage.slice(0, 600) } : null; } catch (e) { return null; } };
   C.brouillon = () => { try { const t = evalW("JSON.stringify(BR)"); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
 
   /* ---- départ ---- */
