@@ -183,6 +183,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* 15/12 nuit : le haut sous l'heure (quand l'appli nous donne tout l'écran) ; « C'est enregistré » en haut */
 html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 .bulle{top:calc(var(--sa) + 70px)!important}
+/* 22/12 : « J'ai fini » → l'appli montre son site seul (perso/glisse-studio.js, enregistrer) */
+html.net :is(#haut,#rondCh,#aide,#aideCh,#demoCh,#voile,.bulle){opacity:0!important;pointer-events:none!important;transition:opacity .22s ease!important}
 /* la question du retour : une feuille en bas, sous le pouce */
 #voile{position:absolute;inset:0;z-index:70;background:rgba(14,20,36,.32);opacity:0;pointer-events:none;transition:opacity .22s}
 #voile.on{opacity:1;pointer-events:auto}
@@ -250,7 +252,7 @@ html.sa #haut{top:max(8px,calc(var(--sa) - 8px))}
 <script>try{const s=document.createElement("style");s.textContent=EMOJI_BIJOUX.css;document.head.appendChild(s)}catch(e){}</script>
 <script src="perso/teintes-fonds.js?v=1712"></script>
 <script src="../idees/charms-couleurs.js?v=1812"></script>
-<script src="perso/glisse-studio.js?v=pa2012b"></script>
+<script src="perso/glisse-studio.js?v=net2212"></script>
 <script src="perso/glisse-photo.js?v=1912b"></script><!-- 19/12 (Marie) : placer et agrandir sa photo du haut -->
 </body>
 </html>
