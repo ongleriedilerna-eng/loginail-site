@@ -26,14 +26,29 @@
   <div class="rond" id="i" aria-hidden="true">✓</div>
   <h1 id="t">C’est envoyé à Stripe</h1>
   <p id="p">Retourne dans ton appli Loginail, dans « Bon à savoir » : tu verras si ton compte est prêt.</p>
-  <a href="https://app.loginail.fr/">Ouvrir Loginail</a>
+  <a id="b" href="https://app.loginail.fr/">Ouvrir Loginail</a>
 </main>
 <script>
 /* Stripe renvoie la pro ici. Aucune donnée : l'appli redemande l'état au serveur. */
-if (new URLSearchParams(location.search).get("retour") === "encore") {
+var Q = new URLSearchParams(location.search), ENCORE = Q.get("retour") === "encore", P = document.getElementById("p");
+if (ENCORE) {
   document.getElementById("i").textContent = "↻";
   document.getElementById("t").textContent = "Le lien a expiré";
-  document.getElementById("p").textContent = "Retourne dans ton appli Loginail, dans « Bon à savoir », et touche « Continuer avec Stripe ».";
+  P.textContent = "Retourne dans ton appli Loginail, dans « Bon à savoir », et touche « Continuer avec Stripe ».";
+}
+/* 22/12 (Marie : « corrige-le ») : dans l'appli iPhone, cette page est dans une fenêtre posée PAR-DESSUS Loginail. Le bouton ouvrait
+   app.loginail.fr dans cette fenêtre (un 2e Loginail, version internet). Maintenant il ferme la fenêtre : la pro retombe dans son appli,
+   là où elle était, et l'appli relit l'état de son compte. « appli=1 » n'est ajouté par le serveur que pour une appli qui sait le faire
+   (adresse loginail:// connue de l'iPhone) ; sans lui, rien ne change (Loginail ouvert dans Safari). */
+if (Q.get("appli") === "1") {
+  var B = document.getElementById("b");
+  B.href = "loginail://retour-stripe";
+  B.textContent = "Revenir dans Loginail";
+  P.textContent = ENCORE ? "Reviens dans ton appli et touche « Continuer avec Stripe »." : "Reviens dans ton appli : elle te dit si ton compte est prêt.";
+  /* si la fenêtre est encore là 1,5 s après le toucher, on dit comment la fermer à la main */
+  B.addEventListener("click", function () {
+    setTimeout(function () { if (document.visibilityState === "visible") P.textContent = "Ferme cette page avec « OK », tout en haut : tu retombes dans ton appli."; }, 1500);
+  });
 }
 </script>
 </body>
