@@ -24,6 +24,13 @@
   let PRIO = [];
   /* 22/11 (D97) : l'acompte payé par carte. CARTE = ce salon encaisse en ligne ; sinon, tout reste comme avant. */
   let CARTE = false, carteLue = null;
+  /* 22/12 (D402, sql/86) : la carte en garantie. GARANTIE = ce salon la demande (réglage + Stripe prêt) : 0 € en réservant, prélevée seulement
+     si elle ne vient pas ou annule trop tard, et seulement si la prothésiste le décide. Même calcul que le serveur (garantie_cents). */
+  let GARANTIE = false;
+  const garantieDe = p => { const g = BR.regles || {}; if (g.acompte !== false || g.protege !== "garantie" || !(+p > 0)) return 0;
+    const m = String(g.garantie || "50 %"), n = parseFloat(m.replace(/[^\d.,]/g, "").replace(",", ".")); if (!(n > 0)) return 0;
+    return (/%/.test(m) ? Math.round(p * Math.min(n, 100)) : Math.round(Math.min(n, p) * 100)) / 100; };
+  const garantie = () => { const e = !REEL || GARANTIE ? garantieDe(R.prix) : 0; return e >= .5 ? e : 0; };
   const FONCTION = COFFRE.replace("/rest/v1/rpc/", "/functions/v1/acompte");
   const argent = corps => fetch(FONCTION, { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
     .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.erreur) || "erreur"); return j; });
@@ -448,7 +455,7 @@
   const LOGO_PP = `<i class="pp-mot">Pay<em>Pal</em></i>`;
   const blocPaypal = () => `<div class="pp-etape"><b>Dernière étape : l’acompte de ${euros(R.acompte)}</b><p>Il est déduit du prix le jour du rendez-vous. Le salon confirme votre rendez-vous dès qu’il l’a reçu.</p>
     <a class="pp-go" href="${lienPaypal()}" target="_blank" rel="noopener">Payer ${euros(R.acompte)} avec ${LOGO_PP}</a></div>`;
-  const direct = () => (REEL && !aPayer()) || !R.acompte;   /* 22/11 (D97) : avec la carte, l'acompte se paie à l'étape 4 */
+  const direct = () => !garantie() && ((REEL && !aPayer()) || !R.acompte);   /* 22/11 (D97) : avec la carte, l'acompte se paie à l'étape 4 */
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
   const versGps = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue, PA = A && A.position;
     let dest = "";
@@ -645,6 +652,7 @@
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {});
         /* 21/12 (D381, Marie : « phrase A ») : deux lignes ; « 48 h avant » → « 48 h à l'avance » ; la 2e ligne en gris */
         const avance = t => esc(String(t).replace(/\s*avant\s*$/, "").replace(/ /g, "\u00a0") + "\u00a0à l’avance");
+        if (garantie()) return `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b>.<span class="rs-frais2">Annulation tardive ou absence : ${euros(garantie())} prélevés.</span></p>`;   /* D402 */
         return /\d/.test(g.frais || "") ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b>.<span class="rs-frais2">Annulation tardive ou absence : ${esc(String(g.frais))} de frais.</span></p>`
         /* 16/12 (D316) : avec un acompte, c'est lui qui sert de frais */
         : g.acompte !== false && +R.acompte > 0 ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b> (acompte rendu).<span class="rs-frais2">Annulation tardive ou absence : acompte conservé.</span></p>` : ""; })()}
@@ -653,7 +661,15 @@
       <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { if (numOk) { const c = rf.querySelector("#rt"); if (c) { c.value = numOk; c.readOnly = true; } }   /* numéro déjà vérifié : on ne le change plus ici */
       majSugg(); rf.dispatchEvent(new Event("input")); }
-    if (etape === 4 && REEL && aPayer()) {
+    if (etape === 4 && garantie()) {   /* D402 : l'écran validé par Marie le 22/12 */
+      const lim = limiteRendu(), e = euros(garantie());
+      rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>Votre carte en garantie</h2>
+      <div class="recap">${detail()}<div><span>À payer aujourd’hui</span><b>0 €</b></div><div><span>Au salon, le jour même</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix) : "selon le prix final"}</b></div><div><span>Si vous ne venez pas</span><b>${e}</b></div></div>${avant}
+      <p class="petit regle">${lim ? `Annulation gratuite avant le <b>${lim}</b>.` : "Ce rendez-vous est proche : le délai pour annuler gratuitement est <b>déjà passé</b>."}</p>
+      <label><input type="checkbox" id="rga"><span>J’accepte que le salon prélève ${e} sur ma carte ${lim ? "si j’annule après cette date" : "si j’annule"} ou si je ne viens pas.</span></label>
+      <button class="go" id="rgago">AJOUTER MA CARTE</button>
+      <p class="petit">${REEL ? "Votre carte est enregistrée par Stripe. Le salon ne voit jamais son numéro." : "Simulation : aucune carte n’est demandée."}</p><p class="petit rerr" aria-live="polite" style="color:#A04A4A"></p>`;
+    } else if (etape === 4 && REEL && aPayer()) {
       const lim = limiteRendu();
       rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>À payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
@@ -678,7 +694,7 @@
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">${REEL && paypal() ? "Votre place est réservée" : R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${REEL && paypal() ? blocPaypal() : ""}${fin()}
-      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}</p>${R.email ? mel(R.email) : ""}` : `${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
+      ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}</p>${R.email ? mel(R.email) : ""}` : `${garantie() ? `<p class="petit">Rien n’a été prélevé. Votre carte sert de garantie, puis elle est effacée.</p>` : ""}${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
       <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
     const g = rf.querySelector("#rgo");
     if (g && aPayer()) { const m = rf.querySelector("#re"); m.placeholder = "E-mail (pour votre reçu)"; m.required = true; }
@@ -759,7 +775,11 @@
     const l = new Date(d.getTime() - h * 36e5);
     return l <= new Date() ? "" : `${l.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(l.getHours() * 60 + l.getMinutes())}`;
   }
-  function lireCarte() { return carteLue || (carteLue = rpc("acompte_salon", { s: window.LOGI_SLUG }).then(o => { CARTE = o === true; }).catch(() => { carteLue = null; })); }
+  function lireCarte() { return carteLue || (carteLue = Promise.all([rpc("acompte_salon", { s: window.LOGI_SLUG }).then(o => { CARTE = o === true; }), lireGarantie()]).catch(() => { carteLue = null; })); }
+  /* D402 : demandé seulement si le salon a choisi « Sa carte en garantie » ; sinon rien ne change, pas une question de plus au serveur */
+  function lireGarantie() { return (BR.regles || {}).protege !== "garantie" ? Promise.resolve() : rpc("garantie_salon", { s: window.LOGI_SLUG }).then(o => { GARANTIE = o === true; }); }
+  /* D402 : le salon a changé ses règles pendant qu'elle réservait : on relit, on recalcule, elle revoit le bon montant */
+  async function relisRegles() { try { const b = await rpc("lire_site", { s: window.LOGI_SLUG }); if (b && b.regles) BR.regles = b.regles; } catch (e) {} carteLue = null; GARANTIE = false; await lireCarte(); calcule(); }
   const EN_COURS = "loginail-acompte:" + (window.LOGI_SLUG || "");
   const gardeCarte = id => { try { id ? sessionStorage.setItem(EN_COURS, id) : sessionStorage.removeItem(EN_COURS); } catch (e) {} };
   const enCours = () => { try { return sessionStorage.getItem(EN_COURS); } catch (e) { return null; } };
@@ -770,12 +790,17 @@
     rs.classList.add("on");
   }
   async function retourPaiement(id, abandon) {
-    ecranRetour("Un instant…", `<p class="petit">On vérifie votre paiement.</p>`);
+    ecranRetour("Un instant…", `<p class="petit">On vérifie votre réservation.</p>`);
+    let gar = false;
     for (let n = 0; n < 8; n++) {
       let a;
       try { a = await argent({ action: "etat", id, abandon }); } catch (e) { await new Promise(r => setTimeout(r, 1500)); continue; }
+      gar = a.genre === "garantie";   /* D402 */
       if (a.etat === "attente") { await new Promise(r => setTimeout(r, 1500)); continue; }
       gardeCarte(null);
+      if (a.etat === "libere" && gar) { await chargeOcc(); return a.reprise
+        ? ecranRetour("Ce moment vient d’être pris", `<p class="petit">Votre carte n’est pas gardée, et rien n’est prélevé.</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`)
+        : ecranRetour("Carte non ajoutée", `<p class="petit">Rien n’est prélevé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>REPRENDRE MA RÉSERVATION</button>`); }
       if (a.etat === "libere") { await chargeOcc(); return ecranRetour("Paiement annulé", `<p class="petit">Rien n’a été payé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>REPRENDRE MA RÉSERVATION</button>`); }
       if (["a_rembourser", "remb_cours", "rembourse", "echec"].includes(a.etat)) return ecranRetour("Réservation non gardée",
         `<p class="petit">${a.etat === "echec" ? "Votre remboursement n’a pas abouti : appelez le salon, il doit vous rendre votre acompte." : `Votre acompte de ${euros(a.cents / 100)} vous est rendu sur votre carte (quelques jours selon votre banque).`}</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`);
@@ -784,9 +809,19 @@
       let dmTxt = ""; try { const g = JSON.parse(sessionStorage.getItem("loginail-dom") || "null"); sessionStorage.removeItem("loginail-dom");
         if (g && g.s === window.LOGI_SLUG) { const okDom = await rpc("domicile_rdv", { s: g.s, p_debut: g.debut, p_tel: g.tel, p_adresse: g.adresse, p_lat: g.la, p_lon: g.lo }).catch(() => false);
           dmTxt = okDom === true ? `<div><span>Où</span><b>Chez vous, ${esc(g.adresse)}</b></div>` : `<div><span>Où</span><b>Votre adresse n’a pas pu partir : donnez-la au salon</b></div>`; } } catch (e) {}
+      /* 22/12 : ses ongles, son mot et sa photo partent aussi après Stripe (avant, ils étaient perdus quand elle payait un acompte) */
+      let phTxt = ""; try { const u = JSON.parse(sessionStorage.getItem("loginail-suite") || "null"); sessionStorage.removeItem("loginail-suite");
+        if (u && u.s === window.LOGI_SLUG && Date.parse(u.debut) === +d) {
+          if ((u.ongles || []).length || u.mot) await rpc("ongles_rdv", { s: u.s, p_debut: u.debut, p_tel: u.tel, p_ongles: u.ongles || [], p_mot: u.mot || "" }).catch(() => false);
+          if (u.photo) { R.photo = u.photo; R.tel = u.tel; phTxt = await envoiePhoto(u.debut) ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous."; R.photo = null; } } } catch (e) {}
+      const quandR = `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div>${dmTxt}`;
+      if (gar) return ecranRetour("C’est réservé !", `${quandR}<div><span>Payé aujourd’hui</span><b>0 €</b></div></div>
+        <p class="petit">Rien n’a été prélevé. Votre carte sert de garantie, puis elle est effacée : au plus tard 7 jours après le rendez-vous.</p>
+        <p class="petit pmail">Le salon a bien reçu votre réservation.${phTxt}</p>${mel("")}`, true);
       return ecranRetour("C’est réservé !", `<div class="recap"><div><span>Prestation</span><b>${esc(a.titre || "Rendez-vous")}</b></div><div><span>Quand</span><b>${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${hm(d.getHours() * 60 + d.getMinutes())}</b></div>${dmTxt}<div><span>Acompte payé</span><b>${euros(a.cents / 100)} ✓</b></div></div>
-        <p class="petit pmail">Le salon a bien reçu votre réservation.</p>${mel("")}`, true);
+        <p class="petit pmail">Le salon a bien reçu votre réservation.${phTxt}</p>${mel("")}`, true);
     }
+    if (gar) return ecranRetour("On vérifie encore", `<p class="petit">Rien n’est prélevé. Si vous avez ajouté votre carte, votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
     ecranRetour("On vérifie encore", `<p class="petit">Si vous avez payé, ne payez pas une deuxième fois : votre confirmation arrive par e-mail. Sinon, appelez le salon.</p>`);
   }
   { const st = document.createElement("style"); st.textContent = `.pp-prio .pp-h{grid-template-columns:1fr!important}
@@ -858,26 +893,33 @@
     if (t.dataset.sugg) { const c = rf.querySelector("#re"); c.value = t.dataset.sugg; majSugg(); rf.dispatchEvent(new Event("input")); return; }
     if (t.hasAttribute("data-modmail")) { etape = 3; dessine(); const c = rf.querySelector("#re"); if (c) { c.focus(); c.select(); } return; }
     if (t.hasAttribute("data-reprendre")) { R = {}; jourChoisi = null; etape = 1; return dessine(); }
-    if (t.hasAttribute("data-carte")) {
-      const mot = t.textContent, z = rf.querySelector(".rerr"), d = new Date(jourChoisi.date); d.setMinutes(R.heure);
+    if (t.id === "rgago" && !REEL) { t.textContent = "CARTE AJOUTÉE ✓"; setTimeout(() => { etape = 5; dessine(); }, 700); return; }
+    if (t.hasAttribute("data-carte") || t.id === "rgago") {   /* D402 : même chemin que l'acompte, avec 0 € à payer */
+      const gar = t.id === "rgago", mot = t.textContent, z = rf.querySelector(".rerr"), d = new Date(jourChoisi.date); d.setMinutes(R.heure);
       t.disabled = true; t.textContent = "UN INSTANT…"; if (z) z.textContent = "";
-      argent({ action: "payer", s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true,
+      argent({ action: gar ? "garantie" : "payer", ...(gar ? { p_cents: Math.round(garantie() * 100) } : {}), s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true,
         /* 16/12 : avec ses petits plus, le serveur recalcule le total et l'acompte (reserver_avec_plus) */
         p_plus: R.ordre && R.ordre.length ? R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) : null })
         .then(j => {
           if (!/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) throw new Error("adresse");
           gardeCarte(j.id); if (R.ou === "dom" && ouGeo && ouGeo.ok) { try { sessionStorage.setItem("loginail-dom", JSON.stringify({ s: window.LOGI_SLUG, debut: d.toISOString(), tel: R.tel, adresse: ouAdresse(), la: ouGeo.la, lo: ouGeo.lo })); } catch (e) {} }
+          /* 22/12 : ses ongles, son mot et sa photo l'attendent ici (sans la photo si le téléphone n'a pas la place) */
+          { const u = { s: window.LOGI_SLUG, debut: d.toISOString(), tel: R.tel, ongles: (R.ongles || []).map(k => ONGLES[k]), mot: (R.mot || "").trim().slice(0, 300) };
+            try { sessionStorage.removeItem("loginail-suite"); if (u.ongles.length || u.mot || R.photo) sessionStorage.setItem("loginail-suite", JSON.stringify({ ...u, photo: R.photo || "" })); }
+            catch (e) { try { sessionStorage.setItem("loginail-suite", JSON.stringify(u)); } catch (e2) {} } }
           dehors(j.url); })
         .catch(async e => { const m = String(e.message || "");
           if (m === "prestation_changee") return prestaChangee();
           if (m === "pris") { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pas_de_paiement") { CARTE = false; return dessine(); }
+          if (m === "pas_de_garantie" || m === "montant") { await relisRegles(); if (m === "pas_de_garantie") GARANTIE = false; dessine();
+            const z2 = rf.querySelector(".rerr"); if (z2) z2.textContent = "Le salon vient de changer ses conditions : relisez avant de confirmer."; return; }
           if (m === "pause") return pauseMidi();
           if (m === "reservee_clientes") { garde(""); ident = 1; return dessine(); }
           if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
             moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; etape = 2; return dessine(); }
           t.disabled = false; t.textContent = mot;
-          if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "trop" ? "Trop d’essais. Appelez le salon." : m === "recommencer" ? "Touchez encore une fois pour recommencer." : "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; });
+          if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "trop" ? "Trop d’essais. Appelez le salon." : m === "recommencer" ? "Touchez encore une fois pour recommencer." : gar ? "La page de la carte n’a pas pu s’ouvrir. Réessayez, ou appelez le salon." : "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; });
       return; }
     if (t.hasAttribute("data-ret") && etape === 1.8) { R.ou = null; if (R.offre) etape = 1.5; else if (R.tl != null) etape = 1.2; else { if (R.direct) { R = {}; etape = 1; jourChoisi = null; return ferme(); } etape = 1; } return dessine(); }
     if (t.hasAttribute("data-ret") && etape === 2 && R.ou) { etape = 1.8; return dessine(); }
@@ -949,7 +991,8 @@
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           /* le salon vient d'allumer le paiement par carte */
-          if (m === "acompte_requis") { CARTE = true;
+          if (m === "garantie_requise") { await relisRegles(); GARANTIE = true; etape = mailOk((R.email || "").trim()) ? 4 : 3; return dessine(); }   /* D402 */
+          if (m === "acompte_requis") { if ((BR.regles || {}).acompte === false) await relisRegles(); CARTE = true;
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(R.email || "")) etape = 3;
             return dessine(); }
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".pp-liste,.pp-vide,.pp-sem,.rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
@@ -968,6 +1011,7 @@
     : !mailOk(v) ? "Il manque la fin, par exemple .fr ou .com." : "";
   const manque = seul => { const q = s => rf.querySelector(s), pr = v => v.trim() ? "" : "Écrivez votre prénom.";
     const L = q("#rgo") ? [[q("#rp"), pr], [q("#rt"), msgTel], [q("#re"), v => msgMail(v.trim())], [q("#rc"), () => q("#rc").checked ? "" : "Cochez la case pour accepter les conditions du salon."]]
+      : q("#rga") ? [[q("#rga"), () => q("#rga").checked ? "" : "Cochez la case pour accepter."]]
       : q("#ago") ? [[q("#ap"), pr], [q("#at"), msgTel], [q("#ae"), v => msgMail(v.trim())]]
       : q("#idgo") ? [[q("#inum"), msgTel]] : q("#iddem") ? [[q("#ipre"), pr], [q("#inum"), msgTel]] : [];
     for (const [el, f] of L) if (el && (!seul || el === seul)) { const m = f(el.value || ""); if (m) return { el, m }; } return null; };
@@ -980,7 +1024,7 @@
     if (!doux) { cible.classList.remove("tremble"); void cible.offsetWidth; cible.classList.add("tremble"); }
     if (!coche) try { pb.el.focus({ preventScroll: true }); } catch (e) {}
     cible.scrollIntoView({ block: "center", behavior: doux ? "auto" : "smooth" }); };
-  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago,#idgo,#iddem"); if (!b || b.disabled) return;
+  rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago,#idgo,#iddem,#rgago"); if (!b || b.disabled) return;
     const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
   /* 20/12 (Marie) : le numéro se range tout seul par 2 chiffres, « 06 12 34 56 78 » (et « +33 6 12 34 56 78 »), pendant qu'elle tape.
      Le curseur reste après le même chiffre ; effacer juste après un espace efface le chiffre d'avant. Le serveur ne garde que les chiffres (num9). */

@@ -2393,6 +2393,14 @@ function regleLigne(t){
   const G=Object.assign({acompte:true,montant:"15 €",retard:"10 min",annulation:"48 h avant",frais:"Rien"},(typeof BR!=="undefined"&&BR&&BR.regles)||{});
   const lg=(typeof L==="object"&&Object.keys(L).find(k=>L[k]===t))||"fr",h=(String(G.annulation).match(/\d+/)||["48"])[0],m=(String(G.retard).match(/\d+/)||["10"])[0];
   const mt=String(G.montant||"15 €").replace(/\s*(€|%)/," $1"),fr=/\d/.test(G.frais||"")?String(G.frais).replace(/\s*€/," €"):"";
+  /* 22/12 (D402) : la carte en garantie */
+  const gar=G.acompte===false&&G.protege==="garantie",gm=String(G.garantie||"50 %").replace(/\s*(€|%)/," $1"),pc=/%/.test(gm);
+  if(gar){const V={fr:["Carte bancaire en garantie, rien à payer à la réservation",pc?`puis ${gm} du prix si annulation tardive ou absence`:`puis ${gm} si annulation tardive ou absence`,`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`],
+    en:["Card kept as a guarantee, nothing to pay when booking",pc?`then ${gm} of the price for late cancellation or no-show`:`then ${gm} for late cancellation or no-show`,`free cancellation up to ${h} h before`,`${m} min late accepted`],
+    it:["Carta in garanzia, niente da pagare alla prenotazione",pc?`poi ${gm} del prezzo per disdetta tardiva o assenza`:`poi ${gm} per disdetta tardiva o assenza`,`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`],
+    es:["Tarjeta en garantía, nada que pagar al reservar",pc?`después ${gm} del precio por cancelación tardía o ausencia`:`después ${gm} por cancelación tardía o ausencia`,`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`],
+    de:["Karte als Garantie, bei der Buchung nichts zu zahlen",pc?`danach ${gm} des Preises bei später Stornierung oder Nichterscheinen`:`danach ${gm} bei später Stornierung oder Nichterscheinen`,`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`]}[lg];
+    if(V)return [V[0],V[2],V[3],V[1]].join(", ")}
   const T={fr:[`Acompte de ${mt} à la réservation`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
     en:[`${mt} deposit when booking`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
     it:[`Acconto di ${mt} alla prenotazione`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
@@ -3597,7 +3605,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=mel2212"></script><script src="legal-site.js?v=frais2112"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=garantie2212"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=seul2112"><script src="ecrin-vivant.js?v=seul2112"></script>
 <script src="carte-cadeau-site.js?v=enligne2012"></script>

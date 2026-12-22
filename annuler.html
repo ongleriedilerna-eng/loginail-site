@@ -17,7 +17,8 @@
      avec LE MÊME délai. « Votre rendez-vous » → « Changer de jour ou d'heure » (créneaux libres du salon, calculés comme la
      réservation du site, resa-simu.js) ou « Annuler mon rendez-vous ». Le serveur revérifie tout (sql/74, deplacer_rdv).
      Le nom du fichier ne change pas : les e-mails déjà envoyés pointent ici.
-     Essai sans rien toucher : annuler.html?j=essai (&etat=tard | deja | passe | introuvable | fixe). -->
+     22/12 (D402, sql/86) : la carte en garantie : ce qui est prélevé ou non, et « Payer 25 € » quand sa banque a refusé.
+     Essai sans rien toucher : annuler.html?j=essai (&etat=tard | deja | passe | introuvable | fixe ; &garantie=carte | du | refuse | preleve | rembourse). -->
 <style>
 /* 21/12 (D381, Marie : « Ticket B ») : la page prend LE STYLE DU SALON, comme la réservation de son site (resa-simu.js) :
    --acc = sa couleur (LOGI_COULEURS.j), --fond = sa couleur claire (LOGI_COULEURS.n), titres General Sans 700, texte Jost,
@@ -116,6 +117,9 @@ main{--pp:var(--acc);--pp-fond:var(--fond)}
   const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const IC = { ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), horloge: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     tel: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>') };
+  /* 22/12 (D402) : l'argent passe par la fonction « acompte » */
+  const argent = corps => fetch(COFFRE.replace("/rest/v1/rpc/", "/functions/v1/acompte"), { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" }, body: JSON.stringify(corps) })
+    .then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.erreur) || "erreur"); return j; });
   const rond = i => `<div class="ic">${IC[i] || esc(i)}</div>`;
   /* le numéro DANS le bouton (D381) */
   const telBtn = d => d && d.tel ? `<a class="btn tel" href="tel:${esc(String(d.tel).replace(/[^\d+]/g, ""))}"><span class="l1">${IC.tel}Appeler le salon</span><span class="l2">${esc(d.tel)}</span></a>` : "";
@@ -148,17 +152,43 @@ main{--pp:var(--acc);--pp-fond:var(--fond)}
     : ["a_rembourser", "remb_cours"].includes(d.acompte_etat) ? `Votre acompte de ${somme(d)} vous est rendu sur votre carte (quelques jours selon votre banque).`
     : d.acompte_etat === "echec" ? "Le remboursement de votre acompte n’a pas abouti : appelez le salon." : "";
 
+  /* ===== 22/12 (D402) : la carte en garantie. d.gar = { montant, etat } (garantie_lire) ===== */
+  const eur = n => `${(Math.round(n * 100) / 100).toFixed(2).replace(".", ",").replace(/,00$/, "")} €`;
+  const garDit = d => { const g = d.gar; if (!g) return ""; const e = eur(g.montant);
+    return ["carte", "efface"].includes(g.etat) ? (d.statut === "annule" ? "Rien n’est prélevé sur votre carte." : "")
+      : g.etat === "du" ? `Le salon peut prélever ${e} sur votre carte, comme accepté en réservant.`
+      : g.etat === "prel_cours" ? `Le salon a demandé ${e} à votre banque, comme accepté en réservant.`
+      : ["preleve", "conteste"].includes(g.etat) ? `Vous avez réglé ${e}, comme accepté en réservant.`
+      : ["a_rembourser", "remb_cours"].includes(g.etat) ? `Le salon vous rend ${e} sur votre carte (quelques jours selon votre banque).`
+      : g.etat === "rembourse" ? `Le salon vous a rendu ${e} sur votre carte.` : g.etat === "echec" ? `Le salon veut vous rendre ${e}, mais le remboursement n’a pas abouti : appelez-le.` : ""; };
+  /* sa banque a refusé : elle règle ici, une seule fois */
+  function aRegler(d, sens) { const q = paris(d.debut), e = eur(d.gar.montant);
+    montre(`<h1>Il reste ${e} à régler</h1><p class="sous">${d.statut === "annule" ? "Votre rendez-vous a été annulé après la date limite." : "Votre rendez-vous a été manqué, sans annulation."} Votre banque a refusé le prélèvement accepté en réservant.</p>${recap(d)}
+      <button class="btn" id="payer">Payer ${e}</button><p class="petit">Paiement par carte, sécurisé par Stripe, directement au salon.</p><p class="petit err" id="err" aria-live="polite"></p>
+      ${d.tel ? `<p class="petit">Une erreur ? Appelez le salon : <a href="tel:${esc(String(d.tel).replace(/[^\d+]/g, ""))}">${esc(d.tel)}</a></p>` : ""}`, sens);
+    document.getElementById("payer").onclick = async ev => { const b = ev.currentTarget, mot = b.textContent; b.disabled = true; b.textContent = "Un instant…";
+      try { if (ESSAI) { await new Promise(r => setTimeout(r, 700)); d.gar.etat = "preleve"; return merci(d); }
+        const j = await argent({ action: "garantie_payer", j: J }); if (!/^https:\/\/checkout\.stripe\.com\//.test(j.url || "")) throw new Error("adresse"); location.href = j.url; }
+      catch (x) { if (/^(rien|introuvable)$/.test(x.message)) return location.reload();
+        document.getElementById("err").textContent = "Le paiement n’a pas pu s’ouvrir. Rien n’a été payé. Réessayez, ou appelez le salon."; b.disabled = false; b.textContent = mot; } }; }
+  function merci(d) { const site = lienSite(d); montre(`${rond("ok")}<h1>Merci, c’est réglé</h1><p class="sous">${eur(d.gar.montant)} payés au salon${d.salon ? " " + esc(d.salon) : ""}. Vous n’avez rien d’autre à faire.</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, "entre"); }
+  /* retour de Stripe : on attend sa confirmation, sans jamais faire payer deux fois */
+  async function retourPaye(d) { montre(`<div class="charge" aria-label="Chargement"></div><p class="petit">On vérifie votre paiement.</p>`);
+    for (let n = 0; n < 8; n++) { try { const r = await argent({ action: "garantie_etat", j: J }); d.gar = r; if (r.etat === "preleve") return merci(d); } catch (e) {} await new Promise(r => setTimeout(r, 1500)); }
+    montre(`${rond("?")}<h1>On vérifie encore</h1><p class="sous">Si vous avez payé, ne payez pas une deuxième fois. Revenez sur cette page dans quelques minutes, ou appelez le salon.</p>${telBtn(d)}`); }
+
   /* ===== l'écran de départ ===== */
   function dessine(d, sens = "") {
     haut.textContent = d.salon || "";
     if (d.salon) document.title = `Mon rendez-vous · ${d.salon}`;
+    if (d.gar && d.gar.etat === "refuse" && d.statut !== "prevu") return aRegler(d, sens);
     const q = paris(d.debut), lim = paris(d.limite), site = lienSite(d);
-    if (d.statut === "annule") return montre(`${rond("ok")}<h1>Ce rendez&#8209;vous est déjà annulé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. ${d.acompte_etat === "echec" ? "" : "Vous n’avez rien d’autre à faire. "}${argentDit(d)}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, sens);
-    if (d.statut !== "prevu" || new Date(d.debut) < new Date()) return montre(`${rond("ok")}<h1>Ce rendez&#8209;vous est passé</h1><p class="sous">Il ne peut plus être déplacé ni annulé.</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, sens);
+    if (d.statut === "annule") return montre(`${rond("ok")}<h1>Ce rendez&#8209;vous est déjà annulé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. ${d.acompte_etat === "echec" ? "" : "Vous n’avez rien d’autre à faire. "}${argentDit(d)}${garDit(d)}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, sens);
+    if (d.statut !== "prevu" || new Date(d.debut) < new Date()) return montre(`${rond("ok")}<h1>Ce rendez&#8209;vous est passé</h1><p class="sous">Il ne peut plus être déplacé ni annulé. ${garDit(d)}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, sens);
     /* 21/12 (D381, version B · Ticket) : le rendez-vous en grand, puis pourquoi, puis le bouton avec le numéro dedans */
     if (!d.possible) { const j = q.jour.charAt(0).toUpperCase() + q.jour.slice(1), ou = [d.salon, VILLE].filter(Boolean).join(" · ");
       return montre(`<p class="kick">Votre rendez-vous</p><div class="ticket"><div class="j">${esc(j)}</div><div class="h"><b>${esc(q.heure)}</b>${d.presta ? " · " + esc(d.presta) : ""}</div>${ou ? `<hr><div class="o">${esc(ou)}</div>` : ""}</div>
-        <div class="avis">${IC.horloge}<div><b>Trop tard pour changer en ligne</b>Votre rendez-vous est dans moins de ${delaiTxt(d)}. Pour le déplacer ou l’annuler, appelez le salon.${d.acompte_etat ? " Votre acompte n’est plus rendu automatiquement." : ""}</div></div>${telBtn(d)}`, sens); }
+        <div class="avis">${IC.horloge}<div><b>Trop tard pour changer en ligne</b>Votre rendez-vous est dans moins de ${delaiTxt(d)}. Pour le déplacer ou l’annuler, appelez le salon.${d.acompte_etat ? " Votre acompte n’est plus rendu automatiquement." : ""}${d.gar && d.gar.etat === "carte" ? ` Si vous annulez maintenant, le salon peut prélever ${eur(d.gar.montant)} sur votre carte, comme accepté en réservant.` : ""}</div></div>${telBtn(d)}`, sens); }
     const dep = !!d.deplacable;
     montre(`<h1>Votre rendez&#8209;vous</h1><p class="sous">${d.prenom ? esc(d.prenom) + ", vous" : "Vous"} pouvez ${dep ? "le déplacer ou l’annuler" : "l’annuler"} vous-même.</p>${recap(d)}
       ${dep ? `<button class="btn" id="dep">Changer de jour ou d’heure</button><button class="btn clair" id="ann">Annuler mon rendez&#8209;vous</button>`
@@ -174,12 +204,12 @@ main{--pp:var(--acc);--pp-fond:var(--fond)}
     const q = paris(d.debut), lim = paris(d.limite), site = lienSite(d);
     montre(`<h1>Annuler votre rendez&#8209;vous ?</h1><p class="sous">${d.prenom ? esc(d.prenom) + ", votre" : "Votre"} place sera libérée pour une autre cliente, et le salon sera prévenu.</p>${recap(d)}
       <button class="btn" id="oui">Oui, annuler mon rendez&#8209;vous</button><button class="btn clair" id="non">Non, je le garde</button>
-      ${d.acompte_etat ? `<p class="petit">Votre acompte de ${somme(d)} vous sera rendu sur votre carte.</p>` : ""}<p class="petit">Annulation gratuite jusqu’au ${esc(lim.jour)} à ${esc(lim.heure)}.</p><p class="petit err" id="err" aria-live="polite"></p>`, "entre", () => dessine(d, "recule"));
+      ${d.acompte_etat ? `<p class="petit">Votre acompte de ${somme(d)} vous sera rendu sur votre carte.</p>` : ""}${d.gar ? `<p class="petit">Rien ne sera prélevé sur votre carte.</p>` : ""}<p class="petit">Annulation gratuite jusqu’au ${esc(lim.jour)} à ${esc(lim.heure)}.</p><p class="petit err" id="err" aria-live="polite"></p>`, "entre", () => dessine(d, "recule"));
     /* 18/11 (Marie) : « Non, je le garde » toujours là, même sans site en ligne */
     document.getElementById("non").onclick = () => montre(`${rond("ok")}<h1>C’est noté, votre rendez&#8209;vous est gardé</h1><p class="sous">${esc(q.jour)} à ${esc(q.heure)}. À bientôt${d.salon ? " chez " + esc(d.salon) : ""} !</p>${site ? `<a class="btn clair" href="${site}">Voir le site du salon</a>` : ""}`, "entre");
     document.getElementById("oui").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Un instant…";
       try { if (!ESSAI) await rpc("annuler_rdv", { j: J }); else await new Promise(r => setTimeout(r, 600));
-        montre(`${rond("ok")}<h1>C’est annulé</h1><p class="sous">Votre rendez-vous du ${esc(q.jour)} à ${esc(q.heure)} est annulé. Le salon est prévenu, vous n’avez rien d’autre à faire.${d.acompte_etat ? ` Votre acompte de ${somme(d)} vous est rendu sur votre carte (quelques jours selon votre banque).` : ""}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, "entre"); }
+        montre(`${rond("ok")}<h1>C’est annulé</h1><p class="sous">Votre rendez-vous du ${esc(q.jour)} à ${esc(q.heure)} est annulé. Le salon est prévenu, vous n’avez rien d’autre à faire.${d.acompte_etat ? ` Votre acompte de ${somme(d)} vous est rendu sur votre carte (quelques jours selon votre banque).` : ""}${d.gar ? " Rien n’est prélevé sur votre carte." : ""}</p>${site ? `<a class="btn" href="${site}">Reprendre un rendez-vous</a>` : ""}`, "entre"); }
       catch (x) { const m = String(x.message || "");
         if (/trop_tard/.test(m)) { d.possible = false; return dessine(d); }
         if (/introuvable/.test(m)) return introuvable();
@@ -336,9 +366,10 @@ main{--pp:var(--acc);--pp-fond:var(--fond)}
     if (e === "introuvable") return introuvable();
     const s = (q.get("s") || "").trim().toLowerCase(), dl = /^(24|48|72)$/.test(q.get("delai") || "") ? +q.get("delai") : 48, ac = q.get("acompte") === "1";
     const invente = q.get("couleur") ? { couleur: q.get("couleur"), police: q.get("police") || "", ville: q.get("ville") || "", nom: q.get("nom") || "" } : null;
+    const gx = q.get("garantie");
     return lireStyle(s).then(b => { b = b || invente; styleSalon(b);
-      dessine({ prenom: "Léa", presta: "Remplissage gel", debut: deb.toISOString(), fin: new Date(deb.getTime() + 75 * 60e3).toISOString(), duree: 75,
-        statut: e === "deja" ? "annule" : e === "passe" ? "fini" : "prevu", salon: (b && b.nom) || "Nails by Drimf", tel: q.get("tel") === "0" ? "" : (b && b.telephone) || "06 00 00 00 00", slug: s, delai: dl + " h avant",
+      dessine({ gar: gx ? { montant: 30, etat: gx } : null, prenom: "Léa", presta: "Remplissage gel", debut: deb.toISOString(), fin: new Date(deb.getTime() + 75 * 60e3).toISOString(), duree: 75,
+        statut: e === "deja" ? "annule" : e === "passe" ? (gx ? "absente" : "fini") : "prevu", salon: (b && b.nom) || "Nails by Drimf", tel: q.get("tel") === "0" ? "" : (b && b.telephone) || "06 00 00 00 00", slug: s, delai: dl + " h avant",
         acompte: ac ? 20 : null, acompte_etat: ac ? (e === "deja" ? "rembourse" : "paye") : null,
         limite: new Date(deb.getTime() - dl * 3600e3).toISOString(), possible: e !== "tard", deplacable: e !== "tard" && e !== "fixe" }); }); }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(J)) return introuvable();
@@ -347,7 +378,12 @@ main{--pp:var(--acc);--pp-fond:var(--fond)}
       if (d.duree === undefined) d.deplacable = false;
       if (d.duree && !d.fin) d.fin = new Date(Date.parse(d.debut) + d.duree * 60e3).toISOString();
       /* D381 : le style de SON salon avant de dessiner (pas de passage du crème à sa couleur sous ses yeux) */
-      styleSalon(await lireStyle(d.slug));
+      /* D402 : sa carte en garantie, s'il y en a une (serveur d'avant sql/86, ou panne : la page reste comme avant) */
+      const [st, gar] = await Promise.all([lireStyle(d.slug), Promise.race([rpc("garantie_lire", { j: J }).catch(() => null), new Promise(r => setTimeout(() => r(null), 4000))])]);
+      styleSalon(st); d.gar = gar && gar.etat ? { montant: +gar.montant, etat: gar.etat } : null;
+      const paye = q.get("paiement"); if (paye) { q.delete("paiement"); try { history.replaceState(null, "", location.pathname + "?" + q); } catch (e) {} }
+      if (paye === "fini" && d.gar && d.gar.etat === "refuse") { haut.textContent = d.salon || ""; return retourPaye(d); }
+      if (paye === "fini" && d.gar && d.gar.etat === "preleve") { haut.textContent = d.salon || ""; return merci(d); }
       dessine(d); })
     .catch(() => montre(`${rond("!")}<h1>Impossible de charger</h1><p class="sous">Vérifiez votre connexion internet, puis rechargez la page.</p><button class="btn" onclick="location.reload()">Recharger</button>`));
 })();
