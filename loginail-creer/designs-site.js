@@ -30,19 +30,19 @@
 
   /* les mots, dans les 5 langues du site */
   const M = {
-    fr: { pro: "Prothésiste ongulaire", opt: "En réservant, on vous proposera aussi :", des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
+    fr: { pro: "Prothésiste ongulaire", opt: "En plus de votre pose", ong: "ongle", autres: n => `Voir les ${n} autres`, des: "dès", veux: "♡ Je veux ces ongles", sur: "Avant de venir", tit: "Infos <em>pratiques</em>", tit0: "Infos pratiques", hor: "Horaires", sav: "Bon à savoir", av: "Avant votre rendez-vous",
       fAuj: "Fermé aujourd’hui", ouv: "Ouvert", jusq: "Jusqu’à", ouvre: "Ouvre à", auj: "Aujourd’hui", fPour: "Fermé pour aujourd’hui", reouv: "Réouverture", dem: "demain", a: "à", bas: 1,
       cache: "Le salon est dans ce quartier. L’adresse exacte vous est donnée dès votre réservation.", fermer: "Fermer", photo: "Photo", soin: "soin", soins: "soins" },
-    en: { pro: "Nail technician", opt: "When booking, you can also add:", des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
+    en: { pro: "Nail technician", opt: "Add to your set", ong: "nail", autres: n => `See the other ${n}`, des: "from", veux: "♡ Book this look", sur: "", tit: "Practical <em>info</em>", tit0: "Practical info", hor: "Opening hours", sav: "Good to know", av: "Before your appointment",
       fAuj: "Closed today", ouv: "Open", jusq: "Until", ouvre: "Opens at", auj: "Today", fPour: "Closed for today", reouv: "Reopens", dem: "tomorrow", a: "at", bas: 0,
       cache: "The salon is in this area. You get the exact address as soon as you book.", fermer: "Close", photo: "Photo", soin: "treatment", soins: "treatments" },
-    it: { pro: "Onicotecnica", opt: "Prenotando, potrai aggiungere anche:", des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
+    it: { pro: "Onicotecnica", opt: "Da aggiungere alla tua manicure", ong: "unghia", autres: n => `Vedi le altre ${n}`, des: "da", veux: "♡ Voglio queste unghie", sur: "", tit: "Info <em>pratiche</em>", tit0: "Info pratiche", hor: "Orari", sav: "Buono a sapersi", av: "Prima dell’appuntamento",
       fAuj: "Chiuso oggi", ouv: "Aperto", jusq: "Fino alle", ouvre: "Apre alle", auj: "Oggi", fPour: "Chiuso per oggi", reouv: "Riapre", dem: "domani", a: "alle", bas: 1,
       cache: "Il salone è in questa zona. L’indirizzo esatto ti viene dato appena prenoti.", fermer: "Chiudi", photo: "Foto", soin: "trattamento", soins: "trattamenti" },
-    es: { pro: "Técnica de uñas", opt: "Al reservar, también podrás añadir:", des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
+    es: { pro: "Técnica de uñas", opt: "Para añadir a tu manicura", ong: "uña", autres: n => `Ver las otras ${n}`, des: "desde", veux: "♡ Quiero estas uñas", sur: "", tit: "Información <em>práctica</em>", tit0: "Información práctica", hor: "Horario", sav: "Bueno saber", av: "Antes de tu cita",
       fAuj: "Cerrado hoy", ouv: "Abierto", jusq: "Hasta las", ouvre: "Abre a las", auj: "Hoy", fPour: "Cerrado por hoy", reouv: "Reabre", dem: "mañana", a: "a las", bas: 1,
       cache: "El salón está en esta zona. Te damos la dirección exacta al reservar.", fermer: "Cerrar", photo: "Foto", soin: "servicio", soins: "servicios" },
-    de: { pro: "Nageldesignerin", opt: "Bei der Buchung kannst du auch hinzufügen:", des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
+    de: { pro: "Nageldesignerin", opt: "Zusätzlich zu deiner Maniküre", ong: "Nagel", autres: n => `${n} weitere anzeigen`, des: "ab", veux: "♡ Diese Nägel will ich", sur: "", tit: "Praktische <em>Infos</em>", tit0: "Praktische Infos", hor: "Öffnungszeiten", sav: "Gut zu wissen", av: "Vor deinem Termin",
       fAuj: "Heute geschlossen", ouv: "Geöffnet", jusq: "Bis", ouvre: "Öffnet um", auj: "Heute", fPour: "Für heute geschlossen", reouv: "Wieder geöffnet", dem: "morgen", a: "um", bas: 0,
       cache: "Das Studio liegt in dieser Gegend. Die genaue Adresse bekommst du bei der Buchung.", fermer: "Schließen", photo: "Foto", soin: "Behandlung", soins: "Behandlungen" }
   };
@@ -285,8 +285,25 @@ html.iph .ecran .grand>.x{top:52px!important}
   /* 17/12 (Marie : « Mes prestations, on va prendre le menu en couleur ») : un bloc à la couleur du salon par famille,
      un bouton blanc par soin (nom, durée, prix dans une pastille) ; toucher = la vraie réservation.
      Les options (French, Nail art…) ne sont pas une famille à part (« je veux pas qu'il y ait un option et ongle comme ça ») :
-     une phrase dessous les cite, et la réservation les propose toute seule (« Une option avec ça ? »). */
+     une petite liste dessous les cite (23/12, avant : une phrase), et la réservation les propose toute seule (« Une option avec ça ? »). */
   const estOpt = it => { try { return !!(window.LOGI_PRESTA && LOGI_PRESTA.estPlus && typeof BR !== "undefined" && BR && BR.prestations && BR.prestations[it.i] && LOGI_PRESTA.estPlus(BR.prestations[it.i])); } catch (e) { return false; } };
+  /* 23/12 (Marie : « c'est mal écrit, j'aime pas comment ça rend », puis « Idée 1, la liste ») : un titre et une ligne par option (nom, prix) ;
+     plus de 5 = les 4 premières, puis « Voir les X autres ». Toucher une option ouvre la réservation avec elle. */
+  const blocOpt = (opt, t, m) => { if (!opt.length) return "";
+    const L = window.LOGI_PRESTA, l = Object.keys(M).find(k => M[k] === m) || "fr";
+    const px = it => { const p = BR.prestations[it.i], ty = L.type(p); return ty === "devis" ? L.mots(l)[1] : (ty === "des" ? m.des + "\u00a0" : "+") + L.prix({ prix: p.prix }, l) + (L.parOngle(p) ? " / " + m.ong : ""); };
+    const lig = (it, k) => { let at = ""; try { at = ligneTouchee(it); } catch (e) { at = ""; }
+      return `<button type="button" class="dz-op-l${k > 3 && opt.length > 5 ? " autre" : ""}" data-res${at}><span>${esc(t[it.k])}</span><em>${esc(px(it))}</em></button>`; };
+    return `<div class="dz-mc-n dz-op"><h6>${esc(m.opt)}</h6>${opt.map(lig).join("")}${opt.length > 5 ? `<button type="button" class="dz-op-v">${esc(m.autres(opt.length - 4))}</button>` : ""}</div>`; };
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-op-v"); if (!b) return; e.preventDefault(); e.stopPropagation(); b.parentElement.classList.add("tout"); }, true);
+  { const s = document.createElement("style"); s.textContent = `
+.ecran .dz-mc .dz-op,.ecran .dz-fa .dz-op{margin:16px 6px 0;opacity:1!important;text-align:left}
+.ecran .dz-op h6{margin:0 0 4px;font:500 17px/1.3 Jost,system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:left;color:inherit}
+.ecran .dz-op-l{display:flex;align-items:baseline;justify-content:space-between;gap:14px;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:11px 0;border:0;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:0;background:none;color:inherit;font:400 16px/1.35 Jost,system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .1s}
+.ecran .dz-op h6+.dz-op-l{border-top:0}
+.ecran .dz-op-l:active{opacity:.55}.ecran .dz-op-l span{min-width:0;overflow-wrap:anywhere}.ecran .dz-op-l em{flex:none;font:500 16px/1.35 Jost,system-ui,sans-serif}
+.ecran .dz-op:not(.tout) .dz-op-l.autre,.ecran .dz-op.tout .dz-op-v{display:none}
+.ecran .dz-op-v{display:block;min-height:44px;margin:0;padding:8px 0;border:0;background:none;color:inherit;font:400 15px Jost,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}`; document.head.appendChild(s); }
   const couleur = (P, t, m) => {
     let fam = P.map(f => ({ cat: f.cat, items: f.items.filter(it => !estOpt(it)) })).filter(f => f.items.length);
     let opt = [].concat(...P.map(f => f.items.filter(estOpt)));
@@ -297,7 +314,7 @@ html.iph .ecran .grand>.x{top:52px!important}
         + (it.p ? `<em>${esc(it.p)}</em>` : `<small class="dz-vide">${esc(t.tarif || "")}</small>`) + `</button>`; };
     return `<div class="dz-p dz-mc">${fam.map((f, i) => `<div class="dz-mc-f" style="background:var(--dz-c${teinte[i % 3]},color-mix(in srgb,var(--dz-a) ${teinte[i % 3]}%,#fff))">`
       + (fam.length > 1 ? `<h5>${esc(t[f.cat] || "")}</h5>` : "") + f.items.map(lig).join("") + `</div>`).join("")}`
-      + (opt.length ? `<p class="dz-mc-n">${esc(m.opt)} ${opt.map(it => `${esc(t[it.k])}${it.p ? ` (+${esc(String(it.p).replace(/\s*€.*/, ""))} €)` : ""}`).join(", ")}.</p>` : "") + `</div>`;
+      + blocOpt(opt, t, m) + `</div>`;
   };
 
   /* 20/12 (D351, Marie : « Les familles qui s'ouvrent ») : une bande pastel par famille, toutes fermées ; dedans, nom + prix (sans durée).
@@ -313,7 +330,7 @@ html.iph .ecran .grand>.x{top:52px!important}
     return `<div class="dz-p dz-fa">${fam.map((f, i) => `<div class="dz-fa-f${un ? " ouvert" : ""}" style="--dz-fc:var(--dz-f${i % 4},var(--dz-c16,#F6E3E8))">`
       + `<button type="button" class="dz-fa-t" aria-expanded="${un}"><span>${esc(t[f.cat] || t.presta || "")}</span><small>${f.items.length} ${esc(f.items.length > 1 ? m.soins : m.soin)}</small><b>${PLUS}</b></button>`
       + `<div class="dz-fa-c"${un ? "" : " inert"}><div>${f.items.map(lig).join("")}</div></div></div>`).join("")}`
-      + (opt.length ? `<p class="dz-mc-n">${esc(m.opt)} ${opt.map(it => `${esc(t[it.k])}${it.p ? ` (+${esc(String(it.p).replace(/\s*€.*/, ""))} €)` : ""}`).join(", ")}.</p>` : "") + `</div>`;
+      + blocOpt(opt, t, m) + `</div>`;
   };
   /* toucher une bande : elle s'ouvre, les autres se ferment ; retoucher = elle se ferme */
   addEventListener("click", e => { const b = e.target.closest && e.target.closest(".dz-fa-t"); if (!b) return;

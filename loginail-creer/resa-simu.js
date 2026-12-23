@@ -577,7 +577,7 @@
     if (etape === 1.5) { const I = parPop(BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i]))), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
         <div class="ac${ouvert ? " tout" : ""}">${I.length > 8 ? `<input class="ac-q" type="search" placeholder="Chercher : chrome, strass…" aria-label="Chercher une option" autocomplete="off" enterkeyhint="search">` : ""}${I.map((i, k) => { const p = BR.prestations[i];
-          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><span class="ac-nm">${esc(p.nom)}</span>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<small></small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("")}<p class="ac-rien" hidden>Aucune option trouvée</p></div>
+          return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><span class="ac-nm">${esc(p.nom)}</span>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<small></small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>${photosOpt(p, i)}`; }).join("")}<p class="ac-rien" hidden>Aucune option trouvée</p></div>
         ${I.length > 4 ? `<button class="att" data-acv><u>Voir les ${I.length - 4} autre${I.length > 5 ? "s" : ""}</u></button>` : ""}
         ${I.some(i => parOngle(BR.prestations[i])) ? `<p class="petit">« / ongle » : touchez, puis + ou − pour le nombre d’ongles.</p>` : ""}
         <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>Continuer</button></div>`;
@@ -754,7 +754,27 @@
     if (tot) tot.innerHTML = p ? `<span>${esc(duree(+p.duree || 60))} · ${esc(p.nom)}</span><b>${esc(K.prix(p))}</b>` : `<span>Touchez votre longueur</span>`;
     if (ok) ok.disabled = !p;
   }
+  /* 23/12 (Marie) : les photos d'une option (nail art niveau 1, niveau 2…). Option choisie : « Voici une idée de ce que ça donne » et ses photos en petit, dessous ;
+     toucher une photo l'agrandit (prestations-detail.js). La pro les ajoute dans la fiche de l'option (photosPresta) ; sans photo, la ligne ne change pas. */
+  const photosOpt = (p, i) => { const u = K && K.photos ? K.photos(p) : []; if (!u.length) return "";
+    return `<div class="ac-ph" data-acph="${i}"><div><p class="ac-idee">Voici une idée de ce que ça donne</p><div class="ac-phs">${u.map((x, k) => `<span class="prd-f ac-pv" role="button" tabindex="0" aria-label="Agrandir la photo ${k + 1} : ${esc(p.nom)}" data-prd-k="${k}" data-prd-nom="${esc(p.nom)}" data-prd-u="${esc(JSON.stringify(u))}"><img src="${esc(x)}" alt="" loading="lazy"></span>`).join("")}</div></div></div>`; };
+  { const s = document.createElement("style"); s.textContent = `
+  .rs .ac-ph{display:grid;grid-template-rows:0fr;visibility:hidden;background:color-mix(in srgb,var(--rs) 7%,#fff);transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
+  .rs .ac-ph.on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
+  .rs .ac-ph>div{overflow:hidden;min-height:0}
+  .rs .ac-idee{margin:0;padding:0 16px 8px;font:400 14px/1.35 Jost;color:#5d554e;text-align:left}
+  .rs .ac-phs{display:flex;gap:8px;padding:0 16px 14px}
+  .rs .ac-phs .ac-pv{width:76px;height:76px;margin:0}
+  html body .rs .ac-pv img{border-radius:14px!important;box-shadow:none!important}
+  .rs .ac-pv:after{content:"";position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231E1C1B' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 1.8h3.2V5M5 10.2H1.8V7M10 2 7 5M2 10l3-3'/%3E%3C/svg%3E") center/12px no-repeat}
+  .rs .ac:not(.tout) .ac-c.autre+.ac-ph,.rs .ac-c.ac-cache+.ac-ph{display:none}
+  @media (prefers-reduced-motion:reduce){.rs .ac-ph,.rs .ac-ph.on{transition:none}}`; document.head.appendChild(s); }
+  /* les photos ouvertes ne restent pas cachées sous le total : la liste monte juste ce qu'il faut */
+  function montrePhotos(i) { const z = rf.querySelector(`[data-acph="${i}"]`); if (!z) return;
+    setTimeout(() => { const bas = rf.querySelector(".ac-bas"); if (!bas || !z.isConnected || !z.classList.contains("on")) return; const d = z.getBoundingClientRect().bottom - bas.getBoundingClientRect().top;
+      if (d > 0) rf.scrollBy({ top: d + 6, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }, 330); }
   function majPlus() {
+    rf.querySelectorAll("[data-acph]").forEach(z => z.classList.toggle("on", +z.dataset.acph in R.plus));
     rf.querySelectorAll(".ac-c[data-ac]").forEach(b => { const i = +b.dataset.ac, p = BR.prestations[i], on = i in R.plus, n = R.plus[i] || 1;
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
       const em = b.querySelector(".ac-n em"); if (em) em.textContent = n;
@@ -941,7 +961,7 @@
     if (t.dataset.ac != null) { const i = +t.dataset.ac, m = ev.target.closest("[data-acm]");
       if (m && i in R.plus) { R.plus[i] = Math.min(10, Math.max(0, R.plus[i] + +m.dataset.acm)); if (!R.plus[i]) { delete R.plus[i]; R.ordre.splice(R.ordre.indexOf(i), 1); } }
       else if (i in R.plus) { delete R.plus[i]; R.ordre.splice(R.ordre.indexOf(i), 1); }
-      else if (R.ordre.length < 10) { R.plus[i] = 1; R.ordre.push(i); }
+      else if (R.ordre.length < 10) { R.plus[i] = 1; R.ordre.push(i); montrePhotos(i); }
       calcule(); return majPlus(); }
     if (t.hasAttribute("data-acv")) { rf.querySelector(".ac").classList.add("tout"); return; }
     if (t.hasAttribute("data-acok")) { jourChoisi = null; etape = 2; return dessine(); }

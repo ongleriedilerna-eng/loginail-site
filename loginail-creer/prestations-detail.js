@@ -186,6 +186,7 @@ html body .prd-f img+img{transform:rotate(7deg) translate(3px,-1px);z-index:-1}
     }
     vue.innerHTML = `<div class="prd-g">${l.map(u => `<img src="${esc(u)}" alt="">`).join("")}</div><p>${esc(f.dataset.prdNom)}${l.length > 1 ? " · glissez pour voir les autres" : ""}</p><button type="button" aria-label="Fermer">×</button>`;
     vue.classList.add("on");
+    const g = vue.querySelector(".prd-g"); g.scrollLeft = (+f.dataset.prdK || 0) * g.clientWidth;   /* 23/12 : une photo d'option s'ouvre sur ELLE, pas sur la première */
   }
   addEventListener("click", e => {
     const t = e.target; if (!t.closest) return;
