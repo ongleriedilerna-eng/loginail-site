@@ -209,7 +209,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     return -1; };
   /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
   C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;
-    C._pris = { el, l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, f: el.style.filter, z: el.style.zIndex };
+    C._pris = { el, debut: { l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, s: el._s || el.offsetWidth || 74, r: el._r || 0 }, l: parseFloat(el.style.left) || 0, t: parseFloat(el.style.top) || 0, f: el.style.filter, z: el.style.zIndex };
     el.style.transition = "transform .22s cubic-bezier(.3,1.5,.5,1),filter .22s"; el.style.transform = "scale(1.22)";
     el.style.filter = "drop-shadow(0 16px 14px rgba(0,0,0,.32))"; el.style.zIndex = 9001; C.rebase(); return true; };
   /* 18/12 (Marie : « l'agrandir, le rétrécir, le tourner, avec mes mains ») : deux doigts = pincer (taille) et tourner (penche), le charm grandit autour de son centre */
@@ -223,6 +223,17 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     p.el.style.top = Math.max(-s / 2, Math.min(b.scrollHeight - s / 2, p.t + dy)) + "px"; };
   C.lache = () => { const p = C._pris; C._pris = null; if (!p) return; p.el.style.transform = ""; p.el.style.filter = p.f; p.el.style.zIndex = p.z || 9000;
     setTimeout(() => { if (!C._pris || C._pris.el !== p.el) p.el.style.transition = ""; }, 260); };
+  /* 23/12 (Marie : « une poubelle en bas au milieu, elle glisse dedans pour les retirer ») : au-dessus de la corbeille, le charm tenu rétrécit ;
+     lâché dedans, il y tombe (une image qui s'en va : son site n'a déjà plus le charm) ; jette() rend son nom et de quoi le remettre où il était */
+  C.surJeter = on => { const p = C._pris; if (!p) return; p.el.style.transform = on ? "scale(.55)" : "scale(1.22)"; };
+  C.jette = (x, y, sec) => { const p = C._pris; if (!p) return null; C._pris = null; const el = p.el, b = boite(), o = p.debut, n = el.dataset.n;
+    if (!sec && el.parentNode) { const f = el.cloneNode(), r = el.getBoundingClientRect(); f.className = ""; f.removeAttribute("data-n"); f.style.transition = "none"; el.parentNode.appendChild(f);
+      const a = f.animate([{ translate: "0 0", transform: "scale(.55)", opacity: 1 }, { translate: `${x - r.left - r.width / 2}px ${y - r.top - r.height / 2}px`, transform: "scale(.08)", opacity: 0 }], { duration: 220, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" });
+      a.onfinish = a.oncancel = () => f.remove(); }
+    el.remove();
+    return { n, remet: () => { const bb = boite(); if (!bb || P.poses().includes(n) || P.poses().length >= P.MAX) return false;
+      el._s = o.s; el._r = o.r; Object.assign(el.style, { transition: "", transform: "", filter: p.f, zIndex: p.z || 9000, left: o.l + "px", top: o.t + "px", width: o.s + "px", height: o.s + "px", rotate: o.r + "deg" });
+      (b && b.isConnected ? b : bb).appendChild(el); return true; } }; };
   C.charm = n => { const ok = P.charm(n); const im = P.D.querySelector(`.lgn-sticker[data-n="${n}"]`); if (im) im.style.animation = "none"; return ok; };
   C.MAX = P.MAX;
   C.entete = () => P.etat.entete;

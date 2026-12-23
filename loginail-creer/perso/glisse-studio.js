@@ -221,7 +221,7 @@
     if (selCh) { prendCharm(); return; }   /* 19/12 : « Tes charms bougent » : il se prend tout de suite */
     g.tLong = setTimeout(() => { g && (g.tLong = 0); prendCharm(); }, edition === "charms" ? 120 : 320); }
   function prendCharm() { if (!g || g.ch == null || g.mode === "charm" || (g.mode && g.mode !== "edit")) return false; if (g.tLong) { clearTimeout(g.tLong); g.tLong = 0; }
-    const C = API(cur); if (!C || !C.prend(g.ch.i)) return false; g.mode0 = g.mode; g.mode = "charm"; g.bx = g.lx; g.by = g.ly; try { scene.setPointerCapture(g.id); } catch (_) {} return true; }
+    const C = API(cur); if (!C || !C.prend(g.ch.i)) return false; tientCorb(true); g.mode0 = g.mode; g.mode = "charm"; g.bx = g.lx; g.by = g.ly; try { scene.setPointerCapture(g.id); } catch (_) {} return true; }
   const moinsAnimCharm = () => false;   /* le déplacement marche aussi avec « Moins d'animations » (rien n'y est animé à part le soulèvement) */
   const finLong = gg => { if (gg && gg.tLong) { clearTimeout(gg.tLong); gg.tLong = 0; } };
   const pinceDepart = () => { const C = API(cur); if (C && C.rebase) C.rebase(); const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI;
@@ -234,6 +234,23 @@
      2 doigts = agrandir, rétrécir, tourner ; et une petite démonstration joue sur le charm touché (un doigt le déplace, puis deux doigts l'agrandissent).
      Toucher ailleurs ou « OK » = c'est fini. La liste des charms reste dans le rond Charms. */
   let selCh = false, demo = null;
+  /* 23/12 (Marie : « une poubelle quand on appuie sur un charm, en bas au milieu du tel, elle glisse dans la poubelle pour les retirer ») :
+     un charm touché ou tenu = la corbeille arrive en bas au milieu (au-dessus de la fenêtre si elle est ouverte) ; le doigt dessus, elle s'ouvre
+     et grossit, le charm rétrécit ; lâché = enlevé, avec « Annuler » 4 s. Un geste interrompu par l'iPhone n'enlève jamais rien. */
+  const corb = $("corbeille"); let tCorb = 0, corbOn = false;
+  const montreCorb = () => { clearTimeout(tCorb); corb.style.bottom = edition ? feuille.offsetHeight + 12 + "px" : ""; corb.classList.add("on"); };
+  const tientCorb = on => { clearTimeout(tCorb); surCorb(false); ecran.classList.toggle("tientCh", on);
+    if (on) { const a = $("annule"); if (a) a.classList.remove("on"); tCorb = setTimeout(montreCorb, edition && !selCh ? 120 : 0); } else if (!selCh) corb.classList.remove("on"); };
+  const surCorb = on => { if (on === corbOn) return; corbOn = on; corb.classList.toggle("sur", on); const C = API(cur); if (C && C.surJeter) C.surJeter(on); };
+  const centreCorb = () => { const r = corb.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const dansCorb = (x, y) => { if (!corb.classList.contains("on")) return false; const [cx, cy] = centreCorb(); return Math.hypot(x - cx, y - cy) < (corbOn ? 62 : 50); };   /* un peu plus large une fois dedans : elle ne clignote pas au bord */
+  function jeteCharm() { const C = API(cur), i0 = idx, [x, y] = versCalque(...centreCorb()); const j = C && C.jette ? C.jette(x, y, moinsAnim) : null; if (!j) return false;
+    noteMes([j.n]); change = true; retouche(); majCharms(C);
+    annulable("Charm enlevé", () => { if (idx !== i0 || API(cur) !== C || !j.remet()) return; change = true; retouche(); majCharms(C); if (selCh || edition === "charms") C.vise("charms"); });
+    if (selCh && !C.poses().length) sortirCh();   /* plus un seul charm : il n'y a plus rien à bouger */
+    return true; }
+  const majCharms = C => { if (edition !== "charms") return; marquer(C.poses()); aideCharms(C); };
+  corb.addEventListener("click", () => bulle("Glisse un charm ici pour l'enlever"));
   const DOIGT = (x, y) => { const p = document.createElement("i"); p.className = "doigtDemo"; p.style.transform = `translate3d(${x - 22}px,${y - 22}px,0)`; $("demoCh").appendChild(p); return p; };
   function arreteDemo() { if (!demo) return; demo.fini = true; demo.anims.forEach(a => { try { a.cancel(); } catch (e) {} }); $("demoCh").innerHTML = ""; demo = null; }
   function centreCharm(el) { const cr = cur.getBoundingClientRect(), s = cr.width / (cur.offsetWidth || 1), r = el.getBoundingClientRect();
@@ -264,9 +281,9 @@
     await Promise.all([joue(b1, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }), joue(b2, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 })]);
     if (demo === D) arreteDemo(); }
   function entrerCh(el) { selCh = true; const C = API(cur); if (C) try { C.vise("charms"); } catch (e) {}
-    $("aideCh").classList.add("on"); rond.classList.add("cache"); montreCharm(el); }
+    $("aideCh").classList.add("on"); montreCorb(); rond.classList.add("cache"); montreCharm(el); }
   function sortirCh() { if (!selCh) return; selCh = false; arreteDemo(); const C = API(cur); if (C) try { C.vise(null); } catch (e) {}
-    $("aideCh").classList.remove("on"); rond.classList.remove("cache"); }
+    $("aideCh").classList.remove("on"); corb.classList.remove("on"); rond.classList.remove("cache"); }
   $("aideOk").addEventListener("click", () => sortirCh());
   scene.addEventListener("pointerdown", e => {
     /* le 2e doigt : pincer et tourner le charm tenu */
@@ -296,6 +313,7 @@
       if (g.p2 && g.pz && C.pince) { const p = g.p2, a = Math.atan2(p.y - g.ly, p.x - g.lx) * 180 / Math.PI; let da = a - g.pz.a; if (da > 180) da -= 360; else if (da < -180) da += 360; g.pz.tot += da; g.pz.a = a;
         C.pince(Math.hypot(p.x - g.lx, p.y - g.ly) / g.pz.d, g.pz.tot, ((p.x + g.lx) / 2 - g.pz.mx) * g.ch.k, ((p.y + g.ly) / 2 - g.pz.my) * g.ch.k); }
       else C.bouge((g.lx - g.bx) * g.ch.k, (g.ly - g.by) * g.ch.k);
+      surCorb(!g.p2 && !!g.aBouge && dansCorb(g.lx, g.ly));
       return; }
     if (!g || e.pointerId !== g.id) return;
     g.lx = e.clientX; g.ly = e.clientY;
@@ -324,7 +342,7 @@
     if (g && g.p2 && e.pointerId === g.id) { g.id = g.p2.id; g.lx = g.p2.x; g.ly = g.p2.y; unDoigt(); return; }
     if (!g || e.pointerId !== g.id) return;
     const gg = g; g = null; finLong(gg);
-    if (gg.mode === "charm") { const C = API(cur); if (C) C.lache(); if (gg.aBouge) { change = true; retouche(); } if (edition) setTimeout(() => viser(true), 280);
+    if (gg.mode === "charm") { const C = API(cur), jeter = corbOn && !annule && jeteCharm(); tientCorb(false); if (C && !jeter) C.lache(); if (gg.aBouge) { change = true; retouche(); } if (edition) setTimeout(() => viser(true), 280);
       if (selCh) setTimeout(() => { if (selCh) { const X = API(cur); if (X) try { X.vise("charms"); } catch (e) {} } }, 280); return; }
     const dist = Math.hypot(e.clientX - gg.x0, e.clientY - gg.y0);
     if (gg.mode === "edit") {
@@ -549,12 +567,18 @@
   const estFavori = n => favoris().includes(n);
   const basculeFavori = n => { const l = favoris(), i = l.indexOf(n); if (i < 0) l.unshift(n); else l.splice(i, 1); try { localStorage.setItem(CLE_FAV, JSON.stringify(l.slice(0, 300))); } catch (e) {} return i < 0; };
   const COEUR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.2S2.6 12.6 2.6 7.4A3.9 3.9 0 0 1 10 5.2a3.9 3.9 0 0 1 7.4 2.2c0 5.2-7.4 9.8-7.4 9.8Z" fill="currentColor"/></svg>';
-  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Sur ton site", C.poses().slice(-1)[0] || (C.charmsTout().find(n => n !== "etoileopale") || "")], ["fav", "Favoris", "♥"]];
+  /* 23/12 (Marie : « rajoute une catégorie où c'est mes charms ») : « Mes charms » (avant : « Sur ton site ») = ceux posés sur son site d'abord (cochés),
+     puis ceux qu'elle a déjà mis ou enlevés, le plus récent d'abord : un toucher les remet. Gardés sur ce téléphone, comme les favoris. */
+  const CLE_MES = "loginail-mes-charms";
+  const lisMes = () => { try { const l = JSON.parse(localStorage.getItem(CLE_MES) || "[]"); return Array.isArray(l) ? l.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
+  const noteMes = noms => { try { localStorage.setItem(CLE_MES, JSON.stringify([...new Set([...noms, ...lisMes()])].slice(0, 200))); } catch (e) {} };
+  const mesCharms = C => { const t = new Set(C.charmsTout()); return [...new Set([...C.poses().slice().reverse(), ...lisMes()])].filter(n => t.has(n)); };
+  function themesCharms(C) { const l = [["tous", "Tous", "etoileopale"], ["poses", "Mes charms", mesCharms(C)[0] || (C.charmsTout().find(n => n !== "etoileopale") || "")], ["fav", "Favoris", "♥"]];
     const pop = C.pop ? C.pop() : []; if (pop.length) l.push(["pop", "Pour toi", pop[0]]);
     (C.familles ? C.familles() : []).forEach(([f, ic]) => { if (!String(ic).startsWith("*")) l.push(["f:" + f, f, ic]); });
     return l; }
   function listeCharms(C) { if (ongletCh === "coul") { const gr = (COULS_CH[coulCh] || [])[2]; return parCouleur(C.charmsTout().filter(n => Math.floor(coulDe(n) / 1000) === gr)); }
-    if (catCh === "poses") return C.poses().slice().reverse(); if (catCh === "pop") return C.pop();
+    if (catCh === "poses") return mesCharms(C); if (catCh === "pop") return C.pop();
     if (catCh === "fav") { const t = new Set(C.charmsTout()); return favoris().filter(n => t.has(n)); }
     if (catCh.startsWith("f:")) return parCouleur(C.charmsDe(catCh.slice(2))); return tousTries(C); }   /* dans un thème : rangés par couleur (rose, rouge… argent), du clair au foncé */
   /* 17/12 soir (Marie : « fais tout simplement comme tu as fait pour le fond ») : des pastilles, comme « Ton fond » ; les couleurs avec leur petit rond */
@@ -568,7 +592,7 @@
       p.innerHTML = charmsListe.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE).map(n => choix(po.includes(n), n, ["v-charm", `<img src="${imgCharm(n)}" alt="" draggable="false" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('/charms-mini/','/charms/')">`]).replace('class="choix', fv.has(n) ? 'class="choix fav' : 'class="choix')).join(""); } }
   function remplirCharms(C) { const r = $("rangee"); charmsListe = listeCharms(C);
     const nb = Math.max(1, Math.ceil(charmsListe.length / PAR_PAGE));
-    const vide = ongletCh === "theme" && catCh === "poses" ? "Aucun charm sur ton site pour l'instant" : ongletCh === "theme" && catCh === "fav" ? "Reste appuyée sur un charm pour le mettre ici" : "Aucun charm ici";
+    const vide = ongletCh === "theme" && catCh === "poses" ? "Les charms que tu poses se rangent ici" : ongletCh === "theme" && catCh === "fav" ? "Reste appuyée sur un charm pour le mettre ici" : "Aucun charm ici";
     r.innerHTML = charmsListe.length ? `<div class="pistes">${'<div class="page"></div>'.repeat(nb)}</div>` : `<div class="pistes"><div class="page vide">${vide}</div></div>`;
     pk = 0; px = 0; if (animP) { animP.stop(); animP = null; } poseP(0); points(); pagesCharms(); }
   /* hauteur de la fenêtre des charms : 5 rangées de 7, quelle que soit la largeur du téléphone */
@@ -697,7 +721,7 @@
       else if (part === "salon") { r.classList.add("texte"); const ph = C.photoSalon ? C.photoSalon() : "";
         h = ph ? `<div class="ph-salon" style="background-image:url('${esc(ph)}')"></div>` : `<div class="ph-salon vide">Pas encore de photo</div>`;
         fPlus = `<button class="btn-plein" id="photoSalon"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10.3" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5 8.2 2.8h3.6L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Modifier la photo</button>`; }
-      else if (part === "charms") { r.classList.add("pg", "ch7"); if (catCh === "poses" && !C.poses().length) catCh = "tous";
+      else if (part === "charms") { r.classList.add("pg", "ch7"); if (catCh === "poses" && !mesCharms(C).length) catCh = "tous";
         $("fSeg").innerHTML = ongletsCharms(C); $("fAide").textContent = "";
         fPlus = `<div class="ch-bas"><span id="chCompte"></span><button class="btn-lien" id="toutEffacer">Tout effacer</button></div>`; }
       else if (part === "fond") { r.classList.add("pg", "f8"); $("fSeg").innerHTML = barreFonds(C); $("fAide").textContent = ""; }   /* D328 : plus de « Ajouter des charms » ici (le rond Charms est toujours là) */
@@ -733,7 +757,7 @@
       const p = $("pastF"), x = pf.offsetLeft - (p.clientWidth - pf.offsetWidth) / 2; p.scrollTo({ left: Math.max(0, x), behavior: moinsAnim ? "auto" : "smooth" });
       const C = API(cur); if (C) remplirFonds(C, true, false); return; }
     const ok = e.target.closest(".seg button[data-k]"); if (ok) { if (ok.dataset.k === ongletCh) return; ongletCh = ok.dataset.k; const C = API(cur); if (!C) return;
-      if (ongletCh === "theme" && catCh === "poses" && !C.poses().length) catCh = "tous";
+      if (ongletCh === "theme" && catCh === "poses" && !mesCharms(C).length) catCh = "tous";
       $("fSeg").innerHTML = ongletsCharms(C); remplirCharms(C); const t = $("themes"), on = t && t.querySelector(".on"); if (on) t.scrollLeft = Math.max(0, on.offsetLeft - 20); return; }
     const o = e.target.closest(".seg button"); if (o && o.dataset.o && o.dataset.o !== ongletPhoto) { ongletPhoto = o.dataset.o; remplir("photo"); rendreQ(); return; }
     if (o && o.dataset.e && o.dataset.e !== ongletEcr) { ongletEcr = o.dataset.e; remplir("ecriture"); rendreQ(); return; }
@@ -1014,7 +1038,7 @@
     else if (NOMS_DESIGNS[edition]) { if (b.classList.contains("sel")) return; marquer(v); const part = edition;
       const q = part === "horaires" ? carteQ : ""; C.metDesign(part, v, q).then(() => { viser(true); ailleurs(X => X.metDesign(part, v, q).catch(() => {})); }); }   /* 17/12 (Marie) : plus de bulle « C'est changé sur ton site » : « C'est enregistré » en sortant suffit */
     else if (edition === "charms") {
-      const avant = C.poses().length; C.charm(v); const po = C.poses();
+      const avant = C.poses().length; C.charm(v); const po = C.poses(); if (po.length !== avant) noteMes([v]);
       if (po.length === avant && !po.includes(v) && avant >= C.MAX) bulle("Tu as déjà " + C.MAX + " charms");
       marquer(po); aideCharms(C); retouche();
     }
@@ -1058,7 +1082,7 @@
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */
-    if (e.target.closest("#toutEffacer")) { const C = API(cur); if (!C || !C.poses().length) return; C.toutEnlever(); change = true;
+    if (e.target.closest("#toutEffacer")) { const C = API(cur); if (!C || !C.poses().length) return; noteMes(C.poses().slice().reverse()); C.toutEnlever(); change = true;
       marquer([]); aideCharms(C); retouche(); bulle("Charms effacés"); if (catCh === "poses") remplirCharms(C); setTimeout(() => viser(true), 60); return; }
     if (e.target.closest("#okMoi")) { const t = $("texteMoi"); if (t) { clearTimeout(tTexte); const v = t.value, C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); t.blur(); }
       bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
