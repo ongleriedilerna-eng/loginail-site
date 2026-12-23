@@ -487,7 +487,7 @@
   const HOR = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
     OK = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
   const reglement = () => { const A = BR.apropos || {}, PA = A.paiement || {}, l = [], G = Object.assign({ retard: "10 min", annulation: "48 h avant", frais: "" }, BR.regles || {}), nb = "\u00a0";
-    const pa = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte bancaire", PA.acceptsNfc && "sans contact", PA.acceptsCash && "espèces", PA.acceptsChecks && "chèque"].filter(Boolean);
+    const pa = [(PA.acceptsCreditCards || PA.acceptsDebitCards) && "carte bancaire", PA.acceptsNfc && "sans contact", PA.acceptsCash && "espèces", PA.acceptsChecks && "chèque", PA.acceptsTransfer && "virement", PA.acceptsPaypal && "PayPal"].filter(Boolean);
     if (PA.acceptsCashOnly || (pa.length === 1 && pa[0] === "espèces")) l.push(["€", "Paiement en espèces uniquement"]); else if (pa.length) l.push(["€", "Paiement : " + pa.join(", ")]);
     const m = (String(G.retard).match(/\d+/) || ["10"])[0], h = (String(G.annulation).match(/\d+/) || ["48"])[0], fr = /\d/.test(G.frais || "") ? String(G.frais).replace(/\s*€/, nb + "€") : "";
     l.push([HOR, +m ? `${m}${nb}min de retard maximum` : "Aucun retard accepté"]);
