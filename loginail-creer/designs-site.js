@@ -204,6 +204,7 @@ html.iph .ecran .grand>.x{top:52px!important}
       const c = [...ecran.querySelectorAll("[data-res]")].map(e => getComputedStyle(e).backgroundColor).concat([cs.getPropertyValue("--btn").trim()]).find(plein);
       a = c || "#B5475E"; }
     ecran.style.setProperty("--dz-a", a);
+    try { encreBulle(ecran, a); } catch (e) {}
     /* 17/12 (Marie : « un gros bloc gris ») : les blocs doux (menu en couleur, cases des infos) ne mélangent pas une couleur foncée ou neutre au blanc
        (= du gris) : ils prennent alors la teinte du fond du site (rose, lilas…), sinon un nude chaud */
     try { const rgb = c => { const m = String(c || "").match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (v.length > 3 && v[3] < .5) ? null : v.slice(0, 3); };
@@ -222,6 +223,22 @@ html.iph .ecran .grand>.x{top:52px!important}
     let t = cs.getPropertyValue("--e-titre").trim(); if (!t) { const h1 = ecran.querySelector("h1"); if (h1) t = getComputedStyle(h1).fontFamily; }
     if (t) ecran.style.setProperty("--dz-t", t);
   };
+  /* 23/12 (Marie : « il est en noir sur du foncé, ça fait pas beau […] si c'est bleu clair ça fait bleu foncé ») : la bulle Horaires « En grand ».
+     L'écriture est ton sur ton : bulle foncée → la même couleur très claire ; bulle claire → la même couleur très foncée. On pousse jusqu'à ce que ça se lise (4,5). */
+  function encreBulle(ecran, a) {
+    const hx = String(a).trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i), m = String(a).match(/rgba?\(([^)]+)\)/);
+    const A = hx ? (hx[1].length === 3 ? [...hx[1]].map(x => parseInt(x + x, 16)) : [0, 2, 4].map(i => parseInt(hx[1].substr(i, 2), 16))) : m ? m[1].split(/[ ,\/]+/).filter(Boolean).slice(0, 3).map(Number) : null;
+    const K = ["--dz-he", "--dz-hg", "--dz-hv", "--dz-hf"]; if (!A || A.length < 3 || A.some(isNaN)) { K.forEach(k => ecran.style.removeProperty(k)); return; }
+    const lum = v => { const c = v.map(x => (x /= 255) <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return c[0] * .2126 + c[1] * .7152 + c[2] * .0722; };
+    const ct = (x, y) => { const p = lum(x), q = lum(y); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
+    /* fond foncé (82 %, comme avant) si le blanc s'y lit ; sinon la couleur claire telle quelle (l'assombrir la salissait) */
+    const S = A.map(c => c * .82), clair = ct(S, [255, 255, 255]) >= 4.5, F = clair ? S : A, [h, sa] = enHsl(A);
+    const deHsl = l => { const x = (sa < 8 ? sa : Math.min(Math.max(sa, 45), 70)) / 100, q = x * Math.min(l, 1 - l), n = p => { const k = (p + h / 30) % 12; return Math.round(255 * (l - q * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [n(0), n(8), n(4)]; };
+    let l = clair ? .86 : .28, e; do { e = deHsl(l); l += clair ? .02 : -.02; } while (ct(F, e) < 5 && l >= 0 && l <= 1);
+    const enc = `rgb(${e.join(",")})`;
+    ecran.style.setProperty("--dz-he", enc); ecran.style.setProperty("--dz-hg", clair ? "#fff" : enc); ecran.style.setProperty("--dz-hv", clair ? "#3FD18A" : enc);
+    ecran.style.setProperty("--dz-hf", `rgb(${F.map(Math.round).join(",")})`);
+  }
   function enHsl(v) { const [r, g, b] = v.map(c => c / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l * 100];
     const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, s * 100, l * 100]; }
   const lang = ecran => (ecran._lang && M[ecran._lang]) ? ecran._lang : "fr";
@@ -621,19 +638,19 @@ html:not(#d3) .dz-i .dz-hl-j>div{min-width:0;display:flex;flex-direction:column;
 html:not(#d3) .dz-i .dz-hl-j.x{color:#A8979B}
 html:not(#d3) .dz-i .dz-hl-j.auj{color:var(--dz-a);font-weight:700}
 html:not(#d3) .dz-i .dz-c-h[data-d3h="couleurs"] .dz-btns a:not(.plein){background:#fff!important;border-color:#fff!important}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"]{background:color-mix(in srgb,var(--dz-a) 82%,#000)!important;color:#fff!important}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] h4{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:.8;margin:0 0 12px!important}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-hg{display:block;color:#fff}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"]{background:var(--dz-hf,color-mix(in srgb,var(--dz-a) 82%,#000))!important;color:#fff!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] h4{color:var(--dz-he,#fff)!important;-webkit-text-fill-color:var(--dz-he,#fff)!important;margin:0 0 12px!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-hg{display:block}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] :is(.dz-hg-e,.dz-hg-s,.dz-hg-p,.dz-adr){color:var(--dz-he,#fff)!important;-webkit-text-fill-color:var(--dz-he,#fff)!important;opacity:1!important}
 html:not(#d3) .dz-i .dz-hg-e{display:flex;align-items:center;gap:9px;font:600 15px/1.3 Jost,system-ui,sans-serif}
-html:not(#d3) .dz-i .dz-hg-e i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);flex:none}
-html:not(#d3) .dz-i .dz-hg-e.ok i{background:#3FD18A;box-shadow:0 0 0 4px rgba(63,209,138,.25)}
-html:not(#d3) .dz-i .dz-hg-g{margin:10px 0 8px;font:400 36px/1.08 var(--dz-t,"Playfair Display",serif);color:#fff;-webkit-text-fill-color:#fff;overflow-wrap:break-word}
-html:not(#d3) .dz-i .dz-hg-s{margin:0 0 8px;font:500 15px/1.4 Jost,system-ui,sans-serif;opacity:.9}
-html:not(#d3) .dz-i .dz-hg-p{margin:0;font:500 15px/1.45 Jost,system-ui,sans-serif;opacity:.85}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-adr{color:rgba(255,255,255,.8)!important}
+html:not(#d3) .dz-i .dz-hg-e i{width:9px;height:9px;border-radius:50%;background:var(--dz-he,#fff);opacity:.6;flex:none}
+html:not(#d3) .dz-i .dz-hg-e.ok i{background:var(--dz-hv,#3FD18A);opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--dz-hv,#3FD18A) 25%,transparent)}
+html:not(#d3) .dz-i .dz-hg-g{margin:10px 0 8px;font:400 36px/1.08 var(--dz-t,"Playfair Display",serif);color:var(--dz-hg,#fff)!important;-webkit-text-fill-color:var(--dz-hg,#fff)!important;overflow-wrap:break-word}
+html:not(#d3) .dz-i .dz-hg-s{margin:0 0 8px;font:500 15px/1.4 Jost,system-ui,sans-serif}
+html:not(#d3) .dz-i .dz-hg-p{margin:0;font:500 15px/1.45 Jost,system-ui,sans-serif}
 html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns{margin-top:16px!important}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a{border-color:#fff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important}
-html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:#fff!important;color:color-mix(in srgb,var(--dz-a) 82%,#000)!important;-webkit-text-fill-color:color-mix(in srgb,var(--dz-a) 82%,#000)!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a{border-color:var(--dz-hg,#fff)!important;color:var(--dz-hg,#fff)!important;-webkit-text-fill-color:var(--dz-hg,#fff)!important;background:transparent!important}
+html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:var(--dz-hg,#fff)!important;color:var(--dz-hf,color-mix(in srgb,var(--dz-a) 82%,#000))!important;-webkit-text-fill-color:var(--dz-hf,color-mix(in srgb,var(--dz-a) 82%,#000))!important}
 @media (max-width:340px){html:not(#d3) .dz-i .dz-hg-g{font-size:31px}}
 @media (prefers-reduced-motion:reduce){html:not(#d3) .ecran .dz-pile .dz-c,html:not(#d3) .ecran .dz-ev .dz-c{transition:opacity .2s}}`;
   /* 16/12 nuit : « La liste » et « Un seul avis », « Une grande » (Instagram) remplacés : un ancien choix enregistré prend le nouveau */
