@@ -151,6 +151,7 @@
   .rs .rdv em{display:block;margin-bottom:5px;font:normal 400 10.5px Jost;letter-spacing:.2em;color:var(--rs)}
   .rs .rdv b{display:block;font:400 calc(23px*var(--e-t,.7))/1.2 var(--e-titre,LogiTitre,Jost);overflow-wrap:anywhere}
   .rs .rdv span{display:block;margin-top:3px;font:400 13px/1.35 Jost;color:#5d554e}
+  .rs .rdv-ta{margin:54px 8px 0;font:500 19px/1.3 Jost;letter-spacing:0;text-align:center;text-wrap:balance;color:inherit;opacity:1}.rs .rdv-ta b{font-weight:600;white-space:nowrap}.rs .rdv-ta+.rdv{margin-top:12px}   /* 23/12 (Marie : « trop petit, hors cadre, en haut ») : le tarif de janvier */
   .rs .rdv .rdv-q{font-size:14.5px;color:#1E1C1B}
   .rs .rdv+.kick{margin-top:14px}
   .rs .petit.prix-note{margin:0 4px 4px;font-weight:400;color:#5d554e}
@@ -549,8 +550,8 @@
     const quand = q => q ? `<span class="rdv-q">${esc(q.charAt(0).toUpperCase() + q.slice(1))}</span>` : "";
     /* 23/12 : le salon change ses tarifs à une date : elle voit les deux prix AVANT de choisir son jour, puis pourquoi c'est ce prix-là */
     const tarif = () => { const t = R.tarif; if (!t || t.avant === t.apres) return ""; const [a, m, j] = t.le.split("-").map(Number), d = new Date(a, m - 1, j), dit = (j === 1 ? "1er" : j) + " " + d.toLocaleDateString("fr-FR", { month: "long" }), apres = R.jour && R.jour >= t.le;
-      return `<span class="rdv-ta">${etape > 2 ? (apres ? `Tarif du salon à partir du ${dit}` : "") : apres ? `Avant le ${dit} : ${esc(K.prix({ ...R.pv, prix: t.avant }))}` : `À partir du ${dit} : ${esc(K.prix({ ...R.pv, prix: t.apres }))}`}</span>`; };
-    const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span>${tarif()}${R.ou === "dom" && R.ouAdr ? `<span class="rdv-dm">Chez vous, ${esc(R.ouAdr)}${fraisDom() ? ` (+ ${euros(fraisDom())} de déplacement)` : ""}</span>` : ""}</div>` : "";
+      if (etape > 2 && !apres) return ""; return `<p class="rdv-ta">${etape > 2 ? (apres ? `Nouveau tarif à partir du ${dit}` : "") : apres ? `Avant le ${dit} : <b>${esc(K.prix({ ...R.pv, prix: t.avant }))}</b>` : `À partir du ${dit} : <b>${esc(K.prix({ ...R.pv, prix: t.apres }))}</b>`}</p>`; };
+    const carte = q => R.p ? `${tarif()}<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span>${R.ou === "dom" && R.ouAdr ? `<span class="rdv-dm">Chez vous, ${esc(R.ouAdr)}${fraisDom() ? ` (+ ${euros(fraisDom())} de déplacement)` : ""}</span>` : ""}</div>` : "";
     const avant = R.p && K.note(R.pv) ? `<p class="petit prix-note">${K.note(R.pv)}</p>` : "";
     /* juste avant de réserver : chaque partie et le total (seulement s'il y a des petits plus) */
     /* 10/12 (D260, Marie) : « Vous avez un modèle en photo ? », facultatif ; la prothésiste la voit dans la fiche du rendez-vous (« Son modèle »).
