@@ -42,10 +42,12 @@
   const nuance = (typeof INKN !== "undefined" && INKN[BR.couleur]) || "#F6F3EF";
   const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
   /* 22/11 (sql/31) : le serveur reçoit ce que la cliente a VU (nom, prix, durée), pas seulement une place dans la liste */
-  const vue = i => { const p = BR.prestations[i], brut = window.LOGI_NOMS_BRUTS && window.LOGI_NOMS_BRUTS[i]; return { nom: (typeof brut === "string" ? brut : p.nom) ?? null, prix: p.prix ?? null, duree: p.duree ?? null }; };
+  const vue = i => { const p = BR.prestations[i], brut = window.LOGI_NOMS_BRUTS && window.LOGI_NOMS_BRUTS[i]; const px = window.LOGI_PRIX_BRUTS;
+    return { nom: (typeof brut === "string" ? brut : p.nom) ?? null, prix: (px && i in px ? px[i] : p.prix) ?? null, duree: p.duree ?? null, prixVu: prixDe(p, R.jour) == null ? null : +prixDe(p, R.jour) }; };   /* 23/12 (sql/87) : prixVu = le prix montré pour le jour choisi ; pas le bon = rien n'est réservé */
   /* 22/11 : sans prix = « Sur devis », comme sur le site (avant : « 0 € ») */
   const euros = n => n == null || n === "" ? "Sur devis" : `${(Number.isInteger(Math.round(n * 100) / 100) ? String(Math.round(n)) : (Math.round(n * 100) / 100).toFixed(2).replace(".", ","))} €`;
-  const prixDe = p => p.prix == null || p.prix === "" ? null : p.prix;
+  /* 23/12 (Marie : les tarifs de janvier) : le prix suit la DATE DU RENDEZ-VOUS, comme le serveur (sql/87). Sans jour : le prix d'aujourd'hui. */
+  const prixDe = (p, jour) => p.prix == null || p.prix === "" ? null : p.prixLe && jour && jour >= p.prixLe.le ? +p.prixLe.prix : p.prix;
   const K = window.LOGI_PRESTA;   /* 22/11 (D80) : texte, « à partir de », photos (prestations-detail.js) */
   /* 23/11 (D109-D110) : après la prestation, « Et avec ça ? » (les petits plus, même règle que l'appli : LOGI_PRESTA.estPlus).
      R.plus = { place: nombre d'ongles }, R.ordre = l'ordre où elle les a touchés. Le titre, la durée et le prix s'additionnent :
@@ -74,7 +76,9 @@
     const b = R.p, l = [[b, 1]].concat((R.ordre || []).map(i => [BR.prestations[i], R.plus[i]]));
     R.nom = l.map(([p, n]) => p.nom + (n > 1 ? " ×" + n : "")).join(" + ");
     R.duree = (+b.duree || 60) + l.slice(1).reduce((s, [p, n]) => s + dureePlus(p, n), 0);
-    R.prix = l.every(([p]) => prixDe(p) == null) ? null : l.reduce((s, [p, n]) => s + (+prixDe(p) || 0) * n, 0);
+    const total = jour => l.every(([p]) => prixDe(p) == null) ? null : l.reduce((s, [p, n]) => s + (+prixDe(p, jour) || 0) * n, 0);
+    R.prix = total(R.jour);
+    const dates = l.map(([p]) => p.prixLe && p.prixLe.le).filter(Boolean).sort(); R.tarif = dates.length ? { le: dates[0], avant: total(), apres: total(dates[0]) } : null;
     R.acompte = acompteDe(R.prix);
     /* « à partir de » si une partie l'est (ou est sur devis) : le prix final peut monter */
     R.pv = { prix: R.prix, duree: R.duree, typePrix: l.some(([p]) => K.type(p) !== "fixe") ? "des" : "fixe" };
@@ -538,11 +542,15 @@
   }
   function dessine0() {
     document.documentElement.dataset.resa = String(etape);
+    if (etape < 2 && R.jour) { R.jour = R.heure = null; if (R.p) calcule(); }   /* 23/12 : revenue à la liste : le jour (et donc son prix) est à rechoisir */
     if (ident) return dessineIdent();
     const tete = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button>${etape > 1 && etape < 5 ? `<button class="ret" data-ret>‹ Retour</button>` : ""}`;
     /* son rendez-vous reste en haut : la prestation, puis le jour, puis l'heure */
     const quand = q => q ? `<span class="rdv-q">${esc(q.charAt(0).toUpperCase() + q.slice(1))}</span>` : "";
-    const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span>${R.ou === "dom" && R.ouAdr ? `<span class="rdv-dm">Chez vous, ${esc(R.ouAdr)}${fraisDom() ? ` (+ ${euros(fraisDom())} de déplacement)` : ""}</span>` : ""}</div>` : "";
+    /* 23/12 : le salon change ses tarifs à une date : elle voit les deux prix AVANT de choisir son jour, puis pourquoi c'est ce prix-là */
+    const tarif = () => { const t = R.tarif; if (!t || t.avant === t.apres) return ""; const [a, m, j] = t.le.split("-").map(Number), d = new Date(a, m - 1, j), dit = (j === 1 ? "1er" : j) + " " + d.toLocaleDateString("fr-FR", { month: "long" }), apres = R.jour && R.jour >= t.le;
+      return `<span class="rdv-ta">${etape > 2 ? (apres ? `Tarif du salon à partir du ${dit}` : "") : apres ? `Avant le ${dit} : ${esc(K.prix({ ...R.pv, prix: t.avant }))}` : `À partir du ${dit} : ${esc(K.prix({ ...R.pv, prix: t.apres }))}`}</span>`; };
+    const carte = q => R.p ? `<div class="rdv"><em>VOTRE PRESTATION</em><b>${esc(R.nom)}</b>${quand(q)}<span>${esc(K.meta(R.pv))}</span>${tarif()}${R.ou === "dom" && R.ouAdr ? `<span class="rdv-dm">Chez vous, ${esc(R.ouAdr)}${fraisDom() ? ` (+ ${euros(fraisDom())} de déplacement)` : ""}</span>` : ""}</div>` : "";
     const avant = R.p && K.note(R.pv) ? `<p class="petit prix-note">${K.note(R.pv)}</p>` : "";
     /* juste avant de réserver : chaque partie et le total (seulement s'il y a des petits plus) */
     /* 10/12 (D260, Marie) : « Vous avez un modèle en photo ? », facultatif ; la prothésiste la voit dans la fiche du rendez-vous (« Son modèle »).
@@ -556,7 +564,7 @@
       ? `<div class="rph on"><img src="${R.photo}" alt=""><span><b>Votre photo est jointe</b><small>Seule la prothésiste la verra.</small></span><button class="rph-x" data-ph-x aria-label="Retirer la photo">×</button></div>`
       : `<label class="rph"><input type="file" accept="image/*" id="rphf" hidden><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Votre modèle ou vos ongles en photo ?</b><small>Facultatif. Ça aide la prothésiste à voir ce que vous voulez, ou l’état de vos ongles.</small></span></label>`;
     const detail = () => R.ordre && R.ordre.length ? [[R.p, 1]].concat(R.ordre.map(i => [BR.prestations[i], R.plus[i]]))
-      .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+p.prix * n)}</b></div>`).join("")
+      .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+prixDe(p, R.jour) * n)}</b></div>`).join("")
       + `<div class="rs-t"><span>Total · ${duree(R.duree)}</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>` : "";
     /* venue en touchant sa prestation : il ne lui reste que 3 pas */
     const pas = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
@@ -909,7 +917,7 @@
   /* « Réserver » sur son site ouvre la réservation (au lieu du message « étape 5 ») */
   document.addEventListener("click", ev => { if (ev.target.closest(".rs")) return; const b = ev.target.closest("[data-res]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); ouvre(b.closest("[data-pi]")); }, true);
   /* une heure touchée (liste ou calendrier) = « Vos coordonnées » ; on retient où elle était pour Retour */
-  const prendHeure = m => { scrollJ = rf.scrollTop; R.heure = m; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); etape = 3; dessine(); };
+  const prendHeure = m => { scrollJ = rf.scrollTop; R.heure = m; R.date = jourChoisi.date.toISOString(); R.jour = cle(jourChoisi.date); R.jourTxt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); if (R.p) calcule(); etape = 3; dessine(); };
   rf.addEventListener("click", ev => {
     const t = ev.target.closest("button"); if (!t) return;
     if (t.hasAttribute("data-rx")) return ferme();

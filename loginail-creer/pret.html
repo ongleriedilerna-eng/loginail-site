@@ -2072,7 +2072,12 @@ window.logiPropre=(()=>{const R={"<":"‹",">":"›",'"':"”","'":"’","`":"ʼ
     return v};
   return net})();
 /* la réservation renvoie au serveur le nom EXACT de la prestation vue (sql/31) : on garde les vrais noms à part (resa-simu.js, vue) */
-window.logiNomsBruts=l=>{window.LOGI_NOMS_BRUTS=(Array.isArray(l)?l:[]).map(p=>p&&typeof p==="object"?p.nom:undefined)};
+/* 23/12 : les tarifs préparés pour une date (sql/87) : prixLe = { le: "2027-01-01", prix: 60 }. Le jour venu, le site montre le nouveau prix tout de suite,
+   même si le serveur ne l'a pas encore rangé ; le prix EXACT de la liste est gardé à part, comme le nom. */
+window.logiNomsBruts=l=>{l=Array.isArray(l)?l:[];window.LOGI_NOMS_BRUTS=l.map(p=>p&&typeof p==="object"?p.nom:undefined);window.LOGI_PRIX_BRUTS=l.map(p=>p&&typeof p==="object"?p.prix??null:null);
+  if(!l.some(p=>p&&p.prixLe))return;const auj=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris"}).format(new Date());
+  l.forEach(p=>{const x=p&&p.prixLe;if(!x)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(x.le)||!(+x.prix>0)||p.prix==null||p.prix===""){delete p.prixLe;return}
+    if(x.le>auj)return;p.prix=+x.prix;if(Array.isArray(p.tailles)&&x.tailles)p.tailles.forEach(t=>{if(t&&+x.tailles[t.n]>0)t.prix=+x.tailles[t.n]});delete p.prixLe})};
 /* ===== ses vraies infos : le brouillon laissé par la création (index.html) ===== */
 const EXEMPLE=new URLSearchParams(location.search).get("exemple");
 const BR=(()=>{try{
@@ -3607,7 +3612,7 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=opt2312"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=tarifs2312"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=ecr2312"><script src="ecrin-vivant.js?v=acc2312"></script>
 <script src="carte-cadeau-site.js?v=acc2312"></script>
