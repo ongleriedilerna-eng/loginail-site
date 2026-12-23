@@ -54,7 +54,7 @@
   const charge = c => { if (!c._charge) { c._charge = true; c.src = URL_CALQUE; } return attends(c); };
 
   /* ---------- les styles : SON site d'abord (« Ton style »), puis les looks de Marie ---------- */
-  const LOOKS = (window.LOOKS_MARIE || []).map(L => ({ n: L.n, f: L.f, p: L.p, co: L.co, v: L.v, nc: L.nc, bl: L.bl, lb: L.lb, c: (L.c || []).slice(), pos: L.pos, et: L.et }));
+  const LOOKS = (window.LOOKS_MARIE || []).filter(L => !L.hors).map(L => ({ n: L.n, f: L.f, p: L.p, co: L.co, v: L.v, nc: L.nc, bl: L.bl, lb: L.lb, c: (L.c || []).slice(), pos: L.pos, et: L.et }));
   const styles = [null].concat(LOOKS);   /* styles[0] = son site tel qu'il est (rempli quand il est prêt) */
   const N = styles.length;
   const nomStyle = i => (i === 0 || styles[i] && styles[i].perso) ? "Ton style" : styles[i].n;

@@ -1345,7 +1345,7 @@ const MES = (() => { try { return JSON.parse(localStorage.getItem("lgnMesLooks")
 const enteteExiste = L => !L.e || P.ENT.some(x => x[0] === L.e);
 /* 19/11 (Marie : « j'ai pas la croix, je veux les enlever ») : les looks tout prêts ont aussi leur croix ; on les retire de la liste (gardé dans ce navigateur) */
 var LOOKS_CACHES = (() => { try { return JSON.parse(localStorage.getItem("lgnLooksRetires") || "[]"); } catch (e) { return []; } })();
-const tousLooks = () => [...MES, ...(window.LOOKS_MARIE || []).filter(L => !LOOKS_CACHES.includes(L.n))].filter(enteteExiste);
+const tousLooks = () => [...MES, ...(window.LOOKS_MARIE || []).filter(L => !L.hors && !LOOKS_CACHES.includes(L.n))].filter(enteteExiste);
 let lookOn = -1;
 ORDRE.unshift("look"); document.body.classList.add("looks6");
 TXT.look = ["Votre <em>look</em>", "Un toucher : tout votre site change. Vous affinerez ensuite si vous voulez."];
