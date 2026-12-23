@@ -103,7 +103,10 @@
     const el = $("nomLook"), txt = nomStyle(i);
     if (el.textContent === txt) anime = false;
     if (anime) flou(el, () => { el.textContent = txt; }); else el.textContent = txt;
-    const p = $("points").children; for (let k = 0; k < p.length; k++) p[k].classList.toggle("on", k === i);
+    /* 23/12 : 35 styles : la rangée de points débordait sous la flèche et sous « ✓ » ; au-delà de 12, 7 points qui suivent (D328, comme les fonds et les charms) */
+    const p = $("points").children, L7 = N > 12, d = L7 ? Math.max(0, Math.min(N - 7, i - 3)) : 0;
+    for (let k = 0; k < p.length; k++) { const on = d + k === i; p[k].classList.toggle("on", on);
+      p[k].classList.toggle("petit", L7 && !on && ((k === 0 && d > 0) || (k === 6 && d + 7 < N))); p[k].classList.toggle("moyen", L7 && !on && ((k === 1 && d > 0) || (k === 5 && d + 7 < N))); }
   }
   function basculer(sens) {
     let v;
@@ -1311,7 +1314,7 @@
   window.__etat = () => ({ d, ov, attente: !!attenteG, selCh: !!selCh, anim: !!anim || !!animV || !!animO,g: g ? g.mode : null, gch: g ? !!g.ch : null, gl: g ? !!g.tLong : null, idx, q, edition, prete, N, nom: $("nomLook").textContent, pour: cal.map(c => c._pour), cur: cal.indexOf(cur), calme: cal.every(c => c._i == null || c._i < 0 || c._i >= N || (c._pour === c._i && c._charge)) && cal.every(c => c._charge) });
   window.__glisse = { styles, API, get cur() { return cur; }, get next() { return next; }, get prev() { return prev; } };
   window.__glisse.retouche = () => { change = true; };   /* 19/12 : perso/glisse-photo.js (placer sa photo) compte comme un changement */
-  $("points").innerHTML = styles.map(() => "<i></i>").join("");
+  $("points").innerHTML = "<i></i>".repeat(N > 12 ? 7 : N);
   envoie({ loginail: "croix", vue: false });   /* l'appli cache son propre « ‹ » : le nôtre est en haut à gauche */
   couches(); rendreD(); rendreQ();
   prev.style.visibility = "hidden";

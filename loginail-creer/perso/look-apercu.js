@@ -19,7 +19,7 @@
   const charge = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const quand = (f, max = 20000) => new Promise(ok => { const t = performance.now(), v = () => { let r = false; try { r = f(); } catch (e) {} if (r || performance.now() - t > max) ok(r); else setTimeout(v, 50); }; v(); });
   let pret = null, lus = null, base = null;
-  const lesLooks = () => lus || (lus = Promise.all([charge("perso/looks-marie.js?v=1512n"), charge("perso/looks-fetes.js?v=look1812")]));
+  const lesLooks = () => lus || (lus = Promise.all([charge("perso/looks-marie.js?v=y2k2312"), charge("perso/looks-fetes.js?v=look1812")]));
   const trouve = n => (window.LOOKS_FETES || []).find(x => x.n === n) || (window.LOOKS_MARIE || []).find(x => x.n === n);
   /* même look que dans Personnaliser (glisse-studio.js) : sa photo et son en-tête restent */
   const pose = (C, L) => C.applique({ n: L.n, f: L.f, p: L.p, co: L.co, v: L.v, nc: L.nc, bl: L.bl, lb: L.lb, c: (L.c || []).slice(), pos: L.pos, et: L.et });
