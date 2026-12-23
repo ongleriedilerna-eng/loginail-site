@@ -187,8 +187,16 @@ html.iph .ecran .grand>.x{top:52px!important}
 .ecran .dz-i .dz-sav{display:flex;align-items:center;gap:11px;padding:6px 0;font:500 15px/1.35 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-sav i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:700 11px Jost,system-ui,sans-serif;font-style:normal;
   background:color-mix(in srgb,var(--dz-a) 12%,#fff);color:var(--dz-a)}
-.ecran .dz-i .dz-cond{margin:8px 0 0;font:400 14px/1.5 Jost,system-ui,sans-serif;color:#7A6D70}
-.ecran .dz-i .dz-savs+.dz-cond{margin-top:10px}
+/* 23/12 (Marie : « l'acompte, l'annulation, le retard, comme ça c'est pas beau et on le lit pas […] en premier dans Bon à savoir ») : les règles d'abord, en grand */
+.ecran .dz-i .dz-rg{display:grid;grid-template-columns:repeat(3,1fr);margin:2px 0 0;padding:14px 4px 13px;border-radius:18px;background:var(--dz-c12,color-mix(in srgb,var(--dz-a) 9%,#fff))}
+.ecran .dz-i .dz-rg>div{min-width:0;padding:0 7px;text-align:center}
+.ecran .dz-i .dz-rg>div+div{border-left:1px solid rgba(42,35,37,.13)}
+.ecran .dz-i .dz-rg b{display:block;font:600 27px/1.05 Jost,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;color:#2A2325!important;-webkit-text-fill-color:#2A2325!important}
+.ecran .dz-i .dz-rg b small{margin-left:.14em;font-size:.6em;font-weight:600;letter-spacing:0}
+.ecran .dz-i .dz-rg span{display:block;margin-top:5px;font:500 13px/1.25 Jost,system-ui,sans-serif;color:#51464A!important;-webkit-text-fill-color:#51464A!important}
+.ecran .dz-i .dz-rgp{margin:10px 2px 0;text-wrap:balance;font:500 14px/1.4 Jost,system-ui,sans-serif;color:#2A2325!important;-webkit-text-fill-color:#2A2325!important}
+.ecran .dz-i .dz-rgp+.dz-savs,.ecran .dz-i .dz-rg+.dz-savs{margin-top:12px}
+@media (max-width:350px){.ecran .dz-i .dz-rg>div{padding:0 4px}.ecran .dz-i .dz-rg b{font-size:23px}.ecran .dz-i .dz-rg span{font-size:12px}}
 .ecran .dz-i .dz-av{display:flex;gap:11px;padding:5px 0;font:500 15px/1.45 Jost,system-ui,sans-serif}
 .ecran .dz-i .dz-av b{display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--dz-a);color:#fff;font:700 12.5px Jost,system-ui,sans-serif}
 /* 17/12 (Marie : « le numéro dans Avant votre rendez-vous 1, 2, 3, il faut qu'il soit écrit en blanc ») : une autre règle du site le mettait en foncé */
@@ -424,6 +432,19 @@ html.iph .ecran .grand>.x{top:52px!important}
   const symbole = s => { const x = s.toLowerCase();
     return /parking|park|stationnement/.test(x) ? "P" : /paiement|espèce|carte|pay|cash|chèque/.test(x) ? "€" : /toilette|toilet|wc/.test(x) ? "WC" : /fauteuil|accessible|wheelchair/.test(x) ? FAUT : COCHE; };
   const court = s => { const mm = String(s).match(/^([^:]+):\s*(.+)$/); const r = mm ? mm[2].trim() : String(s).trim(); return r.charAt(0).toUpperCase() + r.slice(1); };
+  /* 23/12 : les règles du salon, une par case (les mêmes données que regleLigne dans pret.html et que les conditions de réservation) */
+  const RG = {
+    fr: { ac: "d’acompte", ri: "en réservant", an: "avant, annulation gratuite", re: "de retard maximum", re0: "de retard accepté", ta: "Annulation tardive ou absence :", ga: "acompte gardé.", fr: "de frais.", px: "du prix" },
+    en: { ac: "deposit", ri: "when booking", an: "before, free cancellation", re: "late at most", re0: "late accepted", ta: "Late cancellation or no-show:", ga: "deposit kept.", fr: "fee.", px: "of the price" },
+    it: { ac: "di acconto", ri: "alla prenotazione", an: "prima, disdetta gratuita", re: "di ritardo al massimo", re0: "di ritardo accettato", ta: "Disdetta tardiva o assenza:", ga: "l’acconto è trattenuto.", fr: "di penale.", px: "del prezzo" },
+    es: { ac: "de señal", ri: "al reservar", an: "antes, cancelación gratuita", re: "de retraso como máximo", re0: "de retraso aceptado", ta: "Cancelación tardía o ausencia:", ga: "la señal se conserva.", fr: "de gastos.", px: "del precio" },
+    de: { ac: "Anzahlung", ri: "bei der Buchung", an: "vorher kostenlos stornieren", re: "Verspätung maximal", re0: "Verspätung akzeptiert", ta: "Späte Stornierung oder Nichterscheinen:", ga: "Die Anzahlung wird einbehalten.", fr: "Gebühr.", px: "des Preises" } };
+  const regles = lg => { const g = RG[lg] || RG.fr, R = Object.assign({ acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant", frais: "Rien" }, (typeof BR !== "undefined" && BR && BR.regles) || {});
+    const nb = (v, d) => (String(v == null ? "" : v).match(/\d+(?:[.,]\d+)?/) || [d])[0], un = v => /%/.test(v) ? "%" : "€", ch = (n, u) => `<b>${esc(n)}<small>${u}</small></b>`;
+    const oui = R.acompte !== false, gar = !oui && R.protege === "garantie", m = String(R.montant || "15 €"), gm = String(R.garantie || "50 %"), fr = /\d/.test(R.frais || "") ? String(R.frais) : "";
+    const h = nb(R.annulation, "48"), r = nb(R.retard, "10"), somme = v => `${nb(v, "0")}\u00a0${un(v)}`;
+    const fin = gar ? somme(gm) + (un(gm) === "%" ? " " + g.px : "") + "." : fr ? `${somme(fr)} ${g.fr}` : oui ? g.ga : "", note = fin ? `<p class="dz-rgp">${esc(g.ta)} ${esc(fin)}</p>` : "";
+    return `<div class="dz-rg"><div>${oui ? ch(nb(m, "15"), un(m)) : ch("0", "€")}<span>${esc(oui ? g.ac : g.ri)}</span></div><div>${ch(h, "h")}<span>${esc(g.an)}</span></div><div>${ch(r, "min")}<span>${esc(+r ? g.re : g.re0)}</span></div></div>${note}`; };
   const infos = (ecran, DF) => {
     const hT = DF.querySelector('[data-s="horaires"]'), hor = hT ? hT.closest(".sec") : secDe(DF, ".infos,.hp,.planfond");
     if (!hor || hor.dataset.dz === "infos") return;
@@ -439,13 +460,13 @@ html.iph .ecran .grand>.x{top:52px!important}
     const b1 = `<div class="dz-carte dz-c-h"><h4>${esc(m.hor)}</h4><div class="dz-etat${e.ok ? " ok" : ""}"><i></i><div>${esc(e.b)}${e.s ? `<small>${esc(e.s)}</small>` : ""}</div></div>`
       + semaine(t) + listeH(t) + grandH(t, m, e, HG[lang(ecran)] || HG.fr) + adr
       + (btns.length ? `<div class="dz-btns${btns.length === 1 ? " un" : ""}">${btns.join("")}</div>` : "") + `</div>`;
-    /* Bon à savoir : une info par ligne, les conditions (acompte, retard, annulation) en gris dessous */
+    /* Bon à savoir : les règles d’abord, en trois gros chiffres (23/12), puis une info par ligne */
     let l = []; try { l = typeof savoirListe === "function" ? savoirListe(t) : []; } catch (x) { l = []; }
     let regle = ""; try { regle = typeof regleLigne === "function" ? regleLigne(t) : ""; } catch (x) { regle = ""; }
     const lignes = l.map(x => x[0]).filter(x => x && x !== regle);
     if (Array.isArray(D.savoirPlus)) D.savoirPlus.forEach(x => { if (x && !lignes.includes(x)) lignes.push(x); });
-    const b2 = (lignes.length || regle) ? `<div class="dz-carte dz-c-s"><h4>${esc(m.sav)}</h4>${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
-      + (regle ? `<p class="dz-cond">${regle.charAt(0).toUpperCase() + regle.slice(1)}.</p>` : "") + `</div>` : "";
+    const b2 = (lignes.length || regle) ? `<div class="dz-carte dz-c-s"><h4>${esc(m.sav)}</h4>${regles(lang(ecran))}${lignes.length ? `<div class="dz-savs">${lignes.map(x => { const s = symbole(x); return `<div class="dz-sav"><i>${s}</i><span>${court(x)}</span></div>`; }).join("")}</div>` : ""}`
+      + `</div>` : "";
     /* Avant votre rendez-vous : les conseils numérotés (rien si la pro l'a caché) */
     const av = (typeof BR !== "undefined" && BR && Array.isArray(BR.avantRdv)) ? BR.avantRdv : (typeof AVANT_RDV !== "undefined" ? AVANT_RDV : []);
     /* 20/12 : « Le petit mot » est signé du nom du salon (ex. « — Dilerna ») */
@@ -530,7 +551,6 @@ html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-btns a{padding:11px 0!important}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-savs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sav{padding:3px 0;font-size:13.5px;line-height:1.3;gap:8px}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-sav i{width:26px;height:26px}
-html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-cond{margin-top:8px!important;font-size:12.5px!important;line-height:1.45!important}
 html:not(#d3) .dz-i [data-d3h="couleurs"] .dz-av{padding:3px 0;font-size:14px;line-height:1.4}
 /* 17/12 (Marie : « ça fait pas plusieurs blocs, ça fait genre un gros bloc gris » ; « Info pratique, on va prendre les blocs à cases ») :
    « Les blocs » remplace « Les lignes » : 3 blocs blancs bien séparés ; Bon à savoir en petites cases ; Avant votre rendez-vous = des cartes numérotées qu'on fait glisser */
