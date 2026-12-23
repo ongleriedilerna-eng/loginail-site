@@ -200,7 +200,7 @@ body>.ccp{position:fixed}
     const l = [], ici = sec ? fond(sec) : "", ok = h => /^#[0-9a-f]{6}$/i.test(h || "") && lumH(h) < .965 && !l.some(x => ecart(x, h) < 40);
     [fond(presta), btn && melange(btn, .72), btn, acc && lumH(acc) < .9 ? melange(acc, .75) : "", acc, ...autres, btn && melange(btn, .45)].forEach(h => { if (ok(h)) l.push(h.toLowerCase()); });
     return ici ? l.filter(h => ecart(h, ici) >= 40).concat(l.filter(h => ecart(h, ici) < 40)) : l; };
-  window.LGN_CADEAU = { palette: () => { const e = document.querySelector(".ecran"), s = e && e.querySelector(".defile>.ccs"); return e ? palette(e, s) : []; } };
+  window.LGN_CADEAU = { palette: () => { const e = document.querySelector(".ecran"), s = e && e.querySelector(".defile>.ccs"); return e ? palette(e, s) : []; }, reprend: e => { const s = e && e.querySelector(".defile>.ccs"); if (s) couleur(e, s); } };
   const lien = (m, L) => { const t = encodeURIComponent(L.msg(m)); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const liens = txt => { const t = encodeURIComponent(txt); return { sms: `sms:${tel}?&body=${t}`, wa: `https://wa.me/${intl.replace(/\D/g, "")}?text=${t}` }; };
   const pose = ecran => {

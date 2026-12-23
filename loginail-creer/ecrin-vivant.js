@@ -18,12 +18,7 @@
   /* 17/12 (Marie : « replacer ma photo » d'À propos) : la place choisie dans Personnaliser (BR.quiPos, « 50% 30% ») */
   const posMoi = ecran => { try { const p = typeof BR !== "undefined" && BR && BR.quiPos; if (p && /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(p)) ecran.style.setProperty("--moi-pos", p); else ecran.style.removeProperty("--moi-pos"); } catch (e) {} };
   window.ecrinPosMoi = () => document.querySelectorAll(".ecran").forEach(posMoi);
-  function habille(ecran) {
-    if (!ecran) return; posMoi(ecran); const DF = ecran.querySelector(".defile"); if (!DF) return;
-    if (DF._ecrinAC) DF._ecrinAC.abort(); const AC = new AbortController(), sig = { signal: AC.signal, passive: true }; DF._ecrinAC = AC;
-    (DF._ecrinIO || []).forEach(o => o.disconnect()); DF._ecrinIO = []; const IO = (f, o) => { const x = new IntersectionObserver(f, Object.assign({ root: DF }, o)); DF._ecrinIO.push(x); return x; };
-    ecran.classList.add("ecrin");
-    const fr = !ecran._lang || ecran._lang === "fr";
+  function accent(ecran) {
     const btn = ecran.querySelector(".hent [data-res],.hent .he-btn") || ecran.querySelector("[data-res]"), h1 = ecran.querySelector(".hent h1,h1");
     /* la couleur d'accent : celle du bouton Réserver si elle est bien pleine (certains boutons sont « en verre », presque transparents),
        sinon la couleur des boutons du site (--btn), sinon la couleur du nom, sinon un brun foncé */
@@ -33,7 +28,25 @@
     const cands = [btn && getComputedStyle(btn).backgroundColor, ...autres, getComputedStyle(ecran).getPropertyValue("--btn").trim(), h1 && getComputedStyle(h1).color];
     const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden"; ecran.appendChild(probe);
     const acc = cands.map(c => { if (!c) return ""; probe.style.color = ""; probe.style.color = c; return getComputedStyle(probe).color; }).find(plein); probe.remove();
-    ecran.style.setProperty("--e-acc", acc || "#2A1B1E");
+    return acc || "#2A1B1E";
+  }
+  /* 23/12 (Marie : « Oui, corrige ») : la couleur du salon variait d'une ouverture à l'autre : elle était lue sur le bouton Réserver AVANT que hero-format.js
+     lui donne sa couleur définitive, et jamais relue. On la relit dès que la couleur des boutons (--btn ou les classes du site) change, et une fois tout chargé. */
+  const relit = ecran => { try { if (!ecran.isConnected || !ecran.classList.contains("ecrin")) return;
+    const vu = ecran.style.getPropertyValue("--e-acc").trim(), b = ecran.querySelector(".hent [data-res],.hent .he-btn"); if (!vu || (b && getComputedStyle(b).backgroundColor === vu)) return;
+    const a = accent(ecran); if (a === vu) return;
+    ecran.style.setProperty("--e-acc", a); if (window.LGN_DESIGNS && LGN_DESIGNS.teinte) LGN_DESIGNS.teinte(ecran); if (window.LGN_CADEAU && LGN_CADEAU.reprend) LGN_CADEAU.reprend(ecran); } catch (e) {} };
+  const suit = ecran => { if (ecran._eAcc) return; const cle = () => ecran.style.getPropertyValue("--btn") + "|" + ecran.className; let k = cle(), t = 0;
+    ecran._eAcc = new MutationObserver(() => { const n = cle(); if (n === k) return; k = n; clearTimeout(t); t = setTimeout(() => relit(ecran), 60); });
+    ecran._eAcc.observe(ecran, { attributes: true, attributeFilter: ["class", "style"] });
+    const fin = () => [300, 2700].forEach(ms => setTimeout(() => relit(ecran), ms)); if (document.readyState === "complete") fin(); else addEventListener("load", fin, { once: true }); };
+  function habille(ecran) {
+    if (!ecran) return; posMoi(ecran); const DF = ecran.querySelector(".defile"); if (!DF) return;
+    if (DF._ecrinAC) DF._ecrinAC.abort(); const AC = new AbortController(), sig = { signal: AC.signal, passive: true }; DF._ecrinAC = AC;
+    (DF._ecrinIO || []).forEach(o => o.disconnect()); DF._ecrinIO = []; const IO = (f, o) => { const x = new IntersectionObserver(f, Object.assign({ root: DF }, o)); DF._ecrinIO.push(x); return x; };
+    ecran.classList.add("ecrin");
+    const fr = !ecran._lang || ecran._lang === "fr";
+    const btn = ecran.querySelector(".hent [data-res],.hent .he-btn") || ecran.querySelector("[data-res]"), h1 = ecran.querySelector(".hent h1,h1"); ecran.style.setProperty("--e-acc", accent(ecran));
     if (h1) ecran.style.setProperty("--e-titre", getComputedStyle(h1).fontFamily);
     const secs = [...DF.querySelectorAll(":scope>.sec")];
     secs.forEach(s => { s.classList.remove(...[...s.classList].filter(c => c.startsWith("e-")));
@@ -182,7 +195,7 @@
   const habille0 = habille; habille = function (ecran) { habille0(ecran); try { titres(ecran); } catch (err) {} };
   window.ecrinVivant = habille;
   /* après chaque monte() (langue, style…) et aussi un peu plus tard (les rubriques ajoutées après coup) */
-  const lance = e => { habille(e); setTimeout(() => habille(e), 700); };
+  const lance = e => { habille(e); suit(e); setTimeout(() => habille(e), 700); };
   if (typeof monte === "function") { const avant = monte; monte = function (ecran) { const r = avant.apply(this, arguments); try { lance(ecran); } catch (err) { console.warn(err); } return r; }; }
   document.querySelectorAll(".ecran").forEach(e => { if (e.querySelector(".defile .sec")) lance(e); });
 })();
