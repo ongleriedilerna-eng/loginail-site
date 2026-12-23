@@ -120,7 +120,7 @@
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
   .rs .rs-frais b{font-weight:600}.rs .rs-frais2{display:block;margin-top:2px;color:#5D554E}   /* 21/12 (D381) : la 2e ligne de la phrase d'annulation, en gris */
-  .rs h2{margin:6px 0 14px;letter-spacing:-.01em;font:700 25px/1.15 LogiTitre,Jost;text-align:center}
+  .rs h2{margin:6px 0 14px;letter-spacing:0;font:400 calc(31px*var(--e-t,.8))/1.15 var(--e-titre,LogiTitre,Jost);text-align:center;overflow-wrap:anywhere}   /* 23/12 (Marie) : l'écriture du nom du salon (posée par ecrin-vivant.js) ; prix, heures et champs restent en Jost */
   .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:400 15.5px Jost;color:#1E1C1B}
   .rs .pr small{display:block;font:400 12.5px Jost;color:#6B625C;margin-top:3px}
   .rs .pr b{font-weight:400;white-space:nowrap}
@@ -145,7 +145,7 @@
   /* 22/11 (Marie, D80) : à la place de « Simulation », le rendez-vous qu'elle est en train de prendre */
   .rs .rdv{margin:50px 0 0;padding:12px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rs);text-align:center;color:#1E1C1B;overflow-wrap:anywhere}
   .rs .rdv em{display:block;margin-bottom:5px;font:normal 400 10.5px Jost;letter-spacing:.2em;color:var(--rs)}
-  .rs .rdv b{display:block;font:700 16px/1.3 LogiTitre,Jost}
+  .rs .rdv b{display:block;font:400 calc(23px*var(--e-t,.7))/1.2 var(--e-titre,LogiTitre,Jost);overflow-wrap:anywhere}
   .rs .rdv span{display:block;margin-top:3px;font:400 13px/1.35 Jost;color:#5d554e}
   .rs .rdv .rdv-q{font-size:14.5px;color:#1E1C1B}
   .rs .rdv+.kick{margin-top:14px}
@@ -170,7 +170,7 @@
   .rs label input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:1.4px solid #1E1C1B;border-radius:7px;margin:0;display:grid;place-items:center;cursor:pointer}
   .rs label input:checked{background:#1E1C1B}
   .rs label input:checked::after{content:"";width:9px;height:5px;border-left:1.6px solid #F6F3EF;border-bottom:1.6px solid #F6F3EF;transform:rotate(-45deg) translate(1px,-1px)}
-  .rs .go{width:100%;margin-top:16px;border:0;border-radius:999px;padding:17px;background:var(--rs);color:#F6F3EF;font:500 13px Jost;letter-spacing:.18em;cursor:pointer}
+  .rs .go{width:100%;margin-top:16px;border:0;border-radius:999px;padding:13px;min-height:54px;background:var(--rs);color:#F6F3EF;font:var(--e-bw,700) var(--e-bs,17px)/1.2 var(--e-bt,LogiTitre,Jost);white-space:nowrap;cursor:pointer}
   .rs .go:disabled{opacity:.35;cursor:default}
   .rs .pp-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;border:0;border-radius:999px;padding:15px;background:#FFC439;color:#111;font:500 16px Jost;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s ease-out}
   .rs .pp-go:active{transform:scale(.97)}
@@ -519,10 +519,13 @@
      « Réduire les animations » : la hauteur change sans glisser, le contenu apparaît en fondu court. */
   let rangAvant = null;
   const rang = () => ident ? -1 + ident * .1 : etape + (att ? .2 + att * .1 : 0);
+  /* 23/12 : un bouton trop large pour sa ligne (écriture du salon, petit téléphone) rapetisse juste ce qu'il faut */
+  const serreGo = () => { if (window.ecrinSerreBt) rf.querySelectorAll(".go").forEach(window.ecrinSerreBt); };
+  try { document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(serreGo)); } catch (e) {}
   function dessine() {
     const ouvert = rs.classList.contains("on"), h0 = ouvert ? rf.offsetHeight : 0, r0 = rangAvant;
     if (rf._anH) { rf._anH.cancel(); rf._anH = null; }
-    dessine0();
+    dessine0(); serreGo();
     const r1 = rangAvant = rang();
     if (!ouvert || r0 == null || !rf.animate) return;
     const doux = matchMedia("(prefers-reduced-motion: reduce)").matches, h1 = rf.offsetHeight, COURBE = "cubic-bezier(.32,.72,0,1)";
@@ -569,7 +572,7 @@
       rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Quelle longueur ?</h2><p class="avec">Pour votre ${esc(m.nom)}</p>
         <div class="ac tl-l">${L.map(k => { const p = BR.prestations[k];
           return `<button type="button" class="ac-c" data-tlc="${k}" aria-pressed="false"><span class="ac-nm">${esc(p.taille || p.nom)}</span><small>${esc(K.meta(p))}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("")}</div>
-        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-tlok>CONTINUER</button></div>`;
+        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-tlok>Continuer</button></div>`;
       majTaille(); rf.scrollTop = 0; return; }
     if (etape === 1.5) { const I = parPop(BR.prestations.map((p, i) => i).filter(i => vis(BR.prestations[i]) && estPlus(BR.prestations[i]))), ouvert = I.slice(4).some(i => i in R.plus);
       rf.innerHTML = tete + `<div class="kick">FACULTATIF</div><h2>Une option avec ça ?</h2><p class="avec">Avec votre ${esc(R.p.nom)}</p>
@@ -577,16 +580,16 @@
           return `<button type="button" class="ac-c${k > 3 ? " autre" : ""}" data-ac="${i}" aria-pressed="false"><span class="ac-nm">${esc(p.nom)}</span>${parOngle(p) ? `<span class="ac-n"><u data-acm="-1" aria-label="Un ongle de moins">−</u><em>1</em><u data-acm="1" aria-label="Un ongle de plus">+</u></span>` : ""}<small></small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`; }).join("")}<p class="ac-rien" hidden>Aucune option trouvée</p></div>
         ${I.length > 4 ? `<button class="att" data-acv><u>Voir les ${I.length - 4} autre${I.length > 5 ? "s" : ""}</u></button>` : ""}
         ${I.some(i => parOngle(BR.prestations[i])) ? `<p class="petit">« / ongle » : touchez, puis + ou − pour le nombre d’ongles.</p>` : ""}
-        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>CONTINUER</button></div>`;
+        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-acok>Continuer</button></div>`;
       majPlus(); rf.scrollTop = 0; return; }
     if (etape === 2 && att) { const jt = jourChoisi.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
       rf.innerHTML = att === 2 ? `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
         <h2 style="margin-top:14px">C’est noté !</h2><p class="petit" style="font-size:14px;color:#5d554e">Si une place se libère ${esc(jt)}, vous recevez un e-mail tout de suite.<br>La première qui réserve a la place.</p>
-        <button class="go" data-att-fin>J’AI COMPRIS</button>`
+        <button class="go" data-att-fin>J’ai compris</button>`
       : tete.replace(/<button class="ret" data-ret>/, '<button class="ret" data-att-ret>') + carte(jt) + `<div class="kick">LISTE D’ATTENTE</div><h2>Prévenez-moi</h2>
         <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="ap" aria-label="Prénom" autocomplete="given-name"></div><div><span class="rs-lab">Téléphone</span><input class="champ" id="at" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel"></div></div>
         <span class="rs-lab">E-mail</span><input class="champ" id="ae" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false">
-        <button class="go" id="ago">ME PRÉVENIR</button>
+        <button class="go" id="ago">Me prévenir</button>
         <p class="petit">Vous recevez un e-mail si une place se libère ce jour-là. Vos coordonnées sont effacées après ce jour.</p><p class="petit aerr" style="color:#A04A4A"></p>`;
       if (att !== 2 && numOk) { const c = rf.querySelector("#at"); if (c) { c.value = numOk; c.readOnly = true; } }
       rf.scrollTop = 0; return; }
@@ -597,7 +600,7 @@
         <div class="ac"><button type="button" class="ac-c" data-dm="salon" aria-pressed="false"><span class="ac-nm">Au salon</span><small>${esc(BR.ville || "")}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
         <button type="button" class="ac-c" data-dm="dom" aria-pressed="false"><span class="ac-nm">Chez moi</span><small>${fr ? "+ " + euros(fr) + " de déplacement" : "Sans frais de déplacement"}</small><i class="ac-ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button></div>
         <div class="dm-adr" hidden><span class="rs-lab">Votre adresse</span><input class="champ" id="radr" autocomplete="street-address" enterkeyhint="done" placeholder="Numéro, rue, ville" aria-label="Votre adresse" maxlength="160"><p class="petit dm-ret" aria-live="polite"></p></div>
-        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-dmok>CONTINUER</button></div>`;
+        <div class="ac-bas"><div class="ac-tot" aria-live="polite"></div><button class="go" data-dmok>Continuer</button></div>`;
       majOu(); rf.scrollTop = 0; return; }
     if (etape === 2) {
       /* 17/12 (D327) : une nouvelle prestation (ou d'autres options, donc une autre durée) = on repart des prochaines places */
@@ -614,7 +617,7 @@
            ces heures ne sont plus répétées dans leur jour (un jour qui n'a plus rien d'autre s'en va) */
         const J = L.slice(0, nbJ).map(sansP).filter(x => x.t.length);
         const carteP = HP.length ? `<div class="pp-jb pp-prio"><div class="pp-jn">Conseillé par le salon</div><div class="pp-h">${HP.map(h => `<button type="button" data-pk="${h.k}" data-pt="${h.t}" aria-label="${P.jourTxt(h.J.date)} à ${P.hm(h.t)}, conseillé par le salon"${R.jour === h.k && R.heure === h.t ? ' class="on"' : ""}>${P.jourTxt(h.J.date)} à <b>${P.hm(h.t)}</b></button>`).join("")}</div></div>` : "";
-        if (!J.length && !HP.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">PRÉVENEZ-MOI</button></div>${contactSalon()}`;
+        if (!J.length && !HP.length) rf.innerHTML = titre + `<div class="pp-vide"><b>Plus de place en ligne pour le moment</b>Laissez vos coordonnées : un e-mail vous prévient si une place se libère. Ou contactez le salon.<button class="go" data-pp-att style="margin:14px 0 4px">Prévenez-moi</button></div>${contactSalon()}`;
         else rf.innerHTML = titre + carteP + P.liste(J, { ouverts: ouvH, deja: vuDeja, on: R.jour && R.heure != null ? { k: R.jour, t: R.heure } : null })
           + (L.length > nbJ ? `<button class="pp-autre" data-pp-suite>Voir les jours suivants</button>` : "")
           + `<button class="pp-autre" data-pp-cal>Choisir une autre date</button><button class="att" data-pp-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`;
@@ -630,7 +633,7 @@
       if (moisFerme(debutMoisV(moisV))) { let k = moisV + 1; while (k <= NMOIS && moisFerme(debutMoisV(k))) k++;
         rf.innerHTML = haut + `<div class="complet mferme${sensMois > 0 ? " pp-g" : sensMois < 0 ? " pp-d" : ""}"><b>Les réservations de ${esc(nomMoisV(moisV).split(" ")[0].toLowerCase())} ${(() => { const d0 = debutMoisV(moisV), o = ouvreLeMois(d0);
           return !(Array.isArray(BR.moisFermes) && BR.moisFermes.includes(cleMois(d0))) && moisAttente(d0)
-            ? "ouvrent le " + (o.getDate() === 1 ? "1er" : o.getDate()) + " " + o.toLocaleDateString("fr-FR", { month: "long" }) : "ne sont pas encore ouvertes"; })()}</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">VOIR ${esc(nomMoisV(k).toUpperCase())}</button>` : ""}</div>`;
+            ? "ouvrent le " + (o.getDate() === 1 ? "1er" : o.getDate()) + " " + o.toLocaleDateString("fr-FR", { month: "long" }) : "ne sont pas encore ouvertes"; })()}</b>${k <= NMOIS ? "Choisissez un autre mois, ou contactez le salon." : "Contactez le salon."}${k <= NMOIS ? `<button class="go" data-mo-va="${k}" style="margin:14px 0">Voir ${esc(nomMoisV(k))}</button>` : ""}</div>`;
         return; }
       const ici = place && !place.tout && cle(jourChoisi.date) === place.cle;
       const c = creneaux(jourChoisi, R.duree).filter(t => !ici || (t >= place.d && t + R.duree <= place.f));
@@ -643,7 +646,7 @@
         ${ici ? `<div class="place"><small>UNE PLACE S’EST LIBÉRÉE</small><b>${esc(jt.charAt(0).toUpperCase() + jt.slice(1))}</b>${c.length ? `entre ${hm(place.d)} et ${hm(place.f)} · choisissez votre heure` : "elle vient d’être prise, pardon"}</div>` : ""}
         ${c.length ? `<div class="h">${c.map(t => `<button data-t="${t}"${R.jour === cle(jourChoisi.date) && R.heure === t ? ' class="pp-on"' : ""}>${hm(t)}</button>`).join("")}</div>${ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>` : `<button class="att" data-att>Aucun horaire ne vous va ?<br><u>Prévenez-moi si une place se libère</u></button>`}`
           : ici ? `<button class="att" data-tout><u>Voir tous les horaires</u></button>`
-          : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">PRÉVENEZ-MOI</button></div>`
+          : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">Prévenez-moi</button></div>`
           : `<div class="rien">Pas de créneau ce jour-là.</div>`}</div>`;
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); } }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
@@ -658,7 +661,7 @@
         : g.acompte !== false && +R.acompte > 0 ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Annulation gratuite jusqu’à <b>${avance(g.annulation)}</b> (acompte rendu).<span class="rs-frais2">Annulation tardive ou absence : acompte conservé.</span></p>` : ""; })()}
       ${paypal() ? `<p class="rs-frais" style="margin:10px 0 8px;font-size:13px;line-height:1.4;opacity:.85">Après la réservation, l’acompte de <b>${euros(R.acompte)}</b> se paie par PayPal.</p>` : ""}
       <label><input type="checkbox" id="rc"${R.cgu ? " checked" : ""}><span>J’accepte les <a href="#" data-legp="cgv">conditions de réservation</a> du salon et sa <a href="#" data-legp="conf">politique de confidentialité</a>.</span></label>
-      <button class="go" id="rgo">${direct() ? "CONFIRMER MA RÉSERVATION" : "CONTINUER"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
+      <button class="go" id="rgo">${direct() ? "Confirmer ma réservation" : "Continuer"}</button>${REEL ? `<p class="petit rerr" style="color:#A04A4A"></p>` : ""}`;
     if (etape === 3) { if (numOk) { const c = rf.querySelector("#rt"); if (c) { c.value = numOk; c.readOnly = true; } }   /* numéro déjà vérifié : on ne le change plus ici */
       majSugg(); rf.dispatchEvent(new Event("input")); }
     if (etape === 4 && garantie()) {   /* D402 : l'écran validé par Marie le 22/12 */
@@ -667,21 +670,21 @@
       <div class="recap">${detail()}<div><span>À payer aujourd’hui</span><b>0 €</b></div><div><span>Au salon, le jour même</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix) : "selon le prix final"}</b></div><div><span>Si vous ne venez pas</span><b>${e}</b></div></div>${avant}
       <p class="petit regle">${lim ? `Annulation gratuite avant le <b>${lim}</b>.` : "Ce rendez-vous est proche : le délai pour annuler gratuitement est <b>déjà passé</b>."}</p>
       <label><input type="checkbox" id="rga"><span>J’accepte que le salon prélève ${e} sur ma carte ${lim ? "si j’annule après cette date" : "si j’annule"} ou si je ne viens pas.</span></label>
-      <button class="go" id="rgago">AJOUTER MA CARTE</button>
+      <button class="go" id="rgago">Ajouter ma carte</button>
       <p class="petit">${REEL ? "Votre carte est enregistrée par Stripe. Le salon ne voit jamais son numéro." : "Simulation : aucune carte n’est demandée."}</p><p class="petit rerr" aria-live="polite" style="color:#A04A4A"></p>`;
     } else if (etape === 4 && REEL && aPayer()) {
       const lim = limiteRendu();
       rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>À payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
       <p class="petit regle">${lim ? `Rendu si vous annulez avant le <b>${lim}</b>.` : "Ce rendez-vous est proche : le délai pour annuler en étant remboursée est <b>déjà passé</b>."}</p>
-      <button class="go" data-carte>RÉSERVER ET PAYER ${euros(R.acompte)}</button>
+      <button class="go" data-carte>Réserver et payer ${euros(R.acompte)}</button>
       <p class="petit">Réservation avec obligation de paiement. Carte bancaire, sécurisé par Stripe.</p><p class="petit rerr" aria-live="polite" style="color:#A04A4A"></p>`;
     } else if (etape === 4 && REEL) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo part avec la réservation.</span></div>` : ""}
       ${R.acompte || detail() ? `<div class="recap">${detail()}${R.acompte ? `<div><span>Acompte</span><b>${euros(R.acompte)}</b></div>` : ""}</div>` : ""}${avant}${mailLigne()}
-      <button class="go" data-reel>CONFIRMER MA RÉSERVATION</button>
+      <button class="go" data-reel>Confirmer ma réservation</button>
       ${R.acompte ? `<p class="petit">Le salon vous dira comment régler l’acompte.</p>` : ""}<p class="petit rerr" style="color:#A04A4A"></p>`;
     else if (etape === 4 && !R.acompte) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>On confirme ?</h2>${R.photo ? `<div class="rph-r"><img src="${R.photo}" alt=""><span>Votre photo part avec la réservation.</span></div>` : ""}${detail() ? `<div class="recap">${detail()}</div>` : ""}${avant}${mailLigne()}
-      <button class="go" data-paye>CONFIRMER MA RÉSERVATION</button>`;
+      <button class="go" data-paye>Confirmer ma réservation</button>`;
     else if (etape === 4 && paypal()) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(4)}</div><h2>L’acompte</h2>
       <div class="recap">${detail()}<div><span>Acompte à payer</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
       <button class="pp-go" data-paye>Payer ${euros(R.acompte)} avec ${LOGO_PP}</button>
@@ -690,12 +693,12 @@
       <div class="recap">${detail()}<div><span>Acompte à payer maintenant</span><b>${euros(R.acompte)}</b></div><div><span>Le reste, au salon</span><b>${K.type(R.pv) === "fixe" ? euros(R.prix - R.acompte) : "selon le prix final"}</b></div></div>${avant}
       <button class="apay" data-paye><svg viewBox="0 0 17 20" style="width:17px;height:20px;vertical-align:-3px;margin-right:3px"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.4zM11.5 2.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Pay</button><div class="ou"><span>ou par carte</span></div>
       <input class="champ" placeholder="Numéro de carte" autocomplete="off"><div class="deux"><input class="champ" placeholder="MM / AA" autocomplete="off"><input class="champ" placeholder="CVC" autocomplete="off"></div>
-      <button class="go" data-paye>PAYER L’ACOMPTE</button>
+      <button class="go" data-paye>Payer l’acompte</button>
       <p class="petit">Simulation : aucun argent n’est pris. L’acompte est celui choisi par la prothésiste dans « Bon à savoir ».</p>`;
     if (etape === 5) rf.innerHTML = `<div class="poi"></div><button class="x" data-rx aria-label="Fermer">×</button><div class="ok"></div>
       <h2 style="margin-top:14px">${REEL && paypal() ? "Votre place est réservée" : R.prenom ? `C’est réservé, ${esc(R.prenom)} !` : "C’est réservé !"}</h2>${REEL && paypal() ? blocPaypal() : ""}${fin()}
       ${REEL ? `<p class="petit pmail">Le salon a bien reçu votre réservation.${R.photo ? (R.photoOk ? " Votre photo aussi." : " Votre photo n’a pas pu partir : montrez-la au salon le jour du rendez-vous.") : ""}</p>${R.email ? mel(R.email) : ""}` : `${garantie() ? `<p class="petit">Rien n’a été prélevé. Votre carte sert de garantie, puis elle est effacée.</p>` : ""}${R.acompte ? `<p class="petit">Acompte payé : ${euros(R.acompte)}</p>` : ""}<p class="petit">Ceci est un exemple : aucun rendez-vous n’est réservé.</p>
-      <button class="go" id="rsms">VOIR MES MESSAGES</button>`}`;
+      <button class="go" id="rsms">Voir mes messages</button>`}`;
     const g = rf.querySelector("#rgo");
     if (g && aPayer()) { const m = rf.querySelector("#re"); m.placeholder = "E-mail (pour votre reçu)"; m.required = true; }
     rf.scrollTop = 0;
@@ -799,11 +802,11 @@
       if (a.etat === "attente") { await new Promise(r => setTimeout(r, 1500)); continue; }
       gardeCarte(null);
       if (a.etat === "libere" && gar) { await chargeOcc(); return a.reprise
-        ? ecranRetour("Ce moment vient d’être pris", `<p class="petit">Votre carte n’est pas gardée, et rien n’est prélevé.</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`)
-        : ecranRetour("Carte non ajoutée", `<p class="petit">Rien n’est prélevé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>REPRENDRE MA RÉSERVATION</button>`); }
-      if (a.etat === "libere") { await chargeOcc(); return ecranRetour("Paiement annulé", `<p class="petit">Rien n’a été payé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>REPRENDRE MA RÉSERVATION</button>`); }
+        ? ecranRetour("Ce moment vient d’être pris", `<p class="petit">Votre carte n’est pas gardée, et rien n’est prélevé.</p>`, false, `<button class="go" data-reprendre>Choisir un autre moment</button>`)
+        : ecranRetour("Carte non ajoutée", `<p class="petit">Rien n’est prélevé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>Reprendre ma réservation</button>`); }
+      if (a.etat === "libere") { await chargeOcc(); return ecranRetour("Paiement annulé", `<p class="petit">Rien n’a été payé, et aucun rendez-vous n’est pris.</p>`, false, `<button class="go" data-reprendre>Reprendre ma réservation</button>`); }
       if (["a_rembourser", "remb_cours", "rembourse", "echec"].includes(a.etat)) return ecranRetour("Réservation non gardée",
-        `<p class="petit">${a.etat === "echec" ? "Votre remboursement n’a pas abouti : appelez le salon, il doit vous rendre votre acompte." : `Votre acompte de ${euros(a.cents / 100)} vous est rendu sur votre carte (quelques jours selon votre banque).`}</p>`, false, `<button class="go" data-reprendre>CHOISIR UN AUTRE MOMENT</button>`);
+        `<p class="petit">${a.etat === "echec" ? "Votre remboursement n’a pas abouti : appelez le salon, il doit vous rendre votre acompte." : `Votre acompte de ${euros(a.cents / 100)} vous est rendu sur votre carte (quelques jours selon votre banque).`}</p>`, false, `<button class="go" data-reprendre>Choisir un autre moment</button>`);
       const d = new Date(a.debut);
       /* 20/12 (sql/80) : elle avait choisi « Chez moi » avant de payer : l'adresse part maintenant que le rendez-vous existe */
       let dmTxt = ""; try { const g = JSON.parse(sessionStorage.getItem("loginail-dom") || "null"); sessionStorage.removeItem("loginail-dom");
@@ -893,10 +896,10 @@
     if (t.dataset.sugg) { const c = rf.querySelector("#re"); c.value = t.dataset.sugg; majSugg(); rf.dispatchEvent(new Event("input")); return; }
     if (t.hasAttribute("data-modmail")) { etape = 3; dessine(); const c = rf.querySelector("#re"); if (c) { c.focus(); c.select(); } return; }
     if (t.hasAttribute("data-reprendre")) { R = {}; jourChoisi = null; etape = 1; return dessine(); }
-    if (t.id === "rgago" && !REEL) { t.textContent = "CARTE AJOUTÉE ✓"; setTimeout(() => { etape = 5; dessine(); }, 700); return; }
+    if (t.id === "rgago" && !REEL) { t.textContent = "Carte ajoutée ✓"; setTimeout(() => { etape = 5; dessine(); }, 700); return; }
     if (t.hasAttribute("data-carte") || t.id === "rgago") {   /* D402 : même chemin que l'acompte, avec 0 € à payer */
       const gar = t.id === "rgago", mot = t.textContent, z = rf.querySelector(".rerr"), d = new Date(jourChoisi.date); d.setMinutes(R.heure);
-      t.disabled = true; t.textContent = "UN INSTANT…"; if (z) z.textContent = "";
+      t.disabled = true; t.textContent = "Un instant…"; if (z) z.textContent = "";
       argent({ action: gar ? "garantie" : "payer", ...(gar ? { p_cents: Math.round(garantie() * 100) } : {}), s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i), p_accord: true,
         /* 16/12 : avec ses petits plus, le serveur recalcule le total et l'acompte (reserver_avec_plus) */
         p_plus: R.ordre && R.ordre.length ? R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) : null })
@@ -952,12 +955,12 @@
     if (t.hasAttribute("data-att-fin")) { att = 0; R = {}; etape = 1; jourChoisi = null; return ferme(); }
     if (t.id === "ago") { const p = rf.querySelector("#ap").value.trim(), tl = rf.querySelector("#at").value.trim(), em = rf.querySelector("#ae").value.trim(), z = rf.querySelector(".aerr");
       if (!REEL) { att = 2; return dessine(); }
-      t.disabled = true; t.textContent = "UN INSTANT…";
+      t.disabled = true; t.textContent = "Un instant…";
       rpc("attendre", { s: window.LOGI_SLUG, p_jour: cle(jourChoisi.date), p_presta: R.i, p_prenom: p, p_tel: tl, p_email: em, p_choisie: vue(R.i) })
         .then(() => { att = 2; dessine(); })
         .catch(e => { const m = String(e.message || ""); if (m === "prestation_changee") return prestaChangee();
           if (m === "reservee_clientes") { garde(""); att = 0; ident = 1; return dessine(); }
-          t.disabled = false; t.textContent = "ME PRÉVENIR";
+          t.disabled = false; t.textContent = "Me prévenir";
           if (z) z.textContent = m === "email" ? "Vérifiez votre e-mail." : m === "coordonnees" ? "Vérifiez votre prénom et votre téléphone." : /^(trop|plein)$/.test(m) ? "La liste d’attente est pleine pour l’instant. Appelez le salon." : "Ça n’a pas marché. Réessayez, ou appelez le salon."; });
       return; }
     if (t.dataset.p && vis(BR.prestations[+t.dataset.p]) && tailles(+t.dataset.p).length) { R = { tl: +t.dataset.p }; jourChoisi = null; etape = 1.2; return dessine(); }
@@ -975,10 +978,10 @@
       const P0 = prochains(); jourChoisi = P0.find(x => creneaux(x, R.duree).length) || P0.find(ouvertJ) || P0[0]; return redessine(); }
     if (t.dataset.t) return prendHeure(+t.dataset.t);
     if (t.id === "rgo") { R.prenom = rf.querySelector("#rp").value.trim(); R.nomC = rf.querySelector("#rn").value.trim(); R.tel = rf.querySelector("#rt").value.trim(); R.email = rf.querySelector("#re").value.trim(); R.cgu = !!rf.querySelector("#rc")?.checked; R.okAnniv = !!rf.querySelector("#ranniv")?.checked; if (!direct()) { etape = 4; return dessine(); } }
-    if (t.hasAttribute("data-paye") || (t.id === "rgo" && !REEL)) { t.textContent = t.id === "rgo" ? "UN INSTANT…" : t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
+    if (t.hasAttribute("data-paye") || (t.id === "rgo" && !REEL)) { t.textContent = t.id === "rgo" ? "Un instant…" : t.classList.contains("go") ? "PAIEMENT ACCEPTÉ ✓" : "✓";
       setTimeout(() => { etape = 5; try { localStorage.setItem("loginail-resa", JSON.stringify({ ...R, salon: BR.nom, rue: BR.rue, cp: BR.cp, ville: BR.ville, placeId: BR.placeId }));
         const L = lis("loginail-resas") || []; L.push({ id: Date.now(), date: R.jour, heure: R.heure, duree: R.duree, prenom: R.prenom, nom: R.nomC, tel: R.tel, email: R.email, okAnniv: !!R.okAnniv, ongles: (R.ongles || []).map(k => ONGLES[k]), mot: R.mot || "", presta: R.nom, prix: R.prix, acompte: R.acompte, vu: false }); localStorage.setItem("loginail-resas", JSON.stringify(L)); } catch (e) {} dessine(); }, 900); return; }
-    if (t.hasAttribute("data-reel") || (t.id === "rgo" && REEL)) { t.disabled = true; t.textContent = "UN INSTANT…"; const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
+    if (t.hasAttribute("data-reel") || (t.id === "rgo" && REEL)) { t.disabled = true; t.textContent = "Un instant…"; const d = new Date(jourChoisi.date); d.setMinutes(R.heure);
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
@@ -1000,7 +1003,7 @@
           if (m === "reservee_clientes") { garde(""); ident = 1; return dessine(); }   /* le salon vient de passer en « Seulement mes clientes » */
           if (m === "mois ferme") { const dR = new Date(R.date || Date.now()); await relisMois(); if (!moisFerme(dR)) BR.moisFermes = (BR.moisFermes || []).concat(cleMois(dR));
             moisV = Math.max(0, Math.min(NMOIS, moisDe(dR))); jourChoisi = prochains()[0]; vueJ = "cal"; etape = 2; return dessine(); }
-          if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "CONFIRMER MA RÉSERVATION"; }); return; }
+          if (z) z.textContent = "La réservation n’a pas marché. Réessayez, ou appelez le salon."; t.disabled = false; t.textContent = "Confirmer ma réservation"; }); return; }
     if (t.id === "rsms") { location.href = "sms-simu.html"; }
   });
   /* 14/12 (idées des vidéos) : le bouton n'est plus grisé. Toucher avec un oubli = le champ en rouge, un petit tremblement,
@@ -1104,13 +1107,13 @@
     const champNum = `<span class="rs-lab">Téléphone</span><input class="champ" id="inum" type="tel" inputmode="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}">`;
     if (ident === 1) rf.innerHTML = x + `<div class="kick id-k">AVANT DE COMMENCER</div><h2>Votre numéro</h2>
       <p class="petit id-p">Les réservations en ligne sont réservées aux clientes du salon.</p>${champNum}
-      <button class="go" id="idgo">CONTINUER</button><p class="petit ierr" style="color:#A04A4A"></p>`;
+      <button class="go" id="idgo">Continuer</button><p class="petit ierr" style="color:#A04A4A"></p>`;
     else if (ident === 2) rf.innerHTML = x + `<button class="ret" data-id-ret>‹ Retour</button><div class="kick id-k">PREMIER RENDEZ-VOUS</div><h2>Vous êtes nouvelle ?</h2>
       <p class="petit id-p">${salon} prend les nouvelles clientes sur demande. Laissez votre nom : la réponse arrive par message sur votre téléphone.</p>
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="ipre" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="inom" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>${champNum}
-      <button class="go" id="iddem">DEMANDER UN RENDEZ-VOUS</button><p class="petit ierr" style="color:#A04A4A"></p>`;
+      <button class="go" id="iddem">Demander un rendez-vous</button><p class="petit ierr" style="color:#A04A4A"></p>`;
     else rf.innerHTML = x + `<div class="ok"></div><h2 style="margin-top:14px">C’est envoyé, ${esc(R.prenom || "")}</h2>
-      <p class="petit" style="font-size:14px;color:#5d554e">${salon} vous répond par message.</p><button class="go" data-id-fin>J’AI COMPRIS</button>`;
+      <p class="petit" style="font-size:14px;color:#5d554e">${salon} vous répond par message.</p><button class="go" data-id-fin>J’ai compris</button>`;
     rf.scrollTop = 0;
   }
   rf.addEventListener("click", ev => {
@@ -1118,7 +1121,7 @@
     const z = rf.querySelector(".ierr"), num = () => ((rf.querySelector("#inum") || {}).value || "").trim(), dit = m => { if (z) z.textContent = m; };
     if (t.hasAttribute("data-id-ret")) { R.tel = num(); R.prenom = ((rf.querySelector("#ipre") || {}).value || "").trim(); R.nomC = ((rf.querySelector("#inom") || {}).value || "").trim(); ident = 1; return dessine(); }
     if (t.hasAttribute("data-id-fin")) { ident = 0; R = {}; etape = 1; jourChoisi = null; return ferme(); }
-    if (t.id === "idgo") { const n = num(), lab = t.textContent; R.tel = n; t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
+    if (t.id === "idgo") { const n = num(), lab = t.textContent; R.tel = n; t.disabled = true; t.textContent = "Un instant…"; dit("");
       rpc("numero_connu", { s: window.LOGI_SLUG, p_tel: n })
         .then(r => { if (r === "trop") throw new Error("trop"); if (r === "inconnu") { ident = 2; return dessine(); } garde(n); ident = 0; dessine(); })
         .catch(e => { const m = String(e.message || "");
@@ -1129,7 +1132,7 @@
     if (t.id === "iddem") { const p = ((rf.querySelector("#ipre") || {}).value || "").trim(), nom = ((rf.querySelector("#inom") || {}).value || "").trim(), n = num(), lab = t.textContent; R.prenom = p; R.nomC = nom; R.tel = n;
       /* 19/12 (Marie, sql/78) : prénom + nom, comme à l'étape « Vos coordonnées » ; on dit ce qui manque, sans griser le bouton */
       if (!p || !nom) { const c = rf.querySelector(p ? "#inom" : "#ipre"); if (c) c.focus(); return dit(!p && !nom ? "Écrivez votre prénom et votre nom." : !p ? "Écrivez votre prénom." : "Écrivez votre nom."); }
-      t.disabled = true; t.textContent = "UN INSTANT…"; dit("");
+      t.disabled = true; t.textContent = "Un instant…"; dit("");
       rpc("demander_rdv", { s: window.LOGI_SLUG, p_prenom: p, p_nom: nom, p_tel: n })
         .then(r => { if (r === "trop") throw new Error("trop"); if (r === "connue") { garde(n); ident = 0; return dessine(); } ident = 3; dessine(); })
         .catch(e => { const m = String(e.message || ""); t.disabled = false; t.textContent = lab;

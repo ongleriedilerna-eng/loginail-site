@@ -218,3 +218,9 @@
 html.public .ecran .hent.pzh.he-w-wfeuille .he-txt,html.vuappli .ecran .hent.pzh.he-w-wfeuille .he-txt{animation:pwFeuille1 .96s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes pwFeuille1{from{translate:0 400px}to{translate:0 0}}
 @media (prefers-reduced-motion:reduce){html.public .ecran .hent.pzh.he-w-wfeuille .he-txt,html.vuappli .ecran .hent.pzh.he-w-wfeuille .he-txt{animation:none}}
+/* 23/12 (Marie) : « Réserver un créneau » (en haut et en bas) et « Prendre rendez-vous » dans l'écriture du nom (valeurs posées par ecrin-vivant.js) ;
+   plus de MAJUSCULES : une gothique ou une manuscrite tout en majuscules ne se lit pas. Le prochain créneau reste en écriture simple. */
+@font-face{font-family:LogiTitre;font-style:normal;font-weight:700;src:url(../loginail-site/polices/GeneralSans-700.woff2) format("woff2");font-display:swap}
+.ecran.ecrin:not(#a):not(#b) :is(.hent .he-btn,.hbtn,.hf-res,.hc-resa,.hmg-btn),.ecran.ecrin:not(#a):not(#b) .x-pil{font-family:var(--e-bt,Jost)!important;font-weight:var(--e-bw,500)!important;font-size:var(--e-bs,17px)!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}
+.ecran.ecrin:not(#a):not(#b) :is(.he-btn,.hbtn,.x-pil) small{font:400 11.5px/1.25 Jost,sans-serif!important;letter-spacing:.02em!important;margin-top:2px}
+.ecran.ecrin .feuille h3{font:400 calc(31px*var(--e-t,1))/1.15 var(--e-titre,serif)!important;letter-spacing:0!important;text-transform:none!important;text-align:center;margin-bottom:18px;overflow-wrap:anywhere}

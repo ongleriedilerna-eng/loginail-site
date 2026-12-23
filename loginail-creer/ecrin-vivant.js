@@ -154,9 +154,23 @@
      les grands titres (Mes prestations, Mes réalisations, Avis Google…) prennent TOUJOURS l'écriture du nom, même quand on la change dans
      Personnaliser (avant : seulement au 1er dessin du site, ils gardaient l'ancienne) ; et un titre trop large pour sa carte rapetisse
      juste ce qu'il faut (avant : les écritures larges coupaient le mot au bord). */
+  /* 23/12 (Marie : « ça doit avoir la même écriture que mon prénom », puis « Oui, code-le ») : la réservation et les boutons « Réserver » suivent
+     aussi l'écriture du nom. Posé sur l'écran ET sur le téléphone (la fenêtre de réservation, .rs, est à côté de l'écran, pas dedans).
+     --e-t : la taille de cette écriture (la même que pour le nom, options-site.js). Les écritures trop fines ou trop chargées pour un bouton
+     (les 118 regardées une par une) : le bouton garde l'écriture Loginail, les titres suivent quand même. */
+  const BT_NON = "y2k relief contour3d artnouveau ballet chantduvent luxueuse imperiale lettredamour ruthie wanted akronim microbes doubletrait".split(" ");
+  function suitNom(ecran, f) {
+    const net = x => String(x).split(",")[0].replace(/["']/g, "").trim().toLowerCase();
+    const p = ((window.LOGI_OPT || {}).POLICES || []).find(x => net(x[2]) === net(f)), t = p ? p[3] : 1, non = p && BT_NON.includes(p[0]);
+    [ecran, ecran.closest(".tel")].forEach(z => { if (!z) return; const s = z.style, met = (n, v) => { if (s.getPropertyValue(n) !== String(v)) s.setProperty(n, v); };
+      met("--e-titre", f); met("--e-t", t); met("--e-bt", non ? "LogiTitre,Jost,sans-serif" : f); met("--e-bw", non ? 700 : 400); met("--e-bs", (non ? 17 : Math.round(21 * t * 10) / 10) + "px"); });
+    /* le bouton du haut et sa jumelle du bas : une seule ligne, on rapetisse juste ce qu'il faut */
+    ecran.querySelectorAll(".hent .he-btn,.hbtn,.hf-res,.hc-resa,.hmg-btn,.x-pil").forEach(serreBt); }
+  const serreBt = window.ecrinSerreBt = b => { b.style.removeProperty("font-size"); if (!b.clientWidth) return;
+    let k = parseFloat(getComputedStyle(b).fontSize); for (let i = 0; i < 4 && b.scrollWidth > b.clientWidth + 1 && k > 13; i++) b.style.setProperty("font-size", (k = Math.max(13, k * b.clientWidth / b.scrollWidth - .3)) + "px", "important"); };
   function titres(ecran) {
     if (!ecran || ecran.hasAttribute("data-rideau")) return;
-    const h1 = ecran.querySelector(".hent h1,h1"); if (h1) ecran.style.setProperty("--e-titre", getComputedStyle(h1).fontFamily);
+    const h1 = ecran.querySelector(".hent h1,h1"); if (h1) suitNom(ecran, getComputedStyle(h1).fontFamily);
     ecran.querySelectorAll(".e-titre .e-tt").forEach(t => { t.style.removeProperty("font-size"); const w = t.clientWidth; if (!w) return;
       const base = parseFloat(getComputedStyle(t).fontSize) || 31;
       for (let i = 0, f = base; i < 3 && t.scrollWidth > t.clientWidth + 1; i++) { f = Math.max(17, Math.floor(f * t.clientWidth / t.scrollWidth * 10) / 10 - .2); t.style.setProperty("font-size", f + "px"); } }); }
