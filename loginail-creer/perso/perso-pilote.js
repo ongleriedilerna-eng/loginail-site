@@ -225,10 +225,10 @@
     const dots = [...P.D.querySelectorAll(".pf-dots [data-co]")]; const dot = proche(dom, dots); P.couleur(dot.dataset.co, true);
     /* 18/11 soir (Marie : « le nom n'a pas bougé ») : le nom suit aussi — même famille que le bouton, assez foncé pour se lire ; sur encadrés foncés, en blanc */
     /* 24/12 (Marie : « Oui, corrige ») : le blanc se décidait sur la PASTILLE de couleur (foncée), alors que l'encadré, lui, est presque toujours clair :
-       nom blanc sur rose pâle, illisible, sur 180 fonds. On regarde maintenant l'encadré lui-même ; et le nom doit toujours se détacher (contraste 4,5). */
+       nom blanc sur rose pâle, illisible, sur 180 fonds. On regarde maintenant l'encadré lui-même ; et le nom (en très grand) doit toujours se détacher : contraste 3 au moins. */
     try { const hexE = P.W.getComputedStyle(P.D.querySelector(".ecran")).getPropertyValue("--creme").trim() || "#ffffff", fondE = tsl(hexDe(hexE));
       const lum = c => { const [r, g, b] = rgb(hexDe(c)).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-      const seLit = c => { const x = lum(c), y = lum(hexE); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) >= 4.5; };
+      const seLit = c => { const x = lum(c), y = lum(hexE); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) >= 3; };
       let nc = "noir"; if (fondE[2] <= .45) nc = "blanc";
       else { const T = tsl(dot.style.background), foncee = T[2] <= .45, V = foncee ? T : tsl(vifChoisi.style.background);   /* pastille foncée : un nom bordeaux sur bordeaux, bleu nuit sur marine… */
         if (foncee ? T[1] >= .2 : D[1] >= .15 || accVrai) { const cand = Object.entries(P.NOMC).filter(([k, v]) => !/gradient/.test(v) && v.startsWith("#") && seLit(v)).map(([k, v]) => [k, tsl(v)]).filter(([, x]) => x[2] < .5 && x[1] > .2);
