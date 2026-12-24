@@ -90,7 +90,7 @@
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { try { const e = W.eval('typeof BR!=="undefined"&&BR&&BR.police||""'); if (e && e === P.etat.police) P.veilleEcriture(e); } catch (x) {} brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
-      clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); P.veilleEcriture(P.ECRITURE_DEPART); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
+      P.etat.police = P.ECRITURE_DEPART; clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); P.veilleEcriture(P.ECRITURE_DEPART); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
       [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === P.ECRITURE_DEPART) clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
