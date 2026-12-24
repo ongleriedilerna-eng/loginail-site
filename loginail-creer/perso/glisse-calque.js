@@ -14,14 +14,22 @@
   const C = window.CALQUE = { pret: null, etat: null };
 
   /* ---- reprise de SON site (copie de perso-vrai.js, sans l'enregistrement automatique) ---- */
+  /* 24/12 (Marie : « les charms qui cachent le nom ») : la place d'un charm se compte par rapport à la carte du nom (window.lgnCharms, pret.html), quelle que soit la hauteur de l'écran.
+     carte(w) = la règle du moment ; suitCarte : si la photo ou le nom change de taille, les charms suivent (celui qu'elle tient reste sous son doigt). */
+  const carte = w => { try { const m = P.W.lgnCharms && P.W.lgnCharms(boite()); return m ? m(w) : null; } catch (e) { return null; } };
+  let regle = null, oeil = null, vusO = [];
+  const suitCarte = () => { try { const R = P.W.ResizeObserver, L = [...P.D.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt")]; regle = carte(390);
+    if (!R || (oeil && L.length === vusO.length && L.every((x, i) => x === vusO[i]))) return; if (oeil) oeil.disconnect(); vusO = L;
+    oeil = new R(() => { const m = carte(390), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
+        const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) suitCarte(); }); L.forEach(x => oeil.observe(x)); } catch (e) {} };
   function remetCharms(L) { const b = boite(); if (!b) return; P.D.querySelectorAll(".lgn-st").forEach(x => x.remove());
-    const k = b.clientWidth / (L[0].w || b.clientWidth || 390);
-    L.forEach((c, i) => { const eto = c.n === "__etoile", s = c.s * k, el = P.D.createElement(eto ? "div" : "img");
+    const w0 = L[0].w || b.clientWidth || 390, k = b.clientWidth / w0;
+    L.forEach((c, i) => { const m = carte(c.w || w0), eto = c.n === "__etoile", s = c.s * k, el = P.D.createElement(eto ? "div" : "img");
       el.className = "lgn-sticker" + (eto ? " lgn-etoile" : ""); el.dataset.n = c.n;
       if (eto) { el.dataset.g = "r" + i; el.innerHTML = `<i style="animation-delay:${(-(i * .37) % 1.6).toFixed(2)}s">✦</i>`; } else { el.src = "../loginail-site/charms/" + String(c.n).replace(/[^a-z0-9-]/gi, "") + ".webp"; el.draggable = false; }
       el._s = s; el._r = c.r || 0; el._f = c.f === -1 ? -1 : 1;
-      el.style.cssText = `position:absolute;z-index:9000;left:${c.x / 100 * b.clientWidth - s / 2}px;top:${c.y * k - s / 2}px;width:${s}px;height:${s}px;rotate:${el._r}deg;${el._f === -1 ? "scale:-1 1;" : ""}touch-action:none;cursor:grab;user-select:none;${eto ? "" : "filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));"}`;
-      b.appendChild(el); }); }
+      el.style.cssText = `position:absolute;z-index:9000;left:${c.x / 100 * b.clientWidth - s / 2}px;top:${(m ? m.va(c.y) : c.y * k) - s / 2}px;width:${s}px;height:${s}px;rotate:${el._r}deg;${el._f === -1 ? "scale:-1 1;" : ""}touch-action:none;cursor:grab;user-select:none;${eto ? "" : "filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));"}`;
+      b.appendChild(el); }); suitCarte(); }
   let charmsAttente = null;
   P.reprend = () => {
     const br = evalW(`typeof BR!=="undefined"&&BR?JSON.parse(JSON.stringify({entete:BR.entete,police:BR.police,fond:BR.fond,couleur:BR.couleur,vif:BR.vif,nomc:BR.nomc,blocs:BR.blocs,libre:BR.libre,stickers:BR.stickers})):null`);
@@ -154,14 +162,14 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     await feu(); if (vieux()) return false;   /* le travail est coupé en petits morceaux */
     if (L.p) P.police(L.p);
     await feu(); if (vieux()) return false;
-    const ok = P.charmsTous(), box = boite();
+    const ok = P.charmsTous(), box = boite(), mL = carte(390);   /* les looks sont dessinés sur 390 × 844 */
     for (const c of (L.c || []).filter(x => ok.includes(x)).slice(0, P.MAX)) { if (vieux()) return false; P.charm(c);
       const im = P.D.querySelector(`.lgn-sticker[data-n="${c}"]`), xy = L.pos && L.pos[c];
-      if (im) { im.style.animation = "none"; if (xy) { im.style.left = box.clientWidth * xy[0] / 100 + "px"; im.style.top = box.clientHeight * xy[1] / 100 + "px";
+      if (im) { im.style.animation = "none"; if (xy) { im.style.left = box.clientWidth * xy[0] / 100 + "px"; im.style.top = (mL ? mL.va(844 * xy[1] / 100 + (xy[2] || 74) / 2) - (xy[2] || 74) / 2 : box.clientHeight * xy[1] / 100) + "px";
         if (xy[2]) { im._s = xy[2]; im._r = xy[3] || 0; im._f = xy[4] || 1; im.style.width = im.style.height = im._s + "px"; im.style.rotate = im._r + "deg"; im.style.scale = im._f === -1 ? "-1 1" : ""; } } } }
     const et = L.et || []; for (let i = 0; i < et.length; i += 3) P.etoiles();
-    [...P.D.querySelectorAll(".lgn-etoile")].forEach((x, i) => { const s = et[i]; if (!s) return x.remove(); x.style.left = box.clientWidth * s[0] / 100 + "px"; x.style.top = box.clientHeight * s[1] / 100 + "px"; x._s = s[2]; x.style.width = x.style.height = s[2] + "px"; });
-    try { box.scrollTop = 0; } catch (e) {}
+    [...P.D.querySelectorAll(".lgn-etoile")].forEach((x, i) => { const s = et[i]; if (!s) return x.remove(); x.style.left = box.clientWidth * s[0] / 100 + "px"; x.style.top = (mL ? mL.va(844 * s[1] / 100 + s[2] / 2) - s[2] / 2 : box.clientHeight * s[1] / 100) + "px"; x._s = s[2]; x.style.width = x.style.height = s[2] + "px"; });
+    suitCarte(); try { box.scrollTop = 0; } catch (e) {}
     /* l'écriture DU LOOK chargée (préchauffée : en général déjà là ; plafond 0,4 s) puis deux images : le style est dessiné quand on le dévoile */
     try { const fam = L.p && P.D.fonts && P.famille(L.p); if (fam) await Promise.race([P.D.fonts.load("32px " + fam), pause(400)]); } catch (e) {}
     await image(); await image(); if (vieux()) return false;
@@ -418,9 +426,9 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     return l.slice(0, 20).map(k => { const v = P.vifs().find(x => x[0] === k); return [k, v ? v[1] : "#1E1C1B", hex(v ? v[1] : "#1E1C1B")]; }); };
 
   /* ---- enregistrer (même méthode que perso-vrai.js : la boîte [data-pf] du site + __pzEtat, puis son brouillon) ---- */
-  function stickers() { const b = boite(); if (!b) return []; const w = b.clientWidth || 390;
+  function stickers() { const b = boite(); if (!b) return []; const m = carte(390), w = m ? 390 : b.clientWidth || 390, k = (b.clientWidth || 390) / w;   /* 24/12 : enregistré comme sur un iPhone de 390 (la même page partout) */
     return [...P.D.querySelectorAll(".lgn-sticker")].filter(x => x.dataset.n).map(x => { const s = x._s || x.offsetWidth || 74;
-      const o = { n: x.dataset.n, x: +((parseFloat(x.style.left) + s / 2) / w * 100).toFixed(2), y: Math.round(parseFloat(x.style.top) + s / 2), s: Math.round(s), r: Math.round(x._r || 0), w };
+      const o = { n: x.dataset.n, x: +((parseFloat(x.style.left) + s / 2) / (w * k) * 100).toFixed(2), y: m ? +m.vient(parseFloat(x.style.top) + s / 2).toFixed(1) : Math.round(parseFloat(x.style.top) + s / 2), s: +(s / k).toFixed(1), r: Math.round(x._r || 0), w };
       if (x._f === -1) o.f = -1; return o; }); }
   C.enregistre = () => { if (!P.W) return false;
     const plus = { entete: P.etat.entete, nomc: P.etat.nomc || "noir", blocs: P.etat.blocs || "verre", vif: P.etat.vif || "", libre: Object.assign({}, P.libre), stickers: charmsAttente || stickers(), charms: [] };
