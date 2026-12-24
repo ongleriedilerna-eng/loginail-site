@@ -2431,7 +2431,7 @@ function savoirListe(t){
   if(A.animaux===true)l.push(["Animaux bienvenus"]);
   /* 09/12 (Marie) : ce qu'elle écrit en plus dans l'appli (Mon site › Bon à savoir) */
   if(typeof BR!=="undefined"&&BR&&Array.isArray(BR.savoirPlus))BR.savoirPlus.forEach(x=>{x=String(x||"").trim().replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);if(x)l.push([x])});
-  return l.slice(0,10);/* 09/12 (Marie) : 10 lignes au plus */
+  return l;/* 24/12 (Marie) : plus de limite ici ; au-delà de 12, la page se plie (designs-site.js, « Voir les X autres ») */
 }
 const auj=(new Date().getDay()+6)%7;
 const itin=`https://www.google.com/maps/dir/?api=1&destination=${D.gps}`;
@@ -3612,11 +3612,11 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=phrases2412"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=savoir2412"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=ecr2312"><script src="ecrin-vivant.js?v=acc2312"></script>
 <script src="carte-cadeau-site.js?v=acc2312"></script>
-<script src="designs-site.js?v=opt2312"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<script src="designs-site.js?v=savoir2412"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
 <script src="hero-format.js?v=67"></script><script src="fermeture-site.js?v=3"></script>
 <script src="couleur-libre.js?v=1912"></script>

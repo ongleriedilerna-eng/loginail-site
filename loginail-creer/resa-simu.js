@@ -495,7 +495,9 @@
     if (A.animaux === false) l.push(["×", "Pas d’animaux"]);
     if (A.enfants === false) l.push(["×", "Pas d’enfants"]);
     if (A.toilettes === false) l.push(["×", "Pas de toilettes sur place"]);
-    (Array.isArray(BR.savoirPlus) ? BR.savoirPlus : []).forEach(x => { x = String(x || "").replace(/\s+/g, " ").trim(); if (x) l.push([/^(pas |pas d|aucun|interdit|non |ne pas|merci de ne|sans )/i.test(x) ? "×" : OK, x]); });
+    /* 24/12 : ses lignes ne sont plus limitées ; ici 6 au plus (la cliente en fait une capture d'écran), les « Pas de… » d'abord */
+    const plus = (Array.isArray(BR.savoirPlus) ? BR.savoirPlus : []).map(x => String(x || "").replace(/\s+/g, " ").trim()).filter(Boolean).map(x => [/^(pas |pas d|aucun|interdit|non |ne pas|merci de ne|sans )/i.test(x) ? "×" : OK, x]);
+    l.push(...(plus.length > 6 ? plus.filter(x => x[0] === "×").concat(plus.filter(x => x[0] !== "×")).slice(0, 6) : plus));
     return `<div class="fin-r"><h3>Le règlement du salon</h3>${l.map(x => `<p><i aria-hidden="true">${x[0].startsWith("<svg") ? x[0] : esc(x[0])}</i><span>${esc(x[1])}</span></p>`).join("")}</div>`; };
   /* le plan de « C'est réservé » : le point exact (adresse cachée : celui que le serveur donne après la réservation, sinon un quartier) */
   const carteLib = () => window.maplibregl ? Promise.resolve() : (window.__carteLib = window.__carteLib || new Promise((ok, ko) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/maplibre-gl.css"; document.head.append(l); const sc = document.createElement("script"); sc.src = "vendor/maplibre-gl.js"; sc.onload = ok; sc.onerror = ko; document.head.append(sc); }));
