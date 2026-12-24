@@ -92,7 +92,12 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
      (pas sur une photo qui touche les bords de l'écran). Les charms, le nom et le bouton gardent leur place : ils sont cherchés avant. */
   const BORD_F = 12, bordDuFond = (r, x, y) => r.width > 120 && r.height > 90 && r.left > 6 && r.right < P.W.innerWidth - 6 &&
     (x < r.left + BORD_F || x > r.right - BORD_F || y < r.top + BORD_F || y > r.bottom - BORD_F);
-  C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta", "moi", "salon"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
+  /* 24/12 (look Miami : toucher le nom du salon attrapait un charm posé au-dessus ; Marie : « Oui, corrige ») : la boîte d'un charm est un carré, ses coins sont vides, et penché
+     elle est encore plus grande : elle couvrait le nom. Sur le nom ou le bouton, un charm ne compte que si l'on touche son dessin (un rond autour de son centre). Ailleurs, rien ne change. */
+  const dedans = (r, x, y, m) => x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m;
+  const surTexte = (x, y) => ["ecriture", "couleur"].some(o => C.elems(o).some(el => dedans(el.getBoundingClientRect(), x, y, 4)));
+  const surDessin = (el, x, y) => { const r = el.getBoundingClientRect(); return Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) < (el.offsetWidth || r.width) * .42; };
+  C.partie = (x, y) => { const texte = surTexte(x, y); for (const o of ORDRE) for (const el of C.elems(o)) { if (texte && o === "charms" && !surDessin(el, x, y)) continue; const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta", "moi", "salon"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
     if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return (o === "photo" || o === "carte") && bordDuFond(r, x, y) ? "fond" : o; }
     return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
@@ -209,8 +214,8 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.charmsDe = f => P.charmsDe(f);
   C.pop = () => { const t = new Set(P.charmsTous()); return (P.POP || []).filter(n => t.has(n)); };
   C.toutEnlever = () => { P.poses().forEach(n => P.charm(n)); };
-  C.charmSous = (x, y) => { const l = [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
-    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 12;   /* 20/12 : 12 px autour (avant 6) : le pouce touche souvent juste à côté */ if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { C._liste = l; return i; } }
+  C.charmSous = (x, y, large) => { const texte = !large && surTexte(x, y), l = /* large = « Tes charms bougent » : on prend les charms partout, comme avant */ [...P.D.querySelectorAll(".lgn-sticker:not(.lgn-etoile)")].filter(vu);
+    for (let i = l.length - 1; i >= 0; i--) { const r = l[i].getBoundingClientRect(), m = 12;   /* 20/12 : 12 px autour (avant 6) : le pouce touche souvent juste à côté */ if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) { if (texte && !surDessin(l[i], x, y)) continue; C._liste = l; return i; } }
     return -1; };
   /* appui long : le charm se soulève (un peu plus grand, ombre plus loin), suit le doigt, et se repose où on le lâche */
   C.prend = i => { const el = (C._liste || [])[i]; if (!el) return false;

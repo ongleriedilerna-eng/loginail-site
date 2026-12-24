@@ -227,7 +227,7 @@
      Charm pris : un 2e doigt posé n'importe où (comme les autocollants des stories) = pincer pour agrandir ou rétrécir, tourner les deux doigts pour le pencher ;
      deux doigts posés tout de suite sur un charm le prennent aussi. */
   function armeCharm(e) { const C = API(cur); if (!C || !C.charmSous || moinsAnimCharm()) return; const [cx, cy, , k] = versCalque(e.clientX, e.clientY);
-    const i = C.charmSous(cx, cy); if (i < 0) return; g.ch = { i, k }; g.lx = e.clientX; g.ly = e.clientY;
+    const i = C.charmSous(cx, cy, selCh || edition === "charms"); if (i < 0) return; g.ch = { i, k }; g.lx = e.clientX; g.ly = e.clientY;
     if (selCh) { prendCharm(); return; }   /* 19/12 : « Tes charms bougent » : il se prend tout de suite */
     g.tLong = setTimeout(() => { g && (g.tLong = 0); prendCharm(); }, edition === "charms" ? 120 : 320); }
   function prendCharm() { if (!g || g.ch == null || g.mode === "charm" || (g.mode && g.mode !== "edit")) return false; if (g.tLong) { clearTimeout(g.tLong); g.tLong = 0; }
