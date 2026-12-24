@@ -224,10 +224,15 @@
     P.vif(vifChoisi.dataset.vif);
     const dots = [...P.D.querySelectorAll(".pf-dots [data-co]")]; const dot = proche(dom, dots); P.couleur(dot.dataset.co, true);
     /* 18/11 soir (Marie : « le nom n'a pas bougé ») : le nom suit aussi — même famille que le bouton, assez foncé pour se lire ; sur encadrés foncés, en blanc */
-    try { const clair = tsl(dot.style.background)[2] > .45;
-      let nc = "noir"; if (!clair) nc = "blanc";
-      else if (D[1] >= .15 || accVrai) { const V = tsl(vifChoisi.style.background); const cand = Object.entries(P.NOMC).filter(([k, v]) => !/gradient/.test(v) && v.startsWith("#")).map(([k, v]) => [k, tsl(v)]).filter(([, x]) => x[2] < .5 && x[1] > .2);
-        const best = cand.reduce((m, x) => { const n = ecH(x[1][0], V[0]) / 60 + Math.abs(x[1][2] - Math.min(V[2], .4)); return !m || n < m[0] ? [n, x[0]] : m; }, null); if (best && best[0] < .6) nc = best[1]; }
+    /* 24/12 (Marie : « Oui, corrige ») : le blanc se décidait sur la PASTILLE de couleur (foncée), alors que l'encadré, lui, est presque toujours clair :
+       nom blanc sur rose pâle, illisible, sur 180 fonds. On regarde maintenant l'encadré lui-même ; et le nom doit toujours se détacher (contraste 4,5). */
+    try { const hexE = P.W.getComputedStyle(P.D.querySelector(".ecran")).getPropertyValue("--creme").trim() || "#ffffff", fondE = tsl(hexDe(hexE));
+      const lum = c => { const [r, g, b] = rgb(hexDe(c)).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+      const seLit = c => { const x = lum(c), y = lum(hexE); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) >= 4.5; };
+      let nc = "noir"; if (fondE[2] <= .45) nc = "blanc";
+      else { const T = tsl(dot.style.background), foncee = T[2] <= .45, V = foncee ? T : tsl(vifChoisi.style.background);   /* pastille foncée : un nom bordeaux sur bordeaux, bleu nuit sur marine… */
+        if (foncee ? T[1] >= .2 : D[1] >= .15 || accVrai) { const cand = Object.entries(P.NOMC).filter(([k, v]) => !/gradient/.test(v) && v.startsWith("#") && seLit(v)).map(([k, v]) => [k, tsl(v)]).filter(([, x]) => x[2] < .5 && x[1] > .2);
+          const best = cand.reduce((m, x) => { const n = ecH(x[1][0], V[0]) / 60 + Math.abs(x[1][2] - Math.min(V[2], .4)); return !m || n < m[0] ? [n, x[0]] : m; }, null); if (best && best[0] < .6) nc = best[1]; } }
       P.nomc(nc); } catch (e) {}
     return true; };
   const hexDe = c => { if (/^#/.test(c)) return c; const d = document.createElement("i"); d.style.color = c; document.body.appendChild(d); const m = getComputedStyle(d).color.match(/\d+/g).slice(0, 3); d.remove(); return "#" + m.map(x => (+x).toString(16).padStart(2, "0")).join(""); };
