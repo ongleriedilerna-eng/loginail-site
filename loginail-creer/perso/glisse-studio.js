@@ -1217,6 +1217,15 @@
     const etapes = VISITE_ETAPES.filter(e => e.part === "fond" || e.part === "tout" || rectEcran(e.part)); let n = -1, boucle = [];
     const vers = (el, r) => { el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.width = r.width + "px"; el.style.height = r.height + "px"; };
     function arreter() { boucle.forEach(clearTimeout); boucle = []; doigt.getAnimations().forEach(a => a.cancel()); if (anim) { anim.stop(); anim = null; } if (d) { d = 0; rendreD(); setTimeout(() => majNom(idx, false), 450); } }   /* le nom revient à « Ton style » même si son fondu était en route */
+    /* « Ton fond » : le doigt se pose là où un toucher ouvre VRAIMENT le fond (un look plein de charms, un petit téléphone : le milieu est pris par un charm ou par la phrase).
+       Le point voulu s'il est libre ; sinon, l'endroit le plus dégagé, au plus près. */
+    function placeLibre(x0, y0) {
+      const W = largeur(), H = ecran.clientHeight, bt = parseFloat(bul.style.top) || 0, bb = bt + bul.offsetHeight;
+      const ok = (x, y) => y > 110 && y < H - 92 && !(y > bt - 22 && y < bb + 22) && partieSous(x, y) === "fond";
+      const autour = (x, y) => { let n = 0; for (let i = 0; i < 8; i++) if (partieSous(x + 14 * Math.cos(i * Math.PI / 4), y + 14 * Math.sin(i * Math.PI / 4)) === "fond") n++; return n; };
+      if (ok(x0, y0) && autour(x0, y0) >= 6) return [x0, y0];
+      let mieux = null; for (let y = 112; y < H - 92; y += 10) for (let x = 24; x <= W - 24; x += 10) if (ok(x, y)) { const p = autour(x, y) * 60 - Math.hypot(x - x0, y - y0); if (!mieux || p > mieux[2]) mieux = [x, y, p]; }
+      return mieux || [x0, y0]; }
     function geste(e, r) {
       if (moinsAnim) return;
       const W = largeur(), cy = r.top + r.height / 2;
@@ -1257,6 +1266,7 @@
           else if (entre >= 14 && entre < 120) { x = largeur() * 0.5; y = pb.top + pb.height + entre / 2; }
           else if (pb) { x = Math.max(24, pb.left / 2); y = pb.top + pb.height * 0.75; }
           else { x = largeur() * 0.5; y = ecran.clientHeight * 0.85; }
+          [x, y] = placeLibre(x, y);
         }
         const un2 = () => {
           doigt.animate([{ left: x + "px", top: y + "px", opacity: 0, transform: "scale(1.4)" }, { left: x + "px", top: y + "px", opacity: 1, transform: "scale(1)", offset: .3 },
