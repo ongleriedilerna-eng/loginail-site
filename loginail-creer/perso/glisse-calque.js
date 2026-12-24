@@ -118,7 +118,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
      Maintenant : les images (fond, charms, écriture) se téléchargent à l'avance, même pendant un glissé (ça ne ralentit rien) ;
      le travail lourd (redessiner le site) attend que le glissé soit fini (C.attendre, donné par glisse-studio.js), puis se fait sans pause fixe. */
   const image = () => new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 60); });   /* une image d'écran (au plus 60 ms si le calque n'est pas redessiné) */
-  const feu = async () => { await image(); const t0 = Date.now(); while (C.attendre && C.attendre() && Date.now() - t0 < 3000) await pause(24); };   /* feu vert : plus rien ne bouge à l'écran */
+  const feu = async () => { await image(); const t0 = Date.now(); while (C.attendre && C.attendre() && Date.now() - t0 < 8000) await pause(24); };   /* feu vert : plus rien ne bouge à l'écran */
   const fondPose = async () => { const t0 = Date.now(); while (P._attente > 0 && Date.now() - t0 < 1600) await pause(16); };
   const tires = new Map();
   const tire = u => { if (!u) return Promise.resolve(); if (tires.has(u)) return tires.get(u);
@@ -238,7 +238,14 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
   C.MAX = P.MAX;
   C.entete = () => P.etat.entete;
   /* descendre dans le site (petit téléphone : le bouton est plus bas) */
-  C.haut = y => { const b = boite(); if (!b) return 0; if (y != null) { b.style.scrollBehavior = "auto"; b.scrollTop = Math.max(0, Math.min(y, b.scrollHeight - b.clientHeight)); } return b.scrollTop; };
+  /* 24/12 (Marie : « on dirait que la page tremblote un petit peu quand je scrolle ») : le téléphone ne sait défiler que par points entiers ; à la fin
+     d'un glissé lancé, son site avançait par petits sauts (2, 1, 0, 1, 0…). Le reste (moins d'un point) est donc posé en glissant la page elle-même,
+     au pixel près de l'écran (le fond, derrière, ne bouge pas). À l'arrêt, ce reste vaut toujours 0. */
+  let reste = 0, resteB = null;
+  C.haut = y => { const b = boite(); if (!b) return 0; if (b !== resteB) { resteB = b; reste = 0; }
+    if (y != null) { b.style.scrollBehavior = "auto"; const v = Math.max(0, Math.min(y, b.scrollHeight - b.clientHeight)), e = Math.round(v), dp = P.W.devicePixelRatio || 1, n = Math.round((v - e) * dp) / dp;
+      b.scrollTop = e; if (n !== reste) { reste = n; b.style.transform = "translate3d(0," + -n + "px,0)"; } }
+    return b.scrollTop + reste; };
   C.hautMax = () => { const b = boite(); return b ? Math.max(0, b.scrollHeight - b.clientHeight) : 0; };
   C.forme = k => { if (P.etat.entete === k) return; P.entete(k); };
   C.photos = async fichiers => { try { return await P.litPhotos(fichiers); } catch (e) { return 0; } };

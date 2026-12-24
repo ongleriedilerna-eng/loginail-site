@@ -102,7 +102,7 @@
     nomAffiche = i;
     const el = $("nomLook"), txt = nomStyle(i);
     if (el.textContent === txt) anime = false;
-    if (anime) flou(el, () => { el.textContent = txt; }); else el.textContent = txt;
+    if (anime) flou(el, () => { el.textContent = nomStyle(nomAffiche); }); else el.textContent = txt;   /* 24/12 : le nom du moment, pas celui d'il y a un instant (sur un téléphone lent, l'ancien nom revenait) */
     /* 23/12 : 35 styles : la rangée de points débordait sous la flèche et sous « ✓ » ; au-delà de 12, 7 points qui suivent (D328, comme les fonds et les charms) */
     const p = $("points").children, L7 = N > 12, d = L7 ? Math.max(0, Math.min(N - 7, i - 3)) : 0;
     for (let k = 0; k < p.length; k++) { const on = d + k === i; p[k].classList.toggle("on", on);
@@ -125,7 +125,11 @@
   function prechauffer(sens) { const C = API(cur); if (!C || !C.prechauffe) return;
     [2, 3].forEach(k => { const i = idx + (sens < 0 ? -k : k); if (i > 0 && i < N && styles[i]) C.prechauffe(styles[i]); }); }
   let animCible = 0;
-  const bouge = () => !!(anim || animQ || animH || animO);
+  /* 24/12 (Marie : « la page tremblote quand je scrolle ») : descendre dans son site compte aussi (le doigt posé, l'élan, et un tiers de seconde après) :
+     avant, les styles d'à côté se redessinaient en cachette pendant qu'elle descendait, et la page se figeait par à-coups. */
+  let dernierV = -1e9;
+  const descend = () => !!animV || !!(g && g.mode === "v") || (!attenteG && !(g && g.mode === "h") && performance.now() - dernierV < 350);
+  const bouge = () => !!(anim || animQ || animH || animO) || descend();
   /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
   const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
   const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
@@ -160,7 +164,7 @@
     majNom(i, true); $("milieu").classList.add("arrive");
     const W = largeur(), t0 = performance.now(); bord.style.opacity = moinsAnim ? 0 : 0.9; bord.style.left = (sens > 0 ? W - 3 : 3) + "px";
     attenteG = { sens, t: setInterval(() => { const c = sens > 0 ? next : prev;
-      if (g || anim || edition || performance.now() - t0 > 8000) { finAttente(false); return; }   /* un nouveau geste, ou trop long : on laisse tomber */
+      if (g || anim || edition || performance.now() - t0 > 14000) { finAttente(false); return; }   /* un nouveau geste, ou trop long : on laisse tomber */
       if (!pretA(c, i)) return;
       finAttente(true); const cible = sens > 0 ? -W : W;
       if (moinsAnim) { basculer(sens); return; }
@@ -188,13 +192,16 @@
   const sansElastique = (x, T) => { const c = 0.55, a = Math.min(Math.abs(x), T * 0.98); return Math.sign(x) * a * T / (c * (T - a)); };
   function defiler(vy) {
     const C = API(cur); if (!C || moinsAnim || Math.abs(vy) < 60) return;
-    const max = C.hautMax(); let y = C.haut(), v = -vy, avant = 0, raf = 0;
+    const max = C.hautMax(), L = -1000 * Math.log(0.998); let y = C.haut(), v = -vy, avant = 0, raf = 0;
+    /* 24/12 : l'élan est réglé d'un cheveu pour finir pile sur un point entier (rien ne se recale à l'arrêt) */
+    { const s = Math.sign(v), f = y + (v - 6 * s) / L; if (f > 0 && f < max) v = (Math.round(f) - y) * L + 6 * s; }
     const pas = t => { const dt = avant ? Math.min(0.05, (t - avant) / 1000) : 1 / 60; avant = t;
-      v *= Math.pow(0.998, dt * 1000); y += v * dt;
+      const v0 = v; v *= Math.pow(0.998, dt * 1000); y += (v0 - v) / L; dernierV = performance.now();
       if (y < 0 || y > max) { C.haut(y < 0 ? 0 : max); animV = null; rebond(-v); return; }   /* au bord, encore lancé : il rebondit */
-      C.haut(y); if (Math.abs(v) < 6) { animV = null; return; }
+      if (Math.abs(v) < 6) { C.haut(Math.round(y)); animV = null; return; }
+      C.haut(y);
       raf = requestAnimationFrame(pas); };
-    animV = { stop() { cancelAnimationFrame(raf); } }; raf = requestAnimationFrame(pas);
+    animV = { stop() { cancelAnimationFrame(raf); C.haut(Math.round(C.haut())); } }; raf = requestAnimationFrame(pas);
   }
   /* au moment de glisser, les styles voisins se mettent à la même hauteur que le sien */
   function alignerVoisins() { const C = API(cur); if (!C) return; const y = C.haut(); [prev, next].forEach(c => { const V = API(c); if (V) try { V.haut(y); } catch (e) {} }); }
@@ -367,7 +374,7 @@
       if (!d && !anim) { bord.style.opacity = 0; const s = Math.abs(gg.voulu || 0) > 36 ? gg.voulu : Math.abs(vx) > 400 ? vx : 0;
         if (s && !annule) { enAttente(s < 0 ? 1 : -1); return; } }
       lacher(vx, gg.d0); }
-    else if (gg.mode === "v") { const vy = annule ? 0 : gg.suivi.vitesse()[1]; if (ov) ovVers0(vy); else if (!annule) defiler(vy); }
+    else if (gg.mode === "v") { dernierV = performance.now(); if (!ov) { const C = API(cur); if (C) C.haut(Math.round(C.haut())); } const vy = annule ? 0 : gg.suivi.vitesse()[1]; if (ov) ovVers0(vy); else if (!annule) defiler(vy); }
     else if (d !== 0) lacher(0, gg.d0);
   }
   scene.addEventListener("pointerup", e => fin(e, false));
@@ -1324,7 +1331,10 @@
   /* 15/12 nuit (Marie : « quand on clique sur le bouton, on va directement sur l'aperçu ») : SON site se montre dès qu'il est prêt ;
      le style d'après ne se prépare qu'ensuite, quand son doigt ne bouge pas (sinon le geste saccaderait), puis le 3e calque. */
   window.__temps = { debut: performance.now() };
-  const auCalme = fn => { const t = () => { if (g || gp || gf || anim || animV || animO || animQ || animP) setTimeout(t, 300); else fn(); }; t(); };
+  /* 24/12 (Marie : « une fois dedans, quand je scrolle, ça bouge bizarre ») : préparer un style d'à côté = fabriquer un site entier, et la page se figeait
+     3 fois 0,3 s, pile quand elle commençait à descendre. On attend donc un vrai petit calme (ms) avant de s'y mettre. Si elle glisse vers un autre style
+     (attenteG), on s'y met tout de suite. */
+  const auCalme = (fn, ms) => { const t0 = performance.now(), t = () => { if (g || gp || gf || anim || animV || animO || animQ || animP || (!attenteG && performance.now() - Math.max(t0, dernierV) < ms)) setTimeout(t, 80); else fn(); }; t(); };
   const pretPour = (c, i) => new Promise(ok => { const t0 = Date.now(), t = () => { if (c._pour === i || Date.now() - t0 > 7000) ok(); else setTimeout(t, 80); }; t(); });
   charge(cur).then(C => {
     clearTimeout(secours);
@@ -1341,7 +1351,7 @@
     auCalme(() => { preparer(next, 1); prechauffer(1); pretPour(next, 1).then(() => {
       window.__temps.voisin = performance.now();
       /* le 3e calque (il servira au style d'après le suivant) */
-      auCalme(() => charge(prev).then(() => { window.__temps.trois = performance.now(); if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; })); }); });
+      auCalme(() => charge(prev).then(() => { window.__temps.trois = performance.now(); if (prev._i == null || prev._i < 0) prev.style.visibility = "hidden"; }), 900); }); }, 700);
     /* 19/12 nuit (Marie : « on avait fait un truc, de base, avec un fond noir ») : la visite foncée de la 1re fois revient */
     if (!dejaVue()) { aideVue = true; setTimeout(visite, 350); }
   });
