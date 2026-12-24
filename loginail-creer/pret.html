@@ -2096,7 +2096,7 @@ const BR=(()=>{try{
          looks-designs.json (fabriqué à partir du vrai Personnaliser par outils/essais/looks-designs.py, le même fichier que dans l'appli). Le cadrage de la photo
          reste celui du salon montré. Look inconnu ou fichier absent : la vitrine comme avant. */
       const LK=(new URLSearchParams(location.search).get("look")||"").slice(0,60);
-      if(LK)try{const y=new XMLHttpRequest();y.open("GET","looks-designs.json?v=y2k2312",false);y.send();const T=y.status===200?JSON.parse(y.responseText):null,d=T&&Object.prototype.hasOwnProperty.call(T,LK)?T[LK]:null;
+      if(LK)try{const y=new XMLHttpRequest();y.open("GET","looks-designs.json?v=spirale2412",false);y.send();const T=y.status===200?JSON.parse(y.responseText):null,d=T&&Object.prototype.hasOwnProperty.call(T,LK)?T[LK]:null;
         if(d&&typeof d==="object")for(const k of Object.keys(d)){if(k==="cadrage")continue;if(d[k]===null)delete b[k];else b[k]=d[k]}}catch(e){}}
     if(b&&typeof b==="object"&&!Array.isArray(b)&&b.nom){window.LOGI_SLUG=SLUG;logiNomsBruts(b.prestations);return logiPropre(b)}
     document.title="Site introuvable";}
