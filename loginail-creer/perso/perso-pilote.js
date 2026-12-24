@@ -89,6 +89,8 @@
       await attends(P.VITE ? 30 : 250); copieStyles();   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : Personnaliser (glisse.html) n'attend plus 0,25 s pour rien */
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { try { const e = W.eval('typeof BR!=="undefined"&&BR&&BR.police||""'); if (e && e === P.etat.police) P.veilleEcriture(e); } catch (x) {} brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
+      /* la forme de sa photo et l'affichage des parties : posés AVANT le premier dessin ; ce qu'elle a déjà choisi reste */
+      try { W.eval(`if(typeof BR!=="undefined"&&BR){BR.designs=Object.assign({},${JSON.stringify(P.BLOCS_DEPART)},BR.designs||{})}`); if (W.LGN_DECOR && !W.LGN_DECOR.etat().formeD) W.LGN_DECOR.forme(...P.FORME_DEPART); } catch (e) {}
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
       P.etat.police = P.ECRITURE_DEPART; clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); P.veilleEcriture(P.ECRITURE_DEPART); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
@@ -195,11 +197,14 @@
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
-  /* 24/12 au soir (Marie : « j'aime ni l'un ni l'autre », ni le blanc glacé ni le noir ; « un fond plutôt sympa, mais sobre » → « Satin champagne », puis « Douce, chocolat ») : satin champagne, écriture Rochester, nom, étoiles et bouton chocolat, carte blanche.
+  /* 24/12 au soir (D515, Marie : « je vais en faire un et on prendra lui ») : le départ fait par Marie elle-même : fond « Aura » bleu ciel, écriture rétro, bleu nuit,
+     photo en Portrait à bords droits (c2), prestations en couleur, première visite côte à côte, Instagram en profil. Son style d'origine : docs/preuves/depart-marie-2412/.
      L'appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu (et le mot DEPART de choisir-look.js) : changer les trois ENSEMBLE. */
-  P.FOND_DEPART = "Satin champagne aux plis soyeux"; P.ECRITURE_DEPART = "rochester"; P.COUL_DEPART = "#4A2C1A";
-  /* les encadrés en blanc pur (le blanc du site tire sur le beige) ; dès qu'elle change de fond ou de couleur, ils suivent comme avant */
-  P.DEPART_COUL = () => { P.couleur("noir", true); P.vif("noirb"); P.nomc("noir"); P.couleurLibre("bl", "#ffffff"); P.couleurLibre("nm", P.COUL_DEPART); P.couleurLibre("bt", P.COUL_DEPART); };
+  P.FOND_DEPART = "Aura qui respire · bleu ciel"; P.ECRITURE_DEPART = "seventies";
+  P.FORME_DEPART = ["c2", "M39.3 24.0 L358.7 24.0 L358.7 416.0 L39.3 416.0 L39.3 24.0 Z"];
+  P.BLOCS_DEPART = { carte: "carte", presta: "couleur", visite: "frise", insta: "profil", horaires_h: "bulles" };
+  /* dès qu'elle change de fond ou de couleur, tout suit comme avant (aucune couleur « libre » posée) */
+  P.DEPART_COUL = () => { P.couleur("bleup", true); P.vif("marineb"); P.nomc("bleunuit"); };
   /* 18/11 (Marie : « sur un fond rose, il me met du jaune ») : avant, on suivait UNE couleur de détail du fond (f[4]), parfois jaune sur un fond rose.
      Maintenant : la couleur DOMINANTE du fond (mesurée, teintes-fonds.js) décide ; le détail n'est gardé que s'il est de la même famille. */
   const tsl = c => { const [r, g, b] = rgb(c).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
