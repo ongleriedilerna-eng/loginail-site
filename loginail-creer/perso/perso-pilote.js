@@ -160,7 +160,8 @@
   /* 24/12 : sur un téléphone lent, l'écriture partait AVANT que le site ait créé ses boutons d'écriture (0,9 s après son ouverture) : le réglage se perdait,
      son nom restait en « Élégante », et c'est elle qui pouvait être enregistrée. On regarde donc jusqu'à ce que la bonne soit vraiment posée. */
   P.veilleEcriture = k => { clearInterval(P._tEcr); let n = 0; P._tEcr = setInterval(() => { n++; if (!P.D || P.etat.police !== k) return clearInterval(P._tEcr);
-    const b = P.D.querySelector(`#pzPol [data-p="${k}"]`); if (b && !b.classList.contains("on")) b.click(); if ((b && n > 14) || n > 160) clearInterval(P._tEcr); }, 120); };
+    let b = P.D.querySelector(`#pzPol [data-p="${k}"]`); if (!b && n > 8 && n % 4 === 0) try { if (P.W.eval("!!window.LOGI_OPT")) { clique('[data-tab="4"]'); b = P.D.querySelector(`#pzPol [data-p="${k}"]`); } } catch (x) {}   /* ses écritures sont arrivées trop tard : le site ne crée plus ses boutons tout seul, on le lui demande */
+    if (b && !b.classList.contains("on")) b.click(); if ((b && n > 14) || n > 160) clearInterval(P._tEcr); }, 120); };
   P.police = k => { P.etat.police = k; P.veilleEcriture(k); P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
   /* 17/12 (écran Personnaliser glisse.html) : la même chose SANS rideau : l'écriture est chargée avant (au plus 0,5 s), puis posée d'un coup */
   let jetonPol = 0;

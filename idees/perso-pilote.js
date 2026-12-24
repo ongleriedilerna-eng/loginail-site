@@ -73,7 +73,7 @@
       await attends(250); copieStyles();
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(200);
-      clique('#pzPol [data-p="magazine"]'); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
+      clique('#pzPol [data-p="magazine"]'); P.veilleEcriture("magazine"); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
       [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "magazine") clique('#pzPol [data-p="magazine"]'); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
@@ -132,7 +132,12 @@
     im.src = new URL(u, P.D.baseURI).href; });
   P.nomSalon = () => SALON.nom;
   P.polices = () => [...P.D.querySelectorAll("#pzPol [data-p]")].map(b => [b.dataset.p, b.textContent.trim()]);
-  P.police = k => { P.etat.police = k; P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
+  /* 24/12 : sur un téléphone lent, l'écriture partait AVANT que le site ait créé ses boutons d'écriture (0,9 s après son ouverture) : le réglage se perdait,
+     son nom restait en « Élégante », et c'est elle qui pouvait être enregistrée. On regarde donc jusqu'à ce que la bonne soit vraiment posée. */
+  P.veilleEcriture = k => { clearInterval(P._tEcr); let n = 0; P._tEcr = setInterval(() => { n++; if (!P.D || P.etat.police !== k) return clearInterval(P._tEcr);
+    let b = P.D.querySelector(`#pzPol [data-p="${k}"]`); if (!b && n > 8 && n % 4 === 0) try { if (P.W.eval("!!window.LOGI_OPT")) { clique('[data-tab="4"]'); b = P.D.querySelector(`#pzPol [data-p="${k}"]`); } } catch (x) {}   /* ses écritures sont arrivées trop tard : le site ne crée plus ses boutons tout seul, on le lui demande */
+    if (b && !b.classList.contains("on")) b.click(); if ((b && n > 14) || n > 160) clearInterval(P._tEcr); }, 120); };
+  P.police = k => { P.etat.police = k; P.veilleEcriture(k); P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
   /* la vraie famille de police d'une écriture (pour écrire SON nom dans chaque écriture) */
   const famCache = {};
   P.famille = k => { if (famCache[k]) return famCache[k]; const b = P.D.querySelector(`#pzPol [data-p="${k}"]`); let f = "";
