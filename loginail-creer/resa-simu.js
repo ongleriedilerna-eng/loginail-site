@@ -763,10 +763,10 @@
     if (tot) tot.innerHTML = p ? `<span>${esc(duree(+p.duree || 60))} · ${esc(p.nom)}</span><b>${esc(K.prix(p))}</b>` : `<span>Touchez votre longueur</span>`;
     if (ok) ok.disabled = !p;
   }
-  /* 23/12 (Marie) : les photos d'une option (nail art niveau 1, niveau 2…). Option choisie : « Voici une idée de ce que ça donne » et ses photos en petit, dessous ;
+  /* 23/12 (Marie) : les photos d'une option (nail art niveau 1, niveau 2…). Option choisie : une phrase (phrasePhotos) et ses photos en petit, dessous ;
      toucher une photo l'agrandit (prestations-detail.js). La pro les ajoute dans la fiche de l'option (photosPresta) ; sans photo, la ligne ne change pas. */
   const photosOpt = (p, i) => { const u = K && K.photos ? K.photos(p) : []; if (!u.length) return "";
-    return `<div class="ac-ph" data-acph="${i}"><div><p class="ac-idee">${esc(K.phrasePhotos ? K.phrasePhotos(p, BR) : "Voici une idée de ce que ça donne")}</p><div class="ac-phs">${u.map((x, k) => `<span class="prd-f ac-pv" role="button" tabindex="0" aria-label="Agrandir la photo ${k + 1} : ${esc(p.nom)}" data-prd-k="${k}" data-prd-nom="${esc(p.nom)}" data-prd-u="${esc(JSON.stringify(u))}"><img src="${esc(x)}" alt="" loading="lazy"></span>`).join("")}</div></div></div>`; };
+    return `<div class="ac-ph" data-acph="${i}"><div><p class="ac-idee">${esc(K.phrasePhotos ? K.phrasePhotos(p) : "Pour vous donner une idée")}</p><div class="ac-phs">${u.map((x, k) => `<span class="prd-f ac-pv" role="button" tabindex="0" aria-label="Agrandir la photo ${k + 1} : ${esc(p.nom)}" data-prd-k="${k}" data-prd-nom="${esc(p.nom)}" data-prd-u="${esc(JSON.stringify(u))}"><img src="${esc(x)}" alt="" loading="lazy"></span>`).join("")}</div></div></div>`; };
   { const s = document.createElement("style"); s.textContent = `
   .rs .ac-ph{display:grid;grid-template-rows:0fr;visibility:hidden;background:color-mix(in srgb,var(--rs) 7%,#fff);transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
   .rs .ac-ph.on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
