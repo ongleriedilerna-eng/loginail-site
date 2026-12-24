@@ -88,9 +88,9 @@
         P.ENT = GARDEES.filter(k => tous.some(x => x[0] === k)).map(k => [k, nom(k)]); } catch (e) { console.warn(e); }
       await attends(P.VITE ? 30 : 250); copieStyles();   /* 16/12 (Marie : « Ton site arrive, ça met grave du temps ») : Personnaliser (glisse.html) n'attend plus 0,25 s pour rien */
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
-      if (P.reprend && P.reprend()) { brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
+      if (P.reprend && P.reprend()) { try { const e = W.eval('typeof BR!=="undefined"&&BR&&BR.police||""'); if (e && e === P.etat.police) P.veilleEcriture(e); } catch (x) {} brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
-      clique('#pzPol [data-p="magazine"]'); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
+      clique('#pzPol [data-p="magazine"]'); P.veilleEcriture("magazine"); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
       [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "magazine") clique('#pzPol [data-p="magazine"]'); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
@@ -157,7 +157,11 @@
     im.src = new URL(u, P.D.baseURI).href; });
   P.nomSalon = () => { if (Q.has("vrai")) try { const n = P.W.eval("typeof BR!=='undefined'&&BR&&BR.nom||''"); if (n) return n; } catch (e) {} return SALON.nom; };
   P.polices = () => [...P.D.querySelectorAll("#pzPol [data-p]")].map(b => [b.dataset.p, b.textContent.trim()]);
-  P.police = k => { P.etat.police = k; P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
+  /* 24/12 : sur un téléphone lent, l'écriture partait AVANT que le site ait créé ses boutons d'écriture (0,9 s après son ouverture) : le réglage se perdait,
+     son nom restait en « Élégante », et c'est elle qui pouvait être enregistrée. On regarde donc jusqu'à ce que la bonne soit vraiment posée. */
+  P.veilleEcriture = k => { clearInterval(P._tEcr); let n = 0; P._tEcr = setInterval(() => { n++; if (!P.D || P.etat.police !== k) return clearInterval(P._tEcr);
+    const b = P.D.querySelector(`#pzPol [data-p="${k}"]`); if (b && !b.classList.contains("on")) b.click(); if ((b && n > 14) || n > 160) clearInterval(P._tEcr); }, 120); };
+  P.police = k => { P.etat.police = k; P.veilleEcriture(k); P.rideau(); clique(`#pzPol [data-p="${k}"]`); P.calme(); ajusteBientot(); signale("police"); };
   /* 17/12 (écran Personnaliser glisse.html) : la même chose SANS rideau : l'écriture est chargée avant (au plus 0,5 s), puis posée d'un coup */
   let jetonPol = 0;
   P.policeDouce = async k => { const j = ++jetonPol; P.etat.police = k;
