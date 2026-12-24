@@ -195,7 +195,7 @@
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
-  P.FOND_DEPART = "Reflet glazed";   /* 24/12 (Marie : « partir de 0, le fond est trop moche, l’écriture et la couleur aussi » → « la 3 avec noir et magazine ») : blanc glacé, Magazine, noir. L’appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu */
+  P.FOND_DEPART = "Uni noir";   /* 24/12 soir (Marie : « il faut qu'il soit noir, le fond, pas blanc », puis « En ligne, en noir ») : noir uni, même écriture, même carte blanche. Avant, le même jour : 24/12 (Marie : « partir de 0, le fond est trop moche, l’écriture et la couleur aussi » → « la 3 avec noir et magazine ») : blanc glacé, Magazine, noir. L’appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu */
   /* les encadrés en blanc pur (le blanc du site tire sur le beige) ; dès qu'elle change de fond ou de couleur, ils suivent comme avant */
   P.DEPART_COUL = () => { P.couleur("noir", true); P.vif("noirb"); P.nomc("noir"); P.couleurLibre("bl", "#ffffff"); };
   /* 18/11 (Marie : « sur un fond rose, il me met du jaune ») : avant, on suivait UNE couleur de détail du fond (f[4]), parfois jaune sur un fond rose.
