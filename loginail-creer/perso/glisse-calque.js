@@ -21,7 +21,7 @@
   const suitCarte = () => { try { const R = P.W.ResizeObserver, L = [...P.D.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt")]; regle = carte(390);
     if (!R || (oeil && L.length === vusO.length && L.every((x, i) => x === vusO[i]))) return; if (oeil) oeil.disconnect(); vusO = L;
     oeil = new R(() => { const m = carte(390), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
-        const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) suitCarte(); }); L.forEach(x => oeil.observe(x)); } catch (e) {} };
+        const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) { regle = m; if (!vusO.every(x => x.isConnected)) P.W.requestAnimationFrame(suitCarte); } }); L.forEach(x => oeil.observe(x)); } catch (e) {} };
   function remetCharms(L) { const b = boite(); if (!b) return; P.D.querySelectorAll(".lgn-st").forEach(x => x.remove());
     const w0 = L[0].w || b.clientWidth || 390, k = b.clientWidth / w0;
     L.forEach((c, i) => { const m = carte(c.w || w0), eto = c.n === "__etoile", s = c.s * k, el = P.D.createElement(eto ? "div" : "img");
