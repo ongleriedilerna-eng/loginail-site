@@ -25,7 +25,7 @@
   const NOMS = { noir: "Noir", choco: "Chocolat", taupe: "Taupe", greige: "Greige", nude: "Nude", poudre: "Poudre", rose: "Rose", framboise: "Framboise", cerise: "Cerise", bordeaux: "Bordeaux", terracotta: "Terracotta", sable: "Sable", sauge: "Sauge", sapin: "Sapin", lilas: "Lilas", marine: "Marine",
     noirb: "Noir", chocob: "Chocolat", caramelb: "Caramel", bordeauxb: "Bordeaux", fuchsiab: "Fuchsia", framboiseb: "Framboise", orb: "Or", emeraudeb: "Émeraude", sapinb: "Sapin", bleunuitb: "Bleu nuit", pruneb: "Prune" };
 
-  const P = { SALON, ENT, POP, COUL_VUES, VIFS_VUS, NOMS, W: null, D: null, pret: false, etat: { entete: "medaillon", police: "affiche", fond: "", couleur: "noir", vif: "noirb", nomc: "noir", blocs: "verre" } };
+  const P = { SALON, ENT, POP, COUL_VUES, VIFS_VUS, NOMS, W: null, D: null, pret: false, etat: { entete: "medaillon", police: "magazine", fond: "", couleur: "noir", vif: "noirb", nomc: "noir", blocs: "verre" } };
   const ecoute = [];
   P.change = fn => ecoute.push(fn);
   const signale = quoi => ecoute.forEach(f => { try { f(quoi); } catch (e) { console.warn(e); } });
@@ -90,9 +90,9 @@
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
-      clique('#pzPol [data-p="affiche"]'); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
+      clique('#pzPol [data-p="magazine"]'); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
-      [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "affiche") clique('#pzPol [data-p="affiche"]'); }, t));
+      [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "magazine") clique('#pzPol [data-p="magazine"]'); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
       if (P.fonds().some(x => x[0] === P.FOND_DEPART)) { P.fond(P.FOND_DEPART); P.change(function q1(q) { if (q === "fond" && P.etat.fond === P.FOND_DEPART && !P._departFait) { P._departFait = true; if (P.autoAssort !== false) { P.assortir(); P.DEPART_COUL && P.DEPART_COUL(); } } }); }
       setTimeout(() => P.prechargePhotos(), 1500);
@@ -190,9 +190,9 @@
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
-  P.FOND_DEPART = "Ruban framboise sur crème";
-  /* son trait framboise n'est pas dans la couleur moyenne : on pose nous-mêmes encadrés poudre + bouton framboise */
-  P.DEPART_COUL = () => { if (P.D.querySelector('.pf-dots [data-co="poudre"]')) P.couleur("poudre", true); if (P.D.querySelector('.pf-vifs [data-vif="framboiseb"]')) P.vif("framboiseb"); P.nomc("bordeaux"); };   /* 18/11 soir (Marie) : le beige avec le trait rose */
+  P.FOND_DEPART = "Reflet glazed";   /* 24/12 (Marie : « partir de 0, le fond est trop moche, l’écriture et la couleur aussi » → « la 3 avec noir et magazine ») : blanc glacé, Magazine, noir. L’appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu */
+  /* les encadrés en blanc pur (le blanc du site tire sur le beige) ; dès qu'elle change de fond ou de couleur, ils suivent comme avant */
+  P.DEPART_COUL = () => { P.couleur("noir", true); P.vif("noirb"); P.nomc("noir"); P.couleurLibre("bl", "#ffffff"); };
   /* 18/11 (Marie : « sur un fond rose, il me met du jaune ») : avant, on suivait UNE couleur de détail du fond (f[4]), parfois jaune sur un fond rose.
      Maintenant : la couleur DOMINANTE du fond (mesurée, teintes-fonds.js) décide ; le détail n'est gardé que s'il est de la même famille. */
   const tsl = c => { const [r, g, b] = rgb(c).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
