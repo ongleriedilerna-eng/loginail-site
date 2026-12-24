@@ -1250,10 +1250,12 @@
         /* le doigt vient toucher la partie */
         let x = r.left + r.width / 2, y = Math.min(cy, r.top + 60);
         if (e.part === "fond") {
-          /* le doigt va sur du fond bien visible : sous la carte s'il y a la place, sinon à côté de la photo */
-          const cb = rectEcran("carte"), pb = rectEcran("photo");
+          /* le doigt va sur du fond bien visible : sous la carte s'il y a la place, sinon au milieu, entre la photo et la carte
+             (24/12, Marie : « c'est vraiment trop précis, le pouce » : il était sur la bande de 20 px à gauche, à moitié hors de l'écran), sinon à côté de la photo */
+          const cb = rectEcran("carte"), pb = rectEcran("photo"), entre = cb && pb ? cb.top - (pb.top + pb.height) : 0;
           if (cb && ecran.clientHeight - (cb.top + cb.height) > 150) { x = largeur() * 0.5; y = cb.top + cb.height + 40; }
-          else if (pb) { x = Math.max(18, pb.left / 2); y = pb.top + pb.height * 0.75; }
+          else if (entre >= 14 && entre < 120) { x = largeur() * 0.5; y = pb.top + pb.height + entre / 2; }
+          else if (pb) { x = Math.max(24, pb.left / 2); y = pb.top + pb.height * 0.75; }
           else { x = largeur() * 0.5; y = ecran.clientHeight * 0.85; }
         }
         const un2 = () => {

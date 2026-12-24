@@ -87,8 +87,13 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     if (el.parentElement && el.parentElement.matches(".defile")) { const cs = W.getComputedStyle(el);
       return cs.backgroundImage === "none" && (cs.backgroundColor === "transparent" || /rgba\(.*,\s*0\)$/.test(cs.backgroundColor)); }
     return false; };
+  /* 24/12 (Marie : « pour changer le fond, c'est hyper précis ») : autour de la photo et de la carte, le fond n'était qu'une bande de 12 px.
+     Le bord de la photo et de la carte (12 px vers l'intérieur) compte maintenant comme le fond, seulement si l'on voit du fond à gauche ET à droite
+     (pas sur une photo qui touche les bords de l'écran). Les charms, le nom et le bouton gardent leur place : ils sont cherchés avant. */
+  const BORD_F = 12, bordDuFond = (r, x, y) => r.width > 120 && r.height > 90 && r.left > 6 && r.right < P.W.innerWidth - 6 &&
+    (x < r.left + BORD_F || x > r.right - BORD_F || y < r.top + BORD_F || y > r.bottom - BORD_F);
   C.partie = (x, y) => { for (const o of ORDRE) for (const el of C.elems(o)) { const r = el.getBoundingClientRect(), m = o === "charms" ? 4 : ["avis", "visite", "horaires", "acces", "insta", "moi", "salon"].includes(o) ? -14 : 8;   /* ces grandes parties : le bord reste au fond */
-    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return o; }
+    if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) return (o === "photo" || o === "carte") && bordDuFond(r, x, y) ? "fond" : o; }
     return surLeFond(x, y) ? "fond" : null; };
   /* le rectangle d'une partie (pour la visite foncée), dans le calque */
   C.rect = part => { const el = C.elems(part)[0]; if (!el) return null; const r = el.getBoundingClientRect(), H = P.W.innerHeight, W = P.W.innerWidth;
