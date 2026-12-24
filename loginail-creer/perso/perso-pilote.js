@@ -90,9 +90,9 @@
       /* départ sobre (comme la page actuelle) : Fleurs, Affiche, noir, blocs « verre » */
       if (P.reprend && P.reprend()) { try { const e = W.eval('typeof BR!=="undefined"&&BR&&BR.police||""'); if (e && e === P.etat.police) P.veilleEcriture(e); } catch (x) {} brancheGestes(); P.pret = true; ok(P); signale("pret"); return; }   /* 18/11 : elle revient → SES choix */
       P.entete("cadre", true);   /* 18/11 (Marie) : au départ, le Reflet holographique SANS reflet (« la cliente se projette ») */ await attends(P.VITE ? 40 : 200);   /* 19/12 : 0,2 s pour rien dans Personnaliser (glisse-calque.js attend déjà que tout soit calme) */
-      clique('#pzPol [data-p="magazine"]'); P.veilleEcriture("magazine"); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
+      clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); P.veilleEcriture(P.ECRITURE_DEPART); clique('.pf-dots [data-co="noir"]'); clique('.pf-vifs [data-vif="noirb"]');
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
-      [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === "magazine") clique('#pzPol [data-p="magazine"]'); }, t));
+      [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === P.ECRITURE_DEPART) clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
       if (P.fonds().some(x => x[0] === P.FOND_DEPART)) { P.fond(P.FOND_DEPART); P.change(function q1(q) { if (q === "fond" && P.etat.fond === P.FOND_DEPART && !P._departFait) { P._departFait = true; if (P.autoAssort !== false) { P.assortir(); P.DEPART_COUL && P.DEPART_COUL(); } } }); }
       setTimeout(() => P.prechargePhotos(), 1500);
@@ -195,9 +195,11 @@
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
   const dist = (a, b) => { const x = rgb(a), y = rgb(b); return (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2; };
-  P.FOND_DEPART = "Uni noir";   /* 24/12 soir (Marie : « il faut qu'il soit noir, le fond, pas blanc », puis « En ligne, en noir ») : noir uni, même écriture, même carte blanche. Avant, le même jour : 24/12 (Marie : « partir de 0, le fond est trop moche, l’écriture et la couleur aussi » → « la 3 avec noir et magazine ») : blanc glacé, Magazine, noir. L’appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu */
+  /* 24/12 au soir (Marie : « j'aime ni l'un ni l'autre », ni le blanc glacé ni le noir ; « un fond plutôt sympa, mais sobre » → « Satin champagne », puis « Douce, chocolat ») : satin champagne, écriture Rochester, nom, étoiles et bouton chocolat, carte blanche.
+     L'appli dessine le même départ : loginail-app2/modules/looks-modeles.js, L.nu (et le mot DEPART de choisir-look.js) : changer les trois ENSEMBLE. */
+  P.FOND_DEPART = "Satin champagne aux plis soyeux"; P.ECRITURE_DEPART = "rochester"; P.COUL_DEPART = "#4A2C1A";
   /* les encadrés en blanc pur (le blanc du site tire sur le beige) ; dès qu'elle change de fond ou de couleur, ils suivent comme avant */
-  P.DEPART_COUL = () => { P.couleur("noir", true); P.vif("noirb"); P.nomc("noir"); P.couleurLibre("bl", "#ffffff"); };
+  P.DEPART_COUL = () => { P.couleur("noir", true); P.vif("noirb"); P.nomc("noir"); P.couleurLibre("bl", "#ffffff"); P.couleurLibre("nm", P.COUL_DEPART); P.couleurLibre("bt", P.COUL_DEPART); };
   /* 18/11 (Marie : « sur un fond rose, il me met du jaune ») : avant, on suivait UNE couleur de détail du fond (f[4]), parfois jaune sur un fond rose.
      Maintenant : la couleur DOMINANTE du fond (mesurée, teintes-fonds.js) décide ; le détail n'est gardé que s'il est de la même famille. */
   const tsl = c => { const [r, g, b] = rgb(c).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
