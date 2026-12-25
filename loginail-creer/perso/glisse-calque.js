@@ -16,11 +16,13 @@
   /* ---- reprise de SON site (copie de perso-vrai.js, sans l'enregistrement automatique) ---- */
   /* 24/12 (Marie : « les charms qui cachent le nom ») : la place d'un charm se compte par rapport à la carte du nom (window.lgnCharms, pret.html), quelle que soit la hauteur de l'écran.
      carte(w) = la règle du moment ; suitCarte : si la photo ou le nom change de taille, les charms suivent (celui qu'elle tient reste sous son doigt). */
-  const carte = w => { try { const m = P.W.lgnCharms && P.W.lgnCharms(boite()); return m ? m(w) : null; } catch (e) { return null; } };
+  /* 25/12 (la maison de Noël posée sur le nom) : les looks tout prêts sont dessinés avec la grande photo ; avec une forme (celle de « Partir de zéro »), la photo est moins haute
+     et le charm du milieu tombait sur le nom. nu = true : on compte depuis la grande photo. Sert aussi quand elle change la forme de sa photo (suitCarte). */
+  const carte = (w, nu) => { try { const m = P.W.lgnCharms && P.W.lgnCharms(boite()); return m ? m(w, nu) : null; } catch (e) { return null; } };
   let regle = null, oeil = null, vusO = [];
-  const suitCarte = () => { try { const R = P.W.ResizeObserver, L = [...P.D.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt")]; regle = carte(390);
+  const suitCarte = () => { try { const R = P.W.ResizeObserver, L = [...P.D.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt")]; regle = carte(390, true);
     if (!R || (oeil && L.length === vusO.length && L.every((x, i) => x === vusO[i]))) return; if (oeil) oeil.disconnect(); vusO = L;
-    oeil = new R(() => { const m = carte(390), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
+    oeil = new R(() => { const m = carte(390, true), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
         const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) { regle = m; if (!vusO.every(x => x.isConnected)) P.W.requestAnimationFrame(suitCarte); } }); L.forEach(x => oeil.observe(x)); } catch (e) {} };
   function remetCharms(L) { const b = boite(); if (!b) return; P.D.querySelectorAll(".lgn-st").forEach(x => x.remove());
     const w0 = L[0].w || b.clientWidth || 390, k = b.clientWidth / w0;
@@ -162,7 +164,7 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     await feu(); if (vieux()) return false;   /* le travail est coupé en petits morceaux */
     if (L.p) P.police(L.p);
     await feu(); if (vieux()) return false;
-    const ok = P.charmsTous(), box = boite(), mL = carte(390);   /* les looks sont dessinés sur 390 × 844 */
+    const ok = P.charmsTous(), box = boite(), mL = carte(390, true);   /* les looks sont dessinés sur 390 × 844 */
     for (const c of (L.c || []).filter(x => ok.includes(x)).slice(0, P.MAX)) { if (vieux()) return false; P.charm(c);
       const im = P.D.querySelector(`.lgn-sticker[data-n="${c}"]`), xy = L.pos && L.pos[c];
       if (im) { im.style.animation = "none"; if (xy) { im.style.left = box.clientWidth * xy[0] / 100 + "px"; im.style.top = (mL ? mL.va(844 * xy[1] / 100 + (xy[2] || 74) / 2) - (xy[2] || 74) / 2 : box.clientHeight * xy[1] / 100) + "px";
