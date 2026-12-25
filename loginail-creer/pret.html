@@ -1951,6 +1951,22 @@ if(!/[?&]public/.test(location.search)&&!(function(){try{return parent!==window&
 window.__ajusteRonds=z=>{(z||document).querySelectorAll(".rond-f").forEach(r=>{const w=r.clientWidth||r.parentElement.clientWidth;if(!w)return;const f=r.querySelector(".f100");if(!f)return;const k=w/170;
   f.style.cssText="position:absolute;left:0;top:"+(-(220*k-w)/2)+"px;width:170px;height:220px;transform:scale("+k+");transform-origin:0 0";const t=f.querySelector(".tuile");if(t)t.style.cssText+=";width:170px!important;height:220px!important;border-radius:0!important"})};
 </script>
+<script>/* 25/12 (Marie : « on voit pas le carré, on voit rien ») : LE FOND ARRIVE EN RETARD. Le carré du nom (et celui de chaque partie) n'existe que si un fond est posé
+   (.ecran:has(>.fond-site)) ; or les fonds sont dans un gros fichier (fonds-100.js, 2,8 Mo). Tant qu'il n'était pas là, toute la page prenait la couleur du carré : on ne voyait plus rien.
+   Maintenant : une couleur d'attente, celle du fond choisi (fonds-couleur.js), éclaircie si le fond est clair ; le vrai fond la remplace dès qu'il arrive (F100.poseFond enlève .fond-site).
+   Et si le fichier n'arrive pas (réseau coupé), on le redemande. */
+(()=>{const DEPART={"Aura qui respire · bleu ciel":"#F1F6FC"};   /* le fond de départ de Personnaliser (perso-pilote.js, P.FOND_DEPART) : sa vraie couleur */
+  const teinte=n=>{const c=DEPART[n]||(window.FOND_COUL&&FOND_COUL[n]);if(!c)return "color-mix(in srgb,var(--creme,#F6F3EF) 35%,#fff)";if(DEPART[n])return c;
+    const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),L=.3*v[0]+.59*v[1]+.11*v[2];return L>170?`color-mix(in srgb,${c} 40%,#fff)`:c};
+  window.__fondAttend=n=>{if(window.F100)return;const e=document.querySelector(".ecran");if(!e)return;const a=e.querySelector(":scope>.fond-site");if(!n){if(a)a.remove();return}
+    const d=a||document.createElement("div");d.className="fond-site fond-attend";d.style.cssText="position:absolute;inset:0;z-index:0;background:"+teinte(n);if(!a)e.prepend(d);
+    if(!document.getElementById("fond-attend-css")){const c=document.createElement("style");c.id="fond-attend-css";c.textContent=".ecran:has(>.fond-attend)>.defile{z-index:1}";document.head.appendChild(c)}
+    if(!window.FOND_COUL&&document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{if(d.isConnected)window.__fondAttend(n)},{once:true})};
+  let essai=0,attente=0;
+  window.__chargeFonds=()=>{clearTimeout(attente);if(window.F100||document.querySelector('script[src*="fonds-100.js"]'))return;const sc=document.createElement("script");sc.src="../loginail-site/fonds-100.js?v=1511";
+    sc.onerror=()=>{sc.remove();if(essai<8)attente=setTimeout(window.__chargeFonds,Math.min(8000,700*2**essai++))};document.head.appendChild(sc)};
+  addEventListener("online",()=>{if(attente){essai=0;window.__chargeFonds()}});
+})()</script>
 <script>
 /* ?iphone : l'aperçu dans le téléphone sur l'ordinateur (on retire la mise en page plein écran des petits écrans, avant de dessiner le site) */
 if(location.search.includes("iphone")){
@@ -3177,7 +3193,7 @@ document.querySelectorAll("[data-pf]").forEach(box=>{
   window.__pzMaj=b=>{if(b!==box)return;clearTimeout(window.__pzT);window.__pzT=setTimeout(()=>{pose();marque()},150)};
   /* les fonds : chargés seulement quand on en a besoin */
   let charge0=0;const charge=()=>{if(window.F100){remplitFonds();return}if(charge0)return;charge0=1;addEventListener("f100",()=>{remplitFonds();pose()},{once:true});
-    if(!document.querySelector('script[src*="fonds-100.js"]')){const sc=document.createElement("script");sc.src="../loginail-site/fonds-100.js?v=1511";document.head.appendChild(sc)}};
+    __chargeFonds()};
   /* 12/11 (Marie) : on arrive sur la catégorie du style choisi (classique ou mélange : Élégants ; fun : Y2K) ; sans style connu : la catégorie du fond déjà choisi, sinon Élégants */
   let cat=null,cat0=null;   /* cat0 : la catégorie d'arrivée, toujours en premier dans la ligne */
   const catDepart=D=>{let g="";try{g=QU.get("genre")||new URLSearchParams(parent.location.search).get("genre")||""}catch(_){}
@@ -3543,7 +3559,7 @@ function apres(ecran){
     if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,250))]).then(attend);else attend()}catch(e){console.warn(e)}
   /* 06/11 (Marie) : le fond du nuancier par son nom (&fond=…) — pour les sites d'exemple « ambiances » */
   try{const fo=BR.fond||new URLSearchParams(location.search).get("fond");if(fo){const pose=()=>{try{const i=F100.idx[fo];if(i!=null)F100.poseFond(document,i,/nuit/.test(location.search))}catch(e){console.warn(e)}};
-    if(window.F100)pose();else{addEventListener("f100",pose,{once:true});if(!document.querySelector('script[src*="fonds-100.js"]')){const sc=document.createElement("script");sc.src="../loginail-site/fonds-100.js?v=1511";document.head.appendChild(sc)}}}}catch(e){console.warn(e)}
+    if(window.F100)pose();else{addEventListener("f100",pose,{once:true});__fondAttend(fo);__chargeFonds()}}}catch(e){console.warn(e)}
   /* univers d'exemple : un bandeau discret « exemple · créé par IA » */
   try{if(BR.exempleFictif){const w=document.createTreeWalker(ecran,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/avis google/i.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/(\d) avis google/gi,"$1 avis (exemple)").replace(/avis google/gi,"Avis clientes");if(/Dilerna/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Dilerna/g,BR.nom)}}}catch(e){}
   try{if(BR.exempleFictif)ecran.querySelectorAll("a,button").forEach(x=>{if(/laisser mon avis/i.test(x.textContent))x.style.display="none"})}catch(e){}

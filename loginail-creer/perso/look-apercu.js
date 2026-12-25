@@ -6,6 +6,41 @@
    et c'est l'appli qui l'écrit (même chemin que « J'ai fini » de Personnaliser). */
 (function () {
   "use strict";
+  /* 25/12 (Marie : « au lieu de directement avoir son site, elle a ça », une carte vide) : l'image figée sert aussi à « J'ai fini » de Personnaliser
+     (glisse-studio.js, enregistrer), donc elle est prête avant la ligne qui réserve le reste à l'aperçu. Son explication est plus bas (« l'IMAGE d'un look »). */
+  const fige = D => { const W = D.defaultView, H = W.innerHeight;
+    const sansPseudo = s => s.replace(/::?(before|after|placeholder|selection|marker|first-line|first-letter|backdrop)/g, "").replace(/:(hover|active|focus-visible|focus-within|focus|visited|target)/g, "");
+    const vit = s => { try { return !!D.querySelector(sansPseudo(s)); } catch (e) { return true; } };
+    const garde = [], polices = [], danses = [];
+    const absolu = (t, b) => b ? t.replace(/url\((['"]?)(?!data:|https?:|blob:|#)([^'")]+)\1\)/g, (m, q, u) => { try { return 'url("' + new URL(u, b).href + '")'; } catch (e) { return m; } }) : t;
+    const passe = (rules, b, out) => { for (const r of rules) {
+      if (r.type === 1) { if (vit(r.selectorText)) out.push(absolu(r.cssText, b)); }
+      else if (r.type === 5) polices.push([r.style.getPropertyValue("font-family").replace(/["']/g, "").trim().toLowerCase(), absolu(r.cssText, b)]);
+      else if (r.type === 7) danses.push([r.name, r.cssText]);
+      else if (r.type === 4 || r.type === 12) { const inn = []; passe(r.cssRules, b, inn); if (inn.length) out.push((r.type === 4 ? "@media " : "@supports ") + r.conditionText + "{" + inn.join("\n") + "}"); }
+      else out.push(absolu(r.cssText, b)); } };
+    for (const s of D.styleSheets) { try { passe(s.cssRules, s.href || D.baseURI, garde); } catch (e) { if (s.href) garde.unshift('@import url("' + s.href + '");'); } }
+    /* ce qui est sous le premier écran et ce qui ne se voit pas : enlevé */
+    D.querySelectorAll(".defile > *").forEach(el => { if (el.getBoundingClientRect().top > H + 150) el.setAttribute("data-fx", ""); });
+    D.querySelectorAll("body *").forEach(el => { if (el.offsetParent === null && !el.closest("[data-fx]") && W.getComputedStyle(el).display === "none") el.setAttribute("data-fx", ""); });
+    /* ce qui bouge (charms, fonds) est figé là où il en est */
+    const marques = []; let n = 0;
+    try { const par = new Map(); D.getAnimations().forEach(a => { const el = a.effect && a.effect.target; if (!el || a.effect.pseudoElement || !a.animationName) return; (par.get(el) || par.set(el, []).get(el)).push(a); });
+      par.forEach((l, el) => { const noms = W.getComputedStyle(el).animationName.split(",").map(x => x.trim());
+        const d = noms.map(nm => { const a = l.find(x => x.animationName === nm); if (!a) return "0s"; const t = a.effect.getTiming(); return Math.round((t.delay || 0) - (a.currentTime || 0)) + "ms"; });
+        el.setAttribute("data-fg", n); marques.push([n++, d.join(",")]); }); } catch (e) {}
+    const c = D.documentElement.cloneNode(true);
+    D.querySelectorAll("[data-fg]").forEach(el => el.removeAttribute("data-fg")); D.querySelectorAll("[data-fx]").forEach(el => el.removeAttribute("data-fx"));
+    c.querySelectorAll("[data-fx],script,noscript,style,link,iframe,template").forEach(x => x.remove());
+    marques.forEach(([i, d]) => { const x = c.querySelector('[data-fg="' + i + '"]'); if (x) { x.removeAttribute("data-fg"); x.style.animationDelay = d; x.style.animationPlayState = "paused"; } });
+    c.querySelectorAll("img[src]").forEach(x => { try { x.setAttribute("src", new URL(x.getAttribute("src"), D.baseURI).href); } catch (e) {} x.removeAttribute("loading"); });
+    const corps = c.querySelector("body").outerHTML; let css = garde.join("\n");
+    const texte = (css + corps).toLowerCase();
+    css = polices.filter(f => texte.includes(f[0])).map(f => f[1]).join("\n") + "\n" + danses.filter(k => texte.includes(k[0].toLowerCase())).map(k => k[1]).join("\n") + "\n" + css;
+    c.querySelector("head").innerHTML = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + D.baseURI.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
+    const st = D.createElement("style"); st.textContent = css + "\n*,*::before,*::after{animation-play-state:paused!important;transition:none!important}html,body{pointer-events:none!important;overflow:hidden!important}"; c.querySelector("head").appendChild(st);
+    return "<!doctype html>" + c.outerHTML; };
+  window.__lgnFige = fige;
   const Q = new URLSearchParams(location.search);
   if (!Q.has("apercu") || parent === window) return;
   const t0 = performance.now();
@@ -68,42 +103,11 @@
      Avant : chaque case de « Choisir mon look » chargeait son site entier (1 à 7 s par case, à chaque fois). Maintenant l'appli demande « look-fige » :
      on lui renvoie le premier écran de son site tel qu'il est là, FIGÉ : sa photo, son en-tête, son nom, le fond, les charms, sans aucun programme
      (seulement ce qui se voit : ~100 Ko au lieu de 2 Mo). L'appli le garde dans le téléphone et l'affiche tout de suite les fois suivantes. */
-  const fige = D => { const W = D.defaultView, H = W.innerHeight;
-    const sansPseudo = s => s.replace(/::?(before|after|placeholder|selection|marker|first-line|first-letter|backdrop)/g, "").replace(/:(hover|active|focus-visible|focus-within|focus|visited|target)/g, "");
-    const vit = s => { try { return !!D.querySelector(sansPseudo(s)); } catch (e) { return true; } };
-    const garde = [], polices = [], danses = [];
-    const absolu = (t, b) => b ? t.replace(/url\((['"]?)(?!data:|https?:|blob:|#)([^'")]+)\1\)/g, (m, q, u) => { try { return 'url("' + new URL(u, b).href + '")'; } catch (e) { return m; } }) : t;
-    const passe = (rules, b, out) => { for (const r of rules) {
-      if (r.type === 1) { if (vit(r.selectorText)) out.push(absolu(r.cssText, b)); }
-      else if (r.type === 5) polices.push([r.style.getPropertyValue("font-family").replace(/["']/g, "").trim().toLowerCase(), absolu(r.cssText, b)]);
-      else if (r.type === 7) danses.push([r.name, r.cssText]);
-      else if (r.type === 4 || r.type === 12) { const inn = []; passe(r.cssRules, b, inn); if (inn.length) out.push((r.type === 4 ? "@media " : "@supports ") + r.conditionText + "{" + inn.join("\n") + "}"); }
-      else out.push(absolu(r.cssText, b)); } };
-    for (const s of D.styleSheets) { try { passe(s.cssRules, s.href || D.baseURI, garde); } catch (e) { if (s.href) garde.unshift('@import url("' + s.href + '");'); } }
-    /* ce qui est sous le premier écran et ce qui ne se voit pas : enlevé */
-    D.querySelectorAll(".defile > *").forEach(el => { if (el.getBoundingClientRect().top > H + 150) el.setAttribute("data-fx", ""); });
-    D.querySelectorAll("body *").forEach(el => { if (el.offsetParent === null && !el.closest("[data-fx]") && W.getComputedStyle(el).display === "none") el.setAttribute("data-fx", ""); });
-    /* ce qui bouge (charms, fonds) est figé là où il en est */
-    const marques = []; let n = 0;
-    try { const par = new Map(); D.getAnimations().forEach(a => { const el = a.effect && a.effect.target; if (!el || a.effect.pseudoElement || !a.animationName) return; (par.get(el) || par.set(el, []).get(el)).push(a); });
-      par.forEach((l, el) => { const noms = W.getComputedStyle(el).animationName.split(",").map(x => x.trim());
-        const d = noms.map(nm => { const a = l.find(x => x.animationName === nm); if (!a) return "0s"; const t = a.effect.getTiming(); return Math.round((t.delay || 0) - (a.currentTime || 0)) + "ms"; });
-        el.setAttribute("data-fg", n); marques.push([n++, d.join(",")]); }); } catch (e) {}
-    const c = D.documentElement.cloneNode(true);
-    D.querySelectorAll("[data-fg]").forEach(el => el.removeAttribute("data-fg")); D.querySelectorAll("[data-fx]").forEach(el => el.removeAttribute("data-fx"));
-    c.querySelectorAll("[data-fx],script,noscript,style,link,iframe,template").forEach(x => x.remove());
-    marques.forEach(([i, d]) => { const x = c.querySelector('[data-fg="' + i + '"]'); if (x) { x.removeAttribute("data-fg"); x.style.animationDelay = d; x.style.animationPlayState = "paused"; } });
-    c.querySelectorAll("img[src]").forEach(x => { try { x.setAttribute("src", new URL(x.getAttribute("src"), D.baseURI).href); } catch (e) {} x.removeAttribute("loading"); });
-    const corps = c.querySelector("body").outerHTML; let css = garde.join("\n");
-    const texte = (css + corps).toLowerCase();
-    css = polices.filter(f => texte.includes(f[0])).map(f => f[1]).join("\n") + "\n" + danses.filter(k => texte.includes(k[0].toLowerCase())).map(k => k[1]).join("\n") + "\n" + css;
-    c.querySelector("head").innerHTML = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="' + D.baseURI.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '">';
-    const st = D.createElement("style"); st.textContent = css + "\n*,*::before,*::after{animation-play-state:paused!important;transition:none!important}html,body{pointer-events:none!important;overflow:hidden!important}"; c.querySelector("head").appendChild(st);
-    return "<!doctype html>" + c.outerHTML; };
   addEventListener("message", async m => {
     if (!ORIGINES.includes(m.origin) || !m.data || m.data.loginail !== "look-fige") return;
     const id = m.data.id, C = await pret; let html = "";
-    try { if (C) { try { await Promise.race([document.getElementById("site").contentDocument.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {} html = fige(document.getElementById("site").contentDocument); } } catch (e) { html = ""; }
+    try { if (C) { try { await Promise.race([document.getElementById("site").contentDocument.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {} const w = document.getElementById("site").contentWindow; if (w.document.querySelector(".ecran>.fond-attend")) await quand(() => !w.document.querySelector(".ecran>.fond-attend"), 15000);   /* 25/12 : jamais une image avec la couleur d'attente à la place du fond */
+      if (!w.document.querySelector(".ecran>.fond-attend")) html = fige(w.document); } } catch (e) { html = ""; }
     envoie({ loginail: "look-fige", id, html });
   });
   addEventListener("message", async m => {

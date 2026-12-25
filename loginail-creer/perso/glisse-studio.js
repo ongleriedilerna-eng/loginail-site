@@ -1145,7 +1145,10 @@
     window.__enregistre = br;
     /* 22/12 (Marie, retour de Lylian : « on n'a pas d'effet waouh, son site, il y est plus ») : l'appli garde ce cadre à l'écran et le fait rétrécir en une carte
        (loginail-app : site-a-toi.js). On efface donc nos boutons au même moment : il ne reste que SON site. */
-    if (APPLI && br) { envoye = true; setTimeout(() => { document.documentElement.classList.add("net"); envoie({ loginail: "enregistre", br, teinte: C.teinte ? C.teinte() : null }); }, 650); }
+    /* 25/12 (Marie : « au lieu de directement avoir son site, elle a ça », une carte vide sur « Mon site ») : l'image de SON site, telle qu'elle le voit, part avec :
+       l'appli la montre tout de suite (choisir-look.js) au lieu d'attendre d'en refaire une */
+    let image = ""; if (APPLI && br) setTimeout(() => { try { const w = cur.contentWindow; if (w.__lgnFige && !w.Pilote.D.querySelector(".ecran>.fond-attend")) image = w.__lgnFige(w.Pilote.D); } catch (e) { image = ""; } }, 420);
+    if (APPLI && br) { envoye = true; setTimeout(() => { document.documentElement.classList.add("net"); envoie({ loginail: "enregistre", br, image, teinte: C.teinte ? C.teinte() : null }); }, 650); }
   }
   /* 15/12 nuit (Marie : « le retour […] ça met trop de temps » ; « proposer si oui ou non on veut sauvegarder, parce que ça se trouve je voulais pas ») :
      rien changé = on ferme tout de suite ; sinon « Garder tes changements ? » en bas ; puis on ferme TOUT DE SUITE (plus de bulle ni d'attente).

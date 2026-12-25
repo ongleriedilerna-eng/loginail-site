@@ -75,8 +75,10 @@
       const st = D.createElement("style"); st.textContent = ".lgn-st{display:none!important}.pret,.langues,.indiceD{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}*:focus,*:focus-visible{outline:none!important}*{-webkit-tap-highlight-color:transparent}.lgn-sticker{outline:none!important}"; D.head.appendChild(st);
       renomme(D);
       /* 19/12 : parti avant la fin du chargement (P.VITE) : si le site a déjà demandé fonds-100.js, on attend celui-là (pas de 2e copie) */
-      if (!W.F100) { if (!D.querySelector('script[src*="fonds-100.js"]')) { const s = D.createElement("script"); s.src = "../loginail-site/fonds-100.js?v=1511"; D.head.appendChild(s); }
+      if (!W.F100) { if (W.__chargeFonds) W.__chargeFonds(); else if (!D.querySelector('script[src*="fonds-100.js"]')) { const s = D.createElement("script"); s.src = "../loginail-site/fonds-100.js?v=1511"; D.head.appendChild(s); }
         await new Promise(r => { if (W.F100) return r(); W.addEventListener("f100", r, { once: true }); const t0 = Date.now(), v = () => W.F100 || Date.now() - t0 > 4000 ? r() : setTimeout(v, 30); v(); }); }
+      /* 25/12 (Marie : « on voit pas le carré ») : fonds arrivés après ces 4 s (réseau lent) : le fond qu'elle a À CE MOMENT-LÀ est posé dès qu'ils sont là */
+      if (!W.F100) W.addEventListener("f100", () => setTimeout(() => { if (P.W === W && P.etat.fond) P.fond(P.etat.fond); }, 0), { once: true });
       /* 17/11 soir (Marie : « on doit mettre toutes les en-têtes ») : les 23 nouvelles en-têtes gardées (D21, D22),
          code de maquette idees/entetes-nouvelles/, injectées dans son site comme dans la maquette des en-têtes */
       /* 18/11 (Produit) : les nouvelles en-têtes sont maintenant DANS le site (pret.html charge entetes/entetes-plus*.js) */
@@ -96,7 +98,7 @@
       try { W.eval('if(typeof BR!=="undefined"&&BR){BR.nomc="noir";BR.blocs="verre"}window.__lgnChoix=Object.assign(window.__lgnChoix||{},{nomc:"noir",blocs:"verre"})'); } catch (e) {}
       [900, 2200].forEach(t => setTimeout(() => { if (P.etat.police === P.ECRITURE_DEPART) clique(`#pzPol [data-p="${P.ECRITURE_DEPART}"]`); }, t));
       /* 18/11 (Marie : « un fond de base, pour l'effet waouh ») : le fond Agrumes dès l'arrivée, couleurs assorties */
-      if (P.fonds().some(x => x[0] === P.FOND_DEPART)) { P.fond(P.FOND_DEPART); P.change(function q1(q) { if (q === "fond" && P.etat.fond === P.FOND_DEPART && !P._departFait) { P._departFait = true; if (P.autoAssort !== false) { P.assortir(); P.DEPART_COUL && P.DEPART_COUL(); } } }); }
+      if (!W.F100 || P.fonds().some(x => x[0] === P.FOND_DEPART)) {   /* 25/12 : même si les fonds ne sont pas encore là (avant : son site restait beige, sans fond, pour toujours) */ P.fond(P.FOND_DEPART); P.change(function q1(q) { if (q === "fond" && P.etat.fond === P.FOND_DEPART && !P._departFait) { P._departFait = true; if (P.autoAssort !== false) { P.assortir(); P.DEPART_COUL && P.DEPART_COUL(); } } }); }
       setTimeout(() => P.prechargePhotos(), 1500);
       brancheGestes();   /* 17/11 (Marie) : on ne touche plus le site pour choisir la partie à colorer (inutile) */
       P.pret = true; ok(P); signale("pret");
@@ -192,6 +194,7 @@
      derrière le rideau (avant : 80 ms après, on voyait le carré changer de couleur) */
   P.fond = (n, assort) => { const Pz = P.D.getElementById("pzFonds"); if (!Pz) return; P.etat.fond = n; P.rideau(90); P._attente++;
     precharge(n).then(() => { P._attente--; if (P.etat.fond !== n) return; const b = P.D.createElement("button"); b.dataset.f = n; b.style.display = "none"; Pz.appendChild(b); b.click(); b.remove();
+      if (!P.W.F100 && P.W.__fondAttend) P.W.__fondAttend(n);   /* 25/12 : la couleur d'attente (pret.html) */
       if (assort) try { P.assortir(); } catch (e) {}
       P.calme(); haloEtoiles(); signale("fond"); }); };
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
