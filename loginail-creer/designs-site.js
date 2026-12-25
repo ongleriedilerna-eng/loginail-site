@@ -359,7 +359,8 @@ html.iph .ecran .grand>.x{top:52px!important}
     if (!ph.length) return;
     const t = txt(ecran), m = M[lang(ecran)], titre = titreDe(sec);
     [...sec.children].forEach(c => { if (c !== titre) c.remove(); });
-    const src = im => esc(im.currentSrc || im.getAttribute("src") || "");
+    const src = im => esc(im.dataset.g || im.src || "");   /* pas currentSrc : Safari y enlève « #p » */
+    const vign = window.LGN_VIGN || (u => `src="${u}"`);   /* 25/12 : la petite photo si elle existe, la grande au toucher (pret.html) */
     /* la vue en grand du site (pret.html : ecran._ouvreG), avec les photos de ce design pour glisser de l'une à l'autre */
     const grand = k => { const mes = sec._dzImgs || [...sec.querySelectorAll(".dz-r img")];
       if (typeof ecran._ouvreG === "function") return ecran._ouvreG(k, mes);
@@ -369,7 +370,7 @@ html.iph .ecran .grand>.x{top:52px!important}
       /* chaque rangée = assez de photos pour couvrir l'écran (même sur ordinateur), écrite 2 fois pour boucler sans saut */
       const n = ph.length, tour = Math.max(n, Math.ceil(12 / n) * n), dec = Math.floor(n / 2);
       const rang = d0 => { const l = []; for (let j = 0; j < tour; j++) l.push((j + d0) % n); return l.concat(l); };
-      const bt = k => `<button type="button" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img src="${src(ph[k])}" alt="" loading="lazy"></button>`;
+      const bt = k => `<button type="button" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img ${vign(src(ph[k]), 'loading="lazy"')} alt=""></button>`;
       sec.insertAdjacentHTML("beforeend", `<div class="dz-r dz-mur"><div>${rang(0).map(bt).join("")}</div><div>${rang(dec).map(bt).join("")}</div></div>`
         + (t.toucher ? `<p class="dz-astuce">${esc(t.toucher)}</p>` : ""));
       const mur = sec.querySelector(".dz-mur");
@@ -815,15 +816,16 @@ html:not(#d3) .dz-i .dz-c-h[data-d3h="blocs"] .dz-btns a.plein{background:var(--
     document.querySelectorAll(".defile > .sec.e-insta").forEach(sec => { let el = sec.querySelector(":scope > .dz-prof");
       if (v !== "profil" || !D.insta) { if (el) el.remove(); return; } if (el) return;
       const ecran = sec.closest(".ecran"), DF = sec.closest(".defile"), vus = new Set();
-      let ph = [...sec.querySelectorAll("img"), ...DF.querySelectorAll("img[data-i]"), ...DF.querySelectorAll(".sec img")].map(i => i.currentSrc || i.getAttribute("src"))
+      let ph = [...sec.querySelectorAll("img"), ...DF.querySelectorAll("img[data-i]"), ...DF.querySelectorAll(".sec img")].map(i => i.dataset.g || i.src)
         .filter(u => u && !/charm|\.svg/i.test(u) && !vus.has(u) && vus.add(u));
       if (!ph.length) return;
+      const vign = window.LGN_VIGN || (u => `src="${u}"`);
       const g = ph.length >= 7 ? ph.slice(1, 7) : ph.length >= 6 ? ph.slice(0, 6) : ph.length >= 3 ? ph.slice(0, 3) : ph;
       const nom = String(D.insta).replace(/^@/, ""), lien = D.instaEx ? "" : "https://instagram.com/" + encodeURIComponent(nom), t = txt(ecran), m = M[lang(ecran)];
       const A = (cls, html, lab) => lien ? `<a class="${cls}" href="${esc(lien)}" target="_blank" rel="noopener"${lab ? ` aria-label="${esc(lab)}"` : ""}>${html}</a>` : `<div class="${cls}">${html}</div>`;
-      const h = `<div class="dz-prof">${A("dz-pf-t", `<span class="dz-pf-av"><img src="${esc(ph[0])}" alt=""></span><span class="dz-pf-n"><b>${esc(nom)}</b><small>${esc(m.pro)}${D.ville ? " · " + esc(D.ville) : ""}</small></span>`
+      const h = `<div class="dz-prof">${A("dz-pf-t", `<span class="dz-pf-av"><img ${vign(esc(ph[0]))} alt=""></span><span class="dz-pf-n"><b>${esc(nom)}</b><small>${esc(m.pro)}${D.ville ? " · " + esc(D.ville) : ""}</small></span>`
         + `<span class="dz-pf-sv">${esc(t.suivre || "Suivre")}</span>`)}`
-        + A("dz-pf-g", g.map((u, k) => `<img src="${esc(u)}" alt="" style="--j:${k}" ${k > 2 ? 'loading="lazy"' : ""}>`).join(""), "Instagram " + D.insta) + `</div>`;
+        + A("dz-pf-g", g.map((u, k) => `<img ${vign(esc(u), 'loading="lazy"')} alt="" style="--j:${k}">`).join(""), "Instagram " + D.insta) + `</div>`;
       const ti = sec.querySelector(":scope > .e-titre"); if (ti) ti.insertAdjacentHTML("afterend", h); else sec.insertAdjacentHTML("afterbegin", h);
       el = sec.querySelector(":scope > .dz-prof"); encre(el, ".dz-pf-n b", "#262626"); encre(el, ".dz-pf-n small", "#737373"); encre(el, ".dz-pf-sv", "#fff");
       if (calme) return;

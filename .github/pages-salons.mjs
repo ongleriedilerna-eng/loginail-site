@@ -152,7 +152,7 @@ for (const { slug } of liste) {
   const ph = photo(b, dos);
   let img = "";
   if (ph && ph.octets) { if (ecrire(path.join(dos, ph.nom), ph.octets)) ecrites++; img = `https://loginail.fr/${slug}/${ph.nom}`; }
-  else if (ph && ph.url) img = ph.url;
+  else if (ph && ph.url) img = ph.url.split("#")[0];   // 25/12 : « #p » (la petite photo existe) ne va pas dans l'aperçu
   for (const f of fs.readdirSync(dos)) if (/^photo\./.test(f) && !(ph && ph.nom === f)) fs.rmSync(path.join(dos, f));   /* l'ancienne photo, si elle a changé de format */
   if (ecrire(fic, page(slug, b, img))) ecrites++;
   plan.push(`  <url><loc>https://loginail.fr/${slug}/</loc><changefreq>weekly</changefreq></url>`);
