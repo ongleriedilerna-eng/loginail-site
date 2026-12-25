@@ -133,10 +133,11 @@
   /* pas de style avant le 1er ni après le dernier, ni de style d'à côté pas encore prêt (il serait vide) : le doigt ne dévoile rien */
   const pretA = (c, i) => i >= 0 && i < N && c._pour === i;
   const borne = x => (x < 0 && !pretA(next, idx + 1)) || (x > 0 && !pretA(prev, idx - 1)) ? 0 : Math.max(-largeur(), Math.min(largeur(), x));
-  function lacher(v, d0) {
+  function lacher(v, d0, force) {
     if (!d && !anim) { remettreVoisins(); return; }
     const W = largeur(); let cible = 0; const proj = d + projeter(v);
     if (proj < -W / 2 && d < 0) cible = -W; else if (proj > W / 2 && d > 0) cible = W;
+    if (force != null) cible = force;   /* 25/12 : le geste n'était pas « de côté » : on ne change pas de style (ou on finit celui qui arrivait) */
     /* attrapé en route vers un style : on ne saute jamais par-dessus celui du milieu */
     if ((d0 < 0 && cible > 0) || (d0 > 0 && cible < 0)) cible = 0;
     if (moinsAnim) { if (cible) basculer(cible < 0 ? 1 : -1); else { d = 0; rendreD(); } return; }
@@ -295,6 +296,13 @@
   function sortirCh() { if (!selCh) return; selCh = false; arreteDemo(); const C = API(cur); if (C) try { C.vise(null); } catch (e) {}
     $("aideCh").classList.remove("on"); corb.classList.remove("on"); rond.classList.remove("cache"); }
   $("aideOk").addEventListener("click", () => sortirCh());
+  /* 25/12 (Marie : « c'est trop sensible, ça me change souvent de truc quand je glisse en bas […] on dirait je veux voir les autres styles alors que non ») :
+     un pouce qui descend part toujours un peu de travers. Avant : 10 px de côté suffisaient, le geste restait bloqué « de côté » même si le pouce
+     descendait ensuite, et un tout petit élan changeait le style. Maintenant, dans le doute, c'est descendre : il faut un geste franchement de côté
+     (PENTE = au moins 1,7 fois plus de côté que de haut en bas), qui avance vraiment (AVANCE) ; il se corrige en route si le pouce descend. */
+  const PENTE = 1.7, AVANCE = 40;
+  function versLeBas(y) { rappel(); g.mode = "v"; g.y0 = y; const C = API(cur); g.s0 = C ? C.haut() : 0;
+    if (ov) g.s0 -= sansElastique(ov, ecran.clientHeight); }   /* 19/12 : attrapé pendant un rebond */
   scene.addEventListener("pointerdown", e => {
     /* le 2e doigt : pincer et tourner le charm tenu */
     if (g && e.pointerId !== g.id && g.ch != null && !g.p2) { if (g.mode !== "charm" && !prendCharm()) return;
@@ -305,7 +313,7 @@
     if (edition && qVers === 0) { if (animQ) { animQ.stop(); animQ = null; } q = 0; rendreQ(); edition = null; viser(false); }
     if (edition) { g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: "edit" }; armeCharm(e); return; }
     try { scene.setPointerCapture(e.pointerId); } catch (_) {}
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), mode: null, d0: d, suivi: Suivi() };
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, t0: performance.now(), mode: null, d0: d, suivi: Suivi() };
     g.suivi.ajoute(e.clientX, e.clientY);
     if (animV) { animV.stop(); animV = null; }   /* le défilement s'arrête sous le doigt */
     if (animO) { animO.stop(); animO = null; }   /* 19/12 : le rebond aussi (on le reprend là où il en est) */
@@ -313,7 +321,7 @@
       /* 17/12 (Marie : « ça met grave du temps à ce que je les swipe ») : le style est presque arrivé (moins d'un sixième) : il arrive d'un coup
          et ce nouveau geste est pour le style SUIVANT (avant : ce geste était « mangé », il finissait seulement le glissé d'avant) */
       if (animCible && Math.abs(d - animCible) < largeur() / 6) { basculer(animCible < 0 ? 1 : -1); g.d0 = 0; }
-      else { g.d0 = d; g.mode = "h"; } }   /* attrapé en plein vol */
+      else { g.d0 = d; g.mode = "h"; g.pris = true; g.allait = animCible; } }   /* attrapé en plein vol */
     else armeCharm(e);
   });
   scene.addEventListener("pointermove", e => {
@@ -336,10 +344,12 @@
     g.suivi.ajoute(e.clientX, e.clientY);
     let dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
     if (!g.mode) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { g.mode = "h"; g.x0 += dx > 0 ? 10 : -10; dx = e.clientX - g.x0; alignerVoisins(); }
-      else if (Math.abs(dy) > 10) { rappel(); g.mode = "v"; g.y0 += dy > 0 ? 10 : -10; const C = API(cur); g.s0 = C ? C.haut() : 0;
-        if (ov) g.s0 -= sansElastique(ov, ecran.clientHeight); }   /* 19/12 : attrapé pendant un rebond */
+      if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * PENTE) { g.mode = "h"; g.x0 += dx > 0 ? 16 : -16; dx = e.clientX - g.x0; alignerVoisins(); }
+      else if (Math.abs(dy) > 10) versLeBas(g.y0 + (dy > 0 ? 10 : -10));
     }
+    /* parti de travers, mais le pouce descend : elle voulait descendre, le style revient tout seul à sa place */
+    else if (g.mode === "h" && !g.pris && Math.abs(e.clientY - g.y1) > 24 && Math.abs(e.clientY - g.y1) > Math.abs(e.clientX - g.x1)) {
+      bord.style.opacity = 0; if (d) lacher(0, g.d0, 0); versLeBas(e.clientY); }
     if (g.mode === "h") { if (ov) { if (animO) animO.stop(); animO = null; ov = 0; poseOv(); } const voulu = g.d0 + dx; d = borne(voulu); rendreD(); if (!d && !anim) bordAttente(voulu); g.voulu = voulu; }
     else if (g.mode === "v") { const C = API(cur); if (C) { const H = ecran.clientHeight, y = g.s0 - (e.clientY - g.y0), max = C.hautMax();
       /* 19/12 : au-delà du bord, le site suit le doigt avec résistance (comme l'iPhone) */
@@ -369,11 +379,13 @@
       if (selCh) { sortirCh(); return; }
       if (p === "charms" && gg.ch) { const C = API(cur); entrerCh(C && C._liste ? C._liste[gg.ch.i] : null); return; }
       if (p) ouvrir(p); return; }
-    if (gg.mode === "h") { const vx = annule ? 0 : gg.suivi.vitesse()[0];
+    if (gg.mode === "h") { const [vx, vy] = annule ? [0, 0] : gg.suivi.vitesse(), fait = Math.abs(e.clientX - gg.x1), cote = fait > Math.abs(e.clientY - gg.y1) * 1.2;
       /* 19/12 : le style d'à côté n'était pas prêt : le geste est gardé (il arrive dès qu'il est prêt) */
-      if (!d && !anim) { bord.style.opacity = 0; const s = Math.abs(gg.voulu || 0) > 36 ? gg.voulu : Math.abs(vx) > 400 ? vx : 0;
+      if (!d && !anim) { bord.style.opacity = 0; const s = cote && fait > AVANCE + 16 && Math.abs(gg.voulu || 0) > AVANCE ? gg.voulu : 0;
         if (s && !annule) { enAttente(s < 0 ? 1 : -1); return; } }
-      lacher(vx, gg.d0); }
+      /* 25/12 : attrapé en plein vol puis glissé vers le bas (ou à peine bougé) : le style qui arrivait finit d'arriver */
+      if (gg.pris) { lacher(vx, gg.d0, cote && fait > 16 ? null : gg.allait); return; }
+      lacher(Math.abs(vx) > Math.abs(vy) * 1.2 ? vx : 0, gg.d0, cote && fait > AVANCE + 16 ? null : 0); }
     else if (gg.mode === "v") { dernierV = performance.now(); if (!ov) { const C = API(cur); if (C) C.haut(Math.round(C.haut())); } const vy = annule ? 0 : gg.suivi.vitesse()[1]; if (ov) ovVers0(vy); else if (!annule) defiler(vy); }
     else if (d !== 0) lacher(0, gg.d0);
   }
@@ -1092,8 +1104,9 @@
     if (e.target.closest("#autrePhoto")) { quoiPhoto = ""; $("fichier").multiple = false; $("fichier").click(); }
     if (e.target.closest("#versCharms")) { ouvrir("charms"); return; }
     /* 17/12 (Marie : « un endroit pour effacer tous les charms d'un coup ») ; « Ne pas garder » en sortant les remet */
-    if (e.target.closest("#toutEffacer")) { const C = API(cur); if (!C || !C.poses().length) return; noteMes(C.poses().slice().reverse()); C.toutEnlever(); change = true;
-      marquer([]); aideCharms(C); retouche(); bulle("Charms effacés"); if (catCh === "poses") remplirCharms(C); setTimeout(() => viser(true), 60); return; }
+    /* 25/12 (Marie : « Tout effacer dans charms, que ça dise vous êtes sûre ») : la question d'abord, comme pour « Abandonner » */
+    if (e.target.closest("#toutEffacer")) { const C = API(cur), n = C ? C.poses().length : 0; if (!n) return;
+      demander({ t: "Effacer tous tes charms ?", p: n > 1 ? "Tes " + n + " charms partent de ton site." : "Ton charm part de ton site.", oui: "Tout effacer", non: "Les garder", fn: toutEffacer }); return; }
     if (e.target.closest("#okMoi")) { const t = $("texteMoi"); if (t) { clearTimeout(tTexte); const v = t.value, C = API(cur); if (C && C.metTexte) C.metTexte(v); ailleurs(X => X.metTexte && X.metTexte(v), 400); t.blur(); }
       bulle("C'est enregistré"); setTimeout(() => fermer(0), 250); return; }
     if (e.target.closest("#photoMoi")) { quoiPhoto = "moi"; $("fichier").multiple = false; $("fichier").click(); return; }
@@ -1157,6 +1170,12 @@
      « Abandonner » et « Continuer à modifier » ; pour garder, c'est le rond ✓ en haut (« J'ai fini »). */
   const sortir = () => { envoye = true; if (APPLI) envoie({ loginail: "enregistre", br: depart || {}, rien: 1 }); };
   let animQu = null, qu = 0;
+  /* 25/12 : la même feuille sert à deux questions (« Abandonner tes changements ? » et « Effacer tous tes charms ? ») */
+  const QUITTER = { t: $("qTitre").textContent, p: $("question").querySelector("p").textContent, oui: $("qJeter").textContent, non: $("qReste").textContent, fn: () => sortir() };
+  let laQ = QUITTER;
+  function demander(q) { laQ = q; $("qTitre").textContent = q.t; $("question").querySelector("p").textContent = q.p; $("qJeter").textContent = q.oui; $("qReste").textContent = q.non; question(true); }
+  function toutEffacer() { const C = API(cur); if (!C || !C.poses().length) return; noteMes(C.poses().slice().reverse()); C.toutEnlever(); change = true;
+    marquer([]); aideCharms(C); retouche(); bulle("Charms effacés"); if (catCh === "poses") remplirCharms(C); setTimeout(() => viser(true), 60); }
   function question(on) {
     $("voile").classList.toggle("on", on);
     const el = $("question"); if (animQu) animQu.stop();
@@ -1165,8 +1184,8 @@
       maj: x => { qu = x; el.style.transform = "translateY(" + ((1 - x) * 130) + "%)"; }, fin: () => { animQu = null; } });
   }
   $("fini").addEventListener("click", () => enregistrer("C'est enregistré"));
-  $("retour").addEventListener("click", () => { if (envoye) return; if (!prete || !aChange()) return sortir(); question(true); });
-  $("qJeter").addEventListener("click", () => { question(false); sortir(); });
+  $("retour").addEventListener("click", () => { if (envoye) return; if (!prete || !aChange()) return sortir(); demander(QUITTER); });
+  $("qJeter").addEventListener("click", () => { if (!qu) return; const fn = laQ.fn; question(false); fn(); });
   $("qReste").addEventListener("click", () => question(false));
   $("voile").addEventListener("click", () => question(false));
 
