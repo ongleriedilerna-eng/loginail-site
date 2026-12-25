@@ -370,7 +370,7 @@ html.iph .ecran .grand>.x{top:52px!important}
       /* chaque rangée = assez de photos pour couvrir l'écran (même sur ordinateur), écrite 2 fois pour boucler sans saut */
       const n = ph.length, tour = Math.max(n, Math.ceil(12 / n) * n), dec = Math.floor(n / 2);
       const rang = d0 => { const l = []; for (let j = 0; j < tour; j++) l.push((j + d0) % n); return l.concat(l); };
-      const bt = k => `<button type="button" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img ${vign(src(ph[k]), 'loading="lazy"')} alt=""></button>`;
+      const bt = k => `<button type="button" data-k="${k}" aria-label="${m.photo} ${k + 1}"><img ${vign(src(ph[k]))} alt=""></button>`;   /* pas de lazy : le mur bouge, une photo arrivait vide par le côté (26/12) */
       sec.insertAdjacentHTML("beforeend", `<div class="dz-r dz-mur"><div>${rang(0).map(bt).join("")}</div><div>${rang(dec).map(bt).join("")}</div></div>`
         + (t.toucher ? `<p class="dz-astuce">${esc(t.toucher)}</p>` : ""));
       const mur = sec.querySelector(".dz-mur");
