@@ -19,11 +19,14 @@
   /* 25/12 (la maison de Noël posée sur le nom) : les looks tout prêts sont dessinés avec la grande photo ; avec une forme (celle de « Partir de zéro »), la photo est moins haute
      et le charm du milieu tombait sur le nom. nu = true : on compte depuis la grande photo. Sert aussi quand elle change la forme de sa photo (suitCarte). */
   const carte = (w, nu) => { try { const m = P.W.lgnCharms && P.W.lgnCharms(boite()); return m ? m(w, nu) : null; } catch (e) { return null; } };
-  let regle = null, oeil = null, vusO = [];
+  let regle = null, oeil = null, oeilS = null, vusO = [];
   const suitCarte = () => { try { const R = P.W.ResizeObserver, L = [...P.D.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt")]; regle = carte(390, true);
-    if (!R || (oeil && L.length === vusO.length && L.every((x, i) => x === vusO[i]))) return; if (oeil) oeil.disconnect(); vusO = L;
-    oeil = new R(() => { const m = carte(390, true), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
-        const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) { regle = m; if (!vusO.every(x => x.isConnected)) P.W.requestAnimationFrame(suitCarte); } }); L.forEach(x => oeil.observe(x)); } catch (e) {} };
+    if (!R || (oeil && L.length === vusO.length && L.every((x, i) => x === vusO[i]))) return; if (oeil) oeil.disconnect(); if (oeilS) oeilS.disconnect(); vusO = L;
+    const recale = () => { const m = carte(390, true), a = regle; if (m && a) P.D.querySelectorAll(".lgn-sticker").forEach(el => { if (C._pris && C._pris.el === el) return;
+        const s = parseFloat(el.style.height) || el.offsetHeight || 0, y = (parseFloat(el.style.top) || 0) + s / 2; el.style.top = m.va(a.vient(y)) - s / 2 + "px"; }); if (m) { regle = m; if (!vusO.every(x => x.isConnected)) P.W.requestAnimationFrame(suitCarte); } };
+    oeil = new R(recale); L.forEach(x => oeil.observe(x));
+    oeilS = new P.W.MutationObserver(recale); L.forEach(x => { if (!x.classList.contains("hent")) oeilS.observe(x, { attributes: true, attributeFilter: ["style"] }); }); }   /* 25/12 : la carte remontée (translate) ne change pas de taille : on regarde aussi son style */
+     catch (e) {} };
   function remetCharms(L) { const b = boite(); if (!b) return; P.D.querySelectorAll(".lgn-st").forEach(x => x.remove());
     const w0 = L[0].w || b.clientWidth || 390, k = b.clientWidth / w0;
     L.forEach((c, i) => { const m = carte(c.w || w0), eto = c.n === "__etoile", s = c.s * k, el = P.D.createElement(eto ? "div" : "img");
