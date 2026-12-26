@@ -398,7 +398,8 @@ html.iph .ecran .grand>.x{top:52px!important}
         + (t.toucher ? `<p class="dz-astuce">${esc(t.toucher)}</p>` : ""));
       const mur = sec.querySelector(".dz-mur");
       sec._dzImgs = ph.map((x, k) => mur.querySelector(`button[data-k="${k}"] img`));
-      mur.addEventListener("click", e => { if (performance.now() - (mur._tire || -1e9) < 350) return; const b = e.target.closest("button[data-k]"); if (b) grand(+b.dataset.k); });
+      mur.addEventListener("click", e => { if (performance.now() - (mur._tire || -1e9) < 350) return; const b = e.target.closest("button[data-k]") || mur._bas; if (b) grand(+b.dataset.k); });
+      mur.addEventListener("pointerdown", e => { mur._bas = e.target.closest("button[data-k]"); }, true);   /* 26/12 : appuyée au bord, la photo rétrécit et la souris tombait à côté : rien ne s'ouvrait */
       [...mur.children].forEach(r => tireRang(mur, r));
       /* hors de l'écran : le mur s'arrête (batterie) */
       visible(DF, mur, v => mur.classList.toggle("dz-pause", !v));
