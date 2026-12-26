@@ -1653,6 +1653,11 @@ html.iph .bandeau,html.iph .code,html.public .pret,html.public .bandeau{display:
   filter:drop-shadow(0 6px 6px rgba(30,28,27,.22));animation:chFlotte 3.8s ease-in-out infinite}
 .charm svg{width:100%;height:100%;display:block;pointer-events:none}
 html.lgn-nom .ecran h1,html.lgn-nom .ecran .hf-nom{visibility:hidden!important}   /* 26/12 : le nom attend son écriture et sa couleur */
+/* 26/12 (Marie, sur son iPhone : « ça fait un petit grand » au chargement) : la photo se dessinait en grand, puis rétrécissait 2 fois (sa forme, puis l'écriture du nom).
+   Sur le vrai site, tout le haut (photo, carré, nom, charms) attend d'être à sa taille finale et arrive d'un coup, en fondu. */
+html.public.lgn-nom .ecran :is(.hent,.hf,.lgn-st),html.public.lgn-nom .ecran :is(.hent,.hf,.lgn-st) *{visibility:hidden!important;animation-play-state:paused!important;transition:none!important}
+html.public.lgn-nom .ecran>:not(.defile):not(.fond-site){visibility:hidden!important;transition:none!important}   /* le bouton du menu changeait de bleu, et l'ombre du menu se voyait à droite */
+html.public .hent.he-w-cadre .he-txt{animation:none}
 .charm.tenu{cursor:grabbing;animation:none;transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 12px 10px rgba(30,28,27,.3))}
 .charm.pose{animation:chPose .5s cubic-bezier(.3,1.8,.5,1),chFlotte 3.8s ease-in-out .5s infinite}
 .charm .ailes{transform-origin:30px 30px;animation:chAiles 1.6s ease-in-out infinite}
@@ -2317,7 +2322,9 @@ window.LGN_CHARM=(u,px)=>(px||0)*(window.devicePixelRatio||1)>330?u:u.replace("/
   const L=(BR.stickers||[]).filter(c=>c&&c.n&&c.n!=="__etoile").map(c=>LGN_CHARM("../loginail-site/charms/"+String(c.n).replace(/[^a-z0-9-]/gi,"")+".webp",c.s));
   window.__charmsPrets=[...new Set(L)].map(u=>{const i=new Image();i.src=u;return i});
   const q=new URLSearchParams(location.search),pol=BR.police||q.get("police"),P=pol&&window.LOGI_OPT&&LOGI_OPT.POLICES.find(x=>x[0]===pol),R=document.documentElement,reste=new Set(["couleur"]);
-  let fini=0;const montre=()=>{if(fini)return;fini=1;try{window.__peintNom&&__peintNom();window.__ajusteNom&&__ajusteNom()}catch(e){}R.classList.remove("lgn-nom")};
+  let fini=0;const montre=()=>{if(fini)return;fini=1;try{window.__peintNom&&__peintNom();window.__ajusteNom&&__ajusteNom();window.lgnSerre&&lgnSerre()}catch(e){}
+    const va=()=>{R.classList.remove("lgn-nom");if(R.classList.contains("public"))document.querySelectorAll(".ecran .hent:not(.bjW),.ecran .hf,.ecran .lgn-st").forEach(e=>{try{e.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"})}catch(x){}})};
+    /* deux images de plus : la photo prend sa place définitive pendant que c'est encore caché */let f=0;const g=()=>{if(!f){f=1;va()}};requestAnimationFrame(()=>requestAnimationFrame(g));setTimeout(g,120)};
   window.__nomPret=k=>{reste.delete(k);if(!reste.size)montre()};
   if(P&&document.fonts&&document.fonts.load){reste.add("ecriture");LOGI_OPT.polices(document);
     const va=()=>document.fonts.load("400 40px "+P[2],BR.nom||"A");   /* rend une liste vide tant que la feuille des écritures n'est pas lue : on redemande */
