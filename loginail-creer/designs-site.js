@@ -117,13 +117,14 @@ html.iph .ecran .grand>.x{top:52px!important}
 
 /* ===== Mes réalisations · Le mur qui défile (16/12, Marie : « j'aime bien le mur qui défile ») =====
    2 rangées de photos qui glissent doucement, en sens contraire ; toucher une photo = la photo en grand. */
-.ecran .dz-mur{display:flex;flex-direction:column;gap:8px;margin:4px -20px 0;padding:2px 0;overflow:hidden}
-.ecran .dz-mur>div{display:flex;gap:8px;width:max-content;animation:dzMur 40s linear infinite}
+.ecran .dz-mur{display:flex;flex-direction:column;gap:8px;margin:4px -20px 0;padding:2px 0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ecran .dz-mur>div{display:flex;gap:8px;width:max-content;padding-right:8px;animation:dzMur 40s linear infinite}
 .ecran .dz-mur>div:nth-child(2){animation-direction:reverse;animation-duration:48s}
 .ecran .dz-mur.dz-pause>div,.ecran:has(.grand.on) .dz-mur>div{animation-play-state:paused}
 .ecran .dz-mur button{flex:none;width:132px;height:170px;margin:0;padding:0;border:0;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.06);cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
 .ecran .dz-mur button:active{transform:scale(.96)}
+.ecran .dz-mur.dz-tire button{transform:none}
 .ecran .dz-mur img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 @keyframes dzMur{to{transform:translateX(-50%)}}
 .ecran .dz-astuce{margin:10px 0 0;text-align:center;font:400 13.5px/1.4 Jost,system-ui,sans-serif;opacity:.8}
@@ -349,6 +350,28 @@ html.iph .ecran .grand>.x{top:52px!important}
 
   /* =================== MES RÉALISATIONS =================== */
   const visible = (DF, el, f) => { if (!window.IntersectionObserver) return f(true); const io = new IntersectionObserver(es => es.forEach(x => f(x.isIntersecting)), { root: DF, threshold: .15 }); io.observe(el); };
+  /* 26/12 (Marie : « quand on glisse, c'est dégueulasse ») : LE MUR SE TIRE AU DOIGT. Avant, il défilait tout seul et le doigt ne faisait rien.
+     La rangée touchée suit le doigt au point près, garde son élan au lâcher, ralentit, puis reprend sa promenade dans son sens. On déplace l'heure de son animation
+     (elle boucle déjà sans fin) : rien n'est redessiné, et le mur reste fluide tout seul. Un geste vers le haut ou le bas fait défiler la page, comme avant. */
+  const tireRang = (mur, r) => {
+    const anim = () => (r.getAnimations ? r.getAnimations() : [])[0]; let a, id = null, x0 = 0, y0 = 0, t0 = 0, pris = false, elan = false, raf = 0, tr = [];
+    const zoom = () => parseFloat(getComputedStyle(mur.closest(".tel") || mur).zoom) || 1;
+    /* ms d'animation pour 1 point de glisse ; la 2e rangée joue à l'envers */
+    const parPx = () => { const t = a.effect.getComputedTiming(), inv = t.direction === "reverse" ? 1 : -1; return inv * t.duration / (r.scrollWidth / 2 || 1); };
+    const met = t => { const d = a.effect.getComputedTiming().duration; a.currentTime = t < d ? t + d * 1000 : t; };   /* jamais avant le début : on ajoute des tours */
+    const libre = () => { cancelAnimationFrame(raf); elan = false; if (a) a.playbackRate = 1; mur.classList.remove("dz-tire"); };
+    const lance = v => { const u = parPx(), seul = 1 / u; let der = 0; elan = true;   /* v et seul en points par ms */
+      const pas = t => { const dt = der ? Math.min(34, t - der) : 16; der = t; v = seul + (v - seul) * Math.exp(-dt / 325); met(a.currentTime + v * u * dt);
+        if (Math.abs(v - seul) < .02) return libre(); raf = requestAnimationFrame(pas); }; raf = requestAnimationFrame(pas); };
+    r.addEventListener("pointerdown", e => { if (id !== null || e.button > 0) return; a = anim(); if (!a) return; cancelAnimationFrame(raf); if (elan) mur._tire = performance.now() + 250; elan = false;
+      met(a.currentTime || 0); a.playbackRate = 0; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = a.currentTime; pris = false; tr = [[x0, e.timeStamp]]; });
+    addEventListener("pointermove", e => { if (e.pointerId !== id) return; const dx = e.clientX - x0;
+      if (!pris) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; pris = true; mur.classList.add("dz-tire"); try { r.setPointerCapture(id); } catch (_) {} }
+      tr.push([e.clientX, e.timeStamp]); if (tr.length > 12) tr.shift(); met(t0 + dx / zoom() * parPx()); }, { passive: true });
+    const fin = e => { if (e.pointerId !== id) return; id = null; if (!pris) return libre(); mur._tire = performance.now();
+      const f = tr[tr.length - 1], d = tr.find(q => f[1] - q[1] < 90) || tr[0]; lance(e.timeStamp - f[1] > 90 || f[1] === d[1] ? 0 : (f[0] - d[0]) / (f[1] - d[1]) / zoom()); };
+    addEventListener("pointerup", fin); addEventListener("pointercancel", fin);
+  };
   const realisations = (ecran, DF, v) => {
     const sec = [...DF.querySelectorAll(":scope>.sec")].find(s => s.querySelector(".car,.unepar,.rmos,.cen,.flc,.vth,.duo2,.dz-r"));
     if (!sec || sec.dataset.dz === v || v === "carrousel") return;
@@ -375,7 +398,8 @@ html.iph .ecran .grand>.x{top:52px!important}
         + (t.toucher ? `<p class="dz-astuce">${esc(t.toucher)}</p>` : ""));
       const mur = sec.querySelector(".dz-mur");
       sec._dzImgs = ph.map((x, k) => mur.querySelector(`button[data-k="${k}"] img`));
-      mur.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) grand(+b.dataset.k); });
+      mur.addEventListener("click", e => { if (performance.now() - (mur._tire || -1e9) < 350) return; const b = e.target.closest("button[data-k]"); if (b) grand(+b.dataset.k); });
+      [...mur.children].forEach(r => tireRang(mur, r));
       /* hors de l'écran : le mur s'arrête (batterie) */
       visible(DF, mur, v => mur.classList.toggle("dz-pause", !v));
     } else if (v === "stories") {

@@ -200,7 +200,7 @@
     /* 20/11 (Marie : « quand je change de charme, le prénom clignote ») : sa couleur choisie au doigt (couleur-libre.js) se remettait 40 ms plus tard → on la remet tout de suite */
     if (window.__peintLibre) window.__peintLibre(); };
   new MutationObserver(() => { clearTimeout(peintNom.t); peintNom.t = setTimeout(peintNom, 120); }).observe(document.body, { childList: true, subtree: true });
-  setTimeout(peintNom, 700); setTimeout(peintNom, 1500);
+  window.__peintNom = peintNom; peintNom(); setTimeout(peintNom, 700); setTimeout(peintNom, 1500);   /* 26/12 : tout de suite aussi : le nom restait 0,6 s dans la couleur du style */
   /* 09/11 (Marie) : le nom ne doit jamais être coupé (« Priscil… » avec une écriture très large) : s'il dépasse, il rapetisse juste assez */
   const ajusteNom = () => document.querySelectorAll(".ecran .hf-nom, .ecran h1").forEach(el => {
     if (!el.offsetWidth) return; const pol = getComputedStyle(el).fontFamily + "|" + el.textContent + "|" + el.parentElement.clientWidth;
@@ -209,7 +209,7 @@
     let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
     while (el.scrollWidth > el.clientWidth + 1 && fs > 18 && n++ < 40) { fs *= .95; el.style.setProperty("font-size", fs.toFixed(1) + "px", "important"); }
     el._fitCle = pol; });
-  setInterval(ajusteNom, 500); if (document.fonts) document.fonts.ready.then(ajusteNom);
+  window.__ajusteNom = ajusteNom; setInterval(ajusteNom, 500); if (document.fonts) document.fonts.ready.then(ajusteNom);
   /* dans « Personnaliser » : les couleurs vives (elles remplacent la couleur des boutons ; une couleur normale les enlève) */
   css.textContent += `.pf-vifk{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:12px 0 6px;text-align:center}.pf-vifs .pf-d.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E1C1B}`;
   const marque = () => document.querySelectorAll("[data-vif]").forEach(b => b.classList.toggle("on", typeof BR !== "undefined" && BR && BR.vif === b.dataset.vif));
@@ -219,5 +219,5 @@
   setTimeout(marque, 600);
   document.addEventListener("click", ev => { if (ev.target.closest("#pzPol [data-p], #pzUni [data-u]")) [60, 250].forEach(t => setTimeout(tout, t)); }, true);   // 08/11 : une nouvelle écriture → le nom en grand suit
   new MutationObserver(() => { clearTimeout(tout.t); tout.t = setTimeout(tout, 80); }).observe(document.body, { childList: true, subtree: true });
-  setTimeout(tout, 350);
+  try { tout(); peintNom(); } catch (e) { console.warn(e); } setTimeout(tout, 350);   /* 26/12 : l'en-tête choisi se dessine tout de suite : on voyait d'abord le nom du style de base, plus gros */
 })();

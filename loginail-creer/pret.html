@@ -186,9 +186,11 @@ h1 span{display:inline-block;opacity:0;transform:translateY(40px);animation:mont
 .astuce{text-align:center;font-size:11px;color:#a2978c;margin-top:10px;letter-spacing:.04em}
 .grand{position:absolute;inset:0;z-index:58;background:rgba(20,19,18,var(--fond,1));display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none;user-select:none}
 .grand.on{opacity:1;pointer-events:auto}
-.grand img{max-width:100%;max-height:76%;object-fit:contain;transform:scale(.92);transition:transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none}
-.grand.on img{transform:none}
-.grand.tire img{transition:none}
+.grand>img{display:none}   /* 26/12 : la photo du moment (lue par vernis-photo-site.js) ; ce qu'on voit = 3 pages côte à côte (.g-p) */
+.grand .g-piste{position:absolute;inset:0;overflow:hidden;transform:scale(.94);transition:transform .4s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.grand.on .g-piste{transform:none}
+.grand .g-p{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform}
+.grand .g-p img{max-width:100%;max-height:76%;object-fit:contain}
 .grand .x{position:absolute;top:58px;right:22px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(246,243,239,.35);background:none;color:var(--creme);font:300 20px Jost;cursor:pointer}
 .grand .cpt{position:absolute;bottom:36px;left:0;right:0;text-align:center;color:rgba(246,243,239,.7);font-size:11px;letter-spacing:.3em}
 .grand .aide{position:absolute;bottom:62px;left:0;right:0;text-align:center;color:rgba(246,243,239,.4);font-size:10.5px;letter-spacing:.06em}
@@ -1650,6 +1652,7 @@ html.iph .bandeau,html.iph .code,html.public .pret,html.public .bandeau{display:
 .charm{position:absolute;z-index:40;width:56px;height:56px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
   filter:drop-shadow(0 6px 6px rgba(30,28,27,.22));animation:chFlotte 3.8s ease-in-out infinite}
 .charm svg{width:100%;height:100%;display:block;pointer-events:none}
+html.lgn-nom .ecran h1,html.lgn-nom .ecran .hf-nom{visibility:hidden!important}   /* 26/12 : le nom attend son écriture et sa couleur */
 .charm.tenu{cursor:grabbing;animation:none;transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 12px 10px rgba(30,28,27,.3))}
 .charm.pose{animation:chPose .5s cubic-bezier(.3,1.8,.5,1),chFlotte 3.8s ease-in-out .5s infinite}
 .charm .ailes{transform-origin:30px 30px;animation:chAiles 1.6s ease-in-out infinite}
@@ -1875,7 +1878,7 @@ html.edition .hent,html.edition .hent *{animation-duration:1ms!important;animati
 .hent.he-loge,.hent.he-loge .kick,.hent.he-loge .note{color:#F6EBDD}
 </style>
 <script src="prestations-detail.js?v=gelx2512"></script>
-<script src="midi-resa.js?v=places1712"></script><script src="prochaines-places.js?v=places1712"></script>
+<!-- 26/12 : remonté ici (il était tout en bas) : l'écriture du nom est connue dès le dessin du site --><script src="../loginail-site/options-site.js?v=kn2012"></script><script src="midi-resa.js?v=places1712"></script><script src="prochaines-places.js?v=places1712"></script>
 <style id="retours2511">/* 25/11 (Marie) : retours sur le site des salons */
 /* 1. sur ordinateur, plus de faux téléphone noir ni d'étiquette « C2 Version choisie » : le site prend toute la hauteur */
 @media (min-width:700px){
@@ -2306,6 +2309,20 @@ const BR=(()=>{try{
     {const q=new URLSearchParams(location.search);if(q.has("essai")){if(q.get("style"))b.style=+q.get("style");if(q.get("couleur"))b.couleur=q.get("couleur");if(q.get("mode"))b.mode=q.get("mode");
       b.epure=q.get("epure")==="1";b.coffin=q.get("coffin")==="1";b.arrondi=q.get("arrondi")==="1";b.fond=q.get("fond")||"";b.police=q.get("police")||"";b.paillettes=q.get("paillettes")||"non";b.charms=(q.get("charm")||"").split(",").filter(Boolean)}}}
     return b}}catch(e){return null}})();
+/* 26/12 (Marie : « les charms viennent beaucoup trop tard, Dilerna est bleu ciel puis bleu normal, l'écriture est grosse puis petite ») : L'OUVERTURE DU SITE.
+   · les charms : leur petite image (charms-mini, 256 points, 20 Ko au lieu de 140) est demandée dès qu'on connaît son site, avant tout le reste ;
+   · le nom : caché tant que son écriture n'est pas arrivée ET que sa couleur n'est pas posée, puis montré d'un coup, déjà bon. 2,5 s au plus : après, il se montre quand même. */
+window.LGN_CHARM=(u,px)=>(px||0)*(window.devicePixelRatio||1)>330?u:u.replace("/charms/","/charms-mini/").replace(/\.png$/,".webp");
+(()=>{try{if(!BR)return;
+  const L=(BR.stickers||[]).filter(c=>c&&c.n&&c.n!=="__etoile").map(c=>LGN_CHARM("../loginail-site/charms/"+String(c.n).replace(/[^a-z0-9-]/gi,"")+".webp",c.s));
+  window.__charmsPrets=[...new Set(L)].map(u=>{const i=new Image();i.src=u;return i});
+  const q=new URLSearchParams(location.search),pol=BR.police||q.get("police"),P=pol&&window.LOGI_OPT&&LOGI_OPT.POLICES.find(x=>x[0]===pol),R=document.documentElement,reste=new Set(["couleur"]);
+  let fini=0;const montre=()=>{if(fini)return;fini=1;try{window.__peintNom&&__peintNom();window.__ajusteNom&&__ajusteNom()}catch(e){}R.classList.remove("lgn-nom")};
+  window.__nomPret=k=>{reste.delete(k);if(!reste.size)montre()};
+  if(P&&document.fonts&&document.fonts.load){reste.add("ecriture");LOGI_OPT.polices(document);
+    const va=()=>document.fonts.load("400 40px "+P[2],BR.nom||"A");   /* rend une liste vide tant que la feuille des écritures n'est pas lue : on redemande */
+    let n=0;const essaie=()=>va().then(f=>{if(f.length||++n>40)__nomPret("ecriture");else setTimeout(essaie,50)},()=>__nomPret("ecriture"));essaie()}
+  R.classList.add("lgn-nom");setTimeout(montre,2500)}catch(e){document.documentElement.classList.remove("lgn-nom")}})();
 /* 21/11 : un vrai site (?s=…) n'a pas de photos Google (adresses temporaires, pas gardées à l'inscription) : sans ça la page restait vide */
 if(BR&&!Array.isArray(BR.photos))BR.photos=[];
 if(BR&&!Array.isArray(BR.avis))BR.avis=[];
@@ -2907,7 +2924,7 @@ function monte(ecran,lang){
     <a href="https://wa.me/${telIntl}" target="_blank" rel="noopener" data-mo="whatsapp">${t.wa}<span>${D.tel}</span></a>
     ${D.insta?`<a href="https://ig.me/m/${D.insta.slice(1)}" target="_blank" rel="noopener" data-mo="insta">${t.dm}<span>${D.insta}</span></a>`:""}</div>
   <div class="cookies">${bandeau(t,[...ecran.classList].find(c=>/^b\d$/.test(c)))}</div>
-  <div class="grand"><span class="poignee"></span><button class="x" aria-label="Fermer">×</button><img alt="" draggable="false"><div class="aide">${t.aide}</div><div class="cpt"></div></div>`;
+  <div class="grand"><span class="poignee"></span><button class="x" aria-label="Fermer">×</button><img alt="" draggable="false"><div class="g-piste"><div class="g-p"><img alt="" draggable="false"></div><div class="g-p"><img alt="" draggable="false"></div><div class="g-p"><img alt="" draggable="false"></div></div><div class="aide">${t.aide}</div><div class="cpt"></div></div>`;
   ecran._lang=lang;D=ecran.dataset.d==="peu"?DPEU:DPLEIN;D={...D,presta:D.presta.filter(c=>c.items&&c.items.length)};VAR=[...ecran.classList].find(c=>/^(v\d|n1|s[abc]|s3[abc])$/.test(c))||"v1";ecran.classList.remove("touche");
   const $=s=>ecran.querySelector(s),$$=s=>[...ecran.querySelectorAll(s)];
   const d=$(".defile"),cta=$(".cta"),mot=$(".mot"),burger=$(".burger"),menu=$(".menu");
@@ -3034,12 +3051,39 @@ function monte(ecran,lang){
   const carEl=d.querySelector(".car"),ptsEl=[...d.querySelectorAll(".points i")],ims=[];d.querySelectorAll("img[data-i]").forEach(im=>{if(!ims[+im.dataset.i])ims[+im.dataset.i]=im});let ci=0;
   const grand=$(".grand"),gImg=grand.querySelector("img"),cpt=grand.querySelector(".cpt");
   const montre=k=>{if(!carEl)return;ci=(k+ims.length)%ims.length;carEl.scrollTo({left:ims[ci].offsetLeft-carEl.offsetLeft-(carEl.clientWidth-ims[ci].offsetWidth)/2});ptsEl.forEach((p,j)=>p.classList.toggle("on",j===ci))};
-  ecran._int.push(setInterval(()=>{if(!grand.classList.contains("on")&&!menu.classList.contains("on"))montre(ci+1)},3200));
-  let gi=0;
-  /* une vignette (data-g) : la petite tout de suite, à la taille de la grande, puis la grande dès qu'elle est arrivée */
-  const ouvre=k=>{gi=(k+ims.length)%ims.length;const im=ims[gi],g=im.dataset.g;gImg.src=im.src;gImg.style.width=g?"100%":"";
-    if(g){const b=new Image();b.onload=()=>{if(ims[gi]===im){gImg.src=g;gImg.style.width=""}};b.src=g}cpt.textContent=`${gi+1} / ${ims.length}`;grand.classList.add("on")};
-  const ferme=()=>grand.classList.remove("on");
+  /* 26/12 : il avançait tout seul même pendant qu'on le glissait ; il attend 6 s après le doigt, puis repart de la photo qu'on regarde */
+  let touche=-1e9;if(carEl){["pointerdown","touchmove","wheel"].forEach(k=>carEl.addEventListener(k,()=>{touche=performance.now()},{passive:true}))}
+  const ici=()=>{const m=carEl.scrollLeft+carEl.clientWidth/2;let b=0,d0=1e9;ims.forEach((x,j)=>{const q=Math.abs(x.offsetLeft-carEl.offsetLeft+x.offsetWidth/2-m);if(q<d0){d0=q;b=j}});return b};
+  ecran._int.push(setInterval(()=>{if(carEl&&performance.now()-touche<6000){ci=ici();return}if(!grand.classList.contains("on")&&!menu.classList.contains("on"))montre(ci+1)},3200));
+  /* 26/12 (Marie : « quand on glisse, c'est dégueulasse ») : LA PHOTO EN GRAND SE GLISSE COMME DANS L'APPLI PHOTOS. Avant : la photo suivait le doigt à moitié,
+     revenait au milieu, et l'autre la remplaçait d'un coup. Maintenant 3 pages côte à côte : la photo suit le doigt au point près, la voisine arrive à côté,
+     et au lâcher un ressort finit à la vitesse du doigt ; on peut la rattraper en plein mouvement. pos = la page affichée (1,4 = entre la 1 et la 2), sans fin dans les deux sens. */
+  let gi=0,pos=0,raf=0,visee=0;const pages=[...grand.querySelectorAll(".g-p")],PAS=1.04,mod=(a,n)=>((a%n)+n)%n,larg=()=>(grand.clientWidth||innerWidth)*PAS;
+  /* une vignette (data-g) : la petite tout de suite, à la taille de la grande, puis la grande quand la photo est posée au milieu */
+  const nette=pg=>{const im=pg._im,i=pg.firstElementChild,g=im&&im.dataset.g;if(!g||pg._net)return;pg._net=1;const b=new Image();b.onload=()=>{if(pg._im===im){i.src=g;i.style.width=""}};b.src=g};
+  const dessine=()=>{const n=ims.length,c=Math.round(pos),w=larg();for(let q=c-1;q<=c+1;q++){const pg=pages[mod(q,3)];if(q!==c&&n<2){pg.style.visibility="hidden";continue}
+    if(pg._q!==q){const im=ims[mod(q,n)],i=pg.firstElementChild;pg._q=q;pg._net=0;if(pg._im!==im){pg._im=im;i.src=im.src}i.style.width=im.dataset.g?"100%":"";pg.style.visibility=""}
+    pg.style.transform=`translate3d(${((q-pos)*w).toFixed(1)}px,0,0)`}};
+  const pose=()=>{gi=mod(Math.round(pos),ims.length);const im=ims[gi];gImg.src=im.dataset.g||im.src;cpt.textContent=`${gi+1} / ${ims.length}`;nette(pages[mod(Math.round(pos),3)])};
+  const vers=(but,v)=>{cancelAnimationFrame(raf);visee=but;let t0=0;const K=260,C=2*Math.sqrt(K);const pas=t=>{let dt=t0?Math.min(.032,(t-t0)/1000):.016;t0=t;
+      for(let k=0;k<4;k++){const h=dt/4;v+=(-K*(pos-but)-C*v)*h;pos+=v*h}
+      if(Math.abs(pos-but)<.0008&&Math.abs(v)<.02){pos=but;dessine();pose();return}dessine();raf=requestAnimationFrame(pas)};raf=requestAnimationFrame(pas)};
+  const ouvre=k=>{cancelAnimationFrame(raf);pos=visee=mod(k,ims.length);pages.forEach(pg=>{pg._q=null;pg._im=null;pg.firstElementChild.style.cssText=""});dessine();pose();grand.style.removeProperty("--fond");grand.classList.add("on")};
+  const ferme=()=>{cancelAnimationFrame(raf);grand.classList.remove("on")};
+  {let x0=0,y0=0,p0=0,sens="",on=false,tr=[];const z=()=>parseFloat(getComputedStyle(grand.closest(".tel")||grand).zoom)||1,milieu=()=>pages[mod(Math.round(pos),3)].firstElementChild,n1=()=>ims.length<2;
+   const vit=c=>{const f=tr[tr.length-1],d=tr.find(q=>f.t-q.t<90)||tr[0];return f&&f.t>d.t?(f[c]-d[c])/(f.t-d.t):0};
+   grand.addEventListener("pointerdown",e=>{if(on||e.button>0||e.target.closest(".x"))return;const bouge=Math.abs(pos-Math.round(pos))>.01;cancelAnimationFrame(raf);on=true;x0=e.clientX;y0=e.clientY;p0=pos;sens=bouge?"x":"";tr=[{x:x0,y:y0,t:e.timeStamp}];try{grand.setPointerCapture(e.pointerId)}catch(_){}});
+   grand.addEventListener("pointermove",e=>{if(!on)return;const k=z(),dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;tr.push({x:e.clientX/k,y:e.clientY/k,t:e.timeStamp});if(tr.length>12)tr.shift();
+     if(!sens){if(Math.hypot(dx,dy)<6)return;sens=Math.abs(dx)>=Math.abs(dy)?"x":"y"}
+     if(sens==="x"){pos=p0-dx/larg()*(n1()?.25:1);dessine()}
+     else{const h=dy>0?dy:dy*.2;milieu().style.transform=`translate3d(${dx*.4}px,${h}px,0) scale(${Math.max(.8,1-Math.max(0,h)/1400)})`;grand.style.setProperty("--fond",Math.max(.3,1-Math.max(0,h)/420))}});
+   const lache=(e,annule)=>{if(!on)return;on=false;const k=z(),dy=(e.clientY-y0)/k;if(e.timeStamp-tr[tr.length-1].t>90)tr=[tr[tr.length-1]];const vx=vit("x"),vy=vit("y");
+     if(sens==="x"){const v=-vx*1000/larg();let but=Math.round(pos);if(n1())but=Math.round(p0);else if(!annule&&Math.abs(vx)>.25)but=visee+(vx<0?1:-1);   /* visee : la page où elle allait déjà ; deux coups très vite = deux photos */
+       but=Math.max(visee-1,Math.min(visee+1,but));vers(but,annule?0:v)}
+     else if(sens==="y"){const i=milieu();if(!annule&&(dy>90||vy>.5&&dy>12)){i.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";i.style.transform=`translate3d(0,${(grand.clientHeight*.7).toFixed(0)}px,0) scale(.8)`;ferme()}
+       else{i.style.transition="transform .28s cubic-bezier(.32,.72,0,1)";i.style.transform="";grand.style.removeProperty("--fond");setTimeout(()=>{i.style.transition=""},300)}}
+     else if(!annule)ferme()};
+   grand.addEventListener("pointerup",e=>lache(e));grand.addEventListener("pointercancel",e=>lache(e,true))}
   /* 12/12 (D265, D271) : les réalisations au choix (designs-site.js) ouvrent la même vue en grand, avec leurs photos */
   ecran._ouvreG=(k,liste)=>{if(liste&&liste.length){ims.length=0;liste.forEach(x=>ims.push(x))}if(ims.length)ouvre(k)};
   d.querySelectorAll("img[data-i]").forEach(im=>{
@@ -3123,7 +3167,6 @@ function monte(ecran,lang){
     setTimeout(()=>row0.scrollTo({left:130,behavior:"smooth"}),500);setTimeout(()=>row0.scrollTo({left:0,behavior:"smooth"}),1500);setTimeout(()=>row0.style.scrollSnapType="",2400)}}),{root:d,threshold:.7});io4.observe(row0)}
   grand.querySelector(".x").addEventListener("pointerdown",e=>e.stopPropagation());
   grand.querySelector(".x").onclick=e=>{e.stopPropagation();ferme()};
-  glisse(grand,()=>gImg,(dx,dy,e)=>{if(dy>80)ferme();else if(dx<-50)ouvre(gi+1);else if(dx>50)ouvre(gi-1);else if(Math.abs(dx)<6&&Math.abs(dy)<6&&e.target===grand)ferme()},true);
 }
 
 document.querySelectorAll(".ecran").forEach(e=>monte(e,"fr"));
@@ -3477,7 +3520,7 @@ chien:'<defs><radialGradient id="cn1" cx=".38" cy=".32" r=".8"><stop offset="0" 
 Object.assign(CH_NOMS,{chat:"Chat",chien:"Chien"});
 /* les vraies images de charms (à venir) : nom → fichier. Si une image existe, elle remplace le dessin. */
 const CH_IMG=window.CH_IMG||{};
-const chContenu=(n,k)=>CH_IMG[n]?`<img src="${CH_IMG[n]}" alt="" draggable="false">`:charmSvg(n,k);
+const chContenu=(n,k)=>CH_IMG[n]?`<img src="${window.LGN_CHARM?LGN_CHARM(CH_IMG[n],58):CH_IMG[n]}" alt="" draggable="false">`:charmSvg(n,k);
 
 window.poseCharms=(liste)=>{document.querySelectorAll(".ecran").forEach(ecran=>{const def=ecran.querySelector(".defile");if(!def)return;
   if(def._ch){cancelAnimationFrame(def._ch.raf);def._ch.couche.remove();def._ch=null}
@@ -3556,14 +3599,14 @@ function apres(ecran){
   /* 25/11 (Marie) : les charms arrivaient en retard (on attendait 0,45 s + le chargement des images).
      Maintenant : les images partent tout de suite, l'écriture du nom est posée dès que possible, puis les charms juste après. */
   try{const qq=new URLSearchParams(location.search),l=BR.charms||(qq.get("charm")||"").split(",").filter(Boolean),po=BR.police||qq.get("police"),pa=BR.paillettes||qq.get("paillettes");
-    const CI=window.CH_IMG||{};l.forEach(n=>{if(CI[n]){const im=new Image();im.decoding="async";im.src=CI[n]}});
+    const CI=window.CH_IMG||{};l.forEach(n=>{if(CI[n]){const im=new Image();im.decoding="async";im.src=window.LGN_CHARM?LGN_CHARM(CI[n],58):CI[n]}});
     let fait=false;const go=()=>{if(fait)return;fait=true;
       const nom=()=>{try{if(po)LOGI_OPT.poseNom(ecran.querySelector("h1"),po);if(pa)LOGI_OPT.paillettes(ecran,pa)}catch(e){console.warn(e)}};
       /* 23/12 : connexion lente (options-site.js arrive après 0,6 s) : on posait les charms et le nom gardait POUR TOUJOURS l'écriture de base ; maintenant il la prend dès qu'elle arrive */
       if(window.LOGI_OPT)nom();else{const ti=setInterval(()=>{if(window.LOGI_OPT){clearInterval(ti);nom()}},60);setTimeout(()=>clearInterval(ti),30000)}
       if(l.length)requestAnimationFrame(()=>{try{poseCharms(l)}catch(e){console.warn(e)}})};
     const t0=performance.now();const attend=()=>{if(window.LOGI_OPT||performance.now()-t0>600)go();else setTimeout(attend,30)};
-    if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,250))]).then(attend);else attend()}catch(e){console.warn(e)}
+    if(window.LOGI_OPT)go();else if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,250))]).then(attend);else attend()}catch(e){console.warn(e)}
   /* 06/11 (Marie) : le fond du nuancier par son nom (&fond=…) — pour les sites d'exemple « ambiances » */
   try{const fo=BR.fond||new URLSearchParams(location.search).get("fond");if(fo){const pose=()=>{try{const i=F100.idx[fo];if(i!=null)F100.poseFond(document,i,/nuit/.test(location.search))}catch(e){console.warn(e)}};
     if(window.F100)pose();else{addEventListener("f100",pose,{once:true});__fondAttend(fo);__chargeFonds()}}}catch(e){console.warn(e)}
@@ -3635,15 +3678,15 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="../loginail-site/options-site.js?v=kn2012"></script><script src="resa-simu.js?v=savoir2412"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="resa-simu.js?v=savoir2412"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=ecr2312"><script src="ecrin-vivant.js?v=acc2312"></script>
 <script src="carte-cadeau-site.js?v=acc2312"></script>
-<script src="designs-site.js?v=petites2512"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<script src="designs-site.js?v=glisse2612"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
-<script src="hero-format.js?v=67"></script><script src="fermeture-site.js?v=3"></script>
+<script src="hero-format.js?v=68"></script><script src="fermeture-site.js?v=3"></script>
 <script src="couleur-libre.js?v=1912"></script>
-<script src="decor-site.js?v=seul2112"></script><!-- 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio -->
+<script src="decor-site.js?v=seul2112"></script><script>window.__peintNom&&__peintNom();window.__nomPret&&__nomPret("couleur")</script><!-- 30/11 (D135) : la forme de sa photo et ses effets, choisis dans le studio -->
 <script>
 /* 09/11 (Marie) : les charms posés avec le présentoir (BR.stickers : n, x en % de la largeur, y en px, taille s, rotation r, largeur w du téléphone) ; ils flottent doucement */
 /* 24/12 (Marie : « les charms qui cachent le nom ») : dans Safari l'écran est plus court que dans l'appli ; la photo raccourcit, la carte du nom remonte, mais les charms gardaient
@@ -3663,12 +3706,12 @@ window.lgnCharms=d=>{const h=d&&d.querySelector(".hent.he-w-cadre"),c=h&&h.query
   /* 12/11 (Marie) : le halo des étoiles prend la couleur principale du fond (sinon celle du bouton du site) */
   const halo=()=>{try{const f=BR.fond&&window.FONDS100&&(FONDS100.f||[]).find(x=>x[0]===BR.fond);let c=(BR.fond&&window.FOND_COUL&&FOND_COUL[BR.fond])||(f&&f[4]);if(!c){const b=document.querySelector(".ecran .appel");c=b?getComputedStyle(b).backgroundColor:""}if(c&&!/rgba?\(0, 0, 0, 0\)|transparent/.test(c))document.documentElement.style.setProperty("--lgn-halo",c)}catch(e){}};
   const pose=()=>{const d=document.querySelector(".ecran .defile");if(!d)return setTimeout(pose,200);d.querySelectorAll(".lgn-st").forEach(x=>x.remove());const k=d.clientWidth/(BR.stickers[0].w||d.clientWidth||390);
-    BR.stickers.forEach((c,i)=>{const eto=c.n==="__etoile",im=document.createElement(eto?"div":"img");im.className="lgn-st"+(eto?" lgn-eto":"");if(eto){im.innerHTML='<i style="animation-delay:'+(-(i*.37%1.6)).toFixed(2)+'s">✦</i>';if(/^#[0-9a-f]{6}$/i.test(c.c||"")){im.dataset.c=c.c;im.style.setProperty("--lgn-halo",c.c)}}else{im.alt="";im.src="../loginail-site/charms/"+String(c.n).replace(/[^a-z0-9-]/gi,"")+".webp"}
+    BR.stickers.forEach((c,i)=>{const eto=c.n==="__etoile",im=document.createElement(eto?"div":"img");im.className="lgn-st"+(eto?" lgn-eto":"");if(eto){im.innerHTML='<i style="animation-delay:'+(-(i*.37%1.6)).toFixed(2)+'s">✦</i>';if(/^#[0-9a-f]{6}$/i.test(c.c||"")){im.dataset.c=c.c;im.style.setProperty("--lgn-halo",c.c)}}else{im.alt="";im.src=LGN_CHARM("../loginail-site/charms/"+String(c.n).replace(/[^a-z0-9-]/gi,"")+".webp",c.s*k);if(!im.complete){im.style.opacity="0";im.onload=im.onerror=()=>{im.style.transition="opacity .2s";im.style.opacity=""}}}
       im.style.left=c.x+"%";im._c=c;im.style.top=(c.y*k)+"px";im.style.width=im.style.height=(c.s*k)+"px";im.style.rotate=(c.r||0)+"deg";if(c.f===-1)im.style.scale="-1 1";if(!eto)im.style.animationDelay=(-i*.45)+"s";d.appendChild(im)});
     const cale=()=>{const m=window.lgnCharms(d);if(m)d.querySelectorAll(".lgn-st").forEach(im=>{const c=im._c;if(c)im.style.top=m(c.w||BR.stickers[0].w||390).va(c.y).toFixed(1)+"px"})};
     cale();try{if(window.ResizeObserver){const o=new ResizeObserver(cale);d.querySelectorAll(".hent,.hent .wx-cad,.hent .he-txt").forEach(x=>o.observe(x));const s=new MutationObserver(cale);d.querySelectorAll(".hent .wx-cad,.hent .he-txt").forEach(x=>s.observe(x,{attributes:true,attributeFilter:["style"]}))}}catch(e){}   /* la photo ou le nom change de taille : les charms suivent, dans la même image */
     halo();setTimeout(halo,1500);setTimeout(halo,4000)};
-  setTimeout(pose,500)}catch(e){}})();
+  pose()}catch(e){}})();   /* 26/12 : tout de suite (on attendait 0,5 s pour rien : « cale » les remet en place si l'en-tête bouge) */
 /* ?activer : elle arrive des charms, on ouvre directement « Activer mon site » */
 if(new URLSearchParams(location.search).has("activer"))setTimeout(()=>{try{ouvreActiver()}catch(e){}},900);
 </script>
