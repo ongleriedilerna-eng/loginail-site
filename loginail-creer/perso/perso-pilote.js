@@ -192,10 +192,16 @@
     return c.outerHTML.replace(/fonds-img\//g, "fonds-mini/"); };
   /* 18/11 soir (Marie : « le carré bug quand je change de fond ») : avec assort=true, les couleurs assorties sont posées DANS LE MÊME INSTANT que le fond,
      derrière le rideau (avant : 80 ms après, on voyait le carré changer de couleur) */
-  P.fond = (n, assort) => { const Pz = P.D.getElementById("pzFonds"); if (!Pz) return; P.etat.fond = n; P.rideau(90); P._attente++;
-    precharge(n).then(() => { P._attente--; if (P.etat.fond !== n) return; const b = P.D.createElement("button"); b.dataset.f = n; b.style.display = "none"; Pz.appendChild(b); b.click(); b.remove();
+  /* 26/12 (Marie : « quand je change le fond, la photo elle bug ») : la copie figée de tout le site clignotait (sa photo se rechargeait, 3 charms de la carte n'y étaient pas).
+     Dans Personnaliser (P.VITE), plus de copie : la photo, le nom et les charms ne bougent pas ; seul l'ancien fond reste derrière eux et s'efface sur le nouveau, déjà chargé. */
+  P.fond = (n, assort) => { const Pz = P.D.getElementById("pzFonds"); if (!Pz) return; P.etat.fond = n; if (!P.VITE) P.rideau(90); P._attente++;
+    precharge(n).then(() => { P._attente--; if (P.etat.fond !== n) return; const b = P.D.createElement("button"); b.dataset.f = n; b.style.display = "none"; Pz.appendChild(b);
+      const e = P.VITE && P.D.querySelector(".ecran"), vieux = e && [...e.children].find(x => x.classList.contains("fond-site")); if (e) e.querySelectorAll(":scope>.pz-vieux").forEach(x => x.remove());
+      b.click(); b.remove();
+      if (vieux && !vieux.isConnected) { const neuf = e.querySelector(":scope>.fond-site"); if (neuf) { vieux.classList.remove("fond-site"); vieux.classList.add("pz-vieux"); vieux.style.cssText += ";position:absolute;inset:0;width:auto;height:auto;border-radius:0;z-index:0;pointer-events:none"; const tu = vieux.querySelector(".tuile"); if (tu) tu.style.cssText += ";width:100%!important;height:100%!important;border-radius:0!important"; neuf.after(vieux);
+        const fin = () => vieux.remove(); try { vieux.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 60, fill: "both", easing: "ease-out", id: "pz-vieux" }).onfinish = fin; } catch (x) { fin(); } setTimeout(fin, 700); } }
       if (!P.W.F100 && P.W.__fondAttend) P.W.__fondAttend(n);   /* 25/12 : la couleur d'attente (pret.html) */
-      if (assort) try { P.assortir(); } catch (e) {}
+      if (assort) try { P.assortir(); } catch (e) {} try { if (P.VITE && P.W.__peintNom) P.W.__peintNom(); } catch (e) {}   /* le nom prend sa couleur dans la même image */
       P.calme(); haloEtoiles(); signale("fond"); }); };
   /* « Assortir à mon fond » : chaque fond connaît sa couleur d'encre ; on prend le bouton le plus proche */
   const rgb = s => { const h = (String(s).match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); const m = String(s).match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; };
@@ -318,7 +324,7 @@
   P.nouvelleFeuille = () => { feuille = null; };
   /* changer de fond / d'écriture / de couleur ne rejoue plus l'animation d'arrivée du site : on la termine tout de suite
      (les animations qui tournent en boucle, elles, continuent) */
-  P.calme = () => { const fin = () => { try { P.D.getAnimations().forEach(a => { const it = a.effect && a.effect.getTiming().iterations; if (it !== Infinity && (a.playState === "running" || a.playState === "pending")) a.finish(); }); } catch (e) {} };
+  P.calme = () => { const fin = () => { try { P.D.getAnimations().forEach(a => { if (a.id === "pz-vieux") return; const it = a.effect && a.effect.getTiming().iterations; if (it !== Infinity && (a.playState === "running" || a.playState === "pending")) a.finish(); }); } catch (e) {} };
     fin(); [0, 16, 50, 120, 250, 500].forEach(ms => setTimeout(fin, ms)); };
   /* 17/11 (Marie : « le bouton Réserver un créneau ne doit jamais dépasser ») : si le bouton du haut du site touche le bas
      du 1er écran, le nom rapetisse doucement jusqu'à ce que le bouton soit entier (règle pour TOUTES les en-têtes et écritures) */

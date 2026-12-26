@@ -326,9 +326,20 @@ html.glPause *,html.glPause *::before,html.glPause *::after{animation-play-state
     /* recalée à CHAQUE image pendant 1,4 s (le site finit de se dessiner, les photos arrivent) : elle ne saute jamais, même un instant */
     cale(); const t0 = performance.now(), boucle = () => { cale(); if (performance.now() - t0 < 1400) requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
     [60, 160, 350, 700, 1100].forEach(t => setTimeout(cale, t)); };
+  const secPresta = () => P.D.querySelector(".defile > .sec.e-presta");
+  const surPlace = v => { const s = secPresta(); return !!s && (v !== "photos" || !!(s.dataset.dz && s._dzOrig)); };
+  let jPresta = 0;
+  const prestaSurPlace = async v => { const j = ++jPresta;
+    evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ presta: v })})})()`);
+    if (v === "photos") { const im = secPresta()._dzOrig.flatMap(n => n.nodeType === 1 ? [...(n.matches("img") ? [n] : []), ...n.querySelectorAll("img")] : []); im.forEach(i => i.loading = "eager");
+      await Promise.race([Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : 0)), pause(900)]); if (j !== jPresta) return; }
+    const b = boite(), s = secPresta(), y0 = s ? s.getBoundingClientRect().top : 0; try { P.W.LGN_DESIGNS.pose(P.D.querySelector(".ecran:not([data-rideau])")); } catch (e) { console.warn(e); } if (s) s.querySelectorAll(".dz-anim").forEach(x => x.classList.remove("dz-anim"));
+    if (s && b) { b.style.scrollBehavior = "auto"; b.scrollTop += s.getBoundingClientRect().top - y0; } try { P.calme(); } catch (e) {} };
   C.metDesign = (part, v, q) => TROIS_SEC[part] ? Promise.resolve().then(() => {   /* ces looks-là : un attribut + des règles, rien à refabriquer (pas d'attente) */
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify({ [part === "horaires" && q ? "horaires_" + q : part]: v })})})()`);
     try { P.W.LGN_DESIGNS.trois(); } catch (e) {} })
+    /* 26/12 : « Tes prestations » change sur place (designs-site.js), le reste du site ne bouge pas ; ses photos arrivent avant qu'on les montre */
+    : part === "presta" && P.W.LGN_DESIGNS && surPlace(v) ? prestaSurPlace(v)
     : garde(() => resteSur(part === "presta" ? "e-presta" : "e-real", () => {
     evalW(`(()=>{BR.designs=Object.assign({},BR.designs||{},${JSON.stringify(part === "presta" ? { presta: v } : { real: v })})})()`); redessine(); }));
 

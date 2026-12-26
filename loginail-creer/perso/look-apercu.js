@@ -29,7 +29,7 @@
       par.forEach((l, el) => { const noms = W.getComputedStyle(el).animationName.split(",").map(x => x.trim());
         const d = noms.map(nm => { const a = l.find(x => x.animationName === nm); if (!a) return "0s"; const t = a.effect.getTiming(); return Math.round((t.delay || 0) - (a.currentTime || 0)) + "ms"; });
         el.setAttribute("data-fg", n); marques.push([n++, d.join(",")]); }); } catch (e) {}
-    const c = D.documentElement.cloneNode(true);
+    const c = D.documentElement.cloneNode(true); c.classList.remove("lgn-nom");   /* 26/12 : jamais une image prise pendant que le site cache encore son nom */
     D.querySelectorAll("[data-fg]").forEach(el => el.removeAttribute("data-fg")); D.querySelectorAll("[data-fx]").forEach(el => el.removeAttribute("data-fx"));
     c.querySelectorAll("[data-fx],script,noscript,style,link,iframe,template").forEach(x => x.remove());
     marques.forEach(([i, d]) => { const x = c.querySelector('[data-fg="' + i + '"]'); if (x) { x.removeAttribute("data-fg"); x.style.animationDelay = d; x.style.animationPlayState = "paused"; } });

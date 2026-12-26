@@ -276,8 +276,13 @@ html.iph .ecran .grand>.x{top:52px!important}
   };
   const prestations = (ecran, DF, v) => {
     const ti = DF.querySelector('[data-s="presta"]'), sec = ti ? ti.closest(".sec") : secDe(DF, ".tir,.onglets,.pk,.pc,.rowf,.pcard,.seg");
-    if (!sec || sec.dataset.dz === v) return; if (v === "photos" || !D.presta || !D.presta.length) return;
+    if (!sec || sec.dataset.dz === v) return;
+    /* 26/12 (Marie : « quand je change le truc de tes prestations, ça bug ») : d'une présentation à l'autre, seule cette partie change (avant : tout le site se reconstruisait, les charms
+       disparaissaient 0,7 s et les couleurs passaient par une autre). La liste d'origine (« Avec photos ») est gardée à côté, telle quelle. */
+    if (v === "photos") { if (!sec.dataset.dz || !sec._dzOrig) return; sec.querySelectorAll(":scope>.dz-p").forEach(x => x.remove()); sec.replaceChildren(...sec._dzOrig); delete sec.dataset.dz; sec.classList.remove("dz-sec"); return; }
+    if (!D.presta || !D.presta.length) return;
     const t = txt(ecran), m = M[lang(ecran)], titre = titreDe(sec);
+    if (!sec.dataset.dz) sec._dzOrig = [...sec.childNodes];
     [...sec.children].forEach(c => { if (c !== titre && !c.matches(".tva,.manqueP")) c.remove(); });
     const h = v === "familles" ? familles(D.presta, t, m) : couleur(D.presta, t, m);
     const avant = sec.querySelector(":scope>.tva,:scope>.manqueP");
