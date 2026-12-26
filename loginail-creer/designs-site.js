@@ -491,17 +491,17 @@ html.iph .ecran .grand>.x{top:52px!important}
   const court = s => { const mm = String(s).match(/^([^:]+):\s*(.+)$/); const r = mm ? mm[2].trim() : String(s).trim(); return r.charAt(0).toUpperCase() + r.slice(1); };
   /* 23/12 : les règles du salon, une par case (les mêmes données que regleLigne dans pret.html et que les conditions de réservation) */
   const RG = {
-    fr: { ac: "d’acompte", ri: "en réservant", an: "avant, annulation gratuite", re: "de retard maximum", re0: "de retard accepté", ta: "Annulation tardive ou absence :", ga: "acompte gardé.", fr: "de frais.", px: "du prix" },
-    en: { ac: "deposit", ri: "when booking", an: "before, free cancellation", re: "late at most", re0: "late accepted", ta: "Late cancellation or no-show:", ga: "deposit kept.", fr: "fee.", px: "of the price" },
-    it: { ac: "di acconto", ri: "alla prenotazione", an: "prima, disdetta gratuita", re: "di ritardo al massimo", re0: "di ritardo accettato", ta: "Disdetta tardiva o assenza:", ga: "l’acconto è trattenuto.", fr: "di penale.", px: "del prezzo" },
-    es: { ac: "de señal", ri: "al reservar", an: "antes, cancelación gratuita", re: "de retraso como máximo", re0: "de retraso aceptado", ta: "Cancelación tardía o ausencia:", ga: "la señal se conserva.", fr: "de gastos.", px: "del precio" },
-    de: { ac: "Anzahlung", ri: "bei der Buchung", an: "vorher kostenlos stornieren", re: "Verspätung maximal", re0: "Verspätung akzeptiert", ta: "Späte Stornierung oder Nichterscheinen:", ga: "Die Anzahlung wird einbehalten.", fr: "Gebühr.", px: "des Preises" } };
+    fr: { ac: "d’acompte", no: "d’acompte la 1re fois", ri: "en réservant", an: "avant, annulation gratuite", re: "de retard maximum", re0: "de retard accepté", ta: "Annulation tardive ou absence :", ga: "acompte gardé.", fr: "de frais.", px: "du prix" },
+    en: { ac: "deposit", no: "deposit the first time", ri: "when booking", an: "before, free cancellation", re: "late at most", re0: "late accepted", ta: "Late cancellation or no-show:", ga: "deposit kept.", fr: "fee.", px: "of the price" },
+    it: { ac: "di acconto", no: "di acconto la 1ª volta", ri: "alla prenotazione", an: "prima, disdetta gratuita", re: "di ritardo al massimo", re0: "di ritardo accettato", ta: "Disdetta tardiva o assenza:", ga: "l’acconto è trattenuto.", fr: "di penale.", px: "del prezzo" },
+    es: { ac: "de señal", no: "de señal la 1.ª vez", ri: "al reservar", an: "antes, cancelación gratuita", re: "de retraso como máximo", re0: "de retraso aceptado", ta: "Cancelación tardía o ausencia:", ga: "la señal se conserva.", fr: "de gastos.", px: "del precio" },
+    de: { ac: "Anzahlung", no: "Anzahlung beim 1. Termin", ri: "bei der Buchung", an: "vorher kostenlos stornieren", re: "Verspätung maximal", re0: "Verspätung akzeptiert", ta: "Späte Stornierung oder Nichterscheinen:", ga: "Die Anzahlung wird einbehalten.", fr: "Gebühr.", px: "des Preises" } };
   const regles = lg => { const g = RG[lg] || RG.fr, R = Object.assign({ acompte: true, montant: "15 €", retard: "10 min", annulation: "48 h avant", frais: "Rien" }, (typeof BR !== "undefined" && BR && BR.regles) || {});
     const nb = (v, d) => (String(v == null ? "" : v).match(/\d+(?:[.,]\d+)?/) || [d])[0], un = v => /%/.test(v) ? "%" : "€", ch = (n, u) => `<b>${esc(n)}<small>${u}</small></b>`;
     const oui = R.acompte !== false, gar = !oui && R.protege === "garantie", m = String(R.montant || "15 €"), gm = String(R.garantie || "50 %"), fr = /\d/.test(R.frais || "") ? String(R.frais) : "";
     const h = nb(R.annulation, "48"), r = nb(R.retard, "10"), somme = v => `${nb(v, "0")}\u00a0${un(v)}`;
     const fin = gar ? somme(gm) + (un(gm) === "%" ? " " + g.px : "") + "." : fr ? `${somme(fr)} ${g.fr}` : oui ? g.ga : "", note = fin ? `<p class="dz-rgp">${esc(g.ta)} ${esc(fin)}</p>` : "";
-    return `<div class="dz-rg"><div>${oui ? ch(nb(m, "15"), un(m)) : ch("0", "€")}<span>${esc(oui ? g.ac : g.ri)}</span></div><div>${ch(h, "h")}<span>${esc(g.an)}</span></div><div>${ch(r, "min")}<span>${esc(+r ? g.re : g.re0)}</span></div></div>${note}`; };
+    return `<div class="dz-rg"><div>${oui ? ch(nb(m, "15"), un(m)) : ch("0", "€")}<span>${esc(oui ? (R.aQui === "nouvelles" ? g.no : g.ac) : g.ri)}</span></div><div>${ch(h, "h")}<span>${esc(g.an)}</span></div><div>${ch(r, "min")}<span>${esc(+r ? g.re : g.re0)}</span></div></div>${note}`; };
   const infos = (ecran, DF) => {
     const hT = DF.querySelector('[data-s="horaires"]'), hor = hT ? hT.closest(".sec") : secDe(DF, ".infos,.hp,.planfond");
     if (!hor || hor.dataset.dz === "infos") return;

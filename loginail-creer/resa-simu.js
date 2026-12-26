@@ -27,7 +27,7 @@
   /* 22/12 (D402, sql/86) : la carte en garantie. GARANTIE = ce salon la demande (réglage + Stripe prêt) : 0 € en réservant, prélevée seulement
      si elle ne vient pas ou annule trop tard, et seulement si la prothésiste le décide. Même calcul que le serveur (garantie_cents). */
   let GARANTIE = false;
-  const garantieDe = p => { const g = BR.regles || {}; if (g.acompte !== false || g.protege !== "garantie" || !(+p > 0)) return 0;
+  const garantieDe = p => { const g = BR.regles || {}; if (dispensee() || g.acompte !== false || g.protege !== "garantie" || !(+p > 0)) return 0;
     const m = String(g.garantie || "50 %"), n = parseFloat(m.replace(/[^\d.,]/g, "").replace(",", ".")); if (!(n > 0)) return 0;
     return (/%/.test(m) ? Math.round(p * Math.min(n, 100)) : Math.round(Math.min(n, p) * 100)) / 100; };
   const garantie = () => { const e = !REEL || GARANTIE ? garantieDe(R.prix) : 0; return e >= .5 ? e : 0; };
@@ -84,10 +84,10 @@
     R.pv = { prix: R.prix, duree: R.duree, typePrix: l.some(([p]) => K.type(p) !== "fixe") ? "des" : "fixe" };
     return R;
   }
-  const choisir = (p, i) => { R = { i, p, plus: {}, ordre: [], offre: offre(p) }; return calcule(); };
+  const choisir = (p, i) => { nouv = { n: "", r: "" }; R = { i, p, plus: {}, ordre: [], offre: offre(p) }; return calcule(); };
   const duree = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`;
   /* l'acompte choisi par la prothésiste (appli → « Bon à savoir ») */
-  const acompteDe = prix => { const g = Object.assign({ acompte: true, montant: "15 €" }, BR.regles || {}); if (!g.acompte || !prix) return 0;
+  const acompteDe = prix => { const g = Object.assign({ acompte: true, montant: "15 €" }, BR.regles || {}); if (!g.acompte || !prix || dispensee()) return 0;
     const n = parseFloat(g.montant); return /%/.test(g.montant) ? Math.ceil(prix * n / 100) : Math.min(n, prix); };
   const cle = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const lis = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
@@ -123,6 +123,7 @@
   .rs .att:active{opacity:.55}
   .rs .simu{margin:4px auto 6px;width:max-content;font:400 10px Jost;letter-spacing:.2em;color:#6B625C;border:1px dashed rgba(30,28,27,.35);border-radius:999px;padding:6px 12px}
   .rs .kick{font:400 11px Jost;letter-spacing:.26em;color:#6B625C;margin-top:10px;text-align:center}
+  .rs .nq{margin:7px 8px 14px;font-size:14.5px;line-height:1.4;text-align:left}.rs .nq b{font-weight:600}.rs .nq[hidden],.rs .rs-frais[hidden]{display:none!important}
   .rs .rs-frais b{font-weight:600}.rs .rs-frais2{display:block;margin-top:2px;color:#5D554E}   /* 21/12 (D381) : la 2e ligne de la phrase d'annulation, en gris */
   .rs h2{margin:6px 0 14px;letter-spacing:0;font:400 calc(31px*var(--e-t,.8))/1.15 var(--e-titre,LogiTitre,Jost);text-align:center;overflow-wrap:anywhere}   /* 23/12 (Marie) : l'écriture du nom du salon (posée par ecrin-vivant.js) ; prix, heures et champs restent en Jost */
   .rs .pr{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:#fff;border-radius:18px;padding:16px 18px;margin-top:8px;cursor:pointer;font:400 15.5px Jost;color:#1E1C1B}
@@ -460,7 +461,36 @@
   const LOGO_PP = `<i class="pp-mot">Pay<em>Pal</em></i>`;
   const blocPaypal = () => `<div class="pp-etape"><b>Dernière étape : l’acompte de ${euros(R.acompte)}</b><p>Il est déduit du prix le jour du rendez-vous. Le salon confirme votre rendez-vous dès qu’il l’a reçu.</p>
     <a class="pp-go" href="${lienPaypal()}" target="_blank" rel="noopener">Payer ${euros(R.acompte)} avec ${LOGO_PP}</a></div>`;
+  /* 26/12 (D538, sql/89, maquette acompte-nouvelles-2612) : « À qui tu le demandes : aux nouvelles seulement » (BR.regles.aQui = "nouvelles").
+     Pas de question en plus : c'est son numéro qui décide, et c'est le SERVEUR qui répond. La page affiche ; le serveur revérifie en réservant.
+     nouv.r : "" = pas encore demandé, "dispensee" = rien à payer, "nouvelle", "a_payer" (déjà connue, mais elle paie quand même),
+     "toutes" (la pro vient de changer), "sais_pas" (pas de réponse, ou trop d'essais) : on parle alors de la règle, sans dire qui elle est. */
+  const nouvSeul = () => { const g = BR.regles || {}; return g.aQui === "nouvelles" && (g.acompte !== false || g.protege === "garantie"); };
+  let nouv = { n: "", r: "" }, nouvT = 0; const nouvVu = new Map();
+  function dispensee() { return nouvSeul() && nouv.r === "dispensee"; }
+  const chiffres = v => String(v || "").replace(/\D/g, "");
+  const numEntier = v => chiffres(v).length >= (/^\s*\+\s*33/.test(v || "") ? 11 : 10) ? chiffres(v).slice(-9) : "";
   const direct = () => !garantie() && ((REEL && !aPayer()) || !R.acompte);   /* 22/11 (D97) : avec la carte, l'acompte se paie à l'étape 4 */
+  const pasDe = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
+  async function quiEst(n, encore) {
+    if (nouvVu.has(n) && !encore) return nouvVu.get(n);
+    if (!REEL) return (window.LOGI_CONNUES || []).includes(n) ? "dispensee" : "nouvelle";   /* démo, aperçu : les numéros « connus » que la page donne */
+    const r = await Promise.race([rpc("acompte_du_numero", { s: window.LOGI_SLUG, p_tel: "0" + n }), new Promise(x => setTimeout(x, 6000, "sais_pas"))]).catch(() => "sais_pas");
+    const v = ["dispensee", "nouvelle", "a_payer", "toutes"].includes(r) ? r : "sais_pas"; if (v !== "sais_pas") nouvVu.set(n, v); return v; }
+  /* « Vos coordonnées » : la phrase sous le téléphone, ce qu'on dit de l'acompte, le bouton et « 3 / 4 » suivent la réponse */
+  function majNouv() { const z = rf.querySelector(".nq"), b = rf.querySelector("#rgo"); if (etape !== 3 || !z || !b) return;
+    const vrai = nouv; nouv = { n: "", r: "" }; const ac = acompteDe(R.prix), ga = garantie(); nouv = vrai; R.acompte = acompteDe(R.prix);
+    const T = ac > 0 ? { dispensee: "<b>Vous êtes déjà cliente.</b> Pas d’acompte à payer.", nouvelle: `<b>Premier rendez-vous ici.</b> Un acompte de ${euros(ac)}, déduit du prix.`, a_payer: `Un acompte de ${euros(ac)}, déduit du prix.`, sais_pas: `Un acompte de ${euros(ac)} est demandé pour un premier rendez-vous.` }
+      : ga ? { dispensee: "<b>Vous êtes déjà cliente.</b> Pas besoin de votre carte.", nouvelle: "<b>Premier rendez-vous ici.</b> Votre carte est demandée en garantie.", a_payer: "Votre carte est demandée en garantie.", sais_pas: "Votre carte est demandée en garantie pour un premier rendez-vous." } : {};
+    const h = T[nouv.r] || ""; if (z.innerHTML !== h) z.innerHTML = h; z.hidden = !h;
+    rf.querySelectorAll(".rs-frais").forEach(x => x.hidden = dispensee());
+    if (!b.disabled) b.textContent = direct() ? "Confirmer ma réservation" : "Continuer";
+    const k = rf.querySelector(".kick"); if (k) k.textContent = pasDe(3); }
+  async function verifNouv() { const n = nouv.n, r = await quiEst(n); if (nouv.n !== n) return; nouv.r = r; majNouv(); }
+  rf.addEventListener("input", () => { const c = rf.querySelector("#rt"); if (etape !== 3 || !c || !nouvSeul()) return;
+    const n = numEntier(c.value); if (n === nouv.n) return majNouv();
+    clearTimeout(nouvT); nouv = { n, r: nouvVu.get(n) || "" }; majNouv();
+    if (n && !nouv.r) nouvT = setTimeout(verifNouv, 200); });
   /* 11/12 (Marie : « si on clique dessus que ça envoie dans son maps ») : iPhone → Plans, ailleurs → Google Maps */
   const versGps = () => { const A = R.adr && R.adr.rue ? R.adr : null, cache = BR.adresseCachee || !BR.rue, PA = A && A.position;
     let dest = "";
@@ -570,7 +600,7 @@
       .map(([p, n], k) => `<div class="rs-l"><span>${k ? "+ " : ""}${esc(p.nom)}${n > 1 ? " ×" + n : ""}</span><b>${prixDe(p) == null ? "Sur devis" : (K.type(p) === "des" ? "dès " : "") + euros(+prixDe(p, R.jour) * n)}</b></div>`).join("")
       + `<div class="rs-t"><span>Total · ${duree(R.duree)}</span><b>${R.prix == null ? "Sur devis" : esc(K.prix(R.pv))}</b></div>` : "";
     /* venue en touchant sa prestation : il ne lui reste que 3 pas */
-    const pas = k => { const n = direct() ? 3 : 4; return R.direct ? `${k - 1} / ${n - 1}` : `${k} / ${n}`; };
+    const pas = pasDe;
     if (etape === 1) rf.innerHTML = tete + `<div class="kick">1 / ${REEL ? 3 : 4}</div><h2>Votre prestation</h2>` +
       (preplus != null && BR.prestations[preplus] ? `<p class="avec">Avec « ${esc(BR.prestations[preplus].nom)} » : choisissez d’abord votre prestation.</p>` : "") +
       parPop(BR.prestations.map((p, i) => i)).map(i => { const p = BR.prestations[i]; return !vis(p) || enfant(p) || (aBase() && estPlus(p)) ? "" : `<button class="pr prd-r" data-p="${i}"><span class="prd-n">${esc(p.nom)}</span><b>${K.metaHtml(p)}</b>${K.corps(p)}</button>`; }).join("");
@@ -660,9 +690,10 @@
           : ouvertJ(jourChoisi) ? `<div class="complet"><b>Ce jour est complet</b>Laissez vos coordonnées : si une place se libère, un e-mail vous prévient.<button class="go" data-att style="margin:14px 0">Prévenez-moi</button></div>`
           : `<div class="rien">Pas de créneau ce jour-là.</div>`}</div>`;
       window.LOGI_MIDI?.pose(rf, { jour: jourChoisi, R, BR, ici }); } }
+    if (etape === 3 && nouvSeul()) { nouv = { n: "", r: "" }; R.acompte = acompteDe(R.prix); }
     if (etape === 3) rf.innerHTML = tete + carte(`${R.jourTxt} à ${hm(R.heure)}`) + `<div class="kick">${pas(3)}</div><h2>Vos coordonnées</h2>${avant}
       <div class="deux"><div><span class="rs-lab">Prénom</span><input class="champ" id="rp" aria-label="Prénom" autocomplete="given-name" value="${esc(R.prenom || "")}"></div><div><span class="rs-lab">Nom</span><input class="champ" id="rn" aria-label="Nom" autocomplete="family-name" value="${esc(R.nomC || "")}"></div></div>
-      <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}"><span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocOngles()}${blocPhoto()}${blocMot()}
+      <span class="rs-lab">Téléphone</span><input class="champ" id="rt" type="tel" aria-label="Téléphone" placeholder="06 12 34 56 78" autocomplete="tel" value="${esc(R.tel || "")}">${nouvSeul() ? `<p class="nq" aria-live="polite" hidden></p>` : ""}<span class="rs-lab">E-mail <small>(pour la confirmation)</small></span><input class="champ" id="re" type="email" aria-label="E-mail" placeholder="lea@gmail.com" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(R.email || "")}"><p class="rs-sugg" hidden></p>${blocOngles()}${blocPhoto()}${blocMot()}
       ${(() => { const g = Object.assign({ annulation: "48 h avant", frais: "" }, BR.regles || {});
         /* 21/12 (D381, Marie : « phrase A ») : deux lignes ; « 48 h avant » → « 48 h à l'avance » ; la 2e ligne en gris */
         const avance = t => esc(String(t).replace(/\s*avant\s*$/, "").replace(/ /g, "\u00a0") + "\u00a0à l’avance");
@@ -945,6 +976,8 @@
         .catch(async e => { const m = String(e.message || "");
           if (m === "prestation_changee") return prestaChangee();
           if (m === "pris") { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
+          /* sql/89 : elle est dispensée (on ne le savait pas) : rien à payer, elle confirme */
+          if (nouvSeul() && /^pas_de_(paiement|garantie)$/.test(m) && await quiEst(nouv.n, true) === "dispensee") { nouv.r = "dispensee"; calcule(); return dessine(); }
           if (m === "pas_de_paiement") { CARTE = false; return dessine(); }
           if (m === "pas_de_garantie" || m === "montant") { await relisRegles(); if (m === "pas_de_garantie") GARANTIE = false; dessine();
             const z2 = rf.querySelector(".rerr"); if (z2) z2.textContent = "Le salon vient de changer ses conditions : relisez avant de confirmer."; return; }
@@ -1016,7 +1049,8 @@
       const corps = { s: window.LOGI_SLUG, p_presta: R.i, p_debut: d.toISOString(), p_prenom: R.prenom, p_nom: R.nomC, p_tel: R.tel, p_email: R.email, p_ok_anniv: !!R.okAnniv, p_choisie: vue(R.i) };
       /* 23/11 (sql/37) : avec des petits plus, le serveur vérifie chacun et calcule lui-même titre, durée, prix et acompte */
       (R.ordre && R.ordre.length ? rpc("reserver_avec_plus", { ...corps, p_plus: R.ordre.map(i => ({ ...vue(i), n: R.plus[i] })) }) : rpc("reserver", corps))
-        .then(async id => { const dm = envoieDom(d.toISOString(), R.tel);   /* 20/12 (sql/80) : chez elle */
+        .then(async id => { if (nouvSeul() && typeof id === "string") { try { const v = await rpc("acompte_rdv", { p_rdv: id }); if (v != null && isFinite(+v)) R.acompte = +v; } catch (e) {} }   /* sql/89 */
+          const dm = envoieDom(d.toISOString(), R.tel);   /* 20/12 (sql/80) : chez elle */
           /* 11/12 (sql/54) : adresse cachée = le site ne connaît pas la rue ; la cliente qui vient de réserver la reçoit ici */
           if (BR.adresseCachee && typeof id === "string") { try { R.adr = await rpc("adresse_rdv", { p_rdv: id }); } catch (e) {} }
           /* 19/12 (D345, sql/77) : ses ongles et son mot partent juste après, comme la photo ; si ça rate, la réservation est quand même faite */
@@ -1025,9 +1059,10 @@
         .catch(async e => { const m = String(e.message || ""); const z = rf.querySelector(".rerr");
           if (m === "prestation_changee") return prestaChangee();
           /* le salon vient d'allumer le paiement par carte */
+          if (nouvSeul() && /^(garantie|acompte)_requise?$/.test(m)) { nouv.r = "a_payer"; nouvVu.set(nouv.n, "a_payer"); calcule(); }   /* sql/89 : le serveur ne la dispense pas (plus) */
           if (m === "garantie_requise") { await relisRegles(); GARANTIE = true; etape = mailOk((R.email || "").trim()) ? 4 : 3; return dessine(); }   /* D402 */
           if (m === "acompte_requis") { if ((BR.regles || {}).acompte === false) await relisRegles(); CARTE = true;
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(R.email || "")) etape = 3;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(R.email || "")) etape = 3; else if (nouvSeul() && aPayer()) etape = 4;
             return dessine(); }
           if (/pris/.test(m)) { await chargeOcc(); etape = 2; dessine(); const k = rf.querySelector(".pp-liste,.pp-vide,.pp-sem,.rien,.h"); if (k) k.insertAdjacentHTML("beforebegin", `<p class="petit" style="color:#A04A4A">Ce créneau vient d’être pris, choisissez-en un autre.</p>`); return; }
           if (m === "pause") return pauseMidi();
@@ -1059,7 +1094,11 @@
     if (!coche) try { pb.el.focus({ preventScroll: true }); } catch (e) {}
     cible.scrollIntoView({ block: "center", behavior: doux ? "auto" : "smooth" }); };
   rf.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#rgo,#ago,#idgo,#iddem,#rgago"); if (!b || b.disabled) return;
-    const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+    const pb = manque(); montreManque(pb, true); if (pb) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    if (b.id !== "rgo" || !nouvSeul() || nouv.r) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); const mot = b.textContent; b.disabled = true; b.textContent = "Un instant…"; clearTimeout(nouvT);
+    nouv.n = numEntier(rf.querySelector("#rt").value);
+    quiEst(nouv.n).then(r => { nouv.r = r; b.disabled = false; if (!b.isConnected) return; b.textContent = mot; majNouv(); if (b.textContent === mot) b.click(); }); }, true);
   /* 20/12 (Marie) : le numéro se range tout seul par 2 chiffres, « 06 12 34 56 78 » (et « +33 6 12 34 56 78 »), pendant qu'elle tape.
      Le curseur reste après le même chiffre ; effacer juste après un espace efface le chiffre d'avant. Le serveur ne garde que les chiffres (num9). */
   const enPaires = v => { const d = v.replace(/\D/g, ""), paires = s => s.replace(/(\d{2})(?=\d)/g, "$1 ");

@@ -2443,17 +2443,17 @@ function regleLigne(t){
   const mt=String(G.montant||"15 €").replace(/\s*(€|%)/," $1"),fr=/\d/.test(G.frais||"")?String(G.frais).replace(/\s*€/," €"):"";
   /* 22/12 (D402) : la carte en garantie */
   const gar=G.acompte===false&&G.protege==="garantie",gm=String(G.garantie||"50 %").replace(/\s*(€|%)/," $1"),pc=/%/.test(gm);
-  if(gar){const V={fr:["Carte bancaire en garantie, rien à payer à la réservation",pc?`puis ${gm} du prix si annulation tardive ou absence`:`puis ${gm} si annulation tardive ou absence`,`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`],
-    en:["Card kept as a guarantee, nothing to pay when booking",pc?`then ${gm} of the price for late cancellation or no-show`:`then ${gm} for late cancellation or no-show`,`free cancellation up to ${h} h before`,`${m} min late accepted`],
-    it:["Carta in garanzia, niente da pagare alla prenotazione",pc?`poi ${gm} del prezzo per disdetta tardiva o assenza`:`poi ${gm} per disdetta tardiva o assenza`,`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`],
-    es:["Tarjeta en garantía, nada que pagar al reservar",pc?`después ${gm} del precio por cancelación tardía o ausencia`:`después ${gm} por cancelación tardía o ausencia`,`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`],
-    de:["Karte als Garantie, bei der Buchung nichts zu zahlen",pc?`danach ${gm} des Preises bei später Stornierung oder Nichterscheinen`:`danach ${gm} bei später Stornierung oder Nichterscheinen`,`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`]}[lg];
+  if(gar){const V={fr:[G.aQui==="nouvelles"?"Carte bancaire en garantie pour un premier rendez-vous, rien à payer à la réservation":"Carte bancaire en garantie, rien à payer à la réservation",pc?`puis ${gm} du prix si annulation tardive ou absence`:`puis ${gm} si annulation tardive ou absence`,`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`],
+    en:[G.aQui==="nouvelles"?"Card kept as a guarantee for a first visit, nothing to pay when booking":"Card kept as a guarantee, nothing to pay when booking",pc?`then ${gm} of the price for late cancellation or no-show`:`then ${gm} for late cancellation or no-show`,`free cancellation up to ${h} h before`,`${m} min late accepted`],
+    it:[G.aQui==="nouvelles"?"Carta in garanzia per la prima visita, niente da pagare alla prenotazione":"Carta in garanzia, niente da pagare alla prenotazione",pc?`poi ${gm} del prezzo per disdetta tardiva o assenza`:`poi ${gm} per disdetta tardiva o assenza`,`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`],
+    es:[G.aQui==="nouvelles"?"Tarjeta en garantía para la primera visita, nada que pagar al reservar":"Tarjeta en garantía, nada que pagar al reservar",pc?`después ${gm} del precio por cancelación tardía o ausencia`:`después ${gm} por cancelación tardía o ausencia`,`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`],
+    de:[G.aQui==="nouvelles"?"Karte als Garantie beim ersten Termin, bei der Buchung nichts zu zahlen":"Karte als Garantie, bei der Buchung nichts zu zahlen",pc?`danach ${gm} des Preises bei später Stornierung oder Nichterscheinen`:`danach ${gm} bei später Stornierung oder Nichterscheinen`,`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`]}[lg];
     if(V)return [V[0],V[2],V[3],V[1]].join(", ")}
-  const T={fr:[`Acompte de ${mt} à la réservation`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
-    en:[`${mt} deposit when booking`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
-    it:[`Acconto di ${mt} alla prenotazione`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
-    es:[`Señal de ${mt} al reservar`,"Sin señal",`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`,`después ${fr} por cancelación tardía o ausencia`],
-    de:[`${mt} Anzahlung bei der Buchung`,"Keine Anzahlung",`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`,`danach ${fr} bei später Stornierung oder Nichterscheinen`]}[lg]||[];
+  const nv=G.aQui==="nouvelles",T={fr:[`Acompte de ${mt} ${nv?"pour un premier rendez-vous":"à la réservation"}`,"Sans acompte",`annulation gratuite jusqu’à ${h} h avant`,`${m} min de retard acceptées`,`puis ${fr} si annulation tardive ou absence`],
+    en:[`${mt} deposit ${nv?"for a first visit":"when booking"}`,"No deposit",`free cancellation up to ${h} h before`,`${m} min late accepted`,`then ${fr} for late cancellation or no-show`],
+    it:[`Acconto di ${mt} ${nv?"per la prima visita":"alla prenotazione"}`,"Nessun acconto",`disdetta gratuita fino a ${h} h prima`,`${m} min di ritardo accettati`,`poi ${fr} per disdetta tardiva o assenza`],
+    es:[`Señal de ${mt} ${nv?"para la primera visita":"al reservar"}`,"Sin señal",`cancelación gratuita hasta ${h} h antes`,`${m} min de retraso aceptados`,`después ${fr} por cancelación tardía o ausencia`],
+    de:[`${mt} Anzahlung ${nv?"beim ersten Termin":"bei der Buchung"}`,"Keine Anzahlung",`kostenlose Stornierung bis ${h} Std. vorher`,`${m} Min. Verspätung akzeptiert`,`danach ${fr} bei später Stornierung oder Nichterscheinen`]}[lg]||[];
   if(!T.length)return t.regles;
   return [G.acompte===false?T[1]:T[0],T[2],T[3],fr?T[4]:""].filter(Boolean).join(", ");
 }
@@ -3685,11 +3685,11 @@ function apres(ecran){
 document.addEventListener("scroll",e=>{if(e.target.classList?.contains("defile")&&e.target.scrollTop>60)document.querySelectorAll(".pret").forEach(p=>p.classList.add("vu"))},true);
 document.querySelectorAll("[data-pf] .ecran").forEach(e=>{try{apres(e)}catch(x){}});
 </script>
-<script src="resa-simu.js?v=savoir2412"></script><script src="legal-site.js?v=garantie2212"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
+<script src="resa-simu.js?v=nouv2612"></script><script src="legal-site.js?v=nouv2612"></script><script src="menu-coffin.js?v=3"></script><script src="retours-2511.js?v=1"></script><script src="menu-site.js?v=2511"></script>
 <!-- 20/11 (Marie, D63) : « Écrin vivant », le nouvel habit du bas des sites -->
 <link rel="stylesheet" href="ecrin-vivant.css?v=ecr2312"><script src="ecrin-vivant.js?v=acc2312"></script>
 <script src="carte-cadeau-site.js?v=acc2312"></script>
-<script src="designs-site.js?v=place2612"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
+<script src="designs-site.js?v=nouv2612"></script><!-- 12/12 (D264-D266, D271) : prestations et réalisations au choix de la pro, Infos pratiques en 3 bulles -->
 <script src="fonds-couleur.js?v=1511"></script>
 <script src="hero-format.js?v=68"></script><script src="fermeture-site.js?v=3"></script>
 <script src="couleur-libre.js?v=1912"></script>
